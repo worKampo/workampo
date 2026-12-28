@@ -81,6 +81,7 @@
     "access_given": "Va donar accés",
     "access_changed": "Va canviar el rol",
     "access_removed": "Va treure l'accés",
+    "member_removed": "Va treure de l’empresa",
     "unit_created": "Va crear la unitat",
     "unit_renamed": "Va canviar el nom de la unitat",
     "unit_kind_changed": "Va canviar el tipus de la unitat",
@@ -129,6 +130,7 @@
       "status": "Estat",
       "owner": "Propietari",
       "member": "Persona",
+      "membership": "A l’empresa",
       "role": "Rol",
       "unit": "On",
       "other": "Una altra dada"
@@ -144,6 +146,7 @@
       "access_given": "Va donar accés a {{person}} com a {{role}} a {{unit}}.",
       "access_changed": "Va canviar el rol de {{person}} a {{unit}} de {{before}} a {{after}}.",
       "access_removed": "Va treure a {{person}} l'accés de {{role}} a {{unit}}.",
+      "member_removed": "Va treure {{person}} de l’empresa.",
       "unit_created": "Va crear la unitat {{unit}} ({{kind}}).",
       "unit_renamed": "Va canviar el nom de {{before}} a {{after}}.",
       "unit_kind_changed": "Va canviar el tipus de {{unit}} de {{before}} a {{after}}.",

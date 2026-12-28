@@ -1,12 +1,24 @@
-import { and, eq, lt, ne, sql } from 'drizzle-orm'
+import { and, eq, lt, ne, or, sql } from 'drizzle-orm'
+import { pathIds } from '#domain/companies/units/unit-tree/unit-tree'
+import { coreAuditEvents } from '#module'
 import { assignments, members, units } from '#server/db/schema/shard.d1'
 import { lastViews, views } from '#server/db/schema/shard-views.d1'
+import {
+  type AuditActor,
+  rowExists,
+  writeWithHistory,
+} from '../../../_shared/_repo/audit-event.d1.repo'
 import { shardClient } from '../../../_shared/_repo/shard.d1.repo'
 
 type MemberKey = { tenantId: string; memberId: string }
 
 // An access as the rules of a removal read it.
-type Seen = { id: string; createdAt: string; unitPath: string }
+type Seen = { id: string; createdAt: string; roleKey: string; unitId: string; unitPath: string }
+
+type Leaving = MemberKey & { userId: string; at: string; by: AuditActor; seen: readonly Seen[] }
+
+const statusOf = ({ tenantId, memberId }: MemberKey) =>
+  sql`(SELECT m.status FROM core_members m WHERE m.tenant_id = ${tenantId} AND m.id = ${memberId})`
 
 const OWNER: typeof assignments.$inferSelect.roleKey = 'owner'
 
@@ -19,17 +31,12 @@ export async function shardMemberWritesRepo(env: { DB_GLOBAL: D1Database }, shar
     and(eq(members.id, memberId), eq(members.tenantId, tenantId))
 
   return {
-    // The member on its way out, from `at`, only while their accesses are still the ones the rules read (`seen`:
-    // the same rows, created at the same instant, on units at the same place). An access given, changed or moved
-    // since writes nothing, so a removal never goes beyond what was allowed (#594). A member already leaving keeps
-    // the instant they started. One batch; says whether the member is leaving now: false when what the rules read
-    // changed, or the member is gone.
-    setLeaving: async ({
-      at,
-      by,
-      seen,
-      ...key
-    }: MemberKey & { at: string; by: string; seen: readonly Seen[] }) => {
+    // The member on its way out, from `at`, with its entry in the history, only while their accesses are still the
+    // ones the rules read (`seen`: the same rows, created at the same instant, on units at the same place). An access
+    // given, changed or moved since writes nothing, so a removal never goes beyond what was allowed (#594). A member
+    // already leaving keeps the instant they started and leaves no other entry. One batch; says whether the member is
+    // leaving now: false when what the rules read changed, or the member is gone.
+    setLeaving: async ({ userId, at, by, seen, ...key }: Leaving) => {
       // One bound parameter however many accesses (D1 allows 100 per query): the rows as JSON, read by json_each.
       const asSeen = sql`(${assignments.id}, ${assignments.createdAt}, ${units.path}) in (select
         json_extract(value, '$[0]'), json_extract(value, '$[1]'), json_extract(value, '$[2]')
@@ -37,14 +44,44 @@ export async function shardMemberWritesRepo(env: { DB_GLOBAL: D1Database }, shar
       const changed = sql`exists (select 1 from ${assignments} inner join ${units}
         on ${units.tenantId} = ${assignments.tenantId} and ${units.id} = ${assignments.unitId}
         where ${assignments.tenantId} = ${key.tenantId} and ${assignments.memberId} = ${key.memberId} and not ${asSeen})`
-      const [, left] = await db.batch([
-        db
-          .update(members)
-          .set({ status: 'leaving', updatedAt: at, updatedBy: by })
-          .where(and(ofCompany(key), ne(members.status, 'leaving'), sql`not ${changed}`)),
-        db.select({ status: members.status }).from(members).where(ofCompany(key)),
-      ])
-      return left[0]?.status === 'leaving'
+      const starts = and(ofCompany(key), ne(members.status, 'leaving'), sql`not ${changed}`)
+      const left = await writeWithHistory(db, {
+        change: [
+          // Before the update, in the same batch: the member is leaving already, or is about to.
+          db
+            .select({ id: members.id })
+            .from(members)
+            .where(and(ofCompany(key), or(eq(members.status, 'leaving'), sql`not ${changed}`))),
+          db
+            .update(members)
+            .set({ status: 'leaving', updatedAt: at, updatedBy: by.userId })
+            .where(starts),
+        ],
+        entries: [
+          {
+            tenantId: key.tenantId,
+            event: coreAuditEvents['core.members.removed'],
+            targetId: userId,
+            changes: [
+              { field: 'membership', type: 'status', before: statusOf(key), after: null },
+              ...seen.flatMap(({ roleKey, unitId }) => [
+                { field: 'role', type: 'role' as const, before: roleKey, after: null },
+                { field: 'unit', type: 'unit' as const, before: unitId, after: null },
+              ]),
+            ],
+            consequences: seen.map(({ roleKey }) => ({ userId, effect: 'loses', roleKey })),
+            units: {
+              direct: seen.map(({ unitId }) => unitId),
+              above: seen.flatMap(({ unitPath }) => pathIds(unitPath)),
+            },
+            when: rowExists(members, starts),
+            by,
+            at,
+          },
+        ],
+      })
+
+      return left.length > 0
     },
 
     // The cleanup that ends a removal, in one batch: the member to leaving at `before` (if a failure left them

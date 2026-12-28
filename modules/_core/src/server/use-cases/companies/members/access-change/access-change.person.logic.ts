@@ -9,9 +9,13 @@ import type { Caller } from './access-change.logic'
 // (#103), before anything is read; someone who is not in the company is not found.
 export async function memberToChange(
   env: GlobalDbEnv,
-  { company, personId }: { company: Caller; personId: string },
+  {
+    company,
+    personId,
+    action = 'core.members.invite',
+  }: { company: Caller; personId: string; action?: 'core.members.invite' | 'core.members.remove' },
 ): Promise<string> {
-  if (!holdsAnywhere(company.access, coreModule.actions['core.members.invite']))
+  if (!holdsAnywhere(company.access, coreModule.actions[action]))
     throw new CompaniesError('companies.forbidden')
   const { tenantId, shardId } = company.company
   const memberId = await (await accessTargetRepo(env, shardId)).memberId({

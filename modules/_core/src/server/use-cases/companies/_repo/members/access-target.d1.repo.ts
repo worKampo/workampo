@@ -54,11 +54,17 @@ export async function accessTargetRepo(env: { DB_GLOBAL: D1Database }, shardId: 
     },
 
     // What removing a member reads before the rules decide (#594): the member, undefined when not of the company,
-    // and the role and unit path of every access they hold, in one batch.
+    // when and by whom they were last changed, and the role and unit of every access they hold, in one batch.
     readMember: async ({ tenantId, memberId }: { tenantId: string; memberId: string }) => {
       const [member, accesses] = await db.batch([
         db
-          .select({ id: members.id, status: members.status })
+          .select({
+            id: members.id,
+            userId: members.userId,
+            status: members.status,
+            updatedAt: members.updatedAt,
+            updatedBy: members.updatedBy,
+          })
           .from(members)
           .where(and(eq(members.tenantId, tenantId), eq(members.id, memberId))),
         db
@@ -66,6 +72,7 @@ export async function accessTargetRepo(env: { DB_GLOBAL: D1Database }, shardId: 
             id: assignments.id,
             createdAt: assignments.createdAt,
             roleKey: assignments.roleKey,
+            unitId: assignments.unitId,
             unitPath: units.path,
           })
           .from(assignments)

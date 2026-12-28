@@ -1544,6 +1544,54 @@ Rule: Quitar a alguien lo deja «saliendo» y sin acceso hasta que termina la li
     Given la limpieza de "Ana" se reintenta cuando ya tiene accesos creados después de quitarla
     Then la limpieza solo borra los accesos creados antes y los nuevos siguen
 
+@issue(#414)
+Rule: Quien gestiona todos los accesos de una persona la quita de la empresa: queda fuera al instante, y sus otras empresas y su sesión siguen igual
+# `core.members.remove`, con el tope de cambios por empresa. Nadie se quita a sí mismo (403 `companies.access_own`) ni quita al Propietario (403 `companies.access_owner`). Con algún acceso fuera de mi rama, 404, igual que quien no existe. A quien no tiene ningún acceso la quita quien administra toda la empresa.
+# Si la limpieza falla, se repite una vez en la misma petición. Si vuelve a fallar, la persona ya está fuera igualmente y quien la quita no ve ningún error.
+# Queda en el historial como «Quitó de la empresa», con los accesos que pierde. No tiene «Deshacer»: se la vuelve a invitar. Las invitaciones que envió no cambian: son de la empresa.
+
+  @id:companies-414-1
+  Example: Quitar a una persona de la empresa
+    Given soy Administrador de toda la empresa
+    When quito a "Ana"
+    Then "Ana" desaparece de Equipo y no queda ninguno de sus accesos
+
+  @id:companies-414-3
+  Example: Al propietario no lo quita nadie
+    Given soy Administrador
+    Then ni la ficha del propietario ni su fila ofrecen quitarlo
+    And una petición que lo quita responde 403 sin cambiar nada
+
+  @id:companies-414-4
+  Example: Quien tiene un acceso fuera de mi rama no se puede quitar
+    Given soy Administrador solo de "Sede Norte"
+    When pido quitar a alguien que también tiene acceso en "Sede Sur"
+    Then responde 404, igual que para alguien que no existe, y no cambia nada
+
+  @id:companies-414-5
+  Example: Nadie se quita a sí mismo
+    Given soy Administrador y abro mi propia ficha
+    Then no ofrece quitarme
+    And una petición que me quita a mí mismo responde 403 sin cambiar nada
+
+  @id:companies-414-6
+  Example: Quitar a alguien queda en el historial
+    Given quito a "Ana", que tiene dos accesos
+    Then queda una entrada en Empresa › Historial, con los dos accesos que pierde
+
+  @id:companies-414-8
+  Example: A una persona quitada se la vuelve a invitar
+    Given he quitado a "Ana" de la empresa y su salida ha terminado
+    When la invito otra vez con el mismo email
+    Then se crea la invitación, sin el error de que ya es miembro
+
+  @id:companies-414-9
+  Example: Sus otras empresas siguen igual
+    Given "Ana" tenía sesión en "Northwind Logistics" y en "Granja Sur"
+    When la quitan de "Northwind Logistics"
+    Then su siguiente petición a "Northwind Logistics" responde 404
+    And su sesión sigue valiendo en "Granja Sur"
+
 @issue(#592)
 Rule: Cada rol permite en una unidad lo que dice la matriz aprobada, contando sus accesos en esa unidad y más arriba, y nada más
 

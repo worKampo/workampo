@@ -81,9 +81,9 @@ describe('shardMemberRepo.setLeaving', () => {
 
     const wrote = await repo.setLeaving({
       tenantId: company.id,
-      memberId: bea.memberId,
+      ...bea,
       at: LATER,
-      by: owner.userId,
+      by: { userId: owner.userId, requestId: 'request' },
       seen: [],
     })
 
@@ -103,9 +103,9 @@ describe('shardMemberRepo.setLeaving', () => {
     expect(
       await repo.setLeaving({
         tenantId: other.company.id,
-        memberId: bea.memberId,
+        ...bea,
         at: LATER,
-        by: owner.userId,
+        by: { userId: owner.userId, requestId: 'request' },
         seen: [],
       }),
     ).toBe(false)
@@ -130,9 +130,9 @@ describe('shardMemberRepo.setLeaving', () => {
     expect(
       await repo.setLeaving({
         tenantId: company.id,
-        memberId: ana.memberId,
+        ...ana,
         at: LATEST,
-        by: owner.userId,
+        by: { userId: owner.userId, requestId: 'request' },
         seen,
       }),
     ).toBe(true)
@@ -165,7 +165,8 @@ describe('shardMemberRepo.setLeaving', () => {
       })
       const repo = await shardMemberWritesRepo(env, SHARD)
       const seen = await seenOf(company, ana.memberId)
-      const leaving = { tenantId: company.id, memberId: ana.memberId, at: LATEST, by: owner.userId }
+      const by = { userId: owner.userId, requestId: 'request' }
+      const leaving = { tenantId: company.id, ...ana, at: LATEST, by }
 
       await change({ company, ana, tree })
 
@@ -197,9 +198,9 @@ describe('shardMemberRepo.finishRemoval', () => {
     const repo = await shardMemberWritesRepo(env, SHARD)
     await repo.setLeaving({
       tenantId: company.id,
-      memberId: ana.memberId,
+      ...ana,
       at: LATER,
-      by: owner.userId,
+      by: { userId: owner.userId, requestId: 'request' },
       seen: await seenOf(company, ana.memberId),
     })
     const cleanup = {

@@ -5,6 +5,7 @@
 export type CompanyChangeArea =
   | 'units'
   | 'accesses'
+  | 'removals'
   | 'views'
   | 'view_choices'
   | 'invitations'

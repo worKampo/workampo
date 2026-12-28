@@ -11,6 +11,8 @@ const ACCESS_WRITES = [
     method: 'POST',
     path: (person: string, unit: string) => `/people/${person}/accesses/${unit}/remove`,
   },
+  // Ticket #414 (E4): removing the person from the company. It names no unit.
+  { method: 'POST', path: (person: string) => `/people/${person}/remove` },
 ]
 
 test('@id:companies-413-12 an admin only of Sede Norte gets, for the accesses of someone of another branch, the 404 of someone who does not exist', async () => {

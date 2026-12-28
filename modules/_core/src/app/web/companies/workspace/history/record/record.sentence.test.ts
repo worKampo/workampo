@@ -113,6 +113,12 @@ describe('the access of a person, in a sentence', () => {
     )
   })
 
+  it('says who was removed from the company', () => {
+    expect(said({ ...access, action: 'core.members.removed' })).toBe(
+      'Quitó a Ana Ruiz de la empresa.',
+    )
+  })
+
   it('names the whole company as such', () => {
     const changes = role(null, 'viewer')
     expect(said({ ...access, units: [ROOT], action: 'core.members.access_given', changes })).toBe(
