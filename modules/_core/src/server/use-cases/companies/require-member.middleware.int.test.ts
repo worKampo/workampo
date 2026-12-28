@@ -11,7 +11,7 @@ import { requireMember } from './require-member.middleware'
 
 const ORIGIN = 'https://app.test'
 
-type Company = { id: string; slug: string; name: string }
+type Company = { id: string; slug: string; name: string; altKey: string }
 type Variables = SessionVariables & { env: ParsedEnv; company: unknown }
 
 // The order every company route has: session, then membership, then the route.
@@ -118,6 +118,7 @@ describe('requireMember', () => {
       tenantId: company.id,
       slug: company.slug,
       name: 'Northwind Logistics',
+      altKey: company.altKey,
       shardId: 'shard-1',
       memberId: member?.id,
     })
