@@ -161,11 +161,11 @@ Example: Una página cambia su clave de ayuda
 
 #### El «?» del drawer enlaza a la clave de su página más el nombre de su parámetro
 
+La segunda línea del ejemplo aprobado (si ese artículo no existe, la ayuda muestra el de la página) es del centro de ayuda (PRD #15), que aún no existe: aquí el «?» ya enlaza a la clave final.
+
 Último ticket: #369
 
 ```gherkin
-La segunda línea del ejemplo aprobado (si ese artículo no existe, la ayuda muestra el de la página) es del centro de ayuda (PRD #15), que aún no existe: aquí el «?» ya enlaza a la clave final.
-
 @id:companies-369-6
 Example: El «?» del drawer enlaza a su clave
   Given que tengo abierto el drawer de la página de prueba

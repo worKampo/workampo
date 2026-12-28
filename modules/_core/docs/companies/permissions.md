@@ -34,6 +34,8 @@ El Propietario lo tiene todo por regla. Ver la estructura y usar la app no son a
 
 #### Cada rol permite en una unidad lo que dice la matriz aprobada, contando sus accesos en esa unidad y más arriba, y nada más
 
+Ejemplo 74-3: aquí valen sus unidades, los accesos que se ven y dar, cambiar y quitar accesos (#593).
+
 Último ticket: #592
 
 ```gherkin
@@ -56,7 +58,6 @@ Example: Un Lector en la raíz ve todo y no puede ninguna acción del core
   Then veo la estructura y la app de toda la empresa
   And no puedo ninguna acción del core en ninguna unidad: la API me responde 403
 
-# 74-3: aquí valen sus unidades, los accesos que se ven y dar, cambiar y quitar accesos (#593).
 @id:companies-74-3
 Example: Un Administrador de una rama gestiona dentro de ella, y su propia unidad solo para las personas
   Given soy Administrador solo de "Sede Norte"
