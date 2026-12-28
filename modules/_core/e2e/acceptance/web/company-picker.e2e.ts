@@ -158,10 +158,12 @@ test('@id:companies-91-7 with a session, /home leads where signing in leads', as
   await createCompany(page.request, slug)
   await page.goto('/home')
   await expect(page).toHaveURL(new RegExp(`/c/${slug}/?$`))
+  await expect(page.getByText(`Bienvenido a E2E ${slug}`)).toBeVisible()
 
+  // With a second one, the last one opened here.
   await createCompany(page.request, `e2e-inicio-otra-${random()}`)
   await page.goto('/home')
-  await expect(page).toHaveURL(/\/companies$/)
+  await expect(page).toHaveURL(new RegExp(`/c/${slug}/?$`))
 })
 
 test('@id:companies-91-8 without a session, /home leads to /login', async ({ page }) => {
