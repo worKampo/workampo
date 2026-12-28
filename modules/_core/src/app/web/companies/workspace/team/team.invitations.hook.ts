@@ -11,6 +11,7 @@ import { nameBesideRow } from './_shared/row-focus'
 import { matchesRow } from './_shared/row-match/row-match'
 import { rowOf } from './kept-rows/kept-rows'
 import { useKeptRows } from './kept-rows/kept-rows.hook'
+import { startRowChange } from './kept-rows/kept-rows.row-change'
 import { type Invited, useRenewal } from './renewal/renewal.hook'
 
 type Notice = { tone: 'success' | 'error'; text: string }
@@ -92,9 +93,11 @@ export function useTeamInvitations({
     created,
     renewal,
     open,
-    // Its record found that it is no longer there.
+    startChange: (id: string) => startRowChange(id, { kept, state, units }),
+    // Its record found that it is no longer there, or that it has no access left that the reader sees: that one can come
+    // back with «Deshacer», so its row is let go and not dropped.
     lost() {
-      if (open) kept.drop(open.id)
+      if (open) kept.release(open.id)
       record.close()
     },
     cancelling,

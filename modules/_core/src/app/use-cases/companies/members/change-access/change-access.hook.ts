@@ -7,7 +7,12 @@ import {
   latestChangesQueryPrefix,
   personQueryKey,
 } from '../../_api/history-query-keys'
-import { membersQueryKeys } from '../../_api/member-query-keys'
+import {
+  changeInvitationAccess,
+  giveInvitationAccess,
+  removeInvitationAccess,
+} from '../../_api/invitations.api'
+import { invitationQueryKeys, membersQueryKeys } from '../../_api/member-query-keys'
 import { changeAccess, giveAccess, removeAccess } from '../../_api/people.api'
 import { unitAccessQueryPrefix } from '../../_api/unit-query-keys'
 
@@ -18,21 +23,34 @@ export type AccessChange =
   | (Where & { kind: 'change'; roleKey: string })
   | (Where & { kind: 'remove' })
 
-type Who = { slug: string; userId: string }
+// What a change answers: the entries it left in the history.
+export type AccessChanged = { changes: { id: string; action: string }[] }
 
-function sendChange(client: ApiClient, { who, change }: { who: Who; change: AccessChange }) {
+// A person, or an invitation still pending.
+type Who = { slug: string } & ({ userId: string } | { invitationId: string })
+
+function sendChange(
+  client: ApiClient,
+  { who, change }: { who: Who; change: AccessChange },
+): Promise<AccessChanged> {
+  if ('invitationId' in who) {
+    if (change.kind === 'give') return giveInvitationAccess(client, { ...who, ...change })
+    if (change.kind === 'change') return changeInvitationAccess(client, { ...who, ...change })
+
+    return removeInvitationAccess(client, { ...who, ...change })
+  }
   if (change.kind === 'give') return giveAccess(client, { ...who, ...change })
   if (change.kind === 'change') return changeAccess(client, { ...who, ...change })
 
   return removeAccess(client, { ...who, ...change })
 }
 
-// Gives, changes or removes an access of a person. Their record is read again before it ends, also when the API refuses:
+// Gives, changes or removes an access of a person or an invitation. Its record is read again before it ends, also when the API refuses:
 // a refusal says that what is on screen is no longer so.
 export function useAccessChange(who: Who) {
   const client = useApiClient()
   const queryClient = useQueryClient()
-  const { slug, userId } = who
+  const { slug } = who
   const refresh = () => {
     for (const queryKey of [
       membersQueryKeys(slug),
@@ -42,7 +60,10 @@ export function useAccessChange(who: Who) {
     ])
       void queryClient.invalidateQueries({ queryKey })
 
-    return queryClient.invalidateQueries({ queryKey: personQueryKey(slug, userId) })
+    return queryClient.invalidateQueries({
+      // The one of an invitation is kept by the code of its address, not by its id.
+      queryKey: 'userId' in who ? personQueryKey(slug, who.userId) : invitationQueryKeys(slug),
+    })
   }
 
   return useMutation({

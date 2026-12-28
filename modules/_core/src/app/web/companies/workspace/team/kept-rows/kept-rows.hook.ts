@@ -18,6 +18,21 @@ export function useKeptRows(queryKey: string, items: MemberRow[]) {
   const shown = withStays(withKept(items, added), stays)
   const setStays = (change: (stays: Stay[]) => Stay[]) =>
     setHeld((last) => ({ ...last, stays: change(last.stays) }))
+  // One just created is among the added ones too.
+  const put = (rows: MemberRow[]) => {
+    const now = new Map(rows.map((row) => [row.id, row]))
+    setHeld((last) => ({
+      ...last,
+      added: last.added.map((row) => now.get(row.id) ?? row),
+      stays: last.stays.map((stay) => ({ ...stay, row: now.get(stay.row.id) ?? stay.row })),
+    }))
+  }
+  const letGo = (id: string) =>
+    setHeld((last) => ({
+      ...last,
+      added: last.added.filter((row) => row.id !== id),
+      stays: last.stays.filter(({ row }) => row.id !== id),
+    }))
 
   return {
     items: shown,
@@ -28,9 +43,8 @@ export function useKeptRows(queryKey: string, items: MemberRow[]) {
       keep({ fresh: created.map(({ id }) => id) })
     },
     change(renewed: Invitation[]) {
-      const now = new Map(renewed.map((invitation) => [invitation.id, rowOf(invitation)]))
-      setHeld((last) => ({ ...last, added: last.added.map((row) => now.get(row.id) ?? row) }))
-      keep({ changed: [...now.keys()] })
+      put(renewed.map(rowOf))
+      keep({ changed: renewed.map(({ id }) => id) })
     },
     // Before its change is sent, so the row does not blink. The row as it is, or none if the page does not have it.
     hold(id: string): MemberRow | undefined {
@@ -44,16 +58,11 @@ export function useKeptRows(queryKey: string, items: MemberRow[]) {
       return row
     },
     // The held row as its change leaves it. Nothing if it is no longer held.
-    settle: (row: MemberRow) =>
-      setStays((last) => last.map((stay) => (stay.row.id === row.id ? { ...stay, row } : stay))),
+    settle: (row: MemberRow) => put([row]),
     mark: (id: string) => keep({ changed: [id] }),
-    release: (id: string) => setStays((last) => last.filter(({ row }) => row.id !== id)),
+    release: letGo,
     drop(id: string) {
-      setHeld((last) => ({
-        ...last,
-        added: last.added.filter((row) => row.id !== id),
-        stays: last.stays.filter(({ row }) => row.id !== id),
-      }))
+      letGo(id)
       remove([id])
     },
   }

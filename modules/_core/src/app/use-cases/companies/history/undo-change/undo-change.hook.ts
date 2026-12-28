@@ -8,7 +8,7 @@ import {
   latestChangesQueryPrefix,
   personQueryKeys,
 } from '../../_api/history-query-keys'
-import { membersQueryKeys } from '../../_api/member-query-keys'
+import { invitationQueryKeys, membersQueryKeys } from '../../_api/member-query-keys'
 import { unitAccessQueryPrefix, unitsQueryKey } from '../../_api/unit-query-keys'
 
 // Undoes a change by the id of its entry. What it touches is read again before it ends, also when the API refuses: a
@@ -22,6 +22,7 @@ export function useUndoChange(slug: string) {
         unitsQueryKey(slug),
         unitAccessQueryPrefix(slug),
         membersQueryKeys(slug),
+        invitationQueryKeys(slug),
         personQueryKeys(slug),
         historyQueryKeys(slug),
         historyEntryQueryPrefix(slug),

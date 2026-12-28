@@ -2061,6 +2061,18 @@ Rule: Los accesos de una invitación pendiente se dan, cambian y quitan sin canc
     Given cambio un acceso de una invitación
     Then queda en Empresa › Historial
 
+  @id:companies-692-8
+  Example: Quien acepta ve todos los accesos y entra con ellos
+    Given la invitación de "luis@northwind.example" tiene dos accesos
+    When Luis abre el enlace
+    Then ve los dos, cada uno con su rol, y al aceptar entra con ambos
+
+  @id:companies-692-9
+  Example: Una invitación caducada solo se lee hasta renovarla
+    Given la invitación de "luis@northwind.example" ha caducado
+    When abro su ficha
+    Then veo "Entrará con" sin nada que cambiar, y dice que renueve el enlace
+
 @issue(#411)
 Rule: El enlace de invitación es secreto y no dice de qué empresa es
 # `/invite/<token>`. Solo lo dan crear, ver y renovar; nunca la lista, el historial, un error ni un log.

@@ -55,6 +55,52 @@ export async function cancelInvitation(client: ApiClient, { slug, id }: Where & 
   )
 }
 
+type OfInvitation = Where & { invitationId: string; unitId: string }
+
+// A key per attempt, so a retry of the same attempt cannot give it twice.
+export async function giveInvitationAccess(
+  client: ApiClient,
+  args: OfInvitation & { roleKey: string; idempotencyKey: string },
+) {
+  const response = await send(() =>
+    client.api.t[':slug'].invitations[':invitationId'].accesses.$post({
+      param: { slug: args.slug, invitationId: pathId(args.invitationId) },
+      header: { 'idempotency-key': args.idempotencyKey },
+      json: { unitId: args.unitId, roleKey: args.roleKey },
+    }),
+  )
+
+  return await response.json()
+}
+
+// An invitation gives one access in each unit, so the unit names it.
+export async function changeInvitationAccess(
+  client: ApiClient,
+  { slug, invitationId, unitId, roleKey }: OfInvitation & { roleKey: string },
+) {
+  const response = await send(() =>
+    client.api.t[':slug'].invitations[':invitationId'].accesses[':id'].$patch({
+      param: { slug, invitationId: pathId(invitationId), id: pathId(unitId) },
+      json: { roleKey },
+    }),
+  )
+
+  return await response.json()
+}
+
+export async function removeInvitationAccess(
+  client: ApiClient,
+  { slug, invitationId, unitId }: OfInvitation,
+) {
+  const response = await send(() =>
+    client.api.t[':slug'].invitations[':invitationId'].accesses[':id'].remove.$post({
+      param: { slug, invitationId: pathId(invitationId), id: pathId(unitId) },
+    }),
+  )
+
+  return await response.json()
+}
+
 // A text too long to be a link is refused before it is read: for the person it is one more link that does not work.
 export async function openLink(client: ApiClient, token: string) {
   try {

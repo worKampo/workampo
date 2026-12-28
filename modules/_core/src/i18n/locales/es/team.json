@@ -201,6 +201,8 @@
     "load_error": "No se ha podido cargar la invitación.",
     "invited_by": "Invitado por",
     "accesses": "Entrará con",
+    "only_one": "Necesita al menos un acceso. Para no invitarle, cancela la invitación.",
+    "expired": "Ha caducado: renueva el enlace para cambiar sus accesos.",
     "copy_link": "Copiar enlace de invitación",
     "link_copied": "Enlace de invitación copiado",
     "renew": "Renovar enlace",

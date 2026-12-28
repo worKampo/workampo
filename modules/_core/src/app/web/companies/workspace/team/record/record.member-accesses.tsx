@@ -1,5 +1,7 @@
 import { useTranslation } from 'react-i18next'
+import { useAccessChange } from '#app/use-cases/companies/members/change-access/change-access.hook'
 import type { Member } from '#app/use-cases/companies/members/person-summary/person-summary.record.hook'
+import { firstName } from '../_shared/first-name'
 import type { Giving } from './give-access/give-access.hook'
 import { type RowChange, useAccessChanges } from './record.access-changes.hook'
 import { RecordAccesses } from './record.accesses'
@@ -28,7 +30,17 @@ export function MemberAccesses({
   startChange: () => RowChange
 }) {
   const { t } = useTranslation('team')
-  const { give, ...editing } = useAccessChanges({ slug, member, startChange })
+  const { mutateAsync } = useAccessChange({ slug, userId: member.userId })
+  const { give, ...editing } = useAccessChanges({
+    slug,
+    holder: {
+      name: firstName(member),
+      accesses: member.roles,
+      onlyOne: member.hasOneAccess ? t('access.only_one') : undefined,
+    },
+    send: mutateAsync,
+    startChange,
+  })
   const manages = reader === 'manager'
 
   return (

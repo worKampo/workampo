@@ -68,6 +68,22 @@ describe('the invitations a list keeps', () => {
   })
 })
 
+describe('an invitation just created whose accesses change', () => {
+  it('has what it gives now though the page does not bring it, and goes when it is let go', () => {
+    const { result } = kept()
+    act(() => result.current.add([invitation('eva')]))
+    act(() => {
+      const row = result.current.hold('eva')
+      if (row) result.current.settle({ ...row, accesses: 2 })
+    })
+
+    expect(result.current.items[0]).toMatchObject({ id: 'eva', accesses: 2 })
+
+    act(() => result.current.release('eva'))
+    expect(idsOf(result.current)).toEqual(['lucia'])
+  })
+})
+
 describe('a row that changes', () => {
   const PAU = { id: 'pau' } as MemberRow
   const ANA = { id: 'ana', accesses: 1 } as MemberRow

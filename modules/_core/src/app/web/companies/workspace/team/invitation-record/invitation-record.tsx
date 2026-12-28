@@ -9,17 +9,20 @@ import { LoadError } from '../../../../_shared/load-error'
 import { DrawerAccess } from '../../../../_shared/no-access/drawer-access/drawer-access'
 import { RecordSkeleton } from '../../../../_shared/record/_shared/record-skeleton'
 import { PersonAvatar } from '../../_shared/person-avatar'
-import { RecordAccesses } from '../record/record.accesses'
+import { useGiving } from '../record/give-access/give-access.hook'
+import type { RowChange } from '../record/record.access-changes.hook'
 import type { Invited } from '../renewal/renewal.hook'
+import { InvitationAccesses } from './invitation-record.accesses'
 import { InvitationCard } from './invitation-record.card'
 
-// The record of someone invited who has not joined yet, by the code of the invitation. `row` is what the list knows of
+// The record of someone invited who has not joined yet, by the code of the invitation: only what it gives changes here. `row` is what the list knows of
 // it, which shows at once.
 export function InvitationRecord({
   slug,
   altKey,
   row,
   isRenewing,
+  startChange,
   onRenew,
   onCancel,
   onLost,
@@ -28,6 +31,7 @@ export function InvitationRecord({
   altKey: string
   row: MemberRow | undefined
   isRenewing: (id: string) => boolean
+  startChange: (id: string) => RowChange
   onRenew: (invited: Invited) => void
   onCancel: (invited: Invited) => void
   onLost: () => void
@@ -35,6 +39,7 @@ export function InvitationRecord({
   const { t } = useTranslation('team')
   const company = useCompanyContext(slug).data?.name ?? ''
   const invitation = useInvitation({ slug, altKey, onLost })
+  const giving = useGiving()
   const { data } = invitation
   const known = invitation.isMissing ? undefined : (data ?? row)
 
@@ -42,7 +47,8 @@ export function InvitationRecord({
     <RouteDrawer
       param="invitation"
       type="record"
-      readOnly
+      readOnly={!data}
+      dirty={giving.isDirty}
       title={known?.email ?? t('invitation.title')}
       avatar={
         known && (
@@ -75,11 +81,11 @@ export function InvitationRecord({
                 isRenewing={isRenewing(data.id)}
                 onRenew={() => onRenew(data)}
               />
-              <RecordAccesses
+              <InvitationAccesses
                 slug={slug}
-                title={t('invitation.accesses')}
-                accesses={data.accesses}
-                help={t('record.sum_help')}
+                invitation={data}
+                giving={giving}
+                startChange={() => startChange(data.id)}
               />
               <RiskyActions label={t('invitation.risky')}>
                 <RiskyAction onClick={() => onCancel(data)}>{t('invitation.cancel')}</RiskyAction>
