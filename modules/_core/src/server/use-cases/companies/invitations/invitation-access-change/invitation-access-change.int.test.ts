@@ -1,7 +1,7 @@
 import { expectProblem } from '@workampo/server/testing/api-requests'
 import { describe, expect, it } from 'vitest'
 import { unitNames } from '../../history/history.test-support'
-import { accessesOf } from '../../members/_shared/members.test-support'
+import { accessesOf, recording } from '../../members/_shared/members.test-support'
 import { accessEntries, entryOf } from '../../members/access-change/access-change.test-support'
 import {
   acceptLink,
@@ -16,12 +16,13 @@ import {
   readInvitation,
   rowOfInvitation,
 } from '../_shared/invitations-api.test-support'
+import { changeInvitationAccess } from './invitation-access-change.logic'
 import { example, invitationAccessesApi } from './invitation-access-change.test-support'
 
 // Ticket #692: giving, changing and removing an access of a pending invitation. It starts as a member in Almacén Norte.
 
 const NOT_FOUND = { status: 404, code: 'companies.not_found' }
-const LAST = { status: 409, code: 'companies.last_access' }
+const LAST = { status: 409, code: 'companies.invitation_last_access' }
 
 describe('changing the accesses of an invitation', () => {
   it('@id:companies-692-1 another one is given, and the link is the same', async () => {
@@ -208,6 +209,39 @@ describe('an invitation that is no longer pending', () => {
       { status: 409, code: 'companies.invitation_invalid' },
     )
     expect(await roles()).toEqual(before)
+  })
+})
+
+describe('an invitation that stops being pending between the read and the write of a change', () => {
+  type Example = Awaited<ReturnType<typeof example>>
+  const ends: [string, string, (example: Example) => Promise<unknown>][] = [
+    [
+      'accepted',
+      'companies.invitation_invalid',
+      ({ company, id, luis }) => accept(company, { id, userId: luis.userId }),
+    ],
+    ['cancelled', 'companies.invitation_invalid', ({ owner, id }) => owner.cancel(id)],
+    ['expired', 'companies.invitation_expired', ({ company, id }) => age(company, { id, days: 8 })],
+  ]
+
+  // biome-ignore lint/complexity/useMaxParams: the signature is the table's.
+  it.each(ends)('@id:companies-692-6 %s meanwhile, nothing is saved', async (_, code, end) => {
+    const invited = await example()
+    const { company, tree, asOwner, id, roles } = invited
+    const before = await roles()
+    const { env: dbs } = recording(() => end(invited))
+
+    await expect(
+      changeInvitationAccess(dbs, {
+        company: asOwner,
+        invitationId: id,
+        unitId: tree.almacenNorte.id,
+        change: { kind: 'change', roleKey: 'viewer' },
+      }),
+    ).rejects.toMatchObject({ code })
+
+    expect(await roles()).toEqual(before)
+    expect(await accessEntries(company)).toEqual([])
   })
 })
 

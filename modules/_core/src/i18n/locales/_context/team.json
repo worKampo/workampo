@@ -101,7 +101,7 @@
   "invitation": {
     "_screen": "The drawer with an invitation: who sent it, how long it lasts, its link and what it gives.",
     "accesses": "Title over the accesses the person will have on joining.",
-    "only_one": "Tooltip of the ✕ of the only access an invitation gives, which does nothing. Also a toast.",
+    "only_one": "Tooltip of the ✕ of the only access an invitation gives, which does nothing.",
     "expired": "Under those accesses, which cannot be changed while the link is expired. Also a toast.",
     "keep": "The button that closes the dialog without cancelling."
   },

@@ -2,6 +2,7 @@ import { useListKeep } from '@workampo/ui/data'
 import { useState } from 'react'
 import type { Invitation } from '#app/use-cases/companies/invitations/read-invitation/read-invitation.hook'
 import type { MemberRow } from '#app/use-cases/companies/members/list-members/list-members.hook'
+import type { UnitRow } from '#app/use-cases/companies/units/units.types'
 import { rowOf, type Stay, withKept, withStays } from './kept-rows'
 
 const NONE: MemberRow[] = []
@@ -10,7 +11,10 @@ const NO_STAYS: Stay[] = []
 // The invitations just created or renewed stay in sight whatever the page, the search or the filters say, until any of
 // them changes (`queryKey`). A person whose accesses change stays where they are. One cancelled, or a person removed,
 // folds away.
-export function useKeptRows(queryKey: string, items: MemberRow[]) {
+export function useKeptRows(
+  queryKey: string,
+  { items, units }: { items: MemberRow[]; units: UnitRow[] },
+) {
   const { kept, keep, remove, removing } = useListKeep(queryKey)
   const [held, setHeld] = useState({ queryKey, added: NONE, stays: NO_STAYS })
   if (held.queryKey !== queryKey) setHeld({ queryKey, added: NONE, stays: NO_STAYS })
@@ -33,17 +37,18 @@ export function useKeptRows(queryKey: string, items: MemberRow[]) {
       added: last.added.filter((row) => row.id !== id),
       stays: last.stays.filter(({ row }) => row.id !== id),
     }))
+  const rowsOf = (invitations: Invitation[]) => invitations.map((one) => rowOf(one, units))
 
   return {
     items: shown,
     kept,
     removing,
     add(created: Invitation[]) {
-      setHeld((last) => ({ ...last, added: [...created.map(rowOf), ...last.added] }))
+      setHeld((last) => ({ ...last, added: [...rowsOf(created), ...last.added] }))
       keep({ fresh: created.map(({ id }) => id) })
     },
     change(renewed: Invitation[]) {
-      put(renewed.map(rowOf))
+      put(rowsOf(renewed))
       keep({ changed: renewed.map(({ id }) => id) })
     },
     // Before its change is sent, so the row does not blink. The row as it is, or none if the page does not have it.

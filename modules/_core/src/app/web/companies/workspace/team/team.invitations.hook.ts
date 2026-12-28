@@ -37,7 +37,7 @@ export function useTeamInvitations({
   const toast = useToast()
   const panel = useRouteDrawer('panel')
   const record = useRouteDrawer('invitation')
-  const kept = useKeptRows(queryOf(state), rows)
+  const kept = useKeptRows(queryOf(state), { items: rows, units })
   const [cancelling, setCancelling] = useState<Invited | null>(null)
   const [notice, setNotice] = useState<Notice | null>(null)
   const open = kept.items.find(
@@ -71,7 +71,9 @@ export function useTeamInvitations({
 
   function created(invitations: Invitation[]) {
     kept.add(invitations)
-    const off = invitations.map(rowOf).filter((row) => !matchesRow(row, { units, ...state }))
+    const off = invitations
+      .map((invitation) => rowOf(invitation, units))
+      .filter((row) => !matchesRow(row, { units, ...state }))
     const [first] = off
     if (first)
       setNotice({

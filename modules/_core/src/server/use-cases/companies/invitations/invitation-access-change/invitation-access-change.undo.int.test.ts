@@ -106,7 +106,10 @@ describe('undoing a change of an access of an invitation', () => {
     await switchUnitOff(tree.almacenNorte.id)
     const before = await roles()
 
-    await expectProblem(await owner.undo(given), { status: 409, code: 'companies.last_access' })
+    await expectProblem(await owner.undo(given), {
+      status: 409,
+      code: 'companies.invitation_last_access',
+    })
     await expectProblem(await owner.undo(removed), SUPERSEDED)
     expect(await roles()).toEqual(before)
   })

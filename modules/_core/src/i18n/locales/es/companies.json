@@ -38,6 +38,7 @@
     "invitation_renewed_recently": "No se ha podido renovar: ya se renovó hace poco.",
     "invitation_invalid": "Esta invitación ya no es válida. Pide a quien te invitó el enlace actual.",
     "invitation_expired": "Esta invitación ha caducado. Pide a quien te invitó un enlace nuevo.",
+    "invitation_last_access": "Necesita al menos un acceso. Para no invitarle, cancela la invitación.",
     "invitation_other_email": "Esta invitación es para otro email.",
     "view_name_taken": "Ya hay una vista con ese nombre.",
     "too_many_views": "Has llegado al máximo de vistas guardadas de esta tabla.",

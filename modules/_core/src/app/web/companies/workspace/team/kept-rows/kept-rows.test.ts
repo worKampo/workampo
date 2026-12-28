@@ -19,7 +19,7 @@ const invitation = (id: string, over: Partial<Invitation> = {}) =>
 const LUCIA = { id: 'lucia' } as MemberRow
 
 const kept = (items: MemberRow[] = [LUCIA]) =>
-  renderHook(({ query, items }) => useKeptRows(query, items), {
+  renderHook(({ query, items }) => useKeptRows(query, { items, units: [] }), {
     initialProps: { query: 'a', items },
   })
 const idsOf = ({ items }: { items: MemberRow[] }) => items.map(({ id }) => id)
@@ -81,6 +81,20 @@ describe('an invitation just created whose accesses change', () => {
 
     act(() => result.current.release('eva'))
     expect(idsOf(result.current)).toEqual(['lucia'])
+  })
+})
+
+describe('an invitation with several accesses that is renewed', () => {
+  it('has its strongest access in the row, whatever the order they come in', () => {
+    const { result } = kept()
+    act(() => result.current.add([invitation('eva')]))
+    const accesses = ['viewer', 'admin', 'member'].map((roleKey) => ({
+      roleKey,
+      unit: { id: `u-${roleKey}`, name: roleKey, isRoot: false },
+    })) as Invitation['accesses']
+    act(() => result.current.change([invitation('eva', { accesses })]))
+
+    expect(result.current.items[0]).toMatchObject({ access: { roleKey: 'admin' }, accesses: 3 })
   })
 })
 

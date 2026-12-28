@@ -25,6 +25,7 @@ export type AccessHolder = { name: string; accesses: Access[]; onlyOne: string |
 const REASONS = [
   'companies:errors.forbidden',
   'companies:errors.last_access',
+  'companies:errors.invitation_last_access',
   'companies:errors.access_own',
   'companies:errors.access_owner',
   'companies:errors.role_not_held',

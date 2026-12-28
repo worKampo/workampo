@@ -33,9 +33,8 @@ export function InvitationAccesses({
     startChange,
     refusalText(key) {
       if (key === 'companies:errors.invitation_invalid') return t('invitation.gone')
-      if (key === 'companies:errors.invitation_expired') return t('invitation.expired')
 
-      return key === 'companies:errors.last_access' ? t('invitation.only_one') : undefined
+      return key === 'companies:errors.invitation_expired' ? t('invitation.expired') : undefined
     },
   })
 

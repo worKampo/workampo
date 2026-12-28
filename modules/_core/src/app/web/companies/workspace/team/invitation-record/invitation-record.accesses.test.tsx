@@ -33,6 +33,7 @@ async function openInvitation({
   accesses = [NORTE],
   over = {},
   refuse,
+  refuseUndo,
   leaves = false,
   search = '',
   ...options
@@ -40,6 +41,7 @@ async function openInvitation({
   accesses?: Given[]
   over?: Record<string, unknown>
   refuse?: () => Response
+  refuseUndo?: () => Response
   leaves?: boolean
   search?: string
 } & NonNullable<Parameters<typeof teamApi>[0]> = {}) {
@@ -80,6 +82,7 @@ async function openInvitation({
     path: `/c/northwind/team?invitation=code-eva${search}`,
     answer: (request) => {
       if (!new URL(request.url).pathname.endsWith('/undo')) return team(request)
+      if (refuseUndo) return refuseUndo()
       now = before
 
       return Response.json({ id: 'c2' })
@@ -148,6 +151,23 @@ describe('what an invitation gives', () => {
       ).length,
     ).toBeGreaterThan(0)
     expect(sent).toEqual([])
+  })
+
+  it('@id:companies-692-3 a «Deshacer» that would take the last one says to cancel the invitation', async () => {
+    const { given } = await openInvitation({
+      accesses: [NORTE, SUR],
+      refuseUndo: () => problem({ status: 409, code: 'companies.invitation_last_access' }),
+    })
+    await userEvent.selectOptions(roleIn(given, 'Sede Sur'), 'Administrador')
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Deshacer', hidden: true }))
+
+    expect(
+      await screen.findByText(
+        'Necesita al menos un acceso. Para no invitarle, cancela la invitación.',
+      ),
+    ).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Reintentar', hidden: true })).toBeNull()
   })
 
   it('the only one the reader sees is removed when it has others', async () => {

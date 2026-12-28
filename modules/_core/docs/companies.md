@@ -2018,6 +2018,7 @@ Rule: Los accesos de una invitación pendiente se dan, cambian y quitan sin canc
 # Con las reglas de los accesos de una persona (#413): uno por unidad (otro rol ahí lo cambia), el último no se quita y se cuenta entre todos, también los que no ve quien lo pide; uno en una unidad desactivada no cuenta. El límite de cambios es el mismo. Nadie gana ni pierde nada hasta que se acepta.
 # Una caducada se renueva antes: 409 `companies.invitation_expired`. Una aceptada o cancelada, 409 `companies.invitation_invalid`. Se comprueba en la misma escritura.
 # «Deshacer» es la operación común (#662), solo desde el aviso: si después hubo otro cambio en ese acceso, o la invitación ya no está pendiente, 409 `companies.change_superseded`.
+# Quitar el último, también al deshacer, responde 409 `companies.invitation_last_access`: «Necesita al menos un acceso. Para no invitarle, cancela la invitación.»
 
   @id:companies-692-1
   Example: Dar otro acceso a quien está invitado

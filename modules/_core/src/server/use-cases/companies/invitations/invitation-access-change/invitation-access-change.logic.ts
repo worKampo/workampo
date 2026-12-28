@@ -85,7 +85,7 @@ function decide(
   const held = accesses.find((access) => access.unitId === unitId)
   if (!held && (change.kind !== 'give' || !unit.isActive)) throw refusal('companies.not_found')
   const hasAnother = accesses.some((access) => access.unitId !== unitId && access.isUnitActive)
-  if (to === null && !hasAnother) throw new CompaniesError('companies.last_access')
+  if (to === null && !hasAnother) throw new CompaniesError('companies.invitation_last_access')
 
   return { unit, held, to }
 }
