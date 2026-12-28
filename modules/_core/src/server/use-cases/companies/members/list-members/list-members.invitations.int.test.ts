@@ -89,6 +89,7 @@ describe('the invitations in the list of Equipo', () => {
         unit: { id: tree.almacenNorte.id, name: 'Almacén Norte', isRoot: false },
       },
       accesses: 1,
+      hasAccessOutside: false,
       invitation: {
         altKey: norte.altKey,
         expiresAt: norte.expiresAt,

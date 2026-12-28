@@ -51,6 +51,8 @@ describe('the summary of a person', () => {
       joinedAt: expect.any(String),
       invitedBy: null,
       hasOneAccess: false,
+      hasAccessOutside: false,
+      pendingInvitations: 0,
       roles: [
         { roleKey: 'viewer', unit: { id: company.id, name: company.name, isRoot: true } },
         { roleKey: 'member', unit: { id: tree.finanzas.id, name: 'Finanzas', isRoot: false } },
@@ -150,6 +152,8 @@ describe('the summary of a person, asked by an administrator of only Sede Norte'
       email: await memberEmail(company, aisha.userId),
       // The others are not shown, but they count.
       hasOneAccess: false,
+      hasAccessOutside: true,
+      pendingInvitations: 0,
       roles: [
         {
           roleKey: 'member',

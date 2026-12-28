@@ -22,6 +22,7 @@ export function rowOf({
     status: 'invited',
     access,
     accesses: accesses.length,
+    hasAccessOutside: false,
     invitation: { altKey, expiresAt, invitedBy },
   }
 }

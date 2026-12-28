@@ -9,8 +9,9 @@ import type { CompanyVariables } from '../../require-member.middleware'
 
 type Company = CompanyVariables['company']
 
-// The people of the company, and those with an open invitation, as the caller may see them: with the accesses inside the caller's branches and nothing of
-// the others, not even that they exist. Whoever sees the whole company sees also who has no active access.
+// The people of the company, and those with an open invitation, as the caller may see them: with the accesses inside the
+// caller's branches and, of the others, only whether there is any. Whoever sees the whole company sees also who has no
+// active access.
 export async function listMembers(
   env: GlobalDbEnv,
   { company, access, query }: { company: Company; access: MemberAccess; query: ListQuery },
@@ -43,6 +44,8 @@ export async function listMembers(
         status: state,
         access: roleKey === null ? null : { roleKey, unit },
         accesses: held ?? 0,
+        // Only that there is one outside the caller's branches (#414).
+        hasAccessOutside: row.hasOutside === 1,
         invitation: isInvited ? invitationOf(row) : null,
       }
     }),

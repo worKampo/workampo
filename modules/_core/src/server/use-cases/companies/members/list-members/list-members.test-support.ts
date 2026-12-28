@@ -15,6 +15,7 @@ type MemberRow = {
   avatarKey: string | null
   access: { roleKey: string; unit: { id: string; name: string; isRoot: boolean } } | null
   accesses: number
+  hasAccessOutside: boolean
 }
 type MembersPage = {
   items: MemberRow[]

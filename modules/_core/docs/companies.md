@@ -1585,6 +1585,22 @@ Rule: Quien gestiona todos los accesos de una persona la quita de la empresa: qu
     Given quito a "Ana", que tiene dos accesos
     Then queda una entrada en Empresa › Historial, con los dos accesos que pierde
 
+  @id:companies-414-7
+  Example: De los accesos fuera de mi rama solo se dice que los hay
+    Given soy Administrador solo de "Sede Norte" y "Ana" tiene también un acceso en "Sede Sur"
+    When abro su ficha
+    Then en lugar de "Quitar a Ana…" veo "Tiene accesos fuera de tu rama: quítale los de tu rama desde Accesos."
+    And su fila no tiene "Quitar de la empresa…"
+    And ni la pantalla ni la respuesta del servidor dicen cuántos son, dónde ni con qué rol
+
+  @id:companies-414-10
+  Example: Avisa de las invitaciones que envió y siguen pendientes
+    Given "Marc" envió una invitación que sigue pendiente y otra que ya caducó
+    When pulso "Quitar a Marc…" en su ficha
+    Then el diálogo dice "Marc envió 1 invitación que sigue pendiente. Sigue valiendo: revísala en Equipo."
+    And cuenta solo las que yo veo en Equipo
+    And al quitarlo, esa invitación sigue en Equipo y se puede aceptar
+
   @id:companies-414-8
   Example: A una persona quitada se la vuelve a invitar
     Given he quitado a "Ana" de la empresa y su salida ha terminado
@@ -1720,7 +1736,7 @@ Rule: La ficha de una persona en Equipo dice sus accesos, y solo eso se cambia e
 
 @issue(#410)
 Rule: Quien solo administra una unidad ve en Equipo a las personas de su rama y solo sus accesos de ahí; el resto no existe para él
-# Vale para la lista, las cifras, la búsqueda, los filtros, la ficha y la tarjeta de persona, y lo decide el servidor.
+# Vale para la lista, las cifras, la búsqueda, los filtros, la ficha y la tarjeta de persona, y lo decide el servidor. Lo único que se dice de fuera es que alguien de mi rama tiene también algún acceso ahí, porque entonces no puedo quitarlo de la empresa (#414).
 
   @id:companies-410-6
   Example: Un Administrador de una sede ve solo a las personas de su rama
