@@ -66,7 +66,9 @@ export async function removeMember(env: GlobalDbEnv, { company, memberId }: Remo
     )
     if (!verdict.ok) throw new CompaniesError(verdict.code)
 
-    if (isFirst) await countChange(env, { tenantId, area: 'removals', limit: company.limit })
+    // Asking again for someone the shard already has leaving is a replay: it was counted when it started.
+    if (isFirst && read.member.status !== 'leaving')
+      await countChange(env, { tenantId, area: 'removals', limit: company.limit })
     const key = { tenantId, id: memberId }
     const stamp = { at: now(), by: company.userId }
     const wrote = await memberships.setLeaving({ ...key, ...stamp })

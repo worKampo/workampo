@@ -265,4 +265,17 @@ describe('the limit of removals of a company', () => {
 
     expect(await membershipOf(luis.memberId)).toMatchObject({ status: 'active' })
   })
+
+  it('asking again to finish a removal does not count, even with none left', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    const { company, rosa, marta } = await northwindWithPeople()
+    const asked = { token: rosa.token, company, personId: marta.userId }
+    const limit = { RATE_LIMIT_CHANGES_PER_COMPANY: '1' }
+    await removeWith({ ...shardMemberWriteFails('delete'), ...limit }, asked)
+    expect(await membershipOf(marta.memberId)).toMatchObject({ status: 'leaving' })
+
+    expect((await removeWith(limit, asked)).status).toBe(204)
+
+    expect(await membershipOf(marta.memberId)).toBeNull()
+  })
 })
