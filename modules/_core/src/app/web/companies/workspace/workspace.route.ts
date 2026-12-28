@@ -6,6 +6,10 @@ import { companyLeftQueryKey } from '#app/use-cases/companies/_api/query-keys'
 import { companyContextQueryOptions } from '#app/use-cases/companies/workspace/read-context/read-context.hook'
 import { loadTexts } from '../../_shared/i18n/i18n'
 import { RouteLoader, rootRoute } from '../../_shared/router/_shared/root-route'
+import {
+  loadPageLoading,
+  withPageLoading,
+} from '../../_shared/router/page-loading/with-page-loading'
 import { syncLanguage } from '../../access/language'
 
 // Loaded only when a 403 comes: the signed-in shell's initial JS has a budget.
@@ -49,11 +53,14 @@ const companyRoute = createRoute({
       throw error
     }
   },
-}).lazy(() =>
-  import('./company-shell/company-shell.page').then(({ CompanyShell }) =>
-    createLazyRoute('/c/$slug')({ component: CompanyShell }),
-  ),
-)
+}).lazy(async () => {
+  const [{ CompanyShell }] = await Promise.all([
+    import('./company-shell/company-shell.page'),
+    loadPageLoading(),
+  ])
+
+  return createLazyRoute('/c/$slug')({ component: CompanyShell })
+})
 
 const companyHomeRoute = createRoute({ getParentRoute: () => companyRoute, path: '/' }).lazy(() =>
   import('./company-home/company-home.page').then(({ CompanyHomePage }) =>
@@ -68,6 +75,7 @@ const structureRoute = createRoute({
   path: 'structure',
   staticData: {
     help: 'structure',
+    loading: { title: 'shell.pages.structure', list: 'tree' },
     drawers: [
       { param: 'unit', link: false, help: '#unit' },
       { param: 'new', link: false, help: '#new' },
@@ -95,7 +103,11 @@ const structureRoute = createRoute({
 const historyRoute = createRoute({
   getParentRoute: () => companyRoute,
   path: 'history',
-  staticData: { help: 'history', drawers: [{ param: 'entry', help: '#entry' }] },
+  staticData: {
+    help: 'history',
+    loading: { title: 'shell.pages.history', list: 'table' },
+    drawers: [{ param: 'entry', help: '#entry' }],
+  },
   loader: async ({ context, params, location, cause }) => {
     if (cause === 'stay') return
     await Promise.all([
@@ -117,6 +129,7 @@ const teamRoute = createRoute({
   path: 'team',
   staticData: {
     help: 'team',
+    loading: { title: 'shell.pages.team', list: 'table' },
     drawers: [
       { param: 'member', help: '#member' },
       { param: 'invitation', help: '#invitation' },
@@ -150,10 +163,7 @@ const companySubpageRoute = createRoute({
   ),
 )
 
-export const workspaceRoute = companyRoute.addChildren([
-  companyHomeRoute,
-  structureRoute,
-  teamRoute,
-  historyRoute,
-  companySubpageRoute,
-])
+// Every page here waits in the content area, never over the menu.
+export const workspaceRoute = companyRoute.addChildren(
+  withPageLoading([companyHomeRoute, structureRoute, teamRoute, historyRoute, companySubpageRoute]),
+)

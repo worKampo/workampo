@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react'
-import { type ReactNode, useState } from 'react'
+import { type ReactNode, Suspense, use, useState } from 'react'
 import { expect, it } from 'vitest'
 import { AppShell } from '../app-shell'
 import { LABELS } from '../test-support/_shared/fixtures.test-support'
@@ -91,6 +91,30 @@ it('#395 leaving the page gives the width back: 880 px again', () => {
 
   rerender(<Shell content={<p>Ajustes</p>} />)
 
+  expect(classes()).toContain('max-w-220')
+})
+
+it('#718 a page hidden behind the skeleton of the next one gives the width back meanwhile', () => {
+  const never = new Promise<void>(() => {})
+  function Page({ next }: { next: boolean }) {
+    usePageWidth(1500)
+
+    return next ? <Waiting /> : <p>Tabla</p>
+  }
+  function Waiting(): ReactNode {
+    return use(never) as never
+  }
+  const content = (next: boolean) => (
+    <Suspense fallback={<p>Esqueleto</p>}>
+      <Page next={next} />
+    </Suspense>
+  )
+  const { rerender } = render(<Shell content={content(false)} />)
+  expect(classes()).not.toContain('max-w-220')
+
+  rerender(<Shell content={content(true)} />)
+
+  expect(screen.getByText('Esqueleto')).toBeTruthy()
   expect(classes()).toContain('max-w-220')
 })
 
