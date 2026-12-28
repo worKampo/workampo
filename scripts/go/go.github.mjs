@@ -36,6 +36,7 @@ export function createGitHub({ repository, agentsApp }) {
       title: issue.title,
       url: issue.html_url,
       state: issue.state,
+      closedAt: issue.closed_at,
       body: issue.body ?? '',
       labels: issue.labels.map((label) => label.name),
       blockedBy: blockers.filter((b) => b.state === 'open').map((b) => b.number),

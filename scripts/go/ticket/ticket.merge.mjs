@@ -72,12 +72,18 @@ export async function attendPr(job) {
 
 /** True when the merge works in staging. A failed deploy is tried again once. */
 export async function isDeployed(job) {
-  const { gh, state } = job
+  const { gh, state, ticket } = job
   const since = job.now()
   while (job.now() - since < 60 * MINUTE) {
     const runs = await gh.deploys()
+    const own = runs.findIndex((r) => r.head_sha === state.merged)
+    // The deploy closes a ticket only when it works: what fails after that is not of this one, and
+    // its deploy may be too old to be in the list.
+    const later = own < 0 ? [] : runs.slice(0, own + 1)
+    const hasWorked = !later.length || later.some((r) => r.conclusion === 'success')
+    if (ticket.state === 'closed' && hasWorked) return true
     // A newer deploy has this merge inside, and says how staging is now.
-    const run = runs.some((r) => r.head_sha === state.merged) && runs[0]
+    const run = later[0]
     if (run?.conclusion === 'success') return true
     if (run?.status === 'completed') {
       if (run.run_attempt > 1 || !(await gh.retryDeploy(run.id))) {

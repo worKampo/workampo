@@ -54,9 +54,39 @@ test('a ticket done frees the one that waited for it, and passes on its decision
   assert.equal(started, '1,2 ◆ blue')
 })
 
+const commentOf = (state) =>
+  `<!-- pnpm-go ${JSON.stringify({ interventions: 1, ...state })} -->\n### Plan\n\nx\n### Diario\n\n10:00 ◆ blue`
+
+test('a ticket the deploy closed before pnpm go could end it is ended, and only if it is merged', async () => {
+  const states = {
+    1: { status: 'en staging', merged: 'a' },
+    2: { status: 'en CI', pr: 50 },
+    3: { status: 'en CI', pr: 51 },
+    4: { status: 'parado' },
+  }
+  const tickets = [1, 2, 3, 4].map((number) => ticket(number, { state: 'closed' }))
+  const gh = {
+    tickets: async () => tickets,
+    talk: async (number) => ({ own: { body: commentOf(states[number]) } }),
+    pr: async (number) => ({ merged: number === 50 }),
+  }
+  const { past, unended } = await pastResults({ request: { prd: 11 }, gh })
+  assert.deepEqual(unended, [1, 2])
+  assert.deepEqual(
+    past.map((p) => p.number),
+    [3, 4],
+  )
+  const started = []
+  const start = async ({ ticket: { number, state } }) => started.push([number, state]) && done
+  await runQueue({ request: { prd: 11 }, gh, start, past, unended })
+  assert.deepEqual(started, [
+    [1, 'closed'],
+    [2, 'closed'],
+  ])
+})
+
 test('a queue that was cut remembers what its done tickets decided', async () => {
-  const state = JSON.stringify({ status: 'hecho', interventions: 1 })
-  const body = `<!-- pnpm-go ${state} -->\n### Plan\n\nx\n### Diario\n\n10:00 ◆ blue`
+  const body = commentOf({ status: 'hecho' })
   const gh = {
     tickets: async () => [
       ticket(1, { state: 'closed' }),
@@ -65,7 +95,7 @@ test('a queue that was cut remembers what its done tickets decided', async () =>
     ],
     talk: async (number) => ({ own: number === 1 && { body } }),
   }
-  const past = await pastResults({ request: { prd: 11 }, gh })
+  const { past } = await pastResults({ request: { prd: 11 }, gh })
   assert.deepEqual(past, [{ ...done, number: 1, interventions: 1, decisions: ['◆ blue'] }])
 })
 

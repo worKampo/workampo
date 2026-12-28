@@ -53,9 +53,10 @@ function reasonToSkip(ticket, skipped) {
 /**
  * The one place that decides the next ticket, whatever list it comes from: { next, skips }.
  * `tickets`: { number, state, labels, body, blockedBy } in order, blockedBy only the open ones.
+ * `isUnended` is one that the deploy closed before `pnpm go` could end it.
  */
 export function nextTicket(tickets, skipped = new Map()) {
-  const open = tickets.filter((t) => t.state === 'open')
+  const open = tickets.filter((t) => t.state === 'open' || t.isUnended)
   const skips = open.map((t) => ({ number: t.number, why: reasonToSkip(t, skipped) }))
   const next = open.find((_, i) => !skips[i].why) ?? null
   return { next, skips: skips.filter((s) => s.why) }

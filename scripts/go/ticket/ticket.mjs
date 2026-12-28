@@ -76,8 +76,10 @@ async function resume({ gh, state, folder, ticket }) {
   if (!state.merged) folder.checkout(state.branch, ticket.number)
 }
 
-function total({ state, diary, now }) {
-  const minutes = Math.round((now() - new Date(state.since)) / MINUTE)
+function total({ state, diary, now, ticket }) {
+  // One that the deploy closed ended then, however late it is told.
+  const end = ticket.closedAt ? new Date(ticket.closedAt) : now()
+  const minutes = Math.round((end - new Date(state.since)) / MINUTE)
   const time = `${Math.floor(minutes / 60)} h ${minutes % 60} min`
   const decisions = counted(withMark(diary.entries, '◆').length, ['decisión', 'decisiones'])
   const interventions = counted(state.interventions, INTERVENTIONS)

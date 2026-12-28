@@ -20,20 +20,30 @@ const view = createConsole()
 const { log } = view
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms))
 
-/** What `pnpm go` did before in this request, as each ticket's comment tells it. */
+/**
+ * What `pnpm go` did before in this request, as each ticket's comment tells it: { past, unended }.
+ * `unended` are the numbers of those merged that the deploy closed before they were ended here.
+ */
 export async function pastResults({ request, gh }) {
   const closed = (await gh.tickets(request)).filter((t) => t.state === 'closed')
-  const past = closed.map(async ({ number }) => {
+  const read = closed.map(async ({ number }) => {
     const { own } = await gh.talk(number)
     if (!own) return []
     const { state, entries } = parseComment(own.body)
+    const isMerged = async () => state.merged || (state.pr && (await gh.pr(state.pr)).merged)
+    const isUnended = state.status !== 'hecho' && Boolean(await isMerged())
     const decisions = withMark(entries, '◆')
-    return [{ number, outcome: 'done', interventions: state.interventions, decisions }]
+    const { interventions } = state
+    return [{ isUnended, result: { number, outcome: 'done', interventions, decisions } }]
   })
-  return (await Promise.all(past)).flat()
+  const all = (await Promise.all(read)).flat()
+  return {
+    past: all.filter((t) => !t.isUnended).map((t) => t.result),
+    unended: all.filter((t) => t.isUnended).map((t) => t.result.number),
+  }
 }
 
-async function doTickets({ request, gh, start, end, onChange = () => {} }) {
+async function doTickets({ request, gh, start, end, unended = [], onChange = () => {} }) {
   const { results } = end
   const skipped = new Map()
   for (;;) {
@@ -42,7 +52,10 @@ async function doTickets({ request, gh, start, end, onChange = () => {} }) {
     // GitHub may take a moment to say that the one just closed is closed.
     const tickets = (await gh.tickets(request))
       .filter((t) => isLeft(t.number))
-      .map((t) => ({ ...t, blockedBy: t.blockedBy.filter(isLeft) }))
+      .map((t) => ({
+        ...{ ...t, blockedBy: t.blockedBy.filter(isLeft) },
+        isUnended: unended.includes(t.number),
+      }))
     const { next, skips } = queue.nextTicket(tickets, skipped)
     end.skips = skips
     if (!next) return end
@@ -83,11 +96,12 @@ function chooseRequest({ argv, path }) {
   return { request: request ?? saved, isResumed: Boolean(saved) && !isNew }
 }
 
-// Of a cut run, only what is surely over: the folder of a closed ticket.
-async function tidy({ gh, folder }) {
+// Of a cut run, only what is surely over: the folder of a closed ticket that has nothing left.
+async function tidy({ gh, folder, unended }) {
   const names = folder.leftovers()
   const numbers = names.filter((name) => /^\d+$/.test(name))
-  for (const number of numbers) if (await gh.isClosed(number)) folder.clean(number)
+  const ended = numbers.filter((number) => !unended.includes(Number(number)))
+  for (const number of ended) if (await gh.isClosed(number)) folder.clean(number)
   const others = names.length - numbers.length
   if (others) view.entry(`! En .work hay ${others} cosas que no son de un ticket: no las toco`)
 }
@@ -135,13 +149,13 @@ async function main() {
   const [last] = await gh.deploys()
   if (last?.conclusion === 'failure') view.entry('! El último despliegue a staging falló')
 
-  await tidy({ gh, folder })
+  const { past, unended } = await pastResults({ request, gh })
+  await tidy({ gh, folder, unended })
   stopAgentServer(dir)
   const context = { gh, folder, runAgent: agent, view, sleep, now: () => new Date() }
   const start = (what) => doTicket({ ...context, ...what }).finally(() => stopAgentServer(dir))
-  const past = await pastResults({ request, gh })
   for (const { number } of past) view.entry(`✓ #${number} hecho`)
-  const end = await runQueue({ request, gh, start, past, onChange: save })
+  const end = await runQueue({ request, gh, start, past, unended, onChange: save })
   summarize(view, { end, ms: Date.now() - startedAt })
   if (end.failure) process.exitCode = 1
   else if (end.results.every((r) => r.outcome === 'done')) rmSync(path)

@@ -119,7 +119,10 @@ export function world({
     doTicket({
       ...{ gh, folder, runAgent, decisions: [], now, sleep },
       view: createConsole({ out, now }),
-      ticket: { number: 412, title: 'Aceptar una invitación', body: 'What.', url: 'https://x/412' },
+      ticket: {
+        ...{ number: 412, title: 'Aceptar una invitación', body: 'What.', url: 'https://x/412' },
+        ...more.ticket,
+      },
     })
   const did = (...names) => calls.filter((call) => names.some((name) => call.startsWith(name)))
   return { run, did, opened, store, comment: () => saved, shown: () => shown }
