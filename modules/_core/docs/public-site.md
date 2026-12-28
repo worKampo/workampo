@@ -16,153 +16,187 @@ Cómo se ve el «?» dentro de la app está en [las páginas](companies/pages.md
 
 ## Rules
 
+La landing de cada empresa no tiene reglas todavía: las primeras llegan con el PRD #12 «Company public site».
+
+### La web de worKampo está en `/`, en el idioma del navegador (inglés si no es español, inglés ni catalán), y lleva a entrar
+
+Último ticket: #435
+
 ```gherkin
-@issue(#435)
-Rule: La web de worKampo está en `/`, en el idioma del navegador (inglés si no es español, inglés ni catalán), y lleva a entrar
+@id:public-site-435-1
+Example: La landing en la raíz
+  Given no tengo sesión y mi navegador pide español
+  When abro "/"
+  Then veo "Tu ganado al día, sin papeles sueltos"
+  And "Entrar" en la cabecera y "Crear mi empresa" en la portada
 
-  @id:public-site-435-1
-  Example: La landing en la raíz
-    Given no tengo sesión y mi navegador pide español
-    When abro "/"
-    Then veo "Tu ganado al día, sin papeles sueltos"
-    And "Entrar" en la cabecera y "Crear mi empresa" en la portada
-
-  @id:public-site-435-2
-  Example: Con sesión, "Entrar" lleva dentro
-    Given tengo sesión
-    When pulso "Entrar" en la landing
-    Then llego a mi empresa sin volver a entrar
-
-@issue(#435)
-Rule: La landing es siempre oscura; solo las capturas de la app siguen el tema del sistema
-
-  @id:public-site-435-3
-  Example: Siempre oscura
-    Given en la app elegí el tema claro
-    When abro la landing
-    Then se ve con sus colores oscuros desde el primer pintado
-
-  @id:public-site-435-4
-  Example: Las capturas, como el sistema de quien visita
-    Given mi dispositivo usa el tema claro
-    When abro la landing
-    Then las dos capturas de la app se ven claras
-    And el resto de la página sigue oscuro
-
-@issue(#435)
-Rule: Cada idioma tiene su dirección fija (`/es/`, `/en/`, `/ca/`) y la cabecera lleva a ellas
-
-  @id:public-site-435-5
-  Example: Tres idiomas
-    Given la landing en español
-    When elijo "Català" en la cabecera
-    Then la landing se ve en catalán y la URL cambia a la de ese idioma
-
-@issue(#435)
-Rule: Quien pide reducir el movimiento ve todo el contenido sin animaciones
-
-  @id:public-site-435-6
-  Example: Sin movimiento para quien lo pide
-    Given mi dispositivo pide reducir el movimiento
-    When abro la landing y bajo hasta el final
-    Then nada se mueve y veo todo el contenido
-
-@issue(#435)
-Rule: El contacto es una dirección de email que se puede copiar
-
-  @id:public-site-435-7
-  Example: Copiar la dirección de contacto
-    Given estoy en la landing
-    When pulso "Copiar la dirección" en el contacto
-    Then se copia la dirección de contacto y el botón dice "Copiada"
-
-@issue(#435)
-Rule: La landing solo ocupa `/` y sus direcciones por idioma, y solo enlaza a páginas publicadas; una dirección que no existe responde 404
-
-  @id:public-site-435-8
-  Example: Las rutas de la app siguen siendo de la app
-    Given tengo sesión en la empresa "northwind"
-    When recargo la página en "/c/northwind"
-    Then veo la app en esa página, no la landing
-
-  @id:public-site-435-9
-  Example: Solo enlaces a páginas publicadas
-    Given las novedades y los legales no están publicados
-    When recorro los enlaces de la landing
-    Then ninguno lleva a una página que no existe
-
-@issue(#435)
-Rule: La landing no pregunta por la sesión ni pide nada fuera de worKampo
-
-  @id:public-site-435-10
-  Example: Sin scripts ni fuentes de terceros
-    Given abro la landing
-    When se carga entera
-    Then no hace ninguna petición fuera de nuestro dominio
-
-  @id:public-site-435-11
-  Example: La landing no expone la sesión
-    Given tengo sesión
-    When abro la landing
-    Then su HTML no contiene datos de mi sesión y la landing no llama al API
-
-@issue(#438)
-Rule: La ayuda está en `/docs`, en el idioma de la persona (con sesión, el de su cuenta; si no, el que eligió antes de entrar; si no, el del navegador, e inglés en último lugar; una sesión caducada o que no se puede leer cuenta como no tener sesión), y cada idioma tiene su dirección fija (`/es/docs/`, `/en/docs/`, `/ca/docs/`)
-
-  @id:public-site-438-1
-  Example: La portada en mi idioma
-    Given que mi idioma es catalán
-    When abro "/docs"
-    Then veo la portada de la ayuda en catalán, con el contacto de soporte
-
-@issue(#438)
-Rule: Toda dirección de ayuda llega a una página de la ayuda: las claves de la app a la portada (`/docs`) y las del backoffice a la suya (`/docs/bo`); nada de la dirección pedida decide a dónde se redirige
-
-  @id:public-site-438-2
-  Example: Toda clave de la app llega a la portada
-    When la app abre "/docs/team/member"
-    Then llego a la portada de la ayuda, en mi idioma
-
-  @id:public-site-438-3
-  Example: El backoffice cae en su página
-    When el backoffice abre cualquier clave suya
-    Then llego a "/docs/bo"
-
-  @id:public-site-438-4
-  Example: Solo claves, nunca una URL de fuera
-    When se abre "/docs/" con una clave que es la URL de otro dominio
-    Then llego a la portada de la ayuda
-
-@issue(#438)
-Rule: El «?» de la app abre la ayuda en otra pestaña, en mi idioma
-
-  @id:public-site-438-5
-  Example: El «?» lleva a la ayuda
-    Given que estoy en Estructura
-    When pulso el «?» junto al título
-    Then se abre en otra pestaña la portada de la ayuda, en mi idioma
-
-@issue(#438)
-Rule: La ayuda sigue el tema de la app (el elegido en ella; sin elección, el del sistema), desde el primer pintado y sin selector de tema
-
-  @id:public-site-438-6
-  Example: En oscuro, como la app
-    Given que en la app elegí el tema oscuro
-    When abro la ayuda
-    Then se ve oscura desde el primer pintado, sin destello claro
-
-@issue(#438)
-Rule: La landing enlaza a la ayuda en su idioma, y la cabecera de la ayuda vuelve a la landing
-
-  @id:public-site-438-7
-  Example: De la landing a la ayuda y vuelta
-    Given la landing en catalán
-    When pulso "Ajuda" en la cabecera
-    Then veo la portada de la ayuda en catalán
-    And el logo de su cabecera vuelve a la landing
+@id:public-site-435-2
+Example: Con sesión, "Entrar" lleva dentro
+  Given tengo sesión
+  When pulso "Entrar" en la landing
+  Then llego a mi empresa sin volver a entrar
 ```
 
-La landing de cada empresa no tiene reglas todavía: las primeras llegan con el PRD #12 «Company public site».
+### La landing es siempre oscura; solo las capturas de la app siguen el tema del sistema
+
+Último ticket: #435
+
+```gherkin
+@id:public-site-435-3
+Example: Siempre oscura
+  Given en la app elegí el tema claro
+  When abro la landing
+  Then se ve con sus colores oscuros desde el primer pintado
+
+@id:public-site-435-4
+Example: Las capturas, como el sistema de quien visita
+  Given mi dispositivo usa el tema claro
+  When abro la landing
+  Then las dos capturas de la app se ven claras
+  And el resto de la página sigue oscuro
+```
+
+### Cada idioma tiene su dirección fija (`/es/`, `/en/`, `/ca/`) y la cabecera lleva a ellas
+
+Último ticket: #435
+
+```gherkin
+@id:public-site-435-5
+Example: Tres idiomas
+  Given la landing en español
+  When elijo "Català" en la cabecera
+  Then la landing se ve en catalán y la URL cambia a la de ese idioma
+```
+
+### Quien pide reducir el movimiento ve todo el contenido sin animaciones
+
+Último ticket: #435
+
+```gherkin
+@id:public-site-435-6
+Example: Sin movimiento para quien lo pide
+  Given mi dispositivo pide reducir el movimiento
+  When abro la landing y bajo hasta el final
+  Then nada se mueve y veo todo el contenido
+```
+
+### El contacto es una dirección de email que se puede copiar
+
+Último ticket: #435
+
+```gherkin
+@id:public-site-435-7
+Example: Copiar la dirección de contacto
+  Given estoy en la landing
+  When pulso "Copiar la dirección" en el contacto
+  Then se copia la dirección de contacto y el botón dice "Copiada"
+```
+
+### La landing solo ocupa `/` y sus direcciones por idioma, y solo enlaza a páginas publicadas; una dirección que no existe responde 404
+
+Último ticket: #435
+
+```gherkin
+@id:public-site-435-8
+Example: Las rutas de la app siguen siendo de la app
+  Given tengo sesión en la empresa "northwind"
+  When recargo la página en "/c/northwind"
+  Then veo la app en esa página, no la landing
+
+@id:public-site-435-9
+Example: Solo enlaces a páginas publicadas
+  Given las novedades y los legales no están publicados
+  When recorro los enlaces de la landing
+  Then ninguno lleva a una página que no existe
+```
+
+### La landing no pregunta por la sesión ni pide nada fuera de worKampo
+
+Último ticket: #435
+
+```gherkin
+@id:public-site-435-10
+Example: Sin scripts ni fuentes de terceros
+  Given abro la landing
+  When se carga entera
+  Then no hace ninguna petición fuera de nuestro dominio
+
+@id:public-site-435-11
+Example: La landing no expone la sesión
+  Given tengo sesión
+  When abro la landing
+  Then su HTML no contiene datos de mi sesión y la landing no llama al API
+```
+
+### La ayuda está en `/docs`, en el idioma de la persona (con sesión, el de su cuenta; si no, el que eligió antes de entrar; si no, el del navegador, e inglés en último lugar; una sesión caducada o que no se puede leer cuenta como no tener sesión), y cada idioma tiene su dirección fija (`/es/docs/`, `/en/docs/`, `/ca/docs/`)
+
+Último ticket: #438
+
+```gherkin
+@id:public-site-438-1
+Example: La portada en mi idioma
+  Given que mi idioma es catalán
+  When abro "/docs"
+  Then veo la portada de la ayuda en catalán, con el contacto de soporte
+```
+
+### Toda dirección de ayuda llega a una página de la ayuda: las claves de la app a la portada (`/docs`) y las del backoffice a la suya (`/docs/bo`); nada de la dirección pedida decide a dónde se redirige
+
+Último ticket: #438
+
+```gherkin
+@id:public-site-438-2
+Example: Toda clave de la app llega a la portada
+  When la app abre "/docs/team/member"
+  Then llego a la portada de la ayuda, en mi idioma
+
+@id:public-site-438-3
+Example: El backoffice cae en su página
+  When el backoffice abre cualquier clave suya
+  Then llego a "/docs/bo"
+
+@id:public-site-438-4
+Example: Solo claves, nunca una URL de fuera
+  When se abre "/docs/" con una clave que es la URL de otro dominio
+  Then llego a la portada de la ayuda
+```
+
+### El «?» de la app abre la ayuda en otra pestaña, en mi idioma
+
+Último ticket: #438
+
+```gherkin
+@id:public-site-438-5
+Example: El «?» lleva a la ayuda
+  Given que estoy en Estructura
+  When pulso el «?» junto al título
+  Then se abre en otra pestaña la portada de la ayuda, en mi idioma
+```
+
+### La ayuda sigue el tema de la app (el elegido en ella; sin elección, el del sistema), desde el primer pintado y sin selector de tema
+
+Último ticket: #438
+
+```gherkin
+@id:public-site-438-6
+Example: En oscuro, como la app
+  Given que en la app elegí el tema oscuro
+  When abro la ayuda
+  Then se ve oscura desde el primer pintado, sin destello claro
+```
+
+### La landing enlaza a la ayuda en su idioma, y la cabecera de la ayuda vuelve a la landing
+
+Último ticket: #438
+
+```gherkin
+@id:public-site-438-7
+Example: De la landing a la ayuda y vuelta
+  Given la landing en catalán
+  When pulso "Ajuda" en la cabecera
+  Then veo la portada de la ayuda en catalán
+  And el logo de su cabecera vuelve a la landing
+```
 
 ## Terms
 
