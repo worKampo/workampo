@@ -42,7 +42,7 @@ export function ForbiddenActionWatch({ router }: { router?: RegisteredRouter }) 
         onNotFound: () => {
           if (!router || !wasOpen(queryClient)) return
           // Loaded only then: the signed-in shell's initial JS has a budget. Offline, the screen stays as it is.
-          import('../removed-from-company/removed-from-company').then(
+          import('./forbidden-action-watch.removed-from-company').then(
             ({ leaveIfRemoved }) => leaveIfRemoved(queryClient, router),
             () => undefined,
           )

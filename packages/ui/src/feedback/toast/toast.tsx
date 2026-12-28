@@ -70,7 +70,9 @@ export function Toast({
   // Again when the host changes: a new place is a new element.
   useEffect(() => {
     const toast = element.current
-    toast?.showPopover?.()
+    // The modal may leave the page in the same render that puts the toast in it: showing it there throws, and the
+    // error takes the whole app down. The new host shows it.
+    if (toast?.isConnected) toast.showPopover?.()
     return () => {
       try {
         toast?.hidePopover?.()
