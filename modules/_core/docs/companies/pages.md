@@ -334,6 +334,13 @@ Rule: Al ir de una página a otra de la empresa, el menú se queda y solo espera
     Given pido movimiento reducido en mi dispositivo
     When una página tarda y enseña su esqueleto
     Then el esqueleto no se anima
+
+  @id:companies-718-11
+  Example: Al cambiar a otra empresa espera toda la pantalla
+    Given el inicio de una empresa abierto y otra empresa que tarda más de 300 ms
+    When cambio a la otra
+    Then veo el cargador de toda la pantalla, sin el menú de la anterior
+    And al llegar veo la otra empresa con su menú
 ```
 
 ### Sobre worKampo

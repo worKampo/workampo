@@ -9,6 +9,7 @@ import { renderApp } from '../../../_shared/testing/_shared/render-app'
 import { warmAppBeforeAll } from '../../../_shared/testing/_shared/warm-app'
 import { teamApi } from '../team/team.page.test-support'
 import { workspaceRoute } from '../workspace.route'
+import { switcherApi } from '../workspace.route.switcher.test-support'
 import { HOME } from '../workspace.route.test-support'
 
 // Ticket #718: going from one page of the company to another, the menu stays and only the content waits.
@@ -200,6 +201,28 @@ describe('changing page inside a company', () => {
     stop()
     expect(seen.any).toBe(false)
     expect(screen.getByText('Lucía')).toBeTruthy()
+  })
+
+  it('@id:companies-718-11 changing to another company that is slow, the whole screen waits, without the menu of the one before', async () => {
+    const { wait, open } = gate()
+    const answer = switcherApi()
+    const { router } = await openHome(async (request) => {
+      if (new URL(request.url).pathname === '/api/t/clinica-norte/') await wait
+
+      return answer(request)
+    })
+
+    void router.navigate({ href: '/c/clinica-norte' })
+
+    const loader = await screen.findByRole('status', { name: 'Cargando' })
+    expect(loader.closest('main')).toBeNull()
+    expect(screen.queryByRole('navigation')).toBeNull()
+    expect(screen.queryByRole('button', { name: /Northwind Logistics/ })).toBeNull()
+    open()
+
+    expect(await screen.findByText('Bienvenido a Clínica Norte')).toBeTruthy()
+    expect(menu()).toBeTruthy()
+    expect(loading()).toBeNull()
   })
 })
 
