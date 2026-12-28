@@ -2017,6 +2017,7 @@ Rule: «Renovar enlace» anula el anterior y cancelar quita la invitación
 Rule: Los accesos de una invitación pendiente se dan, cambian y quitan sin cancelarla, y su enlace sigue siendo el mismo
 # Con las reglas de los accesos de una persona (#413): uno por unidad (otro rol ahí lo cambia), el último no se quita y se cuenta entre todos, también los que no ve quien lo pide; uno en una unidad desactivada no cuenta. El límite de cambios es el mismo. Nadie gana ni pierde nada hasta que se acepta.
 # Una caducada se renueva antes: 409 `companies.invitation_expired`. Una aceptada o cancelada, 409 `companies.invitation_invalid`. Se comprueba en la misma escritura.
+# «Deshacer» es la operación común (#662), solo desde el aviso: si después hubo otro cambio en ese acceso, o la invitación ya no está pendiente, 409 `companies.change_superseded`.
 
   @id:companies-692-1
   Example: Dar otro acceso a quien está invitado
@@ -2024,6 +2025,12 @@ Rule: Los accesos de una invitación pendiente se dan, cambian y quitan sin canc
     When le doy acceso de Lector en "Almacén Sur" y guardo el bloque
     Then "Entrará con" muestra los dos al momento, sin botón "Guardar" en la ficha, y sale un aviso con "Deshacer"
     And su enlace es el mismo
+
+  @id:companies-692-2
+  Example: Deshacer devuelve el acceso a la invitación
+    Given la invitación de "luis@northwind.example" tiene dos accesos
+    When quito uno con su ✕ y pulso "Deshacer"
+    Then el acceso vuelve
 
   @id:companies-692-3
   Example: El único acceso de una invitación no se quita

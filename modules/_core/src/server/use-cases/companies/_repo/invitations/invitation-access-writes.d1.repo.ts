@@ -34,6 +34,16 @@ export async function invitationAccessWritesRepo(env: { DB_GLOBAL: D1Database },
   const db = await shardClient(env, shardId)
 
   return {
+    // Whether an id is of an invitation of the company, whatever became of it, and not of a person.
+    isInvitation: async ({ tenantId, id }: { tenantId: string; id: string }) => {
+      const rows = await db
+        .select({ id: invitations.id })
+        .from(invitations)
+        .where(and(eq(invitations.tenantId, tenantId), eq(invitations.id, id)))
+
+      return rows.length > 0
+    },
+
     // The invitation, whatever became of it, every access it has with its unit, on or off, and the unit asked for. What
     // is not of the company is undefined.
     read: async ({
