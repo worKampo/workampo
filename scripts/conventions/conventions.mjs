@@ -1,7 +1,7 @@
 // The code conventions that are not imports, checked over every tracked file (issue 111).
 //   node scripts/conventions/conventions.mjs
 import { execFileSync } from 'node:child_process'
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import {
   databaseBindingErrors,
@@ -33,6 +33,7 @@ import {
   selfImportErrors,
 } from './package-rules/package-rules.mjs'
 import { pieceFolderErrors } from './piece-folders/piece-folders.mjs'
+import { specDomains } from './spec-rules/spec-rules.mjs'
 import {
   hookMirrorErrors,
   layerFolderErrors,
@@ -94,14 +95,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     .split('\n')
     // ls-files -c still lists a tracked file deleted in the working tree.
     .filter((path) => path && existsSync(`${ROOT}${path}`))
-  // The domains are the living specs' files (modules/_core/docs/<domain>.md).
-  const domains = readdirSync(new URL('../../modules/_core/docs', import.meta.url))
-    .filter((name) => name.endsWith('.md') && name !== 'README.md')
-    .map((name) => name.replace(/\.md$/, ''))
   const errors = conventionErrors({
     files,
     read: (path) => readFileSync(`${ROOT}${path}`, 'utf8'),
-    domains,
+    domains: specDomains(files),
     pluralTables: PLURAL_TABLES,
   })
 
