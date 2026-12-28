@@ -341,6 +341,13 @@ Rule: Al ir de una página a otra de la empresa, el menú se queda y solo espera
     When cambio a la otra
     Then veo el cargador de toda la pantalla, sin el menú de la anterior
     And al llegar veo la otra empresa con su menú
+
+  @id:companies-718-12
+  Example: Si el esqueleto no se puede descargar, la empresa se abre igual
+    Given el esqueleto de las páginas no se descarga
+    When entro en una empresa y abro una página que tarda
+    Then el menú sigue a la vista mientras espero
+    And al llegar los datos veo la página
 ```
 
 ### Sobre worKampo

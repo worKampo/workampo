@@ -5,8 +5,11 @@ import { type ComponentType, createElement } from 'react'
 // there before any page inside waits. React's `lazy` would suspend on its first use even when already loaded.
 let Loaded: ComponentType | undefined
 
+// It never fails: without the skeleton a page waits with its place empty, but the menu and the pages open.
 export async function loadPageLoading() {
-  Loaded = (await import('./page-loading')).PageLoading
+  try {
+    Loaded = (await import('./page-loading')).PageLoading
+  } catch {}
 }
 
 export const PageLoading = () => Loaded && createElement(Loaded)
