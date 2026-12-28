@@ -34,6 +34,8 @@ export function createConsole({ out = process.stdout, now = Date.now } = {}) {
   let isFirst = true
   let isApart = false
   let day = null
+  // The notes that are said only once for each ticket.
+  const said = new Set()
   // A console that fails to paint never stops the work.
   out.on?.('error', () => {})
   const write = (text) => {
@@ -73,8 +75,10 @@ export function createConsole({ out = process.stdout, now = Date.now } = {}) {
 
   return {
     log: print,
-    /** A grey line that stays, with its time. */
-    note(text) {
+    /** A grey line that stays, with its time. `isOnce`: not again in the same ticket. */
+    note(text, { isOnce } = {}) {
+      if (isOnce && said.has(text)) return
+      if (isOnce) said.add(text)
       dated()
       note(`${timeOf(new Date(now()))} ${text}`)
     },
@@ -96,6 +100,7 @@ export function createConsole({ out = process.stdout, now = Date.now } = {}) {
     },
     /** What goes between a ticket and the next. */
     ruler(text) {
+      said.clear()
       isApart = true
       dated()
       note(`${RULER} ${text} · ${timeOf(new Date(now()))}`)

@@ -76,14 +76,9 @@ export function createDoing(now = Date.now) {
   const running = new Map()
   let thinking = null
   let cwd = ''
-  let isCompacted = false
   return (event) => {
-    if (event.type === 'system' && event.subtype === 'compact_boundary') {
-      // Said once: a long ticket does it many times.
-      const isFirst = !isCompacted
-      isCompacted = true
-      return isFirst ? { note: 'Resume el contexto y sigue' } : {}
-    }
+    if (event.type === 'system' && event.subtype === 'compact_boundary')
+      return { note: 'Resume el contexto y sigue' }
     if (event.type === 'system') cwd = event.cwd ?? cwd
     else if (!['assistant', 'user'].includes(event.type)) return {}
 

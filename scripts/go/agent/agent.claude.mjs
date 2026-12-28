@@ -60,7 +60,8 @@ export function claudeReader(view, now) {
       isPaid ||= Boolean(event.rate_limit_info?.isUsingOverage)
       last[event.type] = event
       const { doing, since, note } = whatItDoes(event)
-      if (note) view?.note(note)
+      // A long ticket does it many times, and with several agents.
+      if (note) view?.note(note, { isOnce: true })
       if (doing) view?.doing(doing, since)
       return !isPaid
     },

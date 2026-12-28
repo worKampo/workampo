@@ -36,6 +36,13 @@ test('the line that closes the review says how it went, also after two passes', 
   assert.equal(await reviewed(twice), '2 fallos encontrados y corregidos')
   const some = { review: [finds('fallo', 'fallo', 'fallo')], fix: [fixes('a', 'b')] }
   assert.equal(await reviewed(some), '3 fallos encontrados, 2 corregidos')
+  // What the first pass dismissed is still found, and not fixed.
+  const first = finds('seguridad', 'fallo', 'fallo')
+  const both = { review: [first, finds('fallo')], fix: [fixes('a', 'b'), fixes('c')] }
+  assert.equal(await reviewed(both), '4 fallos encontrados, 3 corregidos')
+  // Nor do several lines for one problem hide that another was dismissed.
+  const lines = { review: [finds('seguridad'), finds('fallo')], fix: [fixes('a', 'b'), () => {}] }
+  assert.equal(await reviewed(lines), '2 fallos encontrados, 1 corregido')
   const none = { review: [finds('fallo')], fix: [() => {}] }
   assert.equal(await reviewed(none), '1 fallo encontrado, nada que corregir')
   const unsaid = reviewText({ found: 2, fixed: 0, isChanged: true })
