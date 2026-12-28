@@ -265,6 +265,89 @@ Rule: La app se puede usar con teclado y lector de pantalla desde que carga
     Given la app tarda más de 300 ms en tener el layout
     Then veo el cargador de la app
     And con movimiento reducido el cargador no se anima
+
+@issue(#718)
+Rule: Al ir de una página a otra de la empresa, el menú se queda y solo espera el contenido
+
+  @id:companies-718-1
+  Example: Los textos de una página llegan junto con sus datos
+    Given Estructura, Equipo o Historial sin abrir todavía
+    When la abro
+    Then la app pide todos sus textos mientras llegan los datos, también los que usa de otras páginas
+    And al pintarla ya no pide ninguno
+
+  @id:companies-718-2
+  Example: Si los textos no llegan, la página se abre igual
+    Given los textos de una página fallan
+    When la abro
+    Then veo la página con sus datos
+
+  @id:companies-718-3
+  Example: Una página rápida no enseña ninguna carga
+    Given el inicio de mi empresa abierto y Estructura sin abrir todavía
+    When elijo Estructura y todo llega en menos de 300 ms
+    Then paso a Estructura sin ver ninguna carga
+    And el menú no se mueve
+
+  @id:companies-718-4
+  Example: Una página lenta enseña su esqueleto en el contenido
+    Given las respuestas tardan 1,5 segundos
+    When elijo Equipo
+    Then durante 300 ms sigue la página anterior
+    And después el contenido enseña el esqueleto de Equipo, con su título y su ancho
+    And el menú sigue en su sitio y marca Equipo
+    And al llegar los datos veo Equipo
+
+  @id:companies-718-5
+  Example: Unos textos lentos tampoco tapan el menú
+    Given lo único que tarda son los textos de la página
+    When elijo Equipo
+    Then el menú sigue a la vista
+    And nunca sale el cargador de toda la pantalla
+
+  @id:companies-718-6
+  Example: Una página ya abierta sale al momento
+    Given ya había abierto Estructura
+    When vuelvo a ella desde el inicio
+    Then sale al momento, sin esqueleto
+
+  @id:companies-718-7
+  Example: Los datos fallan con el esqueleto a la vista
+    Given veo el esqueleto de una página
+    When sus datos fallan
+    Then veo el aviso de error de esa página, con el menú en su sitio
+
+  @id:companies-718-8
+  Example: Al entrar por la dirección de una página espera toda la pantalla
+    Given la app sin abrir y una conexión lenta
+    When entro en la dirección de Equipo
+    Then veo el cargador de toda la pantalla hasta que salen el menú y la página
+
+  @id:companies-718-9
+  Example: Buscar en una lista no enseña el esqueleto
+    Given una lista abierta
+    When busco en ella
+    Then siguen sus filas hasta que llegan las nuevas, sin esqueleto
+
+  @id:companies-718-10
+  Example: Con movimiento reducido el esqueleto está quieto
+    Given pido movimiento reducido en mi dispositivo
+    When una página tarda y enseña su esqueleto
+    Then el esqueleto no se anima
+
+  @id:companies-718-11
+  Example: Al cambiar a otra empresa espera toda la pantalla
+    Given el inicio de una empresa abierto y otra empresa que tarda más de 300 ms
+    When cambio a la otra
+    Then veo el cargador de toda la pantalla, sin el menú de la anterior
+    And al llegar veo la otra empresa con su menú
+
+  @id:companies-718-12
+  Example: Si el esqueleto no se puede descargar, la empresa se abre igual
+    Given el esqueleto de las páginas no se descarga
+    When entro en una empresa y abro una página que tarda
+    Then el menú sigue a la vista mientras espero
+    And al llegar los datos veo la página
 ```
 
 ### Sobre worKampo

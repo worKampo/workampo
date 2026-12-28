@@ -65,7 +65,7 @@ export function StructurePage() {
   if (!units.data) {
     return (
       <Page title={title}>
-        <SkeletonList label={t('states.loading', { ns: 'common' })} />
+        <SkeletonList shape="tree" label={t('states.loading', { ns: 'common' })} />
       </Page>
     )
   }

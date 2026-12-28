@@ -1,6 +1,6 @@
 import { APP_NAME, LANGUAGES, type Language } from '@workampo/i18n'
 import { FALLBACKS, fallbackLanguages, resolveLanguage } from '@workampo/i18n/resolve-language'
-import i18next, { type BackendModule } from 'i18next'
+import i18next, { type BackendModule, type CustomTypeOptions } from 'i18next'
 import { initReactI18next } from 'react-i18next'
 import { loadNamespace } from '#i18n/load-namespace'
 import { readLanguageCookie } from './language-cookie/language-cookie'
@@ -52,6 +52,12 @@ export async function initI18n(preferences: readonly string[]) {
     })
 
   return i18next
+}
+
+// Every text a page uses, its own and the shared ones, asked for by its loader beside its code and its data: a page
+// that asks as it draws waits again for each file. It never fails: without them the page opens all the same.
+export async function loadTexts(...namespaces: (keyof CustomTypeOptions['resources'])[]) {
+  await i18next.loadNamespaces(namespaces)
 }
 
 // i18next switches even when a load fails, which would mix languages: every text the page uses
