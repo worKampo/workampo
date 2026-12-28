@@ -4,12 +4,12 @@ One file per domain in `modules/_core/docs/`. It describes the behaviour the pro
 
 ## Domains
 
-| Spec                            | Includes                                                                               |
-| ------------------------------- | -------------------------------------------------------------------------------------- |
-| [`access`](access.md)           | Login, session, one-time codes, staff access ("Enter as")                              |
-| [`companies`](companies.md)     | Company lifecycle, slug, settings, members and roles, invitations, ownership, deletion |
-| [`billing`](billing.md)         | Plans, plan limits and flags, payments, grace, plan changes                            |
-| [`public-site`](public-site.md) | Company landing: sections, publishing, SEO, the company's content                      |
+| Spec                               | Includes                                                                                                                                  |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| [`access`](access.md)              | Login, session, one-time codes, staff access ("Enter as")                                                                                 |
+| [`companies`](companies/README.md) | A folder, one file per topic: the company, menu, pages, table views, structure, roles and accesses, people, invitations, history, undoing |
+| [`billing`](billing.md)            | Plans, plan limits and flags, payments, grace, plan changes                                                                               |
+| [`public-site`](public-site.md)    | worKampo's website and help, and each company's landing: sections, publishing, SEO, its content                                           |
 
 Support labels (`area:platform`, `area:harness`, `area:content`, `area:backoffice`, `area:ganado`) have no spec: they only filter the board. A rule goes to the domain that owns it, never to a support label.
 
