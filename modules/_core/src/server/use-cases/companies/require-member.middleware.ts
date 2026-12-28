@@ -13,7 +13,14 @@ import { CompaniesError } from './errors'
 import { readMemberAccess } from './member-access'
 
 export type CompanyVariables = {
-  company: { tenantId: string; slug: string; name: string; shardId: string; memberId: string }
+  company: {
+    tenantId: string
+    slug: string
+    name: string
+    altKey: string | null
+    shardId: string
+    memberId: string
+  }
   // The caller's access to the company, read on every request: what can() receives (#591).
   access: MemberAccess
 }

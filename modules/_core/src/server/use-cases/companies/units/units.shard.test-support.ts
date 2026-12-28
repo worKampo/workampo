@@ -64,6 +64,7 @@ export async function asCaller(
       tenantId: company.id,
       slug: company.slug,
       name: company.name,
+      altKey: null,
       shardId,
       memberId: read.memberId,
     },

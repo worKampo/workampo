@@ -42,7 +42,7 @@ async function contextOf(
   env: GlobalDbEnv,
   { company, access }: { company: Company; access: MemberAccess },
 ) {
-  const { tenantId, slug, name, shardId, memberId } = company
+  const { tenantId, slug, name, altKey, shardId, memberId } = company
   const role = await roleOf(env, { tenantId, shardId, memberId })
   if (role === undefined) return undefined
 
@@ -55,7 +55,7 @@ async function contextOf(
   const seesPeople =
     role === 'owner' || holdsAnywhere(access, coreModule.actions['core.members.view'])
 
-  return { name, slug, role, defaultLanguage, seesPeople }
+  return { name, slug, altKey, role, defaultLanguage, seesPeople }
 }
 
 // The strongest role on the root, whose id is the company's id: the role of the whole company. A member

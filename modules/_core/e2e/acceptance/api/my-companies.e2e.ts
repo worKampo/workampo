@@ -58,7 +58,7 @@ test('@id:companies-91-1 with only one company the list holds just it', async ()
   expect(new URL(page.items[0]?.url ?? '').pathname).toBe(`/c/${slug}/`)
 })
 
-test('@id:companies-91-2 the list has my three companies by name, each with name, slug, url and my role only', async () => {
+test('@id:companies-91-2 the list has my three companies by name, each with name, slug, code, url and my role only', async () => {
   const api = await inThree()
 
   const page = await myCompanies(api)
@@ -67,7 +67,7 @@ test('@id:companies-91-2 the list has my three companies by name, each with name
   expect(page.items.map((item) => item.slug)).toEqual(['clinica-norte', 'northwind', 'sol-bakery'])
   expect(page.items.map((item) => item.name)).toEqual(['Clínica Norte', 'Northwind', 'Sol Bakery'])
   for (const item of page.items) {
-    expect(Object.keys(item).sort()).toEqual(['name', 'role', 'slug', 'url'])
+    expect(Object.keys(item).sort()).toEqual(['altKey', 'name', 'role', 'slug', 'url'])
     expect(new URL(item.url).pathname).toBe(`/c/${item.slug}/`)
   }
   // The seed makes linked@example.com the owner of the three.

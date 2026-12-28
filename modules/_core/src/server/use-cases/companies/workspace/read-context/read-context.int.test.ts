@@ -6,7 +6,7 @@ import { me, sessionToken, signIn } from '../../../access/access.test-support'
 const ORIGIN = 'https://app.test'
 const AT = '2026-11-24T00:00:00.000Z'
 
-type Company = { id: string; slug: string; name: string }
+type Company = { id: string; slug: string; name: string; altKey: string }
 
 async function newSession() {
   const token = sessionToken(await signIn({ email: newEmail() }))
@@ -175,7 +175,7 @@ describe('GET /api/t/:slug/ of a half-created company', () => {
 })
 
 describe('GET /api/t/:slug/', () => {
-  it('@id:companies-90-1 gives the owner the name, the slug and the owner role, nothing else', async () => {
+  it('@id:companies-90-1 gives the owner the name, the slug, the code and the owner role, nothing else', async () => {
     const { token } = await newSession()
     const company = await createCompany(token)
 
@@ -185,6 +185,7 @@ describe('GET /api/t/:slug/', () => {
     expect(await response.json()).toEqual({
       name: 'Northwind Logistics',
       slug: company.slug,
+      altKey: company.altKey,
       role: 'owner',
       defaultLanguage: 'es',
       seesPeople: true,
@@ -253,6 +254,7 @@ describe('GET /api/t/:slug/', () => {
       expect(await response.json()).toEqual({
         name: 'Northwind Logistics',
         slug: company.slug,
+        altKey: company.altKey,
         role: null,
         defaultLanguage: 'es',
         seesPeople: true,
