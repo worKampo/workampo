@@ -12,6 +12,7 @@ import { RecordButton } from '../../../../../_shared/record/_shared/record-butto
 import { RecordLink } from '../../../../../_shared/record/_shared/record-link'
 import { RoleBadge } from '../../../../../_shared/roles/role-badge/role-badge'
 import { PersonAvatar } from '../../../_shared/person-avatar'
+import { useSeeMore } from '../../../_shared/see-more/see-more.hook'
 
 const FIRST = 5
 
@@ -85,7 +86,7 @@ export function UnitAccess({ slug, id }: { slug: string; id: string }) {
   const { t } = useTranslation('structure')
   const access = useUnitAccess({ slug, id })
   const [q, setQ] = useState('')
-  const [all, setAll] = useState(false)
+  const { all, seeMore, list } = useSeeMore(FIRST)
 
   if (access.isError) return <Text tone="negative">{t('access.load_error')}</Text>
   if (!access.data) return null
@@ -118,14 +119,14 @@ export function UnitAccess({ slug, id }: { slug: string; id: string }) {
             </Field>
           </EditSurface>
           {here.length === 0 && <Text tone="muted">{t('access.no_match')}</Text>}
-          <CardList>
+          <CardList ref={list}>
             {visible.map((person) => (
               <PersonCard key={person.memberId} slug={slug} person={person} isSeen />
             ))}
           </CardList>
           {hidden > 0 && (
             <Row>
-              <Button variant="subtle" size="small" onClick={() => setAll(true)}>
+              <Button variant="subtle" size="small" onClick={seeMore}>
                 {t('access.see_more', { count: hidden })}
               </Button>
             </Row>

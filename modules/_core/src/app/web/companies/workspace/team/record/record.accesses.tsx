@@ -1,11 +1,11 @@
 import { Button } from '@workampo/ui/actions'
 import { CardList, Text } from '@workampo/ui/content'
-import { useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { useUnits } from '#app/use-cases/companies/units/list-units/list-units.hook'
 import { Row } from '../../../../_shared/layout/_shared/row'
 import { LoadError } from '../../../../_shared/load-error'
 import { RecordSection } from '../../../../_shared/record/record-section/record-section'
+import { useSeeMore } from '../../_shared/see-more/see-more.hook'
 import { namesAbove } from '../_shared/unit-path/unit-path'
 import { AccessLine } from './access-line/access-line'
 import type { AccessEditing } from './access-line/access-line.types'
@@ -44,7 +44,7 @@ export function RecordAccesses({
   const { t } = useTranslation('team')
   const tree = useUnits(slug)
   const units = tree.data?.items
-  const [all, setAll] = useState(false)
+  const { all, showAll, seeMore, list } = useSeeMore(FIRST)
   const ordered = strongestFirst(units ?? [], accesses)
   const visible = all ? ordered : ordered.slice(0, FIRST)
   const hidden = accesses.length - visible.length
@@ -68,7 +68,7 @@ export function RecordAccesses({
               onRetry={() => void tree.refetch()}
             />
           )}
-          <CardList>
+          <CardList ref={list}>
             {visible.map((access) => (
               // One access per unit: with another role it is the same line, and its select keeps the focus.
               <AccessLine
@@ -84,7 +84,7 @@ export function RecordAccesses({
           </CardList>
           {hidden > 0 && (
             <Row>
-              <Button variant="subtle" size="small" onClick={() => setAll(true)}>
+              <Button variant="subtle" size="small" onClick={seeMore}>
                 {t('record.see_more', { count: hidden })}
               </Button>
             </Row>
@@ -98,7 +98,7 @@ export function RecordAccesses({
           accesses={accesses}
           {...adding}
           // The new one may fall among the ones not shown.
-          onGiven={() => setAll(true)}
+          onGiven={showAll}
         />
       )}
       {help && (
