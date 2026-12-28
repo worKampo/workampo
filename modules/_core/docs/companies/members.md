@@ -94,6 +94,7 @@ Example: Filtrar por una unidad de fuera de mi rama no encuentra a nadie
 - Cómo se cambian, en las reglas de dar, cambiar y quitar accesos (#413), en `permissions.md`; los del Propietario y los tuyos, en solo lectura.
 - Va en la dirección (`?member=`), con el email bajo el nombre y en pestañas (`&pane=`), que se conservan al abrir otra persona: «Ficha» (cuándo se unió, quién la invitó y, al final, el botón para quitarla de la empresa, #414), «Accesos (N)», con los que yo veo («Dónde puede entrar y con qué rol.», los 5 primeros y «Ver N más»), e «Historial». Cada acceso dice la ruta de la unidad, sin la empresa y con su nombre en negrita («Sede Norte › **Almacén Norte**»), lo que abarca debajo y el rol a la derecha (en el móvil, debajo); igual en «Entrará con», la ficha de una invitación. «Invitado por» y las invitaciones, en las reglas de las invitaciones, en `invitations.md`.
 - «Ver N más» lleva el foco al primero de los accesos que aparecen.
+- Si algo no se puede cargar, «Reintentar» sigue ahí mientras se vuelve a pedir y no pierde el foco; cuando los datos llegan, el foco pasa a ellos. Igual en el historial de la ficha de una unidad.
 
 Último ticket: #729
 
@@ -103,6 +104,13 @@ Example: «Ver N más» lleva el foco al primero que aparece
   Given una persona tiene 7 accesos y veo 5
   When pulso «Ver 2 más» con Enter
   Then veo los 7 y el foco está en el sexto
+
+@id:companies-729-6
+Example: «Reintentar» no pierde el foco
+  Given la ficha de una persona no se ha podido cargar
+  When pulso «Reintentar» con Enter
+  Then el botón sigue ahí con el foco mientras se vuelve a pedir
+  And si la ficha llega, el foco pasa a su pestaña abierta
 
 @id:companies-410-4
 Example: Pulsar la fila abre la ficha, sin nada que editar

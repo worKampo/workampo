@@ -5,6 +5,7 @@ import { useUnits } from '#app/use-cases/companies/units/list-units/list-units.h
 import { Row } from '../../../../_shared/layout/_shared/row'
 import { LoadError } from '../../../../_shared/load-error'
 import { RecordSection } from '../../../../_shared/record/record-section/record-section'
+import { useRetry } from '../../_shared/retry/retry.hook'
 import { useSeeMore } from '../../_shared/see-more/see-more.hook'
 import { namesAbove } from '../_shared/unit-path/unit-path'
 import { AccessLine } from './access-line/access-line'
@@ -45,6 +46,7 @@ export function RecordAccesses({
   const tree = useUnits(slug)
   const units = tree.data?.items
   const { all, showAll, seeMore, list } = useSeeMore(FIRST)
+  const retry = useRetry(tree, () => list.current?.firstElementChild)
   const ordered = strongestFirst(units ?? [], accesses)
   const visible = all ? ordered : ordered.slice(0, FIRST)
   const hidden = accesses.length - visible.length
@@ -60,12 +62,12 @@ export function RecordAccesses({
         <Text tone="muted">{t('record.none')}</Text>
       ) : (
         <>
-          {tree.isError && !units && (
+          {retry.failure && !units && (
             <LoadError
               title={t('record.units_error')}
               detail={t('record.units_error_detail')}
-              error={tree.error}
-              onRetry={() => void tree.refetch()}
+              error={retry.failure.error}
+              {...retry.notice}
             />
           )}
           <CardList ref={list}>

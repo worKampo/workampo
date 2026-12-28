@@ -49,7 +49,7 @@
     "access_count": "Accesses ({{count}})",
     "accesses_lead": "Where they can go in, and with which role.",
     "units_error": "The units could not be loaded.",
-    "units_error_detail": "The accesses are complete, but not where each unit is.",
+    "units_error_detail": "These are the accesses, but we couldn't load where each unit is.",
     "see_more": "Show {{count}} more",
     "owner_note": "Everything, also passing on the ownership and deleting the company.",
     "covered": "Already covered by {{role}} in <name>{{unit}}</name>.",

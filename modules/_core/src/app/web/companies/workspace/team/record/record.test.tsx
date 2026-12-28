@@ -227,6 +227,50 @@ describe('the record of a person', () => {
     await userEvent.click(record.getByRole('button', { name: 'Reintentar' }))
 
     expect(await record.findByText('Se unió')).toBeTruthy()
+    // Ticket #729: «Reintentar» is gone, and the focus goes on from the open tab.
+    expect(document.activeElement).toBe(record.getByRole('tab', { name: 'Ficha' }))
+  })
+
+  it('@id:companies-729-6 «Reintentar» keeps the focus and says it is asking, also if it fails again', async () => {
+    let answer = () => problem({ status: 400, code: 'api.x' })
+    const { record } = await openRecord('Ana', { people: { 'u-Ana': () => answer() } })
+    const retry = await record.findByRole('button', { name: 'Reintentar' })
+    let asked = 0
+    answer = () => {
+      asked += 1
+      // While it is asked again the notice stays, with its button busy.
+      expect(retry.isConnected).toBe(true)
+      expect(retry.getAttribute('aria-busy')).toBe('true')
+      return problem({ status: 400, code: 'api.x' })
+    }
+
+    retry.focus()
+    await userEvent.keyboard('{Enter}')
+
+    await waitFor(() => expect(asked).toBe(1))
+    await waitFor(() => expect(retry.getAttribute('aria-busy')).toBe('false'))
+    expect(document.activeElement).toBe(retry)
+  })
+
+  it('@id:companies-729-6 «Reintentar» in «Historial» leaves the focus on the latest change', async () => {
+    let fails = true
+    const team = teamApi({ people: { 'u-Ana': () => Response.json(recordOf('Ana')) } })
+    renderApp({
+      path: '/c/northwind/team?member=u-Ana&pane=history',
+      answer: (request: Request) => {
+        if (new URL(request.url).pathname !== '/api/t/northwind/history') return team(request)
+        return fails ? problem({ status: 400, code: 'api.x' }) : page(entries(3, 1))
+      },
+    })
+    const record = within(await screen.findByRole('dialog', { name: 'Ana' }))
+    const retry = await record.findByRole('button', { name: 'Reintentar' })
+    fails = false
+
+    retry.focus()
+    await userEvent.keyboard('{Enter}')
+
+    const list = await record.findByRole('list', { name: 'Últimos cambios' })
+    expect(document.activeElement).toBe(within(list).getAllByRole('listitem')[0])
   })
 
   describe('without the units', () => {
@@ -248,6 +292,7 @@ describe('the record of a person', () => {
 
       expect(await record.findByText('Sede Norte ›')).toBeTruthy()
       expect(record.queryByText('No se han podido cargar las unidades.')).toBeNull()
+      expect(document.activeElement).toBe(record.getAllByRole('listitem')[0])
     })
 
     // A 500 is tried again for some seconds.
