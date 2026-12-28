@@ -2,7 +2,16 @@
 
 ## Purpose
 
-Planes, límites y flags por plan, pagos, periodo de gracia y cambios de plan. Sustituye al antiguo `billing` y a `flags` ([ADR-0092](../../../docs/adr/0092-ticket-cycle-branches-and-flow-by-size.md)).
+Lo que una empresa paga por usar worKampo y lo que recibe a cambio: los planes, qué permite cada uno, los pagos y los cambios de plan.
+
+Lo usará quien lleve los pagos de cada empresa. Hoy la app no tiene planes ni cobra nada, así que todavía no hay reglas.
+
+Antes de leer las reglas, cuando las haya:
+
+- Un **plan** dice qué partes de la app puede usar una empresa y hasta qué **límite**.
+- El **periodo de gracia** es el tiempo que una empresa sigue funcionando aunque falle un pago.
+
+Quién puede cambiar el plan dependerá de su rol, y los roles están en [los permisos de una empresa](companies/permissions.md).
 
 ## Rules
 

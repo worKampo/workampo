@@ -128,7 +128,7 @@ A time the person had to step in: a stop with ■, or a ticket started again aft
 
 ### living spec
 
-`modules/_core/docs/<domain>.md`: the current behaviour of a domain, always up to date. See [`modules/_core/docs/README.md`](../modules/_core/docs/README.md). [ADR-0094](adr/0094-product-prds-and-order.md).
+`modules/_core/docs/<domain>.md`, or `<domain>/<topic>.md` when the domain is a folder: the current behaviour of a domain, always up to date. See [`modules/_core/docs/README.md`](../modules/_core/docs/README.md). [ADR-0094](adr/0094-product-prds-and-order.md).
 
 ### change spec
 
