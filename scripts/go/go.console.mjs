@@ -1,18 +1,13 @@
 // What `pnpm go` shows: lines that stay, and below them a grey one that says what it is doing now.
 // Without a real console there are no colours and nothing is redrawn: only a line now and then.
+import { createLine, duration, statusText } from './go.console.line.mjs'
+
 const COLORS = { '✓': 32, '◆': 33, '!': 33, '✗': 31, '■': '97;41', '▶': 36 }
 const GREY = 90
 const BOLD = 1
-const ERASE = '\r\x1b[2K'
 const QUIET = 5 * 60_000
 const BUILDING = 'Construyendo'
-
-/** 40 s · 24 min · 1 h 5 min */
-export function duration(ms) {
-  const minutes = Math.floor(ms / 60_000)
-  if (minutes < 1) return `${Math.floor(ms / 1000)} s`
-  return minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h ${minutes % 60} min`
-}
+const TURN = 100
 
 export function createConsole({ out = process.stdout, now = Date.now } = {}) {
   const paint = (text, color) => (out.isTTY ? `\x1b[${color}m${text}\x1b[0m` : text)
@@ -26,46 +21,40 @@ export function createConsole({ out = process.stdout, now = Date.now } = {}) {
       out.write(text)
     } catch {}
   }
-  /** Where it does not fit, what it does is cut: never the phase, the step nor the times. */
-  const status = (width = Number.POSITIVE_INFINITY) => {
-    const { name, since, doing, doingSince } = phase
-    const parts = [name, name === BUILDING && step, duration(now() - since)]
-    const head = parts.filter(Boolean).join(' · ')
-    if (!doing) return head
-    const time = doingSince === undefined ? '' : ` · ${duration(now() - doingSince)}`
-    const what = [...doing.replace(/\p{Cc}/gu, ' ')]
-    const room = width - head.length - time.length - ' · '.length
-    if (what.length <= room) return `${head} · ${what.join('')}${time}`
-    return room < 2
-      ? head
-      : `${head} · ${what
-          .slice(0, room - 1)
-          .join('')
-          .trimEnd()}…${time}`
+  const line = createLine({ out, write })
+  const status = (width) => {
+    const shownStep = phase.name === BUILDING && step
+    return statusText({ phase, step: shownStep, now: now() }, width)
   }
   const draw = () => {
-    if (!phase || !out.isTTY) return
-    // A line that wraps could not be erased.
-    const width = (out.columns || 80) - 1
-    write(`${ERASE}${paint([...status(width)].slice(0, width).join(''), GREY)}`)
+    if (phase && out.isTTY) line.draw(status)
   }
   const print = (text) => {
-    write(`${phase && out.isTTY ? ERASE : ''}${text}\n`)
+    line.erase()
+    write(`${text}\n`)
     draw()
   }
   const note = (text) => print(paint(text, GREY))
   const tick = () => {
-    if (out.isTTY) return draw()
+    if (out.isTTY) {
+      line.turn()
+      return draw()
+    }
     if (!phase || now() - phase.toldAt < QUIET) return
     phase.toldAt = now()
     print(status())
   }
-  setInterval(tick, 1000).unref()
+  setInterval(tick, out.isTTY ? TURN : 1000).unref()
 
   return {
     log: print,
     note,
     tick,
+    /** The cursor always comes back, however it ends. */
+    close() {
+      phase = null
+      line.close()
+    },
     title: (text) => print(paint(text, BOLD)),
     /** A line of the ticket: only its icon has colour, so the text reads on any background. */
     entry(entry) {
@@ -83,13 +72,13 @@ export function createConsole({ out = process.stdout, now = Date.now } = {}) {
         draw()
         return name
       }
-      if (before && out.isTTY) write(ERASE)
       phase = null
       const ended = before && `${before.name} · ${duration(now() - before.since)}`
       const begun = name && [name, doing].filter(Boolean).join(' · ')
       if (out.isTTY) ended && note(ended)
       else if (ended || begun) print([ended, begun].filter(Boolean).join(' → '))
       if (name) phase = { name, doing, since: now(), toldAt: now() }
+      else line.close()
       draw()
       return before?.name ?? null
     },

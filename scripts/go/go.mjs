@@ -98,6 +98,8 @@ async function tidy({ gh, folder }) {
 }
 
 async function main() {
+  // After any end, also Ctrl+C or a failure: the cursor was hidden.
+  process.on('exit', view.close)
   const io = {
     run: (command, args) => execFileSync(command, args, { encoding: 'utf8' }),
     exists: existsSync,
