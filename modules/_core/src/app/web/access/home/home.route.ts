@@ -36,8 +36,9 @@ export const homeRoute = createRoute({
   },
 })
 
+// Fetched, not read from the cache: the company may have closed since it was opened in this same visit.
 const opens = ({ queryClient, apiClient }: RouterContext, slug: string) =>
-  queryClient.ensureQueryData(companyContextQueryOptions(apiClient, slug)).then(
+  queryClient.fetchQuery(companyContextQueryOptions(apiClient, slug)).then(
     () => true,
     () => false,
   )

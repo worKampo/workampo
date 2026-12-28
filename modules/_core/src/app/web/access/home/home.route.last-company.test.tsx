@@ -122,6 +122,17 @@ describe('the start, /home, with several companies', () => {
     await expectPicker(router)
   })
 
+  it('@id:companies-730-3 a company that closes while the app is open leads to the picker', async () => {
+    const closed: Company[] = []
+    const { router } = renderApp({ path: '/c/sol-bakery', answer: api({ closed }) })
+    await screen.findByText('Bienvenido a Sol Bakery')
+    closed.push(SOL)
+
+    await router.navigate({ to: '/home' })
+
+    await expectPicker(router)
+  })
+
   it('@id:companies-730-5 another account in the same browser gets the picker', async () => {
     await open(SOL)
 
