@@ -4,6 +4,7 @@ import { errorKeyOf } from '#app/use-cases/_shared/error-key/error-key'
 import { meQueryOptions, replaceSession } from '#app/use-cases/access/me.hook'
 import { companyLeftQueryKey } from '#app/use-cases/companies/_api/query-keys'
 import { companyContextQueryOptions } from '#app/use-cases/companies/workspace/read-context/read-context.hook'
+import { loadTexts } from '../../_shared/i18n/i18n'
 import { RouteLoader, rootRoute } from '../../_shared/router/_shared/root-route'
 import { syncLanguage } from '../../access/language'
 
@@ -76,8 +77,12 @@ const structureRoute = createRoute({
   loader: async ({ context, params, cause }) => {
     // The list's search, filters and view are in the address: each change of them asks for nothing.
     if (cause === 'stay') return
-    const { loadStructure } = await import('./structure/saved-views/saved-views.loader')
-    await loadStructure(context, params.slug)
+    await Promise.all([
+      loadTexts('structure', 'lists', 'history'),
+      import('./structure/saved-views/saved-views.loader').then(({ loadStructure }) =>
+        loadStructure(context, params.slug),
+      ),
+    ])
   },
 }).lazy(() =>
   import('./structure/structure.page').then(({ StructurePage }) =>
@@ -93,8 +98,12 @@ const historyRoute = createRoute({
   staticData: { help: 'history', drawers: [{ param: 'entry', help: '#entry' }] },
   loader: async ({ context, params, location, cause }) => {
     if (cause === 'stay') return
-    const { loadHistory } = await import('./history/history.loader')
-    await loadHistory(context, { slug: params.slug, search: location.search })
+    await Promise.all([
+      loadTexts('history', 'lists'),
+      import('./history/history.loader').then(({ loadHistory }) =>
+        loadHistory(context, { slug: params.slug, search: location.search }),
+      ),
+    ])
   },
 }).lazy(() =>
   import('./history/history.page').then(({ HistoryPage }) =>
@@ -116,8 +125,12 @@ const teamRoute = createRoute({
   },
   loader: async ({ context, params, location, cause }) => {
     if (cause === 'stay') return
-    const { loadTeam } = await import('./team/team.loader')
-    await loadTeam(context, { slug: params.slug, search: location.search })
+    await Promise.all([
+      loadTexts('team', 'lists', 'history'),
+      import('./team/team.loader').then(({ loadTeam }) =>
+        loadTeam(context, { slug: params.slug, search: location.search }),
+      ),
+    ])
   },
 }).lazy(() =>
   import('./team/team.page').then(({ TeamPage }) =>
