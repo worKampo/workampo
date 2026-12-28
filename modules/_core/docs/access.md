@@ -86,7 +86,9 @@ Example: Un state que no generó mi navegador no crea sesión
 
 ### Tras entrar vuelvo a la página de la app que abrí; una dirección fuera de worKampo se ignora
 
-Último ticket: #91
+La portada, `/`, no es una página de la app: volver a ella es como no pedir ninguna.
+
+Último ticket: #730
 
 ```gherkin
 @id:access-91-1
@@ -113,6 +115,12 @@ Example: Con sesión, /login no vuelve a pedir que entre
   Given tengo sesión
   When abro /login con returnTo "/c/northwind"
   Then llego a /c/northwind sin volver a entrar
+
+@id:access-730-1
+Example: Volver a la portada lleva a la app
+  Given abro /login con returnTo "/"
+  When entro
+  Then llego a donde me lleva entrar sin pedir ninguna página, no a la portada
 ```
 
 ### Una identidad abre solo su cuenta enlazada; un email igual nunca enlaza solo

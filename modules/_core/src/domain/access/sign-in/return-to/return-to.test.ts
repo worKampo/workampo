@@ -6,7 +6,6 @@ const ACCEPTED = [
   '/c/northwind/settings',
   '/c/northwind/members?page=2',
   '/c/northwind/members?page=2&pageSize=50',
-  '/',
   '/companies',
   '/companies/new',
 ]
@@ -66,6 +65,11 @@ describe('safeReturnTo', () => {
   for (const [what, value] of REFUSED)
     it(`@id:access-91-3 ignores ${what}`, () => {
       expect(safeReturnTo(value)).toBeUndefined()
+    })
+
+  for (const landing of ['/', '/?utm_source=x', '/#pricing'])
+    it(`@id:access-730-1 ignores the landing "${landing}"`, () => {
+      expect(safeReturnTo(landing)).toBeUndefined()
     })
 
   it('@id:access-91-3 accepts up to 1024 characters and ignores 1025', () => {

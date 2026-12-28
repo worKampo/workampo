@@ -18,6 +18,8 @@ export function safeReturnTo(value: unknown): string | undefined {
   // Sign-in would loop and the API answers JSON.
   if (path === '/api' || path.startsWith('/api/')) return undefined
   if (path === '/login' || path.startsWith('/login/')) return undefined
+  // The landing, outside the app: whoever signs in wants the app.
+  if (path === '/') return undefined
 
   return value
 }

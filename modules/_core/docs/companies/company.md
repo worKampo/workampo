@@ -216,9 +216,14 @@ Example: Sin sesión, la página de una empresa lleva a entrar
   Then vuelvo a /login
 ```
 
-#### Al entrar llego a mi única empresa, al selector si tengo varias o a crear una si no tengo ninguna
+#### Al entrar llego a mi única empresa, a la última que abrí en ese navegador si tengo varias, o a crear una si no tengo ninguna
 
-Último ticket: #447
+- Con varias, la primera vez, o si la última ya no se puede abrir, sale el selector, «Elige una empresa». `/companies` lo abre siempre.
+- Cuenta como abierta toda empresa en la que entro: por el desplegable, por un enlace o al aceptar una invitación. Con varias pestañas, la última que se abrió.
+- Quien entra desde un enlace a una página concreta va a esa página.
+- Se guarda por cuenta y sigue ahí al cerrar sesión. Solo se guarda el código de la empresa, que no da ningún permiso; si el navegador no deja guardar, sale el selector.
+
+Último ticket: #730
 
 ```gherkin
 @id:companies-91-1
@@ -228,9 +233,9 @@ Example: Con una sola empresa llego a ella
   Then llego a /c/northwind
 
 @id:companies-91-2
-Example: Con varias empresas veo el selector, por orden alfabético y con mi rol en cada una
+Example: Con varias empresas veo el selector la primera vez, por orden alfabético y con mi rol en cada una
   Given pertenezco a "northwind", "sol-bakery" y "clinica-norte"
-  When entro
+  When entro por primera vez en este navegador
   Then veo el selector con las tres empresas por orden alfabético, cada una con su nombre, mi rol en ella y su dirección
 
 @id:companies-91-3
@@ -238,6 +243,38 @@ Example: Sin ninguna empresa llego a crear una
   Given no pertenezco a ninguna empresa
   When entro
   Then llego al formulario de crear empresa
+
+@id:companies-730-1
+Example: Vuelvo a la última
+  Given pertenezco a "Northwind Logistics" y "Sol Bakery"
+  And lo último que abrí en este navegador fue "Sol Bakery"
+  When cierro sesión y vuelvo a entrar
+  Then llego al Inicio de "Sol Bakery"
+
+@id:companies-730-2
+Example: La primera vez elijo
+  Given pertenezco a dos empresas y nunca he entrado en este navegador
+  When entro
+  Then veo «Elige una empresa»
+
+@id:companies-730-3
+Example: Ya no estoy en esa empresa
+  Given lo último que abrí fue "Sol Bakery", y me han quitado de ella
+  And pertenezco a otras dos
+  When entro
+  Then veo «Elige una empresa», sin "Sol Bakery"
+
+@id:companies-730-4
+Example: Un enlace manda más
+  Given lo último que abrí fue "Sol Bakery"
+  When entro desde un enlace a Equipo de "Northwind Logistics"
+  Then llego a Equipo de "Northwind Logistics"
+
+@id:companies-730-5
+Example: Otra cuenta en el mismo navegador
+  Given la cuenta de antes abrió "Sol Bakery" en este navegador
+  When entro con otra cuenta que está en "Sol Bakery" y en otra más
+  Then veo «Elige una empresa»
 ```
 
 #### En el selector elijo una de mis empresas o creo otra, y solo cuentan mis membresías activas
