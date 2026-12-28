@@ -3,6 +3,7 @@ import {
   consumeCopies,
   coreApi,
   deleteExpiredCounters,
+  finishRemovals,
   mountProviderPages,
   parseCoreEnv,
   purgeCreationRequests,
@@ -43,7 +44,8 @@ export default {
     // Each task on its own, so one that fails never cuts the others short.
     ctx.waitUntil(deleteExpiredCounters(env, now))
     ctx.waitUntil(purgeCreationRequests(env, now))
-    ctx.waitUntil(reconcileCopies(env, { now }))
+    // One after the other: the reconcile takes the queries the first did not spend (50 per run on D1 Free).
+    ctx.waitUntil(finishRemovals(env, now).then((spent) => reconcileCopies(env, { now, spent })))
   },
   // The copy queue and its dead-letter queue (ADR-0096).
   queue: (batch, env) => consumeCopies(batch, env),

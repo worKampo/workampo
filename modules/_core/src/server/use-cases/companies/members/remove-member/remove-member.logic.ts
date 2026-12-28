@@ -13,7 +13,7 @@ import { type Caller, retried } from '../access-change/access-change.logic'
 // the history. finishRemoval, the shard's cleanup, deletes their accesses created before that instant and the member
 // in one batch, then the membership: the person is «removed». It can be retried: it repeats only what is missing.
 
-const OWNER = 'owner'
+export const OWNER = 'owner'
 
 type Removal = { company: Caller; memberId: string }
 type Target = { tenantId: string; shardId: string; memberId: string }

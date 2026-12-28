@@ -22,10 +22,11 @@ const REPLAY_SHARE = 1 / 4
 // The daily safety net of the copies (ADR-0096), from scheduled(): (1) replays the stored dead letters,
 // deleting each one applied, and deletes those older than 7 days, logging only how many; (2) brings up to
 // date every root unit and member copy older than its source in DB_GLOBAL, sent or not; (3) copies each
-// shard member's status and main role into its index row where they differ. `queries` and `start` (where
-// each table's walk begins, a fraction of its rows) are the run's own unless a test gives them.
+// shard member's status and main role into its index row where they differ. `spent` is what finishing
+// removals, before it, took from its queries (#414). `queries` and `start` (where each table's walk begins, a
+// fraction of its rows) are the run's own unless a test gives them.
 export async function reconcileCopies(env: GlobalDbEnv, run: Run) {
-  const { now, queries = RECONCILE_QUERIES, start = startOfDay(now) } = run
+  const { now, spent = 0, queries = RECONCILE_QUERIES - spent, start = startOfDay(now) } = run
   const budget = queryBudget(queries)
   if (!budget.take(1)) return
   const shards = await shardIds(env)
@@ -99,4 +100,4 @@ class UnknownShardError extends Error {
 
 type Letter = { id: string; body: string }
 type Context = { now: Date; budget: QueryBudget; shards: readonly string[] }
-type Run = { now: Date; queries?: number; start?: number }
+type Run = { now: Date; spent?: number; queries?: number; start?: number }

@@ -1547,7 +1547,7 @@ Rule: Quitar a alguien lo deja «saliendo» y sin acceso hasta que termina la li
 @issue(#414)
 Rule: Quien gestiona todos los accesos de una persona la quita de la empresa: queda fuera al instante, y sus otras empresas y su sesión siguen igual
 # `core.members.remove`, con el tope de cambios por empresa. Nadie se quita a sí mismo (403 `companies.access_own`) ni quita al Propietario (403 `companies.access_owner`). Con algún acceso fuera de mi rama, 404, igual que quien no existe. A quien no tiene ningún acceso la quita quien administra toda la empresa.
-# Si la limpieza falla, se repite una vez en la misma petición. Si vuelve a fallar, la persona ya está fuera igualmente y quien la quita no ve ningún error.
+# Si la limpieza falla, se repite una vez en la misma petición. Si vuelve a fallar, la persona ya está fuera igualmente y quien la quita no ve ningún error: la termina el cron diario, dos personas en cada pasada, elegidas al azar entre las que llevan más de 10 minutos saliendo.
 # Queda en el historial como «Quitó de la empresa», con los accesos que pierde. No tiene «Deshacer»: se la vuelve a invitar. Las invitaciones que envió no cambian: son de la empresa.
 
   @id:companies-414-1
@@ -1555,6 +1555,12 @@ Rule: Quien gestiona todos los accesos de una persona la quita de la empresa: qu
     Given soy Administrador de toda la empresa
     When quito a "Ana"
     Then "Ana" desaparece de Equipo y no queda ninguno de sus accesos
+
+  @id:companies-414-12
+  Example: Una salida a medias la termina el cron diario
+    Given la limpieza de "Ana" falló y sigue "saliendo"
+    When pasa el cron diario
+    Then su salida termina y se la puede volver a invitar
 
   @id:companies-414-3
   Example: Al propietario no lo quita nadie
