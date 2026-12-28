@@ -116,11 +116,11 @@ What was asked to `pnpm go`, and in what order: tickets, or the PRD they come fr
 
 ### plan
 
-How a ticket will be done and its 3 to 8 steps, written before any code; `pnpm go` marks each when a commit says it (`Step: 2`). GitHub: the ticket's comment, above the diary. [ADR-0108](adr/0108-tickets-from-the-console.md).
+How a ticket will be done and its 3 to 8 steps, written before any code; `pnpm go` marks each when a commit says it (`Step: 2`), and adds its own three to the same count: internal review, PR and staging. GitHub: the ticket's comment, above the diary. [ADR-0108](adr/0108-tickets-from-the-console.md).
 
 ### diary
 
-What was finished in a ticket, what was decided without the person (◆), what went wrong and its fix (✗) and what only the person can unblock (■), with its times. GitHub: one comment of the ticket. Spanish: diario. [ADR-0108](adr/0108-tickets-from-the-console.md).
+What was finished in a ticket, what was decided without the person (◆), what was found and fixed (✓ Corregido), what fails now (✗) and what only the person can unblock (■), with its times. GitHub: one comment of the ticket. Spanish: diario. [ADR-0108](adr/0108-tickets-from-the-console.md).
 
 ### intervention
 

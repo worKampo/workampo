@@ -59,6 +59,8 @@ test('the console is told what Claude does, and never the text of a command', ()
     { type: 'assistant', message: { content: [{ type: 'text', text: 'Hi' }] } },
     { type: 'assistant' },
     { type: 'system', subtype: 'compact_boundary' },
+    // Said only once.
+    { type: 'system', subtype: 'compact_boundary' },
   ]
   for (const event of events) assert.equal(reader.line(JSON.stringify(event)), true)
   assert.deepEqual(told, [

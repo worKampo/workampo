@@ -1,5 +1,5 @@
 // The review of CodeRabbit or Sourcery: a free extra, waited for a while and never a reason to stop.
-import { textOf } from '../go.diary.mjs'
+import { isFixEntry, textOf } from '../go.diary.mjs'
 import { externalReview } from '../ticket/ticket.pr.mjs'
 import { answersPrompt } from '../ticket/ticket.prompts.mjs'
 import { fix, push, say } from '../ticket/ticket.work.mjs'
@@ -53,8 +53,9 @@ async function attendComments(job, { who, text, ids }) {
 
   const answers = parseAnswers(files.read(ANSWERS))
   // A cut may have left it fixed before: its line is in the diary.
-  const marks = diary.entries.map((entry) => textOf(entry)[0])
-  const isFixed = folder.head() !== before || marks.lastIndexOf('✗') > marks.lastIndexOf('!')
+  const lastOf = (isIt) => diary.entries.findLastIndex(isIt)
+  const isFixed =
+    folder.head() !== before || lastOf(isFixEntry) > lastOf((entry) => textOf(entry)[0] === '!')
   const unsaid = isFixed ? 'corregido lo que era cierto' : 'nada que corregir'
   const left = await reply(job, { answers, ids })
   // A fix that is not on the PR is only told as unanswered.

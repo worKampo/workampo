@@ -49,11 +49,11 @@ What changes, in a few lines.
 ✓ API: aceptar y rechazar, con sus reglas
 ◆ DECISIÓN  ¿vale la invitación si quien la envió ya no está?
   Elijo: sí. Porque: es de la empresa, no de la persona
-✗ Se podía aceptar dos veces → corregido
+✓ Corregido: se podía aceptar dos veces, en lo que acababa de escribir
 ■ Falta la clave de Brevo: solo la tienes tú
 ```
 
-`■` is only for what nobody but the person can give: a key, an account, a payment, or a file you cannot edit (`lefthook.yml`, `.claude/`, `.github/workflows/`). If the plan already needs it, write it with the plan, before building, with what to put and where; then do the rest, commit it and finish.
+What was wrong and is fixed says where it was: «en lo que acababa de escribir» or «ya estaba así». `✗` is only for what fails now. `■` is only for what nobody but the person can give: a key, an account, a payment, or a file you cannot edit (`lefthook.yml`, `.claude/`, `.github/workflows/`). If the plan already needs it, write it with the plan, before building, with what to put and where; then do the rest, commit it and finish.
 
 **Cut halfway**: the plan, the commits and the changes without a commit are there. Go on from them and lose none.
 

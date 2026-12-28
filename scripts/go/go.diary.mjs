@@ -22,6 +22,9 @@ export const textOf = (entry) => entry.replace(/^[0-9]{2}:[0-9]{2} /, '')
 export const withMark = (entries, mark) =>
   entries.map(textOf).filter((text) => text.startsWith(mark))
 
+/** Something found and fixed. The diaries from before said it as «✗ … → corregido». */
+export const isFixEntry = (entry) => /^(?:✓ Corregido\b|✗[\s\S]*→ corregido)/i.test(textOf(entry))
+
 export function parseComment(body) {
   const [, plan = '', diary = ''] = body.split(/^### (?:Plan|Diario)\s*$/m)
   const entries = diary

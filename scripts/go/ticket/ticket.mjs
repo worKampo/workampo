@@ -3,10 +3,12 @@
 import { fixBody, fixTitle, forceTitle, isGoodTitle } from '../../git/message/message.mjs'
 import { slug } from '../folder/folder.mjs'
 import { openDiary, withMark } from '../go.diary.mjs'
+import { counted, INTERVENTIONS } from '../go.summary.mjs'
+import { review } from '../review/review.mjs'
 import { planSteps } from '../steps/steps.mjs'
 import { Stop } from './ticket.errors.mjs'
 import { attendPr, isDeployed, repair, update } from './ticket.merge.mjs'
-import { buildPrompt, reviewPrompt, titlePrompt } from './ticket.prompts.mjs'
+import { buildPrompt, titlePrompt } from './ticket.prompts.mjs'
 import { fix, MINUTE, say, stopIfBlocked, TRIES, work } from './ticket.work.mjs'
 
 function missing({ files, folder }) {
@@ -32,31 +34,6 @@ async function build(job) {
     await work(job, buildPrompt({ ...ticket, branch, decisions, missing: missing(job) }))
   }
   state.isBuilt = true
-}
-
-async function endReview(job) {
-  job.state.isReviewed = true
-  await say(job, {})
-}
-
-/** A new agent that has not seen how it was made. Only a security finding asks for another pass. */
-async function review(job) {
-  const { ticket, state, files } = job
-  if (!state.isReviewed) job.view.phase('Revisión')
-  await say(job, { status: 'en revisión' })
-  for (let pass = 1; !state.isReviewed; pass++) {
-    if (pass > TRIES) throw new Stop('La revisión no queda bien tras varios intentos.')
-    job.view.phase('Revisión')
-    files.remove('review.md')
-    await work(job, reviewPrompt(ticket))
-    const text = files.read('review.md')
-    if (!text.trim()) continue
-    // Whatever is not plainly clean is for the agent to look at, however it is written.
-    const isClean = /^\W*Sin fallos/i.test(text) && !/\[(fallo|seguridad)\]/i.test(text)
-    if (!isClean) await fix(job, { file: 'review.md', what: 'An independent review found this.' })
-    const isEnd = !/\[seguridad\]/i.test(text)
-    if (isEnd) await endReview(job)
-  }
 }
 
 /** pr.md as CI wants it. Only a title that has to be thought again goes back to the agent, once. */
@@ -102,8 +79,9 @@ async function resume({ gh, state, folder, ticket }) {
 function total({ state, diary, now }) {
   const minutes = Math.round((now() - new Date(state.since)) / MINUTE)
   const time = `${Math.floor(minutes / 60)} h ${minutes % 60} min`
-  const decisions = withMark(diary.entries, '◆').length
-  return `Total: ${time} · ${decisions} decisiones para revisar · ${state.interventions} intervenciones`
+  const decisions = counted(withMark(diary.entries, '◆').length, ['decisión', 'decisiones'])
+  const interventions = counted(state.interventions, INTERVENTIONS)
+  return `Total: ${time} · ${decisions} para revisar · ${interventions}`
 }
 
 // The phase it was in, said before the folder is ready: that can take minutes.

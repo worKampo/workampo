@@ -73,7 +73,11 @@ export function createConsole({ out = process.stdout, now = Date.now } = {}) {
 
   return {
     log: print,
-    note,
+    /** A grey line that stays, with its time. */
+    note(text) {
+      dated()
+      note(`${timeOf(new Date(now()))} ${text}`)
+    },
     tick,
     /** The cursor always comes back, however it ends. */
     close() {
