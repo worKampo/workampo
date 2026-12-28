@@ -30,6 +30,7 @@ const COMPANIES_ERROR_STATUS: Record<CompaniesErrorCode, number> = {
   'companies.invitation_renewed_recently': 409,
   'companies.invitation_invalid': 409,
   'companies.invitation_expired': 409,
+  'companies.invitation_last_access': 409,
   'companies.invitation_other_email': 403,
   'companies.change_superseded': 409,
   'companies.change_not_undoable': 409,

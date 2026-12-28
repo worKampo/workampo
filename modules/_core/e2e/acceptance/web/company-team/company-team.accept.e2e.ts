@@ -6,8 +6,16 @@ import {
   validCode,
 } from '../../../../../../e2e/support/acceptance-support'
 import { nameAccount, signedInAs } from '../company-history/company-history.test-support'
-import { baseUrl, isStaging } from '../structure.test-support'
-import { emailFor, invitationsOf, inviteByApi, linkOf } from './company-team.invite.test-support'
+import { isStaging } from '../structure.test-support'
+import {
+  acceptWithCode,
+  browserOf,
+  emailFor,
+  invitationsOf,
+  inviteByApi,
+  linkOf,
+  press,
+} from './company-team.invite.test-support'
 import { LOCAL_ONLY, northwindTree, openTeam, personRow } from './company-team.test-support'
 
 test.use({ locale: 'es-ES' })
@@ -24,26 +32,13 @@ async function invited({ page, browser, email = emailFor('ana') }: Invited) {
   const id = await inviteByApi(page, { company, unitId: tree.almacenNorte, email })
   const link = await linkOf(page, { company, id })
   if (!link) throw new Error('the invitation has no link')
-  const context = await browser.newContext({
-    ...baseUrl(),
-    ignoreHTTPSErrors: true,
-    locale: 'es-ES',
-  })
-  const theirs = await context.newPage()
+  const theirs = await browserOf(browser)
 
   return { company, id, email, theirs, path: new URL(link).pathname }
 }
 
-const press = (page: Page, name: string) => page.getByRole('button', { name, exact: true }).click()
-
 const expectInside = (page: Page, slug: string) =>
   expect(page).toHaveURL(new RegExp(`/c/${slug}/?$`))
-
-async function acceptWithCode(page: Page, email: string) {
-  await press(page, 'Aceptar y continuar')
-  await expect(page.getByText(email)).toBeVisible()
-  await enterCode(page, await validCode(email))
-}
 
 test('@id:companies-412-1 @id:companies-412-11 someone with no account signs in with the code, gives their name and enters', async ({
   page,

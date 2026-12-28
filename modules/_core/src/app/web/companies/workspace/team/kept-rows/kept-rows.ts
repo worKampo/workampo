@@ -1,16 +1,14 @@
 import type { Invitation } from '#app/use-cases/companies/invitations/read-invitation/read-invitation.hook'
 import type { MemberRow } from '#app/use-cases/companies/members/list-members/list-members.hook'
+import type { UnitRow } from '#app/use-cases/companies/units/units.types'
+import { strongestFirst } from '../record/access-notes/access-notes'
 
-// An invitation as the list draws it, before the API sends it among the others.
-export function rowOf({
-  id,
-  altKey,
-  email,
-  accesses,
-  expiresAt,
-  invitedBy,
-}: Invitation): MemberRow {
-  const [access = null] = accesses
+// An invitation as the list draws it, with its strongest access, before the API sends it among the others.
+export function rowOf(
+  { id, altKey, email, accesses, expiresAt, invitedBy }: Invitation,
+  units: UnitRow[],
+): MemberRow {
+  const [access = null] = strongestFirst(units, accesses)
 
   return {
     id,

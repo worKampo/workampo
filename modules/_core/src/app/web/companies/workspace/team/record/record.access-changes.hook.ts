@@ -1,14 +1,12 @@
 import { useTranslation } from 'react-i18next'
 import { ApiError } from '#app/use-cases/_shared/api-error/api-error'
 import { errorKeyOf } from '#app/use-cases/_shared/error-key/error-key'
-import {
-  type AccessChange,
-  useAccessChange,
+import type {
+  AccessChange,
+  AccessChanged,
 } from '#app/use-cases/companies/members/change-access/change-access.hook'
-import type { Member } from '#app/use-cases/companies/members/person-summary/person-summary.record.hook'
 import { useUnits } from '#app/use-cases/companies/units/list-units/list-units.hook'
 import type { SavedChange } from '../../_shared/saved-field/saved-field.hook'
-import { firstName } from '../_shared/first-name'
 import { unitPath } from '../_shared/unit-path/unit-path'
 import type { AccessEditing } from './access-line/access-line.types'
 import type { Access } from './access-notes/access-notes'
@@ -20,10 +18,14 @@ export type RowChange = {
   undone: () => void
 }
 
+// Whose accesses they are: a person, or an invitation that gives them. `onlyOne`: why the one it has is not removed.
+export type AccessHolder = { name: string; accesses: Access[]; onlyOne: string | undefined }
+
 // The refusals that say by themselves why.
 const REASONS = [
   'companies:errors.forbidden',
   'companies:errors.last_access',
+  'companies:errors.invitation_last_access',
   'companies:errors.access_own',
   'companies:errors.access_owner',
   'companies:errors.role_not_held',
@@ -31,20 +33,23 @@ const REASONS = [
   'api:errors.too_many_changes',
 ] as const
 
-// What changing the accesses of a person sends and says: each one is saved at once, and its toast names who and where.
+// What changing the accesses of a person or an invitation sends and says: each one is saved at once, and its toast names
+// who and where. `refusalText`: what only this holder says of a refusal.
 export function useAccessChanges({
   slug,
-  member,
+  holder: { name, accesses, onlyOne },
+  send,
   startChange,
+  refusalText,
 }: {
   slug: string
-  member: Member
+  holder: AccessHolder
+  send: (change: AccessChange) => Promise<AccessChanged>
   startChange: () => RowChange
+  refusalText?: (key: ReturnType<typeof errorKeyOf>) => string | undefined
 }) {
   const { t } = useTranslation(['team', 'companies', 'api'])
   const units = useUnits(slug).data?.items ?? []
-  const { mutateAsync } = useAccessChange({ slug, userId: member.userId })
-  const name = firstName(member)
   const roleName = (roleKey: string) =>
     t(`companies:shell.roles.${roleKey}`, { defaultValue: roleKey })
   const placeOf = (unit: Access['unit']) =>
@@ -53,6 +58,8 @@ export function useAccessChanges({
   function failure(error: unknown) {
     if (error instanceof ApiError && error.status === 0) return t('access.offline')
     const key = errorKeyOf(error)
+    const own = refusalText?.(key)
+    if (own !== undefined) return own
     if (key === 'companies:errors.not_found') return t('access.gone')
     const reason = REASONS.find((code) => code === key)
 
@@ -65,7 +72,7 @@ export function useAccessChanges({
     const saving: SavedChange = {
       async send() {
         row = startChange()
-        const answer = await mutateAsync(change)
+        const answer = await send(change)
 
         return { ...answer, note: row.done(after) ? undefined : t('access.out_of_view', { name }) }
       },
@@ -76,13 +83,13 @@ export function useAccessChanges({
 
     return saving
   }
-  const othersThan = ({ unit }: Access) => member.roles.filter((held) => held.unit.id !== unit.id)
+  const othersThan = ({ unit }: Access) => accesses.filter((held) => held.unit.id !== unit.id)
 
   const changes: AccessEditing & { give: GiveAccessChange } = {
     // Where they already have another role it is that access that changes, and its toast says so.
     give(access, idempotencyKey) {
       const { unit, roleKey } = access
-      const isHeld = member.roles.some((held) => held.unit.id === unit.id)
+      const isHeld = accesses.some((held) => held.unit.id === unit.id)
 
       return saving(
         { kind: 'give', unitId: unit.id, roleKey, idempotencyKey },
@@ -116,7 +123,7 @@ export function useAccessChanges({
           after: othersThan(access),
         },
       ),
-    onlyOne: member.hasOneAccess ? t('access.only_one') : undefined,
+    onlyOne,
   }
 
   return changes

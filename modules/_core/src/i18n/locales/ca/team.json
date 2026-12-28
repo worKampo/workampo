@@ -201,6 +201,8 @@
     "load_error": "No s'ha pogut carregar la invitació.",
     "invited_by": "Convidat per",
     "accesses": "Entrarà amb",
+    "only_one": "Necessita almenys un accés. Per no convidar-lo, cancel·la la invitació.",
+    "expired": "Ha caducat: renova l'enllaç per canviar-ne els accessos.",
     "copy_link": "Copia l'enllaç d'invitació",
     "link_copied": "Enllaç d'invitació copiat",
     "renew": "Renova l'enllaç",

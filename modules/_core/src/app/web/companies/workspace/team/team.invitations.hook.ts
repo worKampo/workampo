@@ -11,6 +11,7 @@ import { nameBesideRow } from './_shared/row-focus'
 import { matchesRow } from './_shared/row-match/row-match'
 import { rowOf } from './kept-rows/kept-rows'
 import { useKeptRows } from './kept-rows/kept-rows.hook'
+import { startRowChange } from './kept-rows/kept-rows.row-change'
 import { type Invited, useRenewal } from './renewal/renewal.hook'
 
 type Notice = { tone: 'success' | 'error'; text: string }
@@ -36,7 +37,7 @@ export function useTeamInvitations({
   const toast = useToast()
   const panel = useRouteDrawer('panel')
   const record = useRouteDrawer('invitation')
-  const kept = useKeptRows(queryOf(state), rows)
+  const kept = useKeptRows(queryOf(state), { items: rows, units })
   const [cancelling, setCancelling] = useState<Invited | null>(null)
   const [notice, setNotice] = useState<Notice | null>(null)
   const open = kept.items.find(
@@ -70,7 +71,9 @@ export function useTeamInvitations({
 
   function created(invitations: Invitation[]) {
     kept.add(invitations)
-    const off = invitations.map(rowOf).filter((row) => !matchesRow(row, { units, ...state }))
+    const off = invitations
+      .map((invitation) => rowOf(invitation, units))
+      .filter((row) => !matchesRow(row, { units, ...state }))
     const [first] = off
     if (first)
       setNotice({
@@ -92,9 +95,11 @@ export function useTeamInvitations({
     created,
     renewal,
     open,
-    // Its record found that it is no longer there.
+    startChange: (id: string) => startRowChange(id, { kept, state, units }),
+    // Its record found that it is no longer there, or that it has no access left that the reader sees: that one can come
+    // back with «Deshacer», so its row is let go and not dropped.
     lost() {
-      if (open) kept.drop(open.id)
+      if (open) kept.release(open.id)
       record.close()
     },
     cancelling,

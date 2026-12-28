@@ -36,6 +36,7 @@
     "invitation_renewed_recently": "Renewing the link of an invitation is refused because it was already renewed a short while ago. Do not give a time.",
     "invitation_invalid": "Accepting an invitation is refused because its link was cancelled, renewed or already used. It names no company.",
     "invitation_expired": "Accepting an invitation is refused because it expired; whoever invited can make a new link.",
+    "invitation_last_access": "Removing an access of a pending invitation, or undoing one given, is refused because it is the only one it has left; cancelling the invitation is another action.",
     "invitation_other_email": "Accepting an invitation is refused because the session is of another email.",
     "too_many_views": "The person has as many saved views (a set of filters with a name) as allowed in one table.",
     "view_not_found": "A saved view deleted meanwhile, on another device for instance."

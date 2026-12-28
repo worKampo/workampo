@@ -25,6 +25,7 @@ export type Invitation = {
   expiresAt: string
   createdAt: string
   invitedBy: { userId: string; name: string | null } | null
+  hasOneAccess: boolean
   accesses: Access[]
 }
 
@@ -70,6 +71,7 @@ export function invitationsApi(
     read: (id: string) => call({ path: `/${id}` }),
     renew: (id: string) => call({ method: 'POST', path: `/${id}/renew` }),
     cancel: (id: string) => call({ method: 'POST', path: `/${id}/cancel` }),
+    call,
   }
 }
 
@@ -171,7 +173,7 @@ export const age = (company: Company, { id, days }: { id: string; days: number }
 export const accept = (company: Company, { id, userId }: { id: string; userId: string }) =>
   setInvitation(company, { id, status: 'accepted', token: null, accepted_user_id: userId })
 
-// A second access of an invitation, as its record will give it (#413).
+// A second access of an invitation, with no entry in the history.
 export async function addAccess(
   company: Company,
   { id, roleKey, unitId }: { id: string; roleKey: string; unitId: string },

@@ -46,6 +46,7 @@ describe('inviting people', () => {
         expiresAt: expect.any(String),
         createdAt: expect.any(String),
         invitedBy: { userId: owner.userId, name: expect.any(String) },
+        hasOneAccess: true,
         accesses: [
           { roleKey: 'member', unit: { id: tree.sedeNorte.id, name: 'Sede Norte', isRoot: false } },
         ],

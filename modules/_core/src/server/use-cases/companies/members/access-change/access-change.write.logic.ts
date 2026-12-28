@@ -6,7 +6,7 @@ import { assignmentWritesRepo, type Role } from '../../_repo/members/assignment-
 import { membershipWritesRepo } from '../../_repo/members/membership-writes.d1.repo'
 import { CompaniesError } from '../../errors'
 import { now } from '../../units/units.unit-scope.logic'
-import { type AccessRequest, type Read, readTarget } from './access-change.logic'
+import { type AccessRequest, type Caller, type Read, readTarget } from './access-change.logic'
 
 type Written = { id: string; action: string }[]
 
@@ -24,8 +24,9 @@ type Change = AccessRequest & {
 export async function writeAccess(env: GlobalDbEnv, change: Change): Promise<Written | false> {
   const { company, undoes, read, roleKey, isFirst } = change
   const { tenantId } = company.company
-  if (undoes) await refuseSuperseded(env, { ...change, undoes })
-  if ((read.held?.roleKey ?? null) === roleKey) return []
+  const current = read.held?.roleKey ?? null
+  if (undoes) await refuseSuperseded(env, { company, current, undoes })
+  if (current === roleKey) return []
 
   if (isFirst) await countChange(env, { tenantId, area: 'accesses', limit: company.limit })
   const isRoot = isRootPath(read.unit.path)
@@ -41,14 +42,17 @@ export async function writeAccess(env: GlobalDbEnv, change: Change): Promise<Wri
 }
 
 // Only the last change of that access is undone, and only while it is as that change left it.
-async function refuseSuperseded(
+export async function refuseSuperseded(
   env: GlobalDbEnv,
-  { company, read, undoes }: Change & { undoes: NonNullable<AccessRequest['undoes']> },
+  {
+    company,
+    current,
+    undoes,
+  }: { company: Caller; current: string | null; undoes: NonNullable<AccessRequest['undoes']> },
 ) {
   const { tenantId, shardId } = company.company
-  const isAsLeft = (read.held?.roleKey ?? null) === undoes.after
   const past = await pastChangeRepo(env, shardId)
-  if (!isAsLeft || !(await past.isLast({ tenantId, change: undoes })))
+  if (current !== undoes.after || !(await past.isLast({ tenantId, change: undoes })))
     throw new CompaniesError('companies.change_superseded')
 }
 

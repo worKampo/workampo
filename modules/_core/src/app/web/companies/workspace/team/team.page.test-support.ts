@@ -61,6 +61,7 @@ export const invitationOf = (name: string, over: Row = {}): Row => ({
   createdAt: inDays(-3),
   invitedBy: { userId: 'u-Ana', name: 'Ana' },
   accesses: [{ roleKey: 'member', unit: NORTE }],
+  hasOneAccess: over.accesses === undefined || (over.accesses as Row[]).length === 1,
   ...over,
 })
 

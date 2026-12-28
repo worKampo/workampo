@@ -11,6 +11,7 @@ const FINAL = [
   'companies:errors.unit_name_taken',
   'companies:errors.unit_kind_misplaced',
   'companies:errors.last_access',
+  'companies:errors.invitation_last_access',
   'companies:errors.access_own',
   'companies:errors.access_owner',
   'companies:errors.role_not_held',

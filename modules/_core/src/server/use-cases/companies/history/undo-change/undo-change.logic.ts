@@ -5,7 +5,9 @@ import { holdsAnywhere, type MemberAccess } from '#domain/companies/permissions/
 import { type coreAuditEvents, coreModule } from '#module'
 import type { PastChange } from '../../../_shared/_repo/audit-event.d1.repo'
 import { pastChangeRepo } from '../../_repo/history/past-change.d1.repo'
+import { invitationAccessWritesRepo } from '../../_repo/invitations/invitation-access-writes.d1.repo'
 import { CompaniesError } from '../../errors'
+import { undoInvitationAccessChange } from '../../invitations/invitation-access-change/invitation-access-change.undo.logic'
 import { undoAccessChange } from '../../members/access-change/access-change.undo.logic'
 import { type UpdateUnit, writeUnit } from '../../units/update-unit/update-unit.logic'
 
@@ -32,8 +34,15 @@ const unitField =
     })
   }
 
-const access: Undo = (env, { by: { by, ...caller }, change }) =>
-  undoAccessChange(env, { company: { ...caller, ...by }, change })
+// The entry says «member» of someone only invited too: its id is then the invitation's.
+const access: Undo = async (env, { by: { by, ...caller }, change }) => {
+  const { tenantId, shardId } = caller.company
+  const invitations = await invitationAccessWritesRepo(env, shardId)
+  const isInvited = await invitations.isInvitation({ tenantId, id: change.targetId })
+  const undo = isInvited ? undoInvitationAccessChange : undoAccessChange
+
+  return undo(env, { company: { ...caller, ...by }, change })
+}
 
 // What undoes each change: the same edit that makes it, with the value it replaced. One for each event that says it can
 // be undone (module.ts), no more and no fewer.

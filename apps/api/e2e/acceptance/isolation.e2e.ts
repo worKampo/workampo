@@ -202,12 +202,15 @@ test('@id:companies-74-21 an admin only of Sede Norte gets nobody of Sede Sur, A
     viewWrites.includes(`${method} ${path}`)
   expect(allWrites.filter(isViewWrite), 'a views route is gone').toHaveLength(viewWrites.length)
   // Ticket #411: those of the invitations answer an outside branch as if there were nothing, not with the 403. They are
-  // named one by one, and asked in their own test below. So do those of the accesses of a person (ticket #413) and the
-  // removal of one (#414), asked in company-accesses.e2e.ts of the core.
+  // named one by one, and asked in their own test below. So do those of the accesses of a person (ticket #413) or of an
+  // invitation (#692) and the removal of a person (#414), asked in company-accesses.e2e.ts of the core.
   const notFoundWrites = [
     'POST /api/t/:slug/invitations',
     'POST /api/t/:slug/invitations/:id/renew',
     'POST /api/t/:slug/invitations/:id/cancel',
+    'POST /api/t/:slug/invitations/:invitationId/accesses',
+    'PATCH /api/t/:slug/invitations/:invitationId/accesses/:id',
+    'POST /api/t/:slug/invitations/:invitationId/accesses/:id/remove',
     'POST /api/t/:slug/people/:personId/accesses',
     'PATCH /api/t/:slug/people/:personId/accesses/:id',
     'POST /api/t/:slug/people/:personId/accesses/:id/remove',

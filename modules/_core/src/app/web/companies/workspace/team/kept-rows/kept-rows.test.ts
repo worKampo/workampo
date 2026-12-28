@@ -19,7 +19,7 @@ const invitation = (id: string, over: Partial<Invitation> = {}) =>
 const LUCIA = { id: 'lucia' } as MemberRow
 
 const kept = (items: MemberRow[] = [LUCIA]) =>
-  renderHook(({ query, items }) => useKeptRows(query, items), {
+  renderHook(({ query, items }) => useKeptRows(query, { items, units: [] }), {
     initialProps: { query: 'a', items },
   })
 const idsOf = ({ items }: { items: MemberRow[] }) => items.map(({ id }) => id)
@@ -65,6 +65,36 @@ describe('the invitations a list keeps', () => {
     act(() => result.current.drop('eva'))
     expect(idsOf(result.current)).toEqual(['lucia'])
     expect(result.current.removing).toEqual(['eva'])
+  })
+})
+
+describe('an invitation just created whose accesses change', () => {
+  it('has what it gives now though the page does not bring it, and goes when it is let go', () => {
+    const { result } = kept()
+    act(() => result.current.add([invitation('eva')]))
+    act(() => {
+      const row = result.current.hold('eva')
+      if (row) result.current.settle({ ...row, accesses: 2 })
+    })
+
+    expect(result.current.items[0]).toMatchObject({ id: 'eva', accesses: 2 })
+
+    act(() => result.current.release('eva'))
+    expect(idsOf(result.current)).toEqual(['lucia'])
+  })
+})
+
+describe('an invitation with several accesses that is renewed', () => {
+  it('has its strongest access in the row, whatever the order they come in', () => {
+    const { result } = kept()
+    act(() => result.current.add([invitation('eva')]))
+    const accesses = ['viewer', 'admin', 'member'].map((roleKey) => ({
+      roleKey,
+      unit: { id: `u-${roleKey}`, name: roleKey, isRoot: false },
+    })) as Invitation['accesses']
+    act(() => result.current.change([invitation('eva', { accesses })]))
+
+    expect(result.current.items[0]).toMatchObject({ access: { roleKey: 'admin' }, accesses: 3 })
   })
 })
 

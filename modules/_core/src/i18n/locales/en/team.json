@@ -201,6 +201,8 @@
     "load_error": "The invitation could not be loaded.",
     "invited_by": "Invited by",
     "accesses": "Will join with",
+    "only_one": "It needs at least one access. To not invite them, cancel the invitation.",
+    "expired": "It has expired: renew the link to change its accesses.",
     "copy_link": "Copy invitation link",
     "link_copied": "Invitation link copied",
     "renew": "Renew link",

@@ -5,10 +5,7 @@ import { useRouteDrawer } from '../../../_shared/drawer/route-drawer/route-drawe
 import { useToast } from '../../../_shared/toast/toast'
 import { pageTitle } from '../_shared/page-title-focus/page-title-focus'
 import { nameBesideRow } from './_shared/row-focus'
-import { matchesRow } from './_shared/row-match/row-match'
-import type { useKeptRows } from './kept-rows/kept-rows.hook'
-import { strongestFirst } from './record/access-notes/access-notes'
-import type { RowChange } from './record/record.access-changes.hook'
+import { type KeptRows, startRowChange } from './kept-rows/kept-rows.row-change'
 
 // What a record is opened for, when it is not to read it.
 export type RecordTask = 'give' | 'remove'
@@ -22,7 +19,7 @@ export function useTeamPeople({
 }: {
   state: ListState
   units: UnitRow[]
-  kept: Pick<ReturnType<typeof useKeptRows>, 'hold' | 'settle' | 'mark' | 'release' | 'drop'>
+  kept: KeptRows
 }) {
   const record = useRouteDrawer('member')
   const toast = useToast()
@@ -47,31 +44,6 @@ export function useTeamPeople({
     setRemoved(null)
   }, [removed, record.value, toast])
 
-  function startChange(id: string): RowChange {
-    const row = kept.hold(id)
-
-    return {
-      done(accesses) {
-        const [access] = strongestFirst(units, accesses)
-        // One opened by its address may not be in the list; with none left that the reader sees, they go from it.
-        if (!row || !access) {
-          kept.release(id)
-          return true
-        }
-        const changed = { ...row, access, accesses: accesses.length }
-        const matches = matchesRow(changed, { units, ...state, accesses })
-        kept.settle(changed)
-        // The list judges a marked row by its strongest access alone: one that is there for another is not marked.
-        if (!matches || matchesRow(changed, { units, ...state })) kept.mark(id)
-
-        return matches
-      },
-      undone() {
-        if (row) kept.settle(row)
-      },
-    }
-  }
-
   return {
     open(id: string) {
       setOpened(null)
@@ -88,7 +60,7 @@ export function useTeamPeople({
       record.open(id)
     },
     taskOf: (id: string) => (opened?.id === id ? opened.task : undefined),
-    startChange: (id: string) => () => startChange(id),
+    startChange: (id: string) => () => startRowChange(id, { kept, state, units }),
     removed: (id: string) => (text: string) => {
       setRemoved({ id, text, beside: nameBesideRow(id) })
       kept.drop(id)
