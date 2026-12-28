@@ -64,7 +64,9 @@ Example: Un nombre de empresa largo se corta y se lee entero en un tooltip
 
 #### Arriba del menú van Inicio y las herramientas, y Empresa solo sale a quien tiene algo dentro
 
-Último ticket: #410
+Inicio se marca como cualquier otra opción y responde en toda su línea, hasta los iconos de su derecha.
+
+Último ticket: #729
 
 ```gherkin
 @id:companies-446-1
@@ -72,6 +74,12 @@ Example: La fila de arriba
   Given estoy en Inicio
   Then arriba del menú veo «Inicio» marcado a la izquierda y ⓘ a la derecha
   And la lista de debajo no lleva «Inicio»
+
+@id:companies-729-3
+Example: Toda la línea de Inicio lleva a Inicio
+  Given estoy en Estructura
+  When pulso en el hueco entre «Inicio» y los iconos de su derecha
+  Then llego a Inicio
 
 @id:companies-446-2
 Example: Empresa solo para quien tiene algo dentro

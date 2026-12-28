@@ -28,7 +28,10 @@ it('@id:companies-446-1 «Inicio», marked, comes first in the top row and ⓘ a
   const about = navigation().getByRole('button', { name: ABOUT })
 
   expect(home.getAttribute('aria-current')).toBe('page')
-  expect(home.className.split(/\s+/)).toContain('bg-nav-active')
+  expect(home.className.split(/\s+/)).toEqual(
+    expect.arrayContaining(['font-semibold', 'after:border-e-3', 'after:border-ui']),
+  )
+  expect(home.className).not.toMatch(/(^| )(hover:)?bg-/)
   expect(precedes(home, about)).toBe(true)
   expect(precedes(about, navigation().getByRole('link', { name: 'Otra' }))).toBe(true)
   expect(navigation().getAllByRole('link', { name: 'Inicio' })).toHaveLength(1)
@@ -39,7 +42,9 @@ it('@id:companies-446-1 away from its page «Inicio» is a plain link, not marke
   const home = navigation().getByRole('link', { name: 'Inicio' })
 
   expect(home.getAttribute('aria-current')).toBeNull()
-  expect(home.className.split(/\s+/)).not.toContain('bg-nav-active')
+  expect(home.className.split(/\s+/)).toContain('hover:after:border-nav-mark')
+  expect(home.className.split(/\s+/)).not.toContain('after:border-e-3')
+  expect(home.className).not.toMatch(/(^| )(hover:)?bg-/)
 })
 
 it('@id:companies-446-1 the tools go at the end in order: notifications, ⓘ, search', async () => {

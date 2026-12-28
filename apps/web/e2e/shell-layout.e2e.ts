@@ -85,7 +85,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
   })
 }
 
-test('the current item is marked by its tint, weight, text colour and aria-current, with no shadow', async ({
+test('the current item is marked by its weight, text colour and aria-current, with no background nor shadow', async ({
   page,
 }) => {
   await openOwnCompany(page)
@@ -95,6 +95,7 @@ test('the current item is marked by its tint, weight, text colour and aria-curre
   await expect(home).toHaveAttribute('aria-current', 'page')
   await expect(home).toHaveCSS('font-weight', '600')
   await expect(home).toHaveCSS('box-shadow', 'none')
+  await expect(home).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
   const text = await page.evaluate(() => {
     const probe = document.body.appendChild(document.createElement('span'))
     probe.style.color = 'var(--text)'
