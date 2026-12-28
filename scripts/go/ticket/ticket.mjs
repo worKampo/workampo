@@ -34,9 +34,15 @@ async function build(job) {
   state.isBuilt = true
 }
 
+async function endReview(job) {
+  job.state.isReviewed = true
+  await say(job, {})
+}
+
 /** A new agent that has not seen how it was made. Only a security finding asks for another pass. */
 async function review(job) {
   const { ticket, state, files } = job
+  if (!state.isReviewed) job.view.phase('Revisión')
   await say(job, { status: 'en revisión' })
   for (let pass = 1; !state.isReviewed; pass++) {
     if (pass > TRIES) throw new Stop('La revisión no queda bien tras varios intentos.')
@@ -48,7 +54,8 @@ async function review(job) {
     // Whatever is not plainly clean is for the agent to look at, however it is written.
     const isClean = /^\W*Sin fallos/i.test(text) && !/\[(fallo|seguridad)\]/i.test(text)
     if (!isClean) await fix(job, { file: 'review.md', what: 'An independent review found this.' })
-    state.isReviewed = !/\[seguridad\]/i.test(text)
+    const isEnd = !/\[seguridad\]/i.test(text)
+    if (isEnd) await endReview(job)
   }
 }
 
@@ -69,6 +76,7 @@ async function prText(job) {
 
 async function openPr(job) {
   const { state, files, folder, gh } = job
+  job.view.phase('Preparando la PR')
   const text = await prText(job)
   await update(job)
   const errors = folder.prErrors({ ...text, branch: state.branch })
@@ -123,6 +131,9 @@ async function drive(job) {
     if (await isDeployed(job)) break
     await repair(job)
   }
+  // Its last step closes first: the ticket ends in the line that says it works.
+  state.isWorking = true
+  await say(job, {})
   view.phase(null)
   await say(job, { mark: '✓', text: `Funciona en staging. ${total(job)}`, status: 'hecho' })
   await gh.close(ticket.number)
@@ -133,10 +144,10 @@ async function drive(job) {
 export async function doTicket(context) {
   const { ticket, folder, gh, view } = context
   const prd = await gh.prd(ticket.number)
-  view.title(`\nT#${ticket.number} · ${ticket.title}`)
-  view.log(
-    `${[prd && `PRD #${prd.number} ${prd.title}`, ticket.url].filter(Boolean).join(' · ')}\n`,
-  )
+  view.gap()
+  view.title(`T#${ticket.number} · ${ticket.title}`)
+  view.log(`${[prd && `PRD #${prd.number} ${prd.title}`, ticket.url].filter(Boolean).join(' · ')}`)
+  view.gap()
   const files = folder.files(ticket.number)
   const { own, notes } = await gh.talk(ticket.number)
   files.write('issue.md', [`# ${ticket.title}`, ticket.body, ...notes].join('\n\n---\n\n'))
@@ -150,8 +161,7 @@ export async function doTicket(context) {
     const more = { rest: Number(files.read('rest')), decisions: withMark(entries, '◆') }
     return { outcome, why, interventions: state.interventions, ...more }
   }
-  const { done, all } = planSteps(files.read('plan.md'))
-  diary.begin(own ? `Se retoma: ${done} de ${all} pasos` : 'Empieza')
+  diary.begin()
   try {
     await drive({ ...context, files, diary, state })
     const result = end('done')

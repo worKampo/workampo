@@ -2,18 +2,28 @@
 // Without a real console there are no colours and nothing is redrawn: only a line now and then.
 import { createLine, duration, statusText } from './go.console.line.mjs'
 
-const COLORS = { '✓': 32, '◆': 33, '!': 33, '✗': 31, '■': '97;41', '▶': 36 }
+const GREEN = 32
+const COLORS = { '✓': GREEN, '◆': 33, '!': 33, '✗': 31, '■': '97;41', '▶': 36, '▷': 36 }
 const GREY = 90
 const BOLD = 1
 const QUIET = 5 * 60_000
-const BUILDING = 'Construyendo'
 const TURN = 100
+
+/** 3 · 3 y 4 · 3, 4 y 5 */
+const listed = (numbers) =>
+  numbers.length === 1
+    ? `${numbers[0]}`
+    : `${numbers.slice(0, -1).join(', ')} y ${numbers[numbers.length - 1]}`
 
 export function createConsole({ out = process.stdout, now = Date.now } = {}) {
   const paint = (text, color) => (out.isTTY ? `\x1b[${color}m${text}\x1b[0m` : text)
-  // { name, since, doing, doingSince, toldAt } of the phase under way.
+  // { name, since, doing, doingSince, toldAt, isTold } of the phase under way.
   let phase = null
   let step = null
+  // A blank line is only asked for, and goes before the next line: so there are never two together,
+  // nor one above the grey line.
+  let isFirst = true
+  let isApart = false
   // A console that fails to paint never stops the work.
   out.on?.('error', () => {})
   const write = (text) => {
@@ -22,16 +32,15 @@ export function createConsole({ out = process.stdout, now = Date.now } = {}) {
     } catch {}
   }
   const line = createLine({ out, write })
-  const status = (width) => {
-    const shownStep = phase.name === BUILDING && step
-    return statusText({ phase, step: shownStep, now: now() }, width)
-  }
+  const status = (width) => statusText({ phase, step, now: now() }, width)
   const draw = () => {
     if (phase && out.isTTY) line.draw(status)
   }
   const print = (text) => {
     line.erase()
-    write(`${text}\n`)
+    write(`${isApart && !isFirst ? '\n' : ''}${text}\n`)
+    isFirst = false
+    isApart = false
     draw()
   }
   const note = (text) => print(paint(text, GREY))
@@ -55,14 +64,27 @@ export function createConsole({ out = process.stdout, now = Date.now } = {}) {
       phase = null
       line.close()
     },
+    /** A blank line before what comes next. */
+    gap() {
+      isApart = true
+    },
     title: (text) => print(paint(text, BOLD)),
     /** A line of the ticket: only its icon has colour, so the text reads on any background. */
     entry(entry) {
       const [, time = '', mark, text] = entry.match(/^([0-9]{2}:[0-9]{2} )?(\S+)([\s\S]*)$/)
       const color = COLORS[mark]
-      const strong = text.replace(/^ DECISIÓN/, (word) => paint(word, BOLD))
+      const strong = text
+        .replace(/^ DECISIÓN/, (word) => paint(word, BOLD))
+        .replace(/(?<=^ Paso \d+ de \d+: ).*/, (title) => paint(title, BOLD))
       const indent = `\n${' '.repeat(time.length)}`
       print(`${time}${color ? paint(mark, color) : mark}${strong.replaceAll('\n', indent)}`)
+    },
+    /** The short line of what has just been closed: one step, or several done together. */
+    closed({ numbers, all, since }) {
+      const which = `${numbers.length === 1 ? 'Paso' : 'Pasos'} ${listed(numbers)} de ${all}`
+      const time = since === undefined ? '' : ` · ${duration(now() - since)}`
+      if (phase) phase.isTold = true
+      print(`${paint('[', GREY)}${paint('✓', GREEN)}${paint(`] ${which}${time}`, GREY)}`)
     },
     /** Begins a phase, or ends the last with null, and gives the name of the one before. */
     phase(name, doing = null) {
@@ -75,7 +97,8 @@ export function createConsole({ out = process.stdout, now = Date.now } = {}) {
       phase = null
       const ended = before && `${before.name} · ${duration(now() - before.since)}`
       const begun = name && [name, doing].filter(Boolean).join(' · ')
-      if (out.isTTY) ended && note(ended)
+      // When a step has closed in it, how long it took is already said.
+      if (out.isTTY) ended && !before.isTold && note(ended)
       else if (ended || begun) print([ended, begun].filter(Boolean).join(' → '))
       if (name) phase = { name, doing, since: now(), toldAt: now() }
       else line.close()
@@ -87,9 +110,9 @@ export function createConsole({ out = process.stdout, now = Date.now } = {}) {
       if (phase) Object.assign(phase, { doing: text, doingSince: since })
       draw()
     },
-    /** Which step of the plan it is on: only shown while it builds. */
-    step({ next, all }) {
-      step = all ? `paso ${next?.number ?? all} de ${all}` : null
+    /** Which step of the count it is on. */
+    step({ next, done, all }) {
+      step = all ? `paso ${next?.number ?? done.length} de ${all}` : null
     },
   }
 }
