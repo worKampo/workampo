@@ -71,6 +71,12 @@ export async function attendPr(job) {
   job.view.note('Empieza el despliegue a staging')
 }
 
+// Merged before the oldest deploy of the list. Any other that is not in it has not started yet.
+async function isTooOld({ gh, state }, runs) {
+  const { merged_at: mergedAt } = await gh.pr(state.pr)
+  return new Date(mergedAt) < new Date(runs.at(-1)?.created_at)
+}
+
 /** True when the merge works in staging. A failed deploy is tried again once. */
 export async function isDeployed(job) {
   const { gh, state, ticket } = job
@@ -78,11 +84,13 @@ export async function isDeployed(job) {
   while (job.now() - since < 60 * MINUTE) {
     const runs = await gh.deploys()
     const own = runs.findIndex((r) => r.head_sha === state.merged)
-    // The deploy closes a ticket only when it works: what fails after that is not of this one, and
-    // its deploy may be too old to be in the list.
     const later = own < 0 ? [] : runs.slice(0, own + 1)
-    const hasWorked = !later.length || later.some((r) => r.conclusion === 'success')
-    if (ticket.state === 'closed' && hasWorked) return true
+    // The deploy closes a ticket only when it works: what fails after that is not of this one. A
+    // person may close it too, so being closed is enough only when its deploy can no longer be seen.
+    if (ticket.state === 'closed') {
+      if (later.some((r) => r.conclusion === 'success')) return true
+      if (own < 0 && (await isTooOld(job, runs))) return true
+    }
     // A newer deploy has this merge inside, and says how staging is now.
     const run = later[0]
     if (run?.conclusion === 'success') return true
