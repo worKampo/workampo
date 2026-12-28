@@ -3,9 +3,10 @@ import { attendExternal } from '../external/external.mjs'
 import { unreviewedText } from '../external/external.wait.mjs'
 import { queueStop, Stop, tellTrouble } from './ticket.errors.mjs'
 import { ciVerdict, failureLog, waitText } from './ticket.pr.mjs'
-import { fix, MINUTE, push, say, TRIES } from './ticket.work.mjs'
+import { pushChecked } from './ticket.repo.mjs'
+import { fix, MINUTE, say, TRIES } from './ticket.work.mjs'
 
-/** The branch with master inside and in GitHub: a PR that is behind can neither run CI nor merge. */
+/** The branch with master inside, right and in GitHub: a PR that is behind can neither run CI nor merge. */
 export async function update(job) {
   // Not clean: a fix that was cut halfway.
   for (let run = 1; !job.folder.isClean() || !job.folder.mergeMaster(); run++) {
@@ -13,7 +14,7 @@ export async function update(job) {
     job.files.write('ci.log', 'See git status and git diff.')
     await fix(job, { file: 'ci.log', what: 'The folder has conflicts, or work cut halfway.' })
   }
-  push(job)
+  await pushChecked(job)
 }
 
 async function repairCi(job, { failed, sha }) {

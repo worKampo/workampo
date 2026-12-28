@@ -2,7 +2,8 @@
 import { isFixEntry, textOf } from '../go.diary.mjs'
 import { externalReview } from '../ticket/ticket.pr.mjs'
 import { answersPrompt } from '../ticket/ticket.prompts.mjs'
-import { fix, push, say } from '../ticket/ticket.work.mjs'
+import { pushChecked } from '../ticket/ticket.repo.mjs'
+import { fix, say } from '../ticket/ticket.work.mjs'
 import { ANSWERS, answersText, parseAnswers } from './external.answers.mjs'
 import { replyToAll } from './external.reply.mjs'
 import { askReview, waitedFor } from './external.wait.mjs'
@@ -48,7 +49,7 @@ async function attendComments(job, { who, text, ids }) {
 
   // The commit an answer names has to be on the PR before it. When the push has to wait, `update`
   // brings master in and pushes, and they are answered the next time round.
-  push(job)
+  await pushChecked(job)
   if (job.pushed !== folder.head()) return
 
   const answers = parseAnswers(files.read(ANSWERS))

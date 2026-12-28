@@ -29,6 +29,7 @@ export function world({
   deploys = [],
   comments,
   prErrors = [],
+  repoErrors = [],
   ...more
 } = {}) {
   const { own, onCode = [], startsAt = 0 } = more
@@ -53,6 +54,7 @@ export function world({
     ...{ ahead: () => commits, mergeMaster: () => true, updateMain() {} },
     clean: (number) => calls.push(`clean ${number}`),
     ...{ commitNothing: () => commits++, prErrors: () => prErrors.shift() },
+    repoErrors: async () => calls.push('check repo') && repoErrors.shift(),
     committedSteps: () => steps,
     ownCommit: (sha) => ['1b69b8e2'].find((own) => own === sha),
     push: () => calls.push('push') && `sha${commits}`,

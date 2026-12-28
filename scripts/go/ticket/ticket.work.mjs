@@ -47,7 +47,8 @@ export async function work(job, prompt) {
   const { sleep, view, diary } = job
   const publish = async (how = {}) => {
     try {
-      push(job, { isOnce: how.isWriting })
+      // With its PR open each push runs the CI: a fix waits until it keeps the rules of the repo.
+      if (!job.state.pr) push(job, { isOnce: how.isWriting })
     } finally {
       await diary.sync(how)
     }

@@ -17,6 +17,7 @@ import { OWN_FILES } from '../go.place.mjs'
 import { createPush } from '../push/push.mjs'
 import { committedSteps } from '../steps/steps.mjs'
 import { isNetwork } from '../ticket/ticket.errors.mjs'
+import { repoErrors } from './folder.check.mjs'
 
 // Outside .work: what the browser tests leave, and the data and the log of the agent's server.
 const TEMPORARY = [
@@ -166,6 +167,7 @@ export function ticketFolder({ dir, main, url, install = pnpmInstall, auth = aut
       const { status, stdout, stderr } = spawnSync('node', ['scripts/checks/pr/pr.mjs'], options)
       return status === 0 ? null : `${stdout}${stderr}` || 'check-pr did not run.'
     },
+    repoErrors: () => repoErrors(dir),
     leftovers: () => namesIn(work).filter((name) => !OWN_FILES.includes(name)),
     /** Nothing temporary of a closed ticket stays. What is loose in .work may be the person's. */
     clean(number, since = Number.POSITIVE_INFINITY) {
