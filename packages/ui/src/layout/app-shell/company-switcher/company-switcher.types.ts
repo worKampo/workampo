@@ -20,10 +20,6 @@ export type CompanySwitcherLabels = {
   search: string
   /** No company matches the search: «Ninguna empresa coincide». */
   noMatch: string
-  /** «No se han podido cargar tus empresas». */
-  loadError: string
-  /** «Reintentar». */
-  retry: string
 }
 
 export type CompanySwitcherProps = {
@@ -32,11 +28,9 @@ export type CompanySwitcherProps = {
   /** «Northwind Logistics · Propietario». */
   tooltip?: ReactNode
   labels: CompanySwitcherLabels
-  /** Undefined while the list has not arrived. */
+  /** Undefined while the list has not arrived; with less than two the name opens nothing. */
   rows?: CompanySwitcherRow[] | undefined
-  loading?: boolean
-  error?: boolean
-  onRetry?: () => void
-  /** The app asks for the list when the switcher opens, if it is not cached. */
-  onOpenChange?: (open: boolean) => void
 }
+
+/** The switcher once there is another company to change to. */
+export type WithRows = CompanySwitcherProps & { rows: CompanySwitcherRow[] }

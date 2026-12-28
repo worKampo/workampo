@@ -24,8 +24,8 @@ test('@id:companies-92-1 the home shows the side menu with the company alone, it
 }) => {
   await openOwnCompany(page)
 
-  // Ticket #447: the company is the button of the company switcher.
-  const company = page.getByRole('button', { name: /Northwind Logistics/ })
+  // Ticket #729: with one company it is only its name.
+  const company = page.getByRole('complementary').getByText('Northwind Logistics', { exact: true })
   await expect(company).toBeVisible()
   await expect(company).not.toContainText('Propietario')
   await company.hover()
@@ -157,8 +157,7 @@ test('@id:companies-92-9 a long company name is cut with an ellipsis and read wh
   expect(name).toHaveLength(80)
   await openOwnCompany(page, name)
 
-  const company = page.getByRole('button', { name: new RegExp(escapeRegExp(name)) })
-  const label = company.getByText(name, { exact: true })
+  const label = page.getByRole('complementary').getByText(name, { exact: true })
   expect(
     await label.evaluate(
       (element) =>
@@ -166,7 +165,7 @@ test('@id:companies-92-9 a long company name is cut with an ellipsis and read wh
         element.scrollWidth > element.clientWidth,
     ),
   ).toBe(true)
-  await company.hover()
+  await label.hover()
 
   await expect(page.getByRole('tooltip')).toContainText(name)
 })
@@ -232,7 +231,10 @@ test('@id:companies-196-1 hovering the released menu unfolds it over the page, a
   await expect.poll(async () => (await main.boundingBox())?.x).toBeGreaterThanOrEqual(256)
   const collapse = page.getByRole('button', { name: 'Soltar menú lateral' })
   await expect(collapse).toBeVisible()
-  const company = await page.getByRole('button', { name: /Northwind Logistics/ }).boundingBox()
+  const company = await page
+    .getByRole('complementary')
+    .getByText('Northwind Logistics', { exact: true })
+    .boundingBox()
   const button = await collapse.boundingBox()
   if (!company || !button) throw new Error('the company row is not laid out')
   // In the company's row: the button's middle lies within the company's height.
@@ -253,7 +255,8 @@ test('@id:companies-196-2 on a phone the side menu holds the company, «Inicio»
   await topbar.getByRole('button', { name: 'Abrir menú' }).click()
 
   const menu = page.getByRole('dialog')
-  await expect(menu.getByRole('button', { name: /Northwind Logistics/ })).toBeVisible()
+  await expect(menu.getByText('Northwind Logistics', { exact: true })).toBeVisible()
+  await expect(menu.getByRole('button', { name: /Northwind Logistics/ })).toHaveCount(0)
   await expect(menu.getByRole('link', { name: 'Inicio' })).toBeVisible()
   await expect(menu.getByRole('button', { name: 'Sobre worKampo' })).toBeVisible()
   const account = menu.getByRole('button', { name: /E2E/ })
@@ -264,7 +267,7 @@ test('@id:companies-196-2 on a phone the side menu holds the company, «Inicio»
   expect(user.y).toBeGreaterThanOrEqual(nav.y + nav.height)
 })
 
-test('@id:companies-196-3 on a desktop Tab goes through the company, «Soltar menú lateral», «Inicio», «Sobre worKampo», the list and the user', async ({
+test('@id:companies-196-3 @id:companies-729-1 with one company, on a desktop Tab goes through «Soltar menú lateral», «Inicio», «Sobre worKampo», the list and the user', async ({
   page,
 }) => {
   await openOwnCompany(page)
@@ -272,7 +275,6 @@ test('@id:companies-196-3 on a desktop Tab goes through the company, «Soltar me
   await expect(page.getByRole('link', { name: 'Saltar al contenido' })).toBeFocused()
 
   for (const stop of [
-    page.getByRole('button', { name: /Northwind Logistics/ }),
     page.getByRole('button', { name: 'Soltar menú lateral' }),
     page.getByRole('navigation').getByRole('link', { name: 'Inicio' }),
     page.getByRole('button', { name: 'Sobre worKampo' }),

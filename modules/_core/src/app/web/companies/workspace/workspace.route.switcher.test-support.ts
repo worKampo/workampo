@@ -1,4 +1,4 @@
-import { type ByRoleOptions, screen, waitFor } from '@testing-library/react'
+import { fireEvent, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { problem } from '../../_shared/testing/_shared/render-app'
 import { ANA } from './workspace.route.test-support'
@@ -76,15 +76,15 @@ export async function openSwitcher(name: RegExp) {
   return { button, menu: await screen.findByRole('menu') }
 }
 
-// The company of the menu: a link until ticket #447 makes it the button of the company switcher; either
-// holds the tooltip «name · role».
-export function findCompany(name: NonNullable<ByRoleOptions['name']>) {
-  return waitFor(() => {
-    const [company] = [
-      ...screen.queryAllByRole('button', { name }),
-      ...screen.queryAllByRole('link', { name }),
-    ]
-    if (!company) throw new Error(`no company named ${String(name)}`)
-    return company
-  })
+// The company at the top of the menu while there is no other to change to: its name alone, whose tooltip
+// «name · role» opens under the pointer.
+export async function findCompanyName(name: RegExp | string) {
+  const [menu] = await screen.findAllByRole('complementary')
+  if (!menu) throw new Error('no menu')
+  return within(menu).findByText(name)
+}
+
+export async function companyTooltip(name: HTMLElement) {
+  fireEvent.pointerMove(name, { pointerType: 'mouse' })
+  return screen.findByRole('tooltip')
 }

@@ -100,9 +100,7 @@
     },
     "switcher": {
       "search": "Cerca una empresa",
-      "no_match": "Cap empresa coincideix",
-      "load_error": "No s’han pogut carregar les teves empreses",
-      "retry": "Torna-ho a provar"
+      "no_match": "Cap empresa coincideix"
     },
     "pages": {
       "structure": "Estructura",

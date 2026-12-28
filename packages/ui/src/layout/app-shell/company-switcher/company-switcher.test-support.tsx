@@ -33,10 +33,6 @@ export type CompanySwitcherLabels = {
   search: string
   /** No company matches the search: «Ninguna empresa coincide». */
   noMatch: string
-  /** «No se han podido cargar tus empresas». */
-  loadError: string
-  /** «Reintentar». */
-  retry: string
 }
 
 type CompanySwitcherProps = {
@@ -45,13 +41,8 @@ type CompanySwitcherProps = {
   /** «Northwind Logistics · Propietario», as the company link has today. */
   tooltip?: ReactNode
   labels: CompanySwitcherLabels
-  /** Undefined while the list has not arrived. */
+  /** Undefined while the list has not arrived: the name alone, as with one company. */
   rows?: CompanySwitcherRow[] | undefined
-  loading?: boolean
-  error?: boolean
-  onRetry?: () => void
-  /** The app asks for the list when the switcher opens, if it is not cached. */
-  onOpenChange?: (open: boolean) => void
 }
 
 async function loadCompanySwitcher() {
@@ -66,8 +57,6 @@ export const SWITCHER_LABELS: CompanySwitcherLabels = {
   list: 'Cambiar de empresa',
   search: 'Buscar empresa',
   noMatch: 'Ninguna empresa coincide',
-  loadError: 'No se han podido cargar tus empresas',
-  retry: 'Reintentar',
 }
 
 export const CURRENT = 'Northwind Logistics'

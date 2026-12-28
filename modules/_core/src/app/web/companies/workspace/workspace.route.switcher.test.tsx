@@ -5,7 +5,13 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { initI18n } from '../../_shared/i18n/i18n'
 import { problem, renderApp } from '../../_shared/testing/_shared/render-app'
 import { warmAppBeforeAll } from '../../_shared/testing/_shared/warm-app'
-import { companyButton, openSwitcher, switcherApi } from './workspace.route.switcher.test-support'
+import {
+  companyButton,
+  companyTooltip,
+  findCompanyName,
+  openSwitcher,
+  switcherApi,
+} from './workspace.route.switcher.test-support'
 
 // Ticket #447: inside a company the person changes company from a switcher on its name in the side menu,
 // with their role in each company, without going through «Elige una empresa».
@@ -119,11 +125,51 @@ describe('the company switcher', () => {
     expect(rowNamed(menu, /Northwind Logistics/).textContent).toContain('Propietario')
   })
 
-  it('@id:companies-447-2 the list is asked for when the switcher opens, not before', async () => {
+  it('@id:companies-729-1 with one company its name is only a name, with no button', async () => {
+    const list = vi.fn(() =>
+      Response.json({
+        items: [
+          {
+            name: 'Northwind Logistics',
+            slug: 'northwind',
+            url: 'https://app.test/c/northwind/',
+            role: 'owner',
+          },
+        ],
+        total: 1,
+      }),
+    )
+    renderApp({ path: '/c/northwind', answer: switcherApi({ list }) })
+    await screen.findByText('Bienvenido a Northwind Logistics')
+    await waitFor(() => expect(list).toHaveBeenCalled())
+
+    const name = await findCompanyName('Northwind Logistics')
+
+    expect((await companyTooltip(name)).textContent).toBe('Northwind Logistics · Propietario')
+    expect(screen.queryByRole('button', { name: /Northwind Logistics/ })).toBeNull()
+  })
+
+  it('@id:companies-729-2 with two companies it opens with both', async () => {
+    renderApp({
+      path: '/c/northwind',
+      answer: switcherApi({
+        companies: [
+          { name: 'Northwind Logistics', slug: 'northwind', role: 'owner' },
+          { name: 'Clínica Norte', slug: 'clinica-norte', role: 'admin' },
+        ],
+      }),
+    })
+    await screen.findByText('Bienvenido a Northwind Logistics')
+
+    const { menu } = await openSwitcher(/Northwind Logistics/)
+
+    expect(rowsOf(menu)).toHaveLength(2)
+  })
+
+  it('the list is asked for once, with the menu, and opening the switcher does not ask again', async () => {
     const asked: string[] = []
     renderApp({ path: '/c/northwind', answer: switcherApi({ asked }) })
     await screen.findByText('Bienvenido a Northwind Logistics')
-    expect(asked).not.toContain('GET /api/companies')
 
     const { menu } = await openSwitcher(/Northwind Logistics/)
 
@@ -171,26 +217,15 @@ describe('the company switcher', () => {
     expect(screen.getByText('Bienvenido a Northwind Logistics')).toBeTruthy()
   })
 
-  it('@id:companies-447-2 a list that does not arrive says so, the menu keeps working, and «Reintentar» asks again', async () => {
-    let calls = 0
-    const api = switcherApi()
-    renderApp({
-      path: '/c/northwind',
-      answer: (request) =>
-        new URL(request.url).pathname === '/api/companies' && calls++ === 0
-          ? problem({ status: 503, code: 'api.unavailable' })
-          : api(request),
-    })
+  it('the list does not arrive: the name stays alone and the menu keeps working', async () => {
+    const list = vi.fn(() => problem({ status: 403, code: 'api.forbidden' }))
+    renderApp({ path: '/c/northwind', answer: switcherApi({ list }) })
     await screen.findByText('Bienvenido a Northwind Logistics')
+    await waitFor(() => expect(list).toHaveBeenCalled())
 
-    const { menu } = await openSwitcher(/Northwind Logistics/)
-
-    expect(await within(menu).findByText('No se han podido cargar tus empresas')).toBeTruthy()
-    expect(screen.getByRole('navigation', { name: 'Principal' })).toBeTruthy()
-    const retry = within(menu).getByText('Reintentar').closest('button, [role="menuitem"]')
-    if (!(retry instanceof HTMLElement)) throw new Error('«Reintentar» is not a control')
-    await userEvent.click(retry)
-    await waitFor(() => expect(rowsOf(screen.getByRole('menu'))).toHaveLength(3))
+    expect(await findCompanyName('Northwind Logistics')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: /Northwind Logistics/ })).toBeNull()
+    expect(screen.getByRole('link', { name: 'Inicio' })).toBeTruthy()
   })
 
   it('@id:companies-92-4 the company button no longer leads to «Elige una empresa»', async () => {

@@ -18,8 +18,6 @@ export const SWITCHER_LABELS = {
   list: 'Cambiar de empresa',
   search: 'Buscar empresa',
   noMatch: 'Ninguna empresa coincide',
-  loadError: 'No se han podido cargar tus empresas',
-  retry: 'Reintentar',
 }
 
 export const MEMORY_PREFIX = 'workampo:menu:'

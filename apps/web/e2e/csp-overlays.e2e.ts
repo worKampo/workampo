@@ -84,7 +84,8 @@ for (const { name, viewport } of [
 
       const menu = page.getByRole('dialog', { name: 'Menú' })
       await expect(menu).toBeVisible()
-      await expect(menu.getByRole('button', { name: /Northwind Logistics/ })).toBeFocused()
+      // With one company its name takes no focus: the first control of the header does.
+      await expect(menu.getByRole('button', { name: 'Cerrar menú' })).toBeFocused()
       expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflow)).toBe(
         'hidden',
       )

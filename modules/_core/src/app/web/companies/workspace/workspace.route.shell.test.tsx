@@ -7,7 +7,7 @@ import { initI18n } from '../../_shared/i18n/i18n'
 import { problem, renderApp } from '../../_shared/testing/_shared/render-app'
 import { warmAppBeforeAll } from '../../_shared/testing/_shared/warm-app'
 import { coreMenu } from '../../menu'
-import { findCompany } from './workspace.route.switcher.test-support'
+import { companyTooltip, findCompanyName } from './workspace.route.switcher.test-support'
 import {
   HOME,
   MENU_KEY,
@@ -39,12 +39,9 @@ describe('the company shell', () => {
   it('@id:companies-92-1 shows the company alone with «name · role» in its tooltip, and «Inicio» as the current page', async () => {
     await openHome()
 
-    const company = await findCompany(/Northwind Logistics/)
+    const company = await findCompanyName(/Northwind Logistics/)
     expect(company.textContent).not.toContain('Propietario')
-    company.focus()
-    expect((await screen.findByRole('tooltip')).textContent).toBe(
-      'Northwind Logistics · Propietario',
-    )
+    expect((await companyTooltip(company)).textContent).toBe('Northwind Logistics · Propietario')
     const current = screen
       .getAllByRole('link')
       .filter((link) => link.getAttribute('aria-current') === 'page')
@@ -273,10 +270,9 @@ describe('the company shell', () => {
     const company = '<script>alert(1)</script> شركة الشمال'
     renderApp({ path: '/c/northwind', answer: shellApi({ company }) })
 
-    const link = await findCompany(/شركة الشمال/)
-    expect(link.textContent).toContain('<script>alert(1)</script>')
-    link.focus()
-    expect((await screen.findByRole('tooltip')).textContent).toBe(`${company} · Propietario`)
+    const shown = await findCompanyName(/شركة الشمال/)
+    expect(shown.textContent).toContain('<script>alert(1)</script>')
+    expect((await companyTooltip(shown)).textContent).toBe(`${company} · Propietario`)
     expect(
       [...document.querySelectorAll('script')].some((s) => s.textContent?.includes('alert')),
     ).toBe(false)
@@ -287,9 +283,8 @@ describe('the company shell', () => {
     const company = `شركة ${override}الشمال`
     renderApp({ path: '/c/northwind', answer: shellApi({ company }) })
 
-    const link = await findCompany(/شركة/)
-    link.focus()
-    const tooltip = await screen.findByRole('tooltip')
+    const shown = await findCompanyName(/شركة/)
+    const tooltip = await companyTooltip(shown)
     expect(tooltip.textContent).toBe(`${company} · Propietario`)
     const name = tooltip.querySelector('bdi')
     expect(name?.textContent).toBe(company)
@@ -299,9 +294,8 @@ describe('the company shell', () => {
     for (const company of ['Acme <strong>x</strong>', '</name><name>y', '<bdi>z</bdi>']) {
       renderApp({ path: '/c/northwind', answer: shellApi({ company }) })
 
-      const link = await findCompany((name) => name.includes(company))
-      link.focus()
-      const tooltip = await screen.findByRole('tooltip')
+      const shown = await findCompanyName(company)
+      const tooltip = await companyTooltip(shown)
       expect(tooltip.textContent, company).toBe(`${company} · Propietario`)
       expect(tooltip.querySelector('strong'), company).toBeNull()
       expect(tooltip.querySelector('bdi')?.textContent, company).toBe(company)

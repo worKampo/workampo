@@ -3,6 +3,7 @@ import { cx } from '../../../../_shared/cx'
 import { Tooltip } from '../../../../overlays/tooltip/tooltip'
 import { PlaceContext } from '../../app-shell.place-context'
 import { AppShellIcons } from '../../app-shell-icons'
+import { CompanyLabel } from './company-label'
 import { useIsCut } from './use-is-cut'
 
 // The company at the top: the button that opens the company switcher. Its name is cut with an ellipsis, «⌄» marks
@@ -35,12 +36,7 @@ export function CompanyLink({
       )}
       {...props}
     >
-      {avatar}
-      <span className={rail ? 'sr-only' : 'flex min-w-0 grow flex-col'}>
-        <span ref={nameRef} dir="auto" className="truncate text-body leading-4 font-semibold">
-          {name}
-        </span>
-      </span>
+      <CompanyLabel avatar={avatar} name={name} nameRef={nameRef} />
       {!rail && (
         <span
           data-slot="chevron"
