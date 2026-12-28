@@ -146,7 +146,9 @@ Entrega
 [ ] 3. PR: tests y comentarios, hasta fusionarla
 [ ] 4. Comprobar que funciona en staging
 
-[✓] Paso 1 de 4
+10:02 [✓] Paso 1 de 4
+
+10:02 [✓] Código terminado · 0 s · empieza la entrega
 `
   assert.ok(first.shown().startsWith(start), first.shown())
   assert.doesNotMatch(first.comment(), /Quien recibe/)

@@ -116,7 +116,7 @@ export async function openDiary({ gh, ticket, own, branch, files, folder, view, 
   const showIntro = createIntro({ files, view, count })
   let isBegun = false
   // What was done before is marked in the plan: only what closes from here on is told.
-  let { done } = count()
+  let { done, isCodeDone } = count()
   // { number, since } of the step under way.
   let current = null
 
@@ -163,6 +163,10 @@ export async function openDiary({ gh, ticket, own, branch, files, folder, view, 
     }
     done = steps.done
     if (closed.length) close({ numbers: closed, all: steps.all })
+    if (steps.isCodeDone && !isCodeDone) {
+      isCodeDone = true
+      view.codeDone(new Date(state.since))
+    }
     if (isNext) beginStep(steps.next, steps.all)
     const body = renderComment({ state, plan: steps.plan, entries })
     if (body !== saved) id = await gh.saveComment({ number: ticket.number, id, body })
