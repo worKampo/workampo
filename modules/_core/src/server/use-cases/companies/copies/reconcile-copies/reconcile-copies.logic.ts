@@ -31,7 +31,8 @@ export async function reconcileCopies(env: GlobalDbEnv, run: Run) {
   if (!budget.take(1)) return
   const shards = await shardIds(env)
 
-  const replay = cappedBudget(budget, Math.floor(queries * REPLAY_SHARE))
+  // Of the whole run, `spent` too: a day that finishes removals still has room to replay a shard's letters.
+  const replay = cappedBudget(budget, Math.floor((queries + spent) * REPLAY_SHARE))
   await replayDeadLetters(env, { now, budget: replay, shards })
   const { order, rowStart } = dayPlan(shards, start)
   for (const shardId of order) await reconcileShard(env, { shardId, budget, start: rowStart })
