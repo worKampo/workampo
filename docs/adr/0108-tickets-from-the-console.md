@@ -30,6 +30,11 @@ Approved by the person on 2026-12-26 with the whole proposal in front: «Sí, ap
 
 It replaces [ADR-0092](0092-ticket-cycle-branches-and-flow-by-size.md), [ADR-0093](0093-agents-and-harness.md), [ADR-0102](0102-no-customers-mode-and-fewer-stops.md), [ADR-0016](0016-procedure-harness.md) and [ADR-0017](0017-verifiable-harness.md) in everything they say of the cycle, the sessions, the subagents, the sizes, the stops, the reviews and the local checks, the order and protection of the acceptance tests of [ADR-0029](0029-testing-strategy.md), and the mechanical move of [ADR-0106](0106-one-folder-per-piece.md). What they say of GitHub's rulesets, the App, `master`, the deploy, staging and production stays.
 
+## Updates
+
+- 2026-12-28 (the person, 2026-12-27, [ticket 731](https://github.com/worKampo/workampo/issues/731): «si, lo logico es en raiz de .work»): **the queue lives in the root of `.work/`**, in the ticket folder. `queue.md` and `queue.lock` leave the main folder, and a queue left halfway there is moved and goes on.
+- 2026-12-28 (the person, 2026-12-27, the same ticket: «me gustaria recibir un aviso cuado cada uno llegue a staging para entrar y revisar como funciona todo», «si, apunta el caso que me mencione en ticket cuando llega a staging y tambien las 3 reglas»): **a ticket tells the person when it works in staging or stops**, in a new comment that mentions them, besides the one of point 5. Nothing waits for them. This changes points 9 and 11 too: `pnpm check:repo` runs before the PR is opened and before a fix is uploaded, and no agent runs the whole browser suite on the computer.
+
 ## Consequences
 
 - Some decision will not be the person's and something will be redone: the price of not waiting. A ticket that arrives without doubts reduces it most.

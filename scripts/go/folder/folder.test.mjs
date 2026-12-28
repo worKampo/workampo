@@ -62,7 +62,8 @@ test('closing a ticket leaves nothing temporary of it, and touches nothing else'
   folder.files(2).write('plan.md', 'halfway')
   const since = new Date(Date.now() - 1000)
   folder.files(1).write('run.log', 'x')
-  writeFileSync(join(dir, '.work', 'loose.png'), 'x')
+  for (const name of ['loose.png', 'queue.md', 'queue.lock'])
+    writeFileSync(join(dir, '.work', name), 'x')
   const local = join(dir, 'apps', 'api', '.wrangler')
   for (const path of [
     join(dir, 'apps', 'web', 'test-results'),

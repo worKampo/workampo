@@ -112,7 +112,7 @@ How big a ticket is, as a guide: it changes no step. GitHub: label `size:S`, `si
 
 ### queue
 
-What was asked to `pnpm go`, and in what order: tickets, or the PRD they come from. It is kept in `queue.md`, in the main folder and out of Git. Spanish: cola. [ADR-0108](adr/0108-tickets-from-the-console.md).
+What was asked to `pnpm go`, and in what order: tickets, or the PRD they come from. It is kept in `.work/queue.md`, in the ticket folder and out of Git. Spanish: cola. [ADR-0108](adr/0108-tickets-from-the-console.md).
 
 ### plan
 
@@ -121,6 +121,10 @@ How a ticket will be done and its 3 to 8 steps, written before any code; `pnpm g
 ### diary
 
 What was finished in a ticket, what was decided without the person (◆), what was found and fixed (✓ Corregido), what fails now (✗) and what only the person can unblock (■), with its times. GitHub: one comment of the ticket. Spanish: diario. [ADR-0108](adr/0108-tickets-from-the-console.md).
+
+### notice
+
+What tells the person that a ticket works in staging, with what to try and where, or that it has stopped, and why. One for each thing. GitHub: a new comment of the ticket that mentions them. Spanish: aviso. [ADR-0108](adr/0108-tickets-from-the-console.md).
 
 ### intervention
 

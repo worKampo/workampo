@@ -13,7 +13,9 @@ import { join } from 'node:path'
 import { stopAgentServer } from '../../dev/dev.mjs'
 import { appToken } from '../../github/client.mjs'
 import { cleanEnv } from '../agent/agent.mjs'
+import { OWN_FILES } from '../go.place.mjs'
 import { createPush } from '../push/push.mjs'
+import { repoErrors } from '../rules/rules.check.mjs'
 import { committedSteps } from '../steps/steps.mjs'
 import { isNetwork } from '../ticket/ticket.errors.mjs'
 
@@ -165,7 +167,8 @@ export function ticketFolder({ dir, main, url, install = pnpmInstall, auth = aut
       const { status, stdout, stderr } = spawnSync('node', ['scripts/checks/pr/pr.mjs'], options)
       return status === 0 ? null : `${stdout}${stderr}` || 'check-pr did not run.'
     },
-    leftovers: () => namesIn(work),
+    repoErrors: () => repoErrors(dir),
+    leftovers: () => namesIn(work).filter((name) => !OWN_FILES.includes(name)),
     /** Nothing temporary of a closed ticket stays. What is loose in .work may be the person's. */
     clean(number, since = Number.POSITIVE_INFINITY) {
       stopAgentServer(dir)

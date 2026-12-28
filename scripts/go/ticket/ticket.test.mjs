@@ -186,6 +186,43 @@ test('a ticket cut after its merge only waits for staging', async () => {
   assert.deepEqual(did('branch', 'build', 'open', 'merge', 'close'), ['close 412'])
 })
 
+test('a ticket the deploy already closed ends as the others, with the time until it closed', async () => {
+  const since = new Date(2026, 11, 26, 7, 2)
+  const state = { status: 'en CI', branch: 'b', interventions: 0, pr: 50, merged: 'merged', since }
+  const own = `<!-- pnpm-go ${JSON.stringify(state)} -->\n### Plan\n\n${plan}\n### Diario\n\n07:02 ▶ Empieza`
+  const ticket = { state: 'closed', closedAt: new Date(2026, 11, 26, 8, 32).toISOString() }
+  // Its own deploy, then a newer one that fails; and one too old to be in the list.
+  const newer = async () => [deploy('failure', { head_sha: 'x' }), deploy('success', { head_sha })]
+  const head_sha = 'merged'
+  const pr = async () => ({ merged_at: '2026-12-26T07:00:00Z' })
+  const old = async () => [deploy('failure', { head_sha: 'x', created_at: '2026-12-26T09:00:00Z' })]
+  for (const deploys of [newer, old]) {
+    let isMainUpdated = false
+    const folder = { updateMain: () => (isMainUpdated = true) }
+    const { run, did, comment } = world({ own, ticket, folder, github: { deploys, pr } })
+    assert.equal((await run()).outcome, 'done')
+    assert.match(comment(), /\*\*Estado:\*\* hecho[\s\S]*✓ Funciona en staging. Total: 1 h 30 min/)
+    assert.deepEqual(did('branch', 'build', 'fix', 'retry', 'clean'), ['clean 412'])
+    assert.equal(isMainUpdated, true)
+  }
+})
+
+test('a ticket that a person closed before its deploy started still waits for it', async () => {
+  const state = { status: 'en staging', branch: 'b', interventions: 0, pr: 50, merged: 'merged' }
+  const own = `<!-- pnpm-go ${JSON.stringify({ ...state, since: 0 })} -->\n### Plan\n\n${plan}\n### Diario\n\n10:00 ▶ Empieza`
+  const before = deploy('success', { head_sha: 'x', created_at: '2026-12-26T06:00:00Z' })
+  const lists = [[before], [deploy('success', { head_sha: 'merged' }), before]]
+  const github = {
+    pr: async () => ({ merged_at: '2026-12-26T07:00:00Z' }),
+    deploys: async () => lists.shift(),
+  }
+  const ticket = { state: 'closed', closedAt: '2026-12-26T07:01:00Z' }
+  const { run, notices } = world({ own, ticket, github })
+  assert.equal((await run()).outcome, 'done')
+  assert.equal(lists.length, 0)
+  assert.equal(notices.length, 1)
+})
+
 test('a failed deploy is tried again once, then fixed in another PR', async () => {
   const { run, did } = world({ deploys: [1, 2].map((n) => deploy('failure', { run_attempt: n })) })
   assert.equal((await run()).outcome, 'done')

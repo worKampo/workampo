@@ -1,4 +1,5 @@
 import { createConsole } from '../go.console.mjs'
+import { noticeKey } from '../notice/notice.mjs'
 import { doTicket } from './ticket.mjs'
 
 const START = new Date(2026, 11, 26, 10, 2).getTime()
@@ -29,6 +30,7 @@ export function world({
   deploys = [],
   comments,
   prErrors = [],
+  repoErrors = [],
   ...more
 } = {}) {
   const { own, onCode = [], startsAt = 0 } = more
@@ -53,6 +55,7 @@ export function world({
     ...{ ahead: () => commits, mergeMaster: () => true, updateMain() {} },
     clean: (number) => calls.push(`clean ${number}`),
     ...{ commitNothing: () => commits++, prErrors: () => prErrors.shift() },
+    repoErrors: async () => calls.push('check repo') && repoErrors.shift(),
     committedSteps: () => steps,
     ownCommit: (sha) => ['1b69b8e2'].find((own) => own === sha),
     push: () => calls.push('push') && `sha${commits}`,
@@ -60,12 +63,20 @@ export function world({
     ...more.folder,
   }
   const opened = []
+  // Those of an earlier run are still on the ticket.
+  const notices = [...(more.notices ?? [])]
   const pr = { number: 50, title: 'feat: x', merged: false }
   // What GitHub is asked and is not here answers with nothing.
   const answers = {
     talk: async () => ({ own: saved && { id: 1, body: saved }, notes: [] }),
-    saveComment: async ({ body }) => {
-      saved = body
+    saveComment: async ({ id, body }) => {
+      const comment = { user: { login: 'app' }, body }
+      if (!noticeKey(comment, 'app')) saved = body
+      else calls.push('notice') && notices.push({ id, body })
+    },
+    lastNotice: async () => {
+      const last = notices.at(-1)
+      return last && noticeKey({ user: { login: 'app' }, ...last }, 'app')
     },
     prd: async () => ({ number: 11, title: 'Equipo' }),
     openPrOf: async () => undefined,
@@ -92,12 +103,14 @@ export function world({
       store.set('plan.md', plan)
       steps = [1]
       store.set('pr.md', 'feat: x\n\nIt does x.')
+      store.set('try.md', '/team\n\nYa se puede aceptar.\n\n- Mira el equipo')
       commits++
     },
     review: () => store.set('review.md', 'Sin fallos.\n'),
     fix: () => commits++,
     title: () => {},
   }
+  const prompts = []
   const runAgent = async (prompt) => {
     const isFix = /Fix what is really wrong/.test(prompt)
     const task =
@@ -105,6 +118,7 @@ export function world({
       (/title of a PR/.test(prompt) && 'title') ||
       (isFix ? 'fix' : 'build')
     calls.push(task)
+    prompts.push(prompt)
     const step = agent[task]?.shift() ?? usual[task]
     return { isOk: true, ...step({ store, usual: usual[task] }) }
   }
@@ -118,9 +132,14 @@ export function world({
   const run = () =>
     doTicket({
       ...{ gh, folder, runAgent, decisions: [], now, sleep },
+      person: { account: 'the-person', findings: 9, staging: 'https://stg.example' },
       view: createConsole({ out, now }),
-      ticket: { number: 412, title: 'Aceptar una invitación', body: 'What.', url: 'https://x/412' },
+      ticket: {
+        ...{ number: 412, title: 'Aceptar una invitación', body: 'What.', url: 'https://x/412' },
+        ...more.ticket,
+      },
     })
   const did = (...names) => calls.filter((call) => names.some((name) => call.startsWith(name)))
-  return { run, did, opened, store, comment: () => saved, shown: () => shown }
+  const told = { comment: () => saved, shown: () => shown }
+  return { run, did, opened, store, notices, prompts, ...told }
 }

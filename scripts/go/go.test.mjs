@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { pastResults, runQueue } from './go.mjs'
+import { pastResults, runQueue, tidy } from './go.mjs'
 import { insertAfter, nextTicket, parseArgs, readQueue, writeQueue } from './go.queue.mjs'
 
 const ticket = (number, more) => ({
@@ -54,9 +54,67 @@ test('a ticket done frees the one that waited for it, and passes on its decision
   assert.equal(started, '1,2 ◆ blue')
 })
 
+const commentOf = (state) =>
+  `<!-- pnpm-go ${JSON.stringify({ interventions: 1, ...state })} -->\n### Plan\n\nx\n### Diario\n\n10:00 ◆ blue`
+
+test('a ticket the deploy closed before pnpm go could end it is ended, and only if it is merged', async () => {
+  const states = {
+    1: { status: 'en staging', merged: 'a' },
+    2: { status: 'en CI', pr: 50 },
+    3: { status: 'en CI', pr: 51 },
+    4: { status: 'parado' },
+  }
+  const tickets = [1, 2, 3, 4].map((number) => ticket(number, { state: 'closed' }))
+  const gh = {
+    tickets: async () => tickets,
+    talk: async (number) => ({ own: { body: commentOf(states[number]) } }),
+    pr: async (number) => ({ merged: number === 50 }),
+  }
+  const { past, unended } = await pastResults({ request: { prd: 11 }, gh })
+  assert.deepEqual(unended, [1, 2])
+  assert.deepEqual(
+    past.map((p) => p.number),
+    [3, 4],
+  )
+  const started = []
+  const start = async ({ ticket: { number, state } }) => started.push([number, state]) && done
+  await runQueue({ request: { prd: 11 }, gh, start, past, unended })
+  assert.deepEqual(started, [
+    [1, 'closed'],
+    [2, 'closed'],
+  ])
+})
+
+test('only the folder of a ticket with nothing left is deleted, whatever queue it was of', async () => {
+  const states = {
+    1: { status: 'en staging', merged: 'a' },
+    2: { status: 'en CI', pr: 50 },
+    3: { status: 'hecho', merged: 'b' },
+    4: { status: 'parado' },
+    6: { status: 'en staging', merged: 'c' },
+  }
+  const cleaned = []
+  const told = []
+  await tidy({
+    gh: {
+      isClosed: async (number) => number !== '5',
+      talk: async (number) => ({ own: states[number] && { body: commentOf(states[number]) } }),
+      pr: async () => ({ merged: true }),
+    },
+    folder: {
+      leftovers: () => ['1', '2', '3', '4', '5', '6', '7'],
+      clean: (number) => cleaned.push(number),
+    },
+    view: { entry: (text) => told.push(text) },
+    unended: [6],
+  })
+  assert.deepEqual(cleaned, ['3', '4', '7'])
+  assert.equal(told.length, 2)
+  assert.match(told[0], /#1 .*pnpm go 1$/)
+})
+
 test('a queue that was cut remembers what its done tickets decided', async () => {
-  const state = JSON.stringify({ status: 'hecho', interventions: 1 })
-  const body = `<!-- pnpm-go ${state} -->\n### Plan\n\nx\n### Diario\n\n10:00 ◆ blue`
+  const body = commentOf({ status: 'hecho' })
   const gh = {
     tickets: async () => [
       ticket(1, { state: 'closed' }),
@@ -65,7 +123,7 @@ test('a queue that was cut remembers what its done tickets decided', async () =>
     ],
     talk: async (number) => ({ own: number === 1 && { body } }),
   }
-  const past = await pastResults({ request: { prd: 11 }, gh })
+  const { past } = await pastResults({ request: { prd: 11 }, gh })
   assert.deepEqual(past, [{ ...done, number: 1, interventions: 1, decisions: ['◆ blue'] }])
 })
 

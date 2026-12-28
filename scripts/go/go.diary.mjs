@@ -68,7 +68,7 @@ function createIntro({ files, view, count }) {
 
 const isStep = (entry, number) => new RegExp(`^[▶▷] Paso ${number} de `).test(textOf(entry))
 
-/** Opens the ticket's comment, or starts one: { state, entries, blocked, settle, begin, add, sync }. */
+/** Opens the ticket's comment, or starts one. */
 export async function openDiary({ gh, ticket, own, branch, files, folder, view, now }) {
   const kept = own && parseComment(own.body)
   const start = { status: 'empieza', branch, interventions: 0, since: now(), settled: 0 }
@@ -76,9 +76,26 @@ export async function openDiary({ gh, ticket, own, branch, files, folder, view, 
   const entries = kept?.entries ?? []
   // The entries whose ■ the person already knows of. It is saved, so that a cut loses none.
   state.settled ??= entries.length
-  const blocked = () => withMark(entries.slice(state.settled), '■')[0]
-  const settle = () => {
-    state.settled = entries.length
+  // Where the agent's ■ still pending are. The program's own only say why it stopped.
+  const pending = () =>
+    [...entries.keys()].filter(
+      (at) =>
+        at >= state.settled && textOf(entries[at]).startsWith('■') && !state.ownStops?.includes(at),
+    )
+  const textsAt = (places) => [...new Set(places.map((at) => textOf(entries[at])))]
+  const blocked = () => textsAt(pending())
+  /** What was still missing when it last stopped. */
+  const blockedBefore = () => textsAt(state.blockedBy ?? [])
+  /** `asks`: what the agent said is missing, if that is what stops it. */
+  const stop = ({ message, asks }) => {
+    state.blockedBy = pending()
+    if (!asks) {
+      state.ownStops = [...(state.ownStops ?? []), entries.length]
+      add('■', message)
+    }
+    // Stopped for something else, a ■ of the agent still has to stop it once the rest is done.
+    if (asks || !state.blockedBy.length)
+      Object.assign(state, { settled: entries.length, ownStops: [] })
   }
   let { id, body: saved } = own ?? {}
   let known = new Set(entries.map(textOf))
@@ -153,5 +170,5 @@ export async function openDiary({ gh, ticket, own, branch, files, folder, view, 
   }
   files.remove('diary.md')
   known = new Set()
-  return { state, entries, blocked, settle, begin, add, sync }
+  return { state, entries, blocked, blockedBefore, stop, begin, add, sync }
 }

@@ -1,11 +1,12 @@
 // From an open PR to its merge working in staging.
 import { attendExternal } from '../external/external.mjs'
 import { unreviewedText } from '../external/external.wait.mjs'
+import { pushChecked } from '../rules/rules.mjs'
 import { queueStop, Stop, tellTrouble } from './ticket.errors.mjs'
 import { ciVerdict, failureLog, waitText } from './ticket.pr.mjs'
-import { fix, MINUTE, push, say, TRIES } from './ticket.work.mjs'
+import { fix, MINUTE, say, TRIES } from './ticket.work.mjs'
 
-/** The branch with master inside and in GitHub: a PR that is behind can neither run CI nor merge. */
+/** The branch with master inside, right and in GitHub: a PR that is behind can neither run CI nor merge. */
 export async function update(job) {
   // Not clean: a fix that was cut halfway.
   for (let run = 1; !job.folder.isClean() || !job.folder.mergeMaster(); run++) {
@@ -13,7 +14,7 @@ export async function update(job) {
     job.files.write('ci.log', 'See git status and git diff.')
     await fix(job, { file: 'ci.log', what: 'The folder has conflicts, or work cut halfway.' })
   }
-  push(job)
+  await pushChecked(job)
 }
 
 async function repairCi(job, { failed, sha }) {
@@ -70,14 +71,28 @@ export async function attendPr(job) {
   job.view.note('Empieza el despliegue a staging')
 }
 
+// Merged before the oldest deploy of the list. Any other that is not in it has not started yet.
+async function isTooOld({ gh, state }, runs) {
+  const { merged_at: mergedAt } = await gh.pr(state.pr)
+  return new Date(mergedAt) < new Date(runs.at(-1)?.created_at)
+}
+
 /** True when the merge works in staging. A failed deploy is tried again once. */
 export async function isDeployed(job) {
-  const { gh, state } = job
+  const { gh, state, ticket } = job
   const since = job.now()
   while (job.now() - since < 60 * MINUTE) {
     const runs = await gh.deploys()
+    const own = runs.findIndex((r) => r.head_sha === state.merged)
+    const later = own < 0 ? [] : runs.slice(0, own + 1)
+    // The deploy closes a ticket only when it works: what fails after that is not of this one. A
+    // person may close it too, so being closed is enough only when its deploy can no longer be seen.
+    if (ticket.state === 'closed') {
+      if (later.some((r) => r.conclusion === 'success')) return true
+      if (own < 0 && (await isTooOld(job, runs))) return true
+    }
     // A newer deploy has this merge inside, and says how staging is now.
-    const run = runs.some((r) => r.head_sha === state.merged) && runs[0]
+    const run = later[0]
     if (run?.conclusion === 'success') return true
     if (run?.status === 'completed') {
       if (run.run_attempt > 1 || !(await gh.retryDeploy(run.id))) {

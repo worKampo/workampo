@@ -38,8 +38,8 @@ function tellFailure(job, error) {
 
 /** Stops for what the agent said that only the person can give. */
 export function stopIfBlocked({ diary }) {
-  const blocked = diary.blocked()
-  if (blocked) throw Object.assign(new Stop(blocked.slice(2)), { isSaid: true })
+  const asks = diary.blocked().map((text) => text.slice(2))
+  if (asks.length) throw Object.assign(new Stop(asks.join(' · ')), { asks })
 }
 
 /** Runs the agent once, waiting out the subscription's limit; stops if only the person can go on. */
@@ -47,7 +47,8 @@ export async function work(job, prompt) {
   const { sleep, view, diary } = job
   const publish = async (how = {}) => {
     try {
-      push(job, { isOnce: how.isWriting })
+      // With its PR open each push runs the CI: a fix waits until it keeps the rules of the repo.
+      if (!job.state.pr) push(job, { isOnce: how.isWriting })
     } finally {
       await diary.sync(how)
     }
