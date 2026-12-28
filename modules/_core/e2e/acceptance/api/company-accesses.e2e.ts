@@ -15,7 +15,7 @@ const ACCESS_WRITES = [
   { method: 'POST', path: (person: string) => `/people/${person}/remove` },
 ]
 
-test('@id:companies-413-12 an admin only of Sede Norte gets, for the accesses of someone of another branch, the 404 of someone who does not exist', async () => {
+test('@id:companies-413-12 @id:companies-721-2 an admin only of Sede Norte gets, for the accesses of someone of another branch, the 404 of someone who does not exist', async () => {
   test.skip(isStaging, 'the roles of other people are written into the local database')
   test.setTimeout(120_000)
   const { owner, company, tree } = await ownNorthwind()
@@ -40,8 +40,9 @@ test('@id:companies-413-12 an admin only of Sede Norte gets, for the accesses of
   const before = await rolesOfCarla()
   expect(before).toHaveLength(2)
 
+  // Also inside their own branch: they do not see Carla (#721).
   for (const { method, path } of ACCESS_WRITES)
-    for (const unitId of [company.id, tree.sedeSur, tree.almacenSur, tree.finanzas]) {
+    for (const unitId of [company.id, tree.sedeSur, tree.finanzas, tree.sedeNorte]) {
       const ask = async (person: string) => {
         const response = await admin.fetch(`/api/t/${company.slug}${path(person, unitId)}`, {
           method,
