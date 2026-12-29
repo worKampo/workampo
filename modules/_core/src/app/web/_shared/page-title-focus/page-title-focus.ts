@@ -33,12 +33,15 @@ export function focusOnNavigation(router: AnyRouter) {
 
     // What held the focus on the page before: typing in the new one navigates too, and would overwrite it.
     const left = before
+    // Gone before the frames below (the app was closed): the title there by then is not the one this was for.
+    const page = document.querySelector('main') ?? pageTitle()
     // A drawer or side menu that goes away gives the focus back to its opener after the paint, so the next frame. Both
     // waits are frames: they end with the window, and a timer would not.
     requestAnimationFrame(() =>
       requestAnimationFrame(() => {
+        if (!page?.isConnected || isPlacedByPage(left)) return
         // Without scrolling: Back keeps the place the page was at.
-        if (!isPlacedByPage(left)) pageTitle()?.focus({ preventScroll: true })
+        pageTitle()?.focus({ preventScroll: true })
       }),
     )
   })

@@ -40,6 +40,22 @@ describe('the focus on the title of the page just opened', () => {
 
     expect(document.activeElement).toBe(search)
   })
+
+  // A test that ended on a page just opened took the focus from the next one's account button, before its Enter.
+  it('leaves the focus alone when the page it was for is gone', async () => {
+    document.body.innerHTML = '<main><h1>Entrar</h1></main>'
+    const { router, leave, arrive } = fakeRouter()
+    focusOnNavigation(router)
+
+    leave()
+    arrive()
+    document.body.innerHTML = '<button type="button">Ana</button><main><h1>Inicio</h1></main>'
+    const account = document.querySelector('button') as HTMLButtonElement
+    account.focus()
+    await new Promise((resolve) => setTimeout(resolve, 100))
+
+    expect(document.activeElement).toBe(account)
+  })
 })
 
 describe('the page title as the place the focus goes back to', () => {
