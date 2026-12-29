@@ -51,6 +51,13 @@ test('a decision takes away only its own lines', () => {
   assert.equal(textFor(text), 'Para probarlo: https://stg.example/a\nUno.\n- Dos\n\nTres.')
 })
 
+test('the points of a numbered list are points too', () => {
+  const text = '/a\n◆ Una decisión\n1. Uno\n2. ◆ Otra\n   que sigue\n3) Tres'
+  assert.equal(textFor(text), 'Para probarlo: https://stg.example/a\n1. Uno\n3) Tres')
+  const noScreen = 'Sin pantalla que probar: solo cambia\nla consola\n1. Lanza una cola'
+  assert.equal(textFor(noScreen), 'Sin pantalla que probar: solo cambia la consola')
+})
+
 test('a ticket from before try.md says that there is no address', () => {
   assert.equal(textFor(''), 'No hay una pantalla apuntada para probarlo.')
   assert.equal(textFor('Mira el equipo'), 'Para probarlo:\nMira el equipo')

@@ -40,12 +40,16 @@ export function parseTry(text) {
 const NO_ADDRESS = 'No hay una pantalla apuntada para probarlo.'
 const addressOf = (path, { staging }) => new URL(path, staging).href
 
+// The points of a list, numbered or not.
+const POINT = /^\s*(?:[-*]|\d+[.)]) /
+const DECISION = /^(?:\s*\d+[.)])?\W*◆/
+
 // A decision goes with the lines that follow it, until a blank one or the next point.
 function withoutDecisions(text) {
   let isDecision = false
   const kept = text.split(/\r?\n/).filter((line) => {
-    if (/^\W*◆/.test(line)) isDecision = true
-    else if (!line.trim() || /^\s*[-*] /.test(line)) isDecision = false
+    if (DECISION.test(line)) isDecision = true
+    else if (!line.trim() || POINT.test(line)) isDecision = false
     return !isDecision
   })
   return kept
@@ -60,7 +64,7 @@ export function tryText({ files, person }) {
   const what = withoutDecisions(text)
   if (path) return `Para probarlo: ${addressOf(path, person)}\n${what}`.trim()
   // Why there is no screen is one line, also when it was written in several.
-  if (isClear) return what.split(/\n\s*(?:\n|[-*] )/)[0].replace(/\s*\n\s*/g, ' ')
+  if (isClear) return what.split(/\n\s*(?:\n|(?:[-*]|\d+[.)]) )/)[0].replace(/\s*\n\s*/g, ' ')
   return what ? `Para probarlo:\n${what}` : NO_ADDRESS
 }
 
