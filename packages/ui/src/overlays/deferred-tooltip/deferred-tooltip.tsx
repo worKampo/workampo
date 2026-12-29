@@ -31,6 +31,9 @@ export function DeferredTooltip({ content, children }: { content: string; childr
   useLayoutEffect(() => {
     if (!Tooltip || !refocus.current) return
     refocus.current = false
+    // The remount leaves the focus on nothing. On something else, the person moved on before this was painted.
+    const active = document.activeElement
+    if (active && active !== document.body) return
     trigger.current?.focus()
   }, [Tooltip])
 
