@@ -4,8 +4,8 @@ import { openStructure } from './structure/structure.page.test-support'
 import { ownNorthwind } from './structure.test-support'
 
 // Ticket #359: the link icon and the «?» by the title of every page. The «?» and the check of the help
-// articles came with the help (#438). E4 (tabs) is proved by the component tests next to the code: no real
-// page has tabs. So is E7 (no «?» with the help off), which the real app no longer shows.
+// articles came with the help (#438). E4 (tabs) is in company-roles.e2e.ts, the first page with them. E7 (no
+// «?» with the help off) is proved by the component tests next to the code: the real app no longer shows it.
 test.use({ locale: 'es-ES' })
 
 const COPY = 'Copiar enlace'

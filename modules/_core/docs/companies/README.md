@@ -24,6 +24,7 @@ Entrar en worKampo, los planes y la web pública están fuera de esta carpeta: a
 | [views.md](views.md)                     | Las vistas de una tabla: las que vienen con la app y las que guarda cada persona               |
 | [units.md](units.md)                     | Estructura: el árbol de unidades, crearlas, sus tipos, moverlas y desactivarlas                |
 | [permissions.md](permissions.md)         | Roles y accesos: qué permite cada rol, dar y quitar accesos, qué se ve al no tener permiso     |
+| [roles.md](roles.md)                     | La página de roles: qué puede hacer cada rol, a la vista de cualquiera de la empresa           |
 | [members.md](members.md)                 | Equipo: la lista de personas, su ficha, su tarjeta de resumen, quitar a alguien                |
 | [invitations.md](invitations.md)         | Invitaciones, para quien invita: enviarlas, seguirlas, cambiarlas, renovarlas y cancelarlas    |
 | [invitation-link.md](invitation-link.md) | El enlace de una invitación, para quien lo recibe: abrirlo, aceptar, y qué pasa si ya no sirve |

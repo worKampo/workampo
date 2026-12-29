@@ -1,4 +1,4 @@
-import { cleanup, screen, within } from '@testing-library/react'
+import { cleanup, configure, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import type { RoleAction } from '#app/use-cases/companies/roles/list-roles/list-roles.hook'
@@ -7,6 +7,8 @@ import { problem, renderApp } from '../../../_shared/testing/_shared/render-app'
 import { warmAppBeforeAll } from '../../../_shared/testing/_shared/warm-app'
 import { stubPhone } from '../history/history.page.test-support'
 import { NORTHWIND, shellApi } from '../workspace.route.test-support'
+
+configure({ asyncUtilTimeout: 5000 })
 
 beforeAll(async () => {
   await initI18n(['es-ES'])

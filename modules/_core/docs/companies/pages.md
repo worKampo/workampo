@@ -74,14 +74,16 @@ Example: La fila del Propietario y la tuya no tienen menú de acciones
 
 #### Las pestañas de una página van en la URL, sin la de por defecto
 
-Último ticket: #359
+La primera página que las usa es [Empresa › Roles](roles.md), con un rol en cada una.
+
+Último ticket: #408
 
 ```gherkin
 @id:companies-359-4
 Example: La pestaña va en la URL
-  Given una página de prueba con las pestañas «General» (por defecto) y «Avanzado»
-  When elijo «Avanzado» y recargo, o abro el enlace copiado
-  Then se abre «Avanzado»
+  Given estoy en Empresa › Roles en el móvil, con «Administrador» por defecto
+  When elijo «Miembro» y recargo, o abro el enlace copiado
+  Then se abre «Miembro»
   And la pestaña por defecto no añade nada a la URL
 ```
 

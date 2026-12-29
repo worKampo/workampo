@@ -481,6 +481,7 @@ Example: Con la única unidad de mi acceso desactivada, la empresa me dice que y
 
 ## Out of scope
 
+- La página que enseña qué puede hacer cada rol: [roles.md](roles.md).
 - Quitar a alguien de la empresa: [members.md](members.md).
 - Quién puede invitar, cambiar la estructura o leer el historial: [invitations.md](invitations.md), [units.md](units.md) e [history.md](history.md).
 - Mi rol en «Mis empresas»: [company.md](company.md).

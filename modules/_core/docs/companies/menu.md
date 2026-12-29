@@ -308,4 +308,4 @@ Example: Solo lo que puedo abrir
 
 - El idioma, el tema y «Sobre worKampo»: [pages.md](pages.md).
 - La pantalla para elegir empresa al entrar: [company.md](company.md).
-- A quién le salen Equipo e Historial: [members.md](members.md) y [history.md](history.md).
+- A quién le salen Equipo, Roles e Historial: [members.md](members.md), [roles.md](roles.md) y [history.md](history.md).
