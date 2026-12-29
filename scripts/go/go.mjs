@@ -25,11 +25,13 @@ const isUnended = async (state, gh) =>
   state.status !== 'hecho' && Boolean(state.merged || (state.pr && (await gh.pr(state.pr)).merged))
 
 /**
- * What `pnpm go` did before in this request, as each ticket's comment tells it: { past, unended }.
- * `unended` are the numbers of those merged that the deploy closed before they were ended here.
+ * What `pnpm go` did before in this request, as each ticket's comment tells it: { past, unended,
+ * left }. `unended` are the numbers of those merged that the deploy closed before they were ended
+ * here, and `left` those and the open ones.
  */
 export async function pastResults({ request, gh }) {
-  const closed = (await gh.tickets(request)).filter((t) => t.state === 'closed')
+  const tickets = await gh.tickets(request)
+  const closed = tickets.filter((t) => t.state === 'closed')
   const read = closed.map(async ({ number }) => {
     const { own } = await gh.talk(number)
     if (!own) return []
@@ -40,9 +42,12 @@ export async function pastResults({ request, gh }) {
     return [{ isUnended: await isUnended(state, gh), result }]
   })
   const all = (await Promise.all(read)).flat()
+  const unended = all.filter((t) => t.isUnended).map((t) => t.result.number)
+  const isLeft = (t) => t.state === 'open' || unended.includes(t.number)
   return {
     past: all.filter((t) => !t.isUnended).map((t) => t.result),
-    unended: all.filter((t) => t.isUnended).map((t) => t.result.number),
+    unended,
+    left: tickets.filter(isLeft).map((t) => t.number),
   }
 }
 
@@ -65,7 +70,6 @@ async function doTickets({ request, gh, start, end, unended = [], onChange = () 
     const place = {
       at: results.length + 1,
       all: results.length + queue.countPlanned(tickets, skipped),
-      isPrd: Boolean(request.prd),
     }
     const decisions = results.flatMap((r) => r.decisions)
     const result = await start({ ticket: next, decisions, place })
@@ -97,7 +101,7 @@ function chooseRequest({ argv, path }) {
     throw new Error(
       `Hay una cola a medias: ${queue.nameOf(saved)}.\nPara seguirla: pnpm go\nPara cambiarla: pnpm go --new ${argv.join(' ')}`,
     )
-  return { request: request ?? saved, isResumed: Boolean(saved) && !isNew }
+  return request ?? saved
 }
 
 /**
@@ -131,12 +135,11 @@ async function main() {
   const config = parse(io.readFile(join(main, 'project.yaml')))
   const dir = workspaceFolder('ticket', { config, io })
   const path = takeQueue({ main, dir })
-  const { request, isResumed } = chooseRequest({ argv: process.argv.slice(2), path })
+  const request = chooseRequest({ argv: process.argv.slice(2), path })
   const save = (asked) => writeFileSync(path, queue.writeQueue(asked))
   save(request)
   const startedAt = Date.now()
   view.header(`${config.brand} · flujo`)
-  log(`${isResumed ? 'Sigo con' : 'Empiezo'} ${queue.nameOf(request)}`)
 
   const gh = createGitHub(config.github)
   const url = `https://github.com/${config.github.repository}.git`
@@ -159,10 +162,10 @@ async function main() {
     runAgent({ prompt, line: config.go.agent, cwd: dir, onStart, view }).finally(() => {
       agentPid = null
     })
+  const { past, unended, left } = await pastResults({ request, gh })
+  log(queue.headOf(request, left))
   const [last] = await gh.deploys()
   if (last?.conclusion === 'failure') view.entry('! El último despliegue a staging falló')
-
-  const { past, unended } = await pastResults({ request, gh })
   await tidy({ gh, folder, view, unended })
   stopAgentServer(dir)
   const { account, findings } = config.github

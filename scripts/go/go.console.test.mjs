@@ -151,6 +151,19 @@ test('E2: the grey line is next to the last one in a step, and apart once it clo
   assert.match(shown(), /terminado \(0 s\)\n\n08:25 ▶ Paso 2\/5: Two\n⠙ Construyendo \(0 s\)$/)
 })
 
+test('E1: a ticket begins in bold after two blank lines, with one below', () => {
+  const { view, read } = open()
+  view.place({ at: 1, all: 2 })
+  const place = (at) => `${ESC}[1mTicket ${at}/2 ${'─'.repeat(40)}${ESC}[0m\n`
+  const title = (text) => `\n${ESC}[1m${text}${ESC}[0m\n`
+  view.title('#408 One')
+  assert.equal(read(), `${place(1)}${title('#408 One')}`)
+  view.gap()
+  view.place({ at: 2, all: 2 })
+  view.title('#732 Two')
+  assert.equal(read(), `\n\n${place(2)}${title('#732 Two')}`)
+})
+
 test('the grey line is cut to the console and never takes two', () => {
   const { view, read } = open({ columns: 22 })
   view.phase('Construyendo')

@@ -24,6 +24,14 @@ export function parseArgs(argv) {
 export const nameOf = (request) =>
   request.prd ? `PRD #${request.prd}` : request.tickets.map((n) => `#${n}`).join(' ')
 
+/** How a run begins: «Tickets #408 #732», only those in `left`. With none left, all it was asked. */
+export function headOf(request, left) {
+  if (request.prd) return nameOf(request)
+  const asked = request.tickets.filter((n) => left.includes(n))
+  const tickets = asked.length ? asked : request.tickets
+  return `${tickets.length === 1 ? 'Ticket' : 'Tickets'} ${nameOf({ tickets })}`
+}
+
 export const writeQueue = (request) =>
   `Cola de \`pnpm go\`: la escribe el programa. Borrarla no pierde trabajo.\n\n${nameOf(request)}\n`
 

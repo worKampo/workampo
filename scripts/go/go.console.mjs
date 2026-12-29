@@ -9,6 +9,7 @@ const QUIET = 5 * 60_000
 const TURN = 100
 // Always short: one as wide as the console would break when it is made narrower.
 const RULER = '─'.repeat(12)
+const TICKET_RULER = '─'.repeat(40)
 
 const timeOf = (date) => date.toTimeString().slice(0, 5)
 /** lunes 28 dic 2026 */
@@ -109,12 +110,13 @@ export function createConsole({ out = process.stdout, now = Date.now } = {}) {
       day = dayOf(date)
       print(`${paint(text, BOLD)}   ${paint(`${day}, ${timeOf(date)}`, GREY)}`)
     },
-    /** What goes between a ticket and the next: its place in the queue. Its first line has the time. */
-    place(text) {
+    /** Where a ticket of a queue begins: the only place with two blank lines above. */
+    place({ at, all }) {
       said.clear()
-      gap()
+      gap(2)
       dated()
-      note(`${text} ${RULER}`)
+      print(paint(`Ticket ${at}/${all} ${TICKET_RULER}`, BOLD))
+      gap()
     },
     /** What goes before the summary. */
     ruler(text) {

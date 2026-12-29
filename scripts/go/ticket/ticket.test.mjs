@@ -160,18 +160,15 @@ Entrega
   assert.match(again.comment(), /10:02 ▶ Se retoma: 4 de 4 pasos/)
 })
 
-test('each ticket of a queue says its place, with the name of a whole PRD, and one alone does not', async () => {
+test('each ticket of a queue says its place, and one alone does not', async () => {
   const first = async (place) => {
     const { run, shown } = world({ place })
     await run()
-    return shown().split('\n').slice(0, 2)
+    return shown().split('\n').slice(0, 3)
   }
   const title = '#412 Aceptar una invitación'
-  const [at, all] = [2, 4]
-  assert.deepEqual(await first({ at, all }), ['Ticket 2 de 4 ────────────', title])
-  const prd = await first({ at, all, isPrd: true })
-  assert.deepEqual(prd, ['Ticket 2 de 4 · Equipo ────────────', title])
-  assert.deepEqual(await first({ at: 1, all: 1, isPrd: true }), [title, '10:02 ▶ Empieza'])
+  assert.deepEqual(await first({ at: 2, all: 4 }), [`Ticket 2/4 ${'─'.repeat(40)}`, '', title])
+  assert.deepEqual((await first({ at: 1, all: 1 })).slice(0, 2), [title, '10:02 ▶ Empieza'])
 })
 
 test('until there is a plan the comment says that it is being prepared, and then built', async () => {

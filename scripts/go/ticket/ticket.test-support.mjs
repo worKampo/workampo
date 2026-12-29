@@ -78,7 +78,6 @@ export function world({
       const last = notices.at(-1)
       return last && noticeKey({ user: { login: 'app' }, ...last }, 'app')
     },
-    prd: async () => ({ number: 11, title: 'Equipo' }),
     openPrOf: async () => undefined,
     pr: async () => pr,
     openPr: async (text) => opened.push(text) && calls.push('open PR') && pr,

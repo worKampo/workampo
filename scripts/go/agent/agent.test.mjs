@@ -81,7 +81,7 @@ test('that it sums up the context is said once for each ticket, whatever its age
   }
   runTwoAgents()
   assert.equal(count(), 1)
-  view.place('Ticket 2 de 2')
+  view.place({ at: 2, all: 2 })
   runTwoAgents()
   assert.equal(count(), 2)
 })
