@@ -26,8 +26,9 @@ async function follow({ own, committed = [], isTTY = false, unsent } = {}) {
   }
   const now = () => new Date(time)
   const out = { isTTY, write: (text) => (shown += text) }
+  const view = createConsole({ out, now })
   const diary = await openDiary({
-    ...{ ticket: { number: 1 }, branch: 'b', files, now, view: createConsole({ out, now }) },
+    ...{ ticket: { number: 1 }, branch: 'b', files, now, view },
     folder: { committedSteps: () => committed },
     gh: {
       saveComment: async ({ body }) => {
@@ -39,7 +40,7 @@ async function follow({ own, committed = [], isTTY = false, unsent } = {}) {
   await diary.begin()
   await diary.sync()
   return {
-    ...{ diary, store, committed },
+    ...{ diary, view, store, committed },
     comment: () => saved,
     pass: (minutes) => {
       time += minutes * 60_000
@@ -93,6 +94,21 @@ Entrega
   diary.state.isBuilt = true
   await diary.sync()
   assert.equal(read(), '\n16:56 ▷ Paso 3/5: Revisión interna\n')
+})
+
+test('a step opened again once the code was finished is being built again', async () => {
+  const { diary, view, committed, read } = await follow()
+  view.phase('Construyendo')
+  committed.push(1, 2)
+  await diary.sync()
+  assert.match(read(), /Construyendo → Preparando la entrega\n$/)
+  committed.pop()
+  await diary.sync()
+  await diary.sync()
+  assert.equal(read().match(/Preparando la entrega → Construyendo\n/g).length, 1)
+  committed.push(2)
+  await diary.sync()
+  assert.match(read(), /Código terminado .*\n\nConstruyendo → Preparando la entrega\n$/)
 })
 
 test('steps done together close in one line, and one done before its turn says no time', async () => {

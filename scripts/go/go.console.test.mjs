@@ -107,19 +107,19 @@ test('a phase that ends leaves how long it took', () => {
   assert.equal(read(), drawn('Esperando los tests (1 h 5 min) · falta check', '⠹'))
 })
 
-test('a phase that only changes its name keeps its time and leaves no line', () => {
+test('a phase that changes its name begins from zero, keeps what it does and leaves no line', () => {
   const { view, pass, read } = open()
   view.phase('Preparando')
-  view.doing('escribe el plan')
+  view.doing('escribe el plan', 0)
   pass(2)
   read()
   view.rename('Construyendo')
-  assert.equal(read(), drawn('Construyendo (2 min) · escribe el plan', '⠙'))
-  // E3: from the code to its delivery the time is another, and what it does goes on with its own.
+  assert.equal(read(), drawn('Construyendo (0 s) · escribe el plan (2 min 0 s)', '⠙'))
+  // E3: the same from the code to its delivery.
   view.doing('Escribe qué probar', 2 * MINUTE)
   pass(1)
   read()
-  view.rename('Preparando la entrega', { isNew: true })
+  view.rename('Preparando la entrega')
   const line = 'Preparando la entrega (0 s) · Escribe qué probar (1 min 0 s)'
   assert.equal(read(), drawn(line, '⠹'))
 })

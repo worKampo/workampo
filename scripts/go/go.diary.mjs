@@ -171,10 +171,12 @@ export async function openDiary({ gh, ticket, own, branch, files, folder, view, 
     done = steps.done
     if (closed.length) close(closed)
     if (steps.isCodeDone && !isCodeDone) {
-      isCodeDone = true
       view.codeDone(new Date(state.since))
-      view.rename('Preparando la entrega', { isNew: true })
+      view.rename('Preparando la entrega')
     }
+    // An undone commit opens its step again: it is being built, not delivered.
+    if (!steps.isCodeDone && isCodeDone) view.rename('Construyendo')
+    isCodeDone = steps.isCodeDone
     if (isNext) beginStep(steps.next, steps.all)
     const body = renderComment({ state, plan: steps.plan, entries })
     if (body !== saved) id = await gh.saveComment({ number: ticket.number, id, body })
