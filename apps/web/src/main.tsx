@@ -43,6 +43,7 @@ const router = createAppRouter({
     apiClient,
     versionWatch,
     menu: [coreMenu],
+    newsPublished: import.meta.env.VITE_NEWS_PUBLISHED === true,
     browser: {
       location: window.location,
       // Read on each call: a blocked storage throws even on access, and the reload code catches it.

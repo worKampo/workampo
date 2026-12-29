@@ -3,13 +3,15 @@ import type { LandingTexts } from '@workampo/core/i18n'
 import { APP_NAME, type Language } from '@workampo/i18n'
 import { SUPPORT_EMAIL } from '../_shared/addresses'
 import Brand from '../_shared/brand/brand.astro'
+import { newsPage } from '../_shared/published-news'
 
 type Props = { t: LandingTexts; lang: Language }
 
 const { t, lang } = Astro.props
+const news = await newsPage(lang)
 ---
 
-<!-- Only links to published pages: changelog and legal add theirs with their page. -->
+<!-- Only links to published pages: legal adds its own with its page. -->
 <footer>
   <a class="home" href="/" aria-label={APP_NAME}>
     <Brand isMono />
@@ -18,6 +20,7 @@ const { t, lang } = Astro.props
     <nav aria-labelledby="footer-product">
       <h2 id="footer-product">{t.footer.product}</h2>
       <a href={`/${lang}/docs/`}>{t.header.help}</a>
+      {news && <a href={news}>{t.header.news}</a>}
       <a href="/login">{t.header.sign_in}</a>
     </nav>
     <nav aria-labelledby="footer-companies">

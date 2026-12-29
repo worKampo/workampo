@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { newestFirst, newsDate } from './changelog'
 
-describe('the entries of the changelog', () => {
+describe('@id:public-site-439-1 the entries of the changelog', () => {
   it('@id:public-site-439-1 go from the newest to the oldest, whatever order they come in', () => {
     const names = ['2027-01-15-launch', '2027-02-10-undo', '2026-12-29-a', '2027-02-10-roles']
 

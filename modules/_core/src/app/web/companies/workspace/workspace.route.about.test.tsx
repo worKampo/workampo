@@ -24,13 +24,10 @@ describe('«Sobre worKampo»', () => {
   const VERSION = '3fa9c1e07b2d'
   const BUILD_DATE = '2026-12-04T09:30:00Z'
 
-  async function openAboutMenu(options: { buildDate?: string } = { buildDate: BUILD_DATE }) {
-    renderApp({
-      path: '/c/northwind',
-      answer: shellApi(),
-      version: VERSION,
-      ...(options.buildDate && { buildDate: options.buildDate }),
-    })
+  async function openAboutMenu(
+    options: { buildDate?: string; newsPublished?: boolean } = { buildDate: BUILD_DATE },
+  ) {
+    renderApp({ path: '/c/northwind', answer: shellApi(), version: VERSION, ...options })
     await screen.findByText(HOME)
     const [about] = await screen.findAllByRole('button', { name: 'Sobre worKampo' })
     if (!about) throw new Error('no «Sobre worKampo» button')
@@ -86,9 +83,19 @@ describe('«Sobre worKampo»', () => {
     const menu = await openAboutMenu()
 
     const link = within(menu).getByRole('menuitem', { name: 'Novedades' })
-    expect(link.getAttribute('href')).toBe('/es/docs/changelog')
+    // With no language: the Worker answers in the account's.
+    expect(link.getAttribute('href')).toBe('/docs/changelog')
     expect(link.getAttribute('target')).toBe('_blank')
     expect(link.getAttribute('rel')).toContain('noopener')
+  })
+
+  it('@id:public-site-439-4 while the web has no changelog, «Novedades» links to nothing and says it is coming', async () => {
+    const menu = await openAboutMenu({ newsPublished: false })
+
+    const item = within(menu).getByRole('menuitem', { name: /Novedades/ })
+    expect(item.getAttribute('href')).toBeNull()
+    expect(item.getAttribute('aria-disabled')).toBe('true')
+    expect(item.textContent).toContain('Próximamente')
   })
 
   // Ticket #446: «Sobre worKampo» is the ⓘ of the top row, and its menu opens downwards.

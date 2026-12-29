@@ -1,6 +1,7 @@
 import { type CollectionEntry, getCollection } from 'astro:content'
 import { newestFirst, newsDate } from '@workampo/core/domain'
 import { LANGUAGES, type Language } from '@workampo/i18n'
+import { CHANGELOG_PATH } from './addresses'
 
 type Named = { name: string; entry: CollectionEntry<'changelog'> }
 
@@ -17,6 +18,13 @@ export async function publishedNews(language: Language) {
   return newestFirst(own)
     .filter(({ entry }) => __SHOWS_DRAFTS__ || !entry.data.draft)
     .map((item) => ({ ...item, date: newsDate(item.name) }))
+}
+
+/** The address of the changelog in a language, or none while there is nothing published: nothing links to it then. */
+export async function newsPage(language: Language) {
+  const news = await publishedNews(language)
+
+  return news.length > 0 ? `/${language}/${CHANGELOG_PATH}` : undefined
 }
 
 export type News = Awaited<ReturnType<typeof publishedNews>>[number]

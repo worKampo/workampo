@@ -72,6 +72,7 @@ export function renderRoutes({
       apiClient,
       versionWatch,
       menu: [coreMenu],
+      newsPublished: true,
       browser: { location: recordingLocation().location, storage: memoryStorage() },
       ...(helpPublished !== undefined && { helpPublished }),
     },

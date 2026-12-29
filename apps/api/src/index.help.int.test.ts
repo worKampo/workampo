@@ -29,9 +29,14 @@ const TITLES = {
     en: 'Units: the structure of your company',
     ca: 'Unitats: l’estructura de la teva empresa',
   },
+  '/docs/changelog': {
+    es: 'Novedades',
+    en: 'What’s new',
+    ca: 'Novetats',
+  },
 } as const
 
-const PAGES = ['/docs', '/docs/bo', '/docs/structure'] as const
+const PAGES = ['/docs', '/docs/bo', '/docs/structure', '/docs/changelog'] as const
 
 // The languages: [Accept-Language, cookie, the language shown].
 const CASES = [

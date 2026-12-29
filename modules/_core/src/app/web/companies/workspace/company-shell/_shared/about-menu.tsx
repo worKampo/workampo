@@ -18,16 +18,11 @@ import { useToast } from '../../../../_shared/toast/toast'
 
 const workspaceRoute = getRouteApi('/c/$slug')
 
-// Public pages carry the language in the path, English at the root (ADR-0047, ADR-0086).
-// shortcut: the path is written here, not read from the public site's config, which does not exist yet; replace it when apps/marketing ships.
-const changelogPath = (language: string) =>
-  language === 'en' ? '/docs/changelog' : `/${language}/docs/changelog`
-
 // «Sobre worKampo»: what is of the platform, not of the account or the company. Items whose page does not exist
 // yet are disabled with a tag; the version, always last, copies on select and says so in a toast.
 export function AboutMenu() {
   const { t, i18n } = useTranslation('companies')
-  const { versionWatch } = workspaceRoute.useRouteContext()
+  const { versionWatch, newsPublished } = workspaceRoute.useRouteContext()
   const { ownVersion, ownBuildDate } = versionWatch
   const toast = useToast()
   const [open, setOpen] = useState(false)
@@ -47,7 +42,10 @@ export function AboutMenu() {
     }
   }
 
-  const soon = (key: 'report' | 'privacy' | 'terms', icon: 'flag' | 'lock' | 'document') => (
+  const soon = (
+    key: 'news' | 'report' | 'privacy' | 'terms',
+    icon: 'megaphone' | 'flag' | 'lock' | 'document',
+  ) => (
     <MenuItem disabled>
       <MenuIcon name={icon} />
       {t(`shell.about.${key}`)}
@@ -71,9 +69,13 @@ export function AboutMenu() {
         <MenuLink icon="help" href="/docs">
           {t('shell.about.help')}
         </MenuLink>
-        <MenuLink icon="megaphone" href={changelogPath(i18n.language)}>
-          {t('shell.about.news')}
-        </MenuLink>
+        {newsPublished ? (
+          <MenuLink icon="megaphone" href="/docs/changelog">
+            {t('shell.about.news')}
+          </MenuLink>
+        ) : (
+          soon('news', 'megaphone')
+        )}
         {soon('report', 'flag')}
         <MenuSeparator />
         <MenuLabel>{t('shell.about.legal')}</MenuLabel>

@@ -39,8 +39,9 @@ export function pageUrl({
   return new URL(`/${language}/${path}`, site).href
 }
 
-export function sitemapXml(site: URL | undefined) {
-  const urls = LISTED.flatMap((path) => {
+export function sitemapXml(site: URL | undefined, hasNews: boolean) {
+  const paths: PagePath[] = hasNews ? [...LISTED, CHANGELOG_PATH] : LISTED
+  const urls = paths.flatMap((path) => {
     const links = alternates(site, path)
       .map(
         ({ hreflang, href }) =>

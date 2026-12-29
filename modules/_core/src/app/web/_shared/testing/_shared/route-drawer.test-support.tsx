@@ -115,6 +115,7 @@ export function openPageInBrowser(options: Parameters<typeof pageRoutes>[0]) {
       apiClient,
       versionWatch,
       menu: [coreMenu],
+      newsPublished: true,
       browser: { location: recordingLocation().location, storage: memoryStorage() },
       helpPublished: true,
     },
