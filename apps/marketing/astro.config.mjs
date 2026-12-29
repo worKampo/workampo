@@ -1,11 +1,12 @@
 import starlight from '@astrojs/starlight'
 import tailwindcss from '@tailwindcss/vite'
+import { APP_NAME } from '@workampo/i18n'
 import { defineConfig } from 'astro/config'
 
 // Astro sends no usage data, on any machine nor in CI.
 process.env.ASTRO_TELEMETRY_DISABLED = '1'
 
-// worKampo's web, static files of the app's Worker (ADR-0012): apps/web's build puts them beside the SPA.
+// The public web, static files of the app's Worker (ADR-0012): apps/web's build puts them beside the SPA.
 export default defineConfig({
   // The production address of project.yaml: hreflang, canonical and the sitemap need it whole.
   site: 'https://app.workampo.workers.dev',
@@ -17,7 +18,7 @@ export default defineConfig({
     { name: '@astrojs/sitemap', hooks: {} },
     // The help at /docs (ADR-0025), in our own frame: with the CSP, none of its inline scripts may stay.
     starlight({
-      title: 'worKampo',
+      title: APP_NAME,
       locales: {
         es: { label: 'Español', lang: 'es' },
         en: { label: 'English', lang: 'en' },

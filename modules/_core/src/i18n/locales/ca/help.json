@@ -19,6 +19,17 @@
     "write_text": "Escriu-nos i et respondrem per correu.",
     "write": "Escriu a suport"
   },
+  "guide": {
+    "guides": "Guies",
+    "path": "Ruta",
+    "updated": "Actualitzada el {{date}} · {{minutes}} min",
+    "in_this_guide": "En aquesta guia",
+    "more": "Més guies",
+    "previous": "Anterior",
+    "next": "Següent",
+    "missing": "Falta alguna cosa en aquesta guia?",
+    "write": "Escriu-nos"
+  },
   "backoffice": {
     "title": "Ajuda del backoffice",
     "lead": "Des del backoffice, l’equip de {{appName}} revisa les empreses i les atén."

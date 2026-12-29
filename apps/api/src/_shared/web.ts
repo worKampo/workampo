@@ -1,3 +1,4 @@
+import { HELP_GUIDES, nearestGuide } from '@workampo/core/domain'
 import { type AppEnv, accountLanguage } from '@workampo/core/server'
 import { LANGUAGE_COOKIE, type Language } from '@workampo/i18n'
 import { isLanguage, resolveLanguage } from '@workampo/i18n/resolve-language'
@@ -17,12 +18,17 @@ export function mountWeb(app: Hono<AppEnv>) {
     }),
   )
 
-  // Until each key of the app has its guide, all of them lead to the help's home, and the backoffice's to
-  // its one page (ADR-0025). Where to is never read from what was asked: no key leads out of the web.
+  // A key of the app leads to its nearest published guide or, with none, to the help's home; the backoffice's,
+  // to its one page (ADR-0025). Where to is always one of ours, never what was asked: no key leads out of the web.
   app.get('/docs', (c) => helpPage(c, 'docs/'))
   app.get('/docs/bo', (c) => helpPage(c, 'docs/bo/'))
   app.get('/docs/bo/*', (c) => c.redirect('/docs/bo'))
-  app.get('/docs/*', (c) => c.redirect('/docs'))
+  for (const { key } of HELP_GUIDES) app.get(`/docs/${key}`, (c) => helpPage(c, `docs/${key}/`))
+  app.get('/docs/*', (c) => {
+    const guide = nearestGuide(c.req.path.slice('/docs/'.length), HELP_GUIDES)
+
+    return c.redirect(guide ? `/docs/${guide}` : '/docs')
+  })
 
   app.get('/invite/*', (c) => invitePage(c.env, c.req.url))
 }

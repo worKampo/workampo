@@ -21,6 +21,7 @@
     "prototype": "node scripts/workspace/serve/serve.mjs --folder prototype --port 8770",
     "debt": "node scripts/debt/debt.mjs",
     "check:pr": "node scripts/checks/pr/pr.mjs",
+    "docs:screenshots": "node scripts/docs/screenshots/screenshots.mjs",
     "help:report": "node scripts/report.mjs",
     "db:seed": "node scripts/db/seed/seed.mjs",
     "db:backfill": "node scripts/db/backfill/backfill.mjs",

@@ -1,0 +1,138 @@
+---
+// The text of a guide as its markdown gives it, with what markdown cannot say: each section's button to copy
+// its link (the slot «copy», described by SECTION), and the icon of a note (a quote in the markdown).
+const NOTE_ICON =
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg>'
+const copy = await Astro.slots.render('copy')
+const TITLE = '<h2 id="'
+const TITLE_END = '</h2>'
+const [intro = '', ...sections] = (await Astro.slots.render('default')).split(TITLE)
+const text = [intro, ...sections.map(withCopy)]
+  .join('')
+  .replaceAll('<blockquote>', `<div class="note" role="note">${NOTE_ICON}<div>`)
+  .replaceAll('</blockquote>', '</div></div>')
+
+// A section comes from its title's id on: its title and its button go in one line.
+function withCopy(section: string) {
+  const id = section.slice(0, section.indexOf('"'))
+  const end = section.indexOf(TITLE_END) + TITLE_END.length
+  const title = `${TITLE}${section.slice(0, end)}`
+
+  return `<div class="titled">${title}${copy.replace('SECTION', id)}</div>${section.slice(end)}`
+}
+---
+
+<div class="text" set:html={text} />
+
+<style is:global>
+  .text {
+    font-size: 1.0625rem;
+    line-height: 1.65;
+
+    p {
+      margin-top: 0.5rem;
+    }
+
+    :is(ol, ul) {
+      margin-top: 0.6rem;
+      padding-left: 1.35rem;
+    }
+
+    ol {
+      list-style: decimal;
+    }
+
+    ul {
+      list-style: disc;
+    }
+
+    li {
+      margin-top: 0.35rem;
+    }
+
+    li::marker {
+      color: var(--text-2);
+    }
+
+    strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    :is(p, li) a {
+      color: var(--text);
+      text-decoration: underline var(--border-hard);
+      text-underline-offset: 0.25em;
+
+      &:hover {
+        text-decoration: underline 2px var(--sun);
+      }
+    }
+
+    .titled {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0 0.5rem;
+      min-height: 32px;
+      margin-top: 2.1rem;
+    }
+
+    h2 {
+      max-width: calc(100% - 52px);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 1.3125rem;
+      line-height: 1.35;
+      letter-spacing: -0.01em;
+      scroll-margin-top: 1.5rem;
+    }
+
+    img {
+      width: 100%;
+      height: auto;
+      margin-top: 1.1rem;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    /* A capture comes twice, light and dark: the one of the other theme is neither shown nor loaded. */
+    img[src*="-dark."],
+    .dark & img[src*="-light."] {
+      display: none;
+    }
+
+    .dark & img[src*="-dark."] {
+      display: block;
+    }
+
+    .note {
+      display: flex;
+      gap: 0.65rem;
+      margin-top: 1.1rem;
+      padding: 0.8rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--text);
+      background: var(--surface);
+      font-size: 1rem;
+      line-height: 1.55;
+
+      p {
+        margin-top: 0;
+      }
+
+      svg {
+        flex: none;
+        width: 16px;
+        height: 16px;
+        margin-top: 4px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+    }
+  }
+</style>

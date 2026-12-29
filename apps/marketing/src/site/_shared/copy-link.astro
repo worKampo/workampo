@@ -1,0 +1,85 @@
+---
+// The button that copies a link: the page's own or, inside a section, the section's (site.script.ts).
+import { helpTexts } from '@workampo/core/i18n'
+import type { Language } from '@workampo/i18n'
+
+type Props = { lang: Language; describedBy?: string }
+
+const { lang, describedBy } = Astro.props
+const t = helpTexts[lang].page
+---
+
+<button
+  type="button"
+  data-copy-link
+  data-copied={t.copied}
+  data-refused={t.copy_failed}
+  title={t.copy_link}
+  aria-label={t.copy_link}
+  aria-describedby={describedBy}
+>
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path
+      d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"
+    ></path>
+  </svg>
+</button>
+<span role="status"></span>
+
+<style>
+  button {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    color: var(--text-2);
+    cursor: pointer;
+
+    &:hover {
+      color: var(--text);
+      background: var(--muted);
+    }
+  }
+
+  svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  span {
+    color: var(--text-2);
+    overflow-wrap: anywhere;
+    font-size: 0.875rem;
+  }
+
+  /* With a mouse it shows on its title, as in the app; on a touch screen it is always there. */
+  @media (hover: hover) {
+    button {
+      opacity: 0;
+    }
+
+    :global(.titled:is(:hover, :focus-within)) button {
+      opacity: 1;
+    }
+  }
+
+  @media (pointer: coarse) {
+    button {
+      width: 44px;
+      height: 44px;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    button {
+      transition: opacity 0.15s;
+    }
+  }
+</style>

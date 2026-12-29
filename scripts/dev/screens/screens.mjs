@@ -72,8 +72,8 @@ export function shotPlan({ dir, name, app, mockup, hasPage }) {
   )
 }
 
-// Signed in through the app's own /login with the fake provider, once; its session is reused.
-async function signIn(page, { app, email }) {
+/** Signed in through the app's own /login with the fake provider, once; its session is reused. */
+export async function signIn(page, { app, email }) {
   await page.goto(new URL('/login', app).href)
   await page.getByRole('textbox').fill(email)
   await page.getByRole('button', { name: 'Continuar', exact: true }).click()

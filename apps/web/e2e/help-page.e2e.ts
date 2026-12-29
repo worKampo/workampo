@@ -1,8 +1,8 @@
 import { expect, type Page, test } from '@playwright/test'
 
-// Ticket #438: what the help's pages must keep whatever Starlight brings, on the compiled page.
+// Tickets #438 and #673: what the help's pages must keep whatever Starlight brings, on the compiled page.
 
-const PAGES = ['/es/docs/', '/es/docs/bo/']
+const PAGES = ['/es/docs/', '/es/docs/bo/', '/es/docs/structure/']
 
 async function violations(page: Page) {
   const blocked: string[] = []
@@ -40,6 +40,51 @@ test('the button of the title copies the address of the page and says so', async
     new URL('/es/docs/', page.url()).href,
   )
 })
+
+test('the button of a section copies its address, and says so beside it', async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await page.goto('/es/docs/structure/')
+  const section = page.locator('.titled').filter({ hasText: 'Mover una unidad' })
+  await section.getByRole('button', { name: 'Copiar enlace' }).click()
+
+  await expect(section.getByRole('status')).toHaveText('Enlace copiado')
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+    new URL('/es/docs/structure/#move', page.url()).href,
+  )
+})
+
+test('each link of «En esta guía» leads to its section', async ({ page }) => {
+  await page.goto('/es/docs/structure/')
+  const links = page.getByRole('navigation', { name: 'En esta guía' }).getByRole('link')
+  const targets = await links.evaluateAll((all) => all.map((link) => link.getAttribute('href')))
+
+  expect(targets).toHaveLength(7)
+  for (const target of targets) await expect(page.locator(`h2${target}`)).toHaveCount(1)
+})
+
+for (const theme of ['light', 'dark'] as const)
+  test(`with the ${theme} theme, a guide shows and loads only its ${theme} capture`, async ({
+    page,
+  }) => {
+    const loaded: string[] = []
+    page.on('request', (request) => {
+      const capture = request.url().match(/structure-(\w+)\./)?.[1]
+      if (capture) loaded.push(capture)
+    })
+    await page.emulateMedia({ colorScheme: theme })
+    await page.goto('/es/docs/structure/')
+    const capture = page.getByRole('img', { name: /Estructura con dos sedes/ })
+
+    await expect(capture).toHaveAttribute('src', new RegExp(`structure-${theme}\\.`))
+    await capture.scrollIntoViewIfNeeded()
+    await expect(capture).toHaveJSProperty('complete', true)
+    // A broken image is complete too, with no width.
+    await expect(capture).not.toHaveJSProperty('naturalWidth', 0)
+    expect(loaded).toEqual([theme])
+  })
 
 test('when the browser refuses to copy, the address stays there to select by hand', async ({
   page,
@@ -104,6 +149,10 @@ test('only the help’s home says its link is the current page', async ({ page }
   await expect(current).toHaveCount(2)
   await page.goto('/es/docs/bo/')
   await expect(current).toHaveCount(0)
+  // In a guide it is the guide's own in the index; the help's says only that you are inside.
+  await page.goto('/es/docs/structure/')
+  await expect(current).toHaveText(['Unidades: la estructura de tu empresa'])
+  await expect(page.locator('header a[aria-current="true"]')).toHaveText('Ayuda')
 })
 
 test('on a phone the button stays beside a title that fills the line', async ({ page }) => {

@@ -19,6 +19,17 @@
     "write_text": "Write to us and we’ll reply by email.",
     "write": "Write to support"
   },
+  "guide": {
+    "guides": "Guides",
+    "path": "Path",
+    "updated": "Updated {{date}} · {{minutes}} min",
+    "in_this_guide": "In this guide",
+    "more": "More guides",
+    "previous": "Previous",
+    "next": "Next",
+    "missing": "Is something missing from this guide?",
+    "write": "Write to us"
+  },
   "backoffice": {
     "title": "Backoffice help",
     "lead": "The backoffice is where the {{appName}} team reviews companies and looks after them."

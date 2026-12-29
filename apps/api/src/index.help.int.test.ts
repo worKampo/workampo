@@ -2,8 +2,8 @@ import { env, exports } from 'cloudflare:workers'
 import { describe, expect, it } from 'vitest'
 import { newSession, ORIGIN } from './index.test-support'
 
-// Ticket 438: how the Worker resolves the help's addresses. `/docs` and `/docs/bo` are shown in the
-// person's language; any other address under them leads to one of the two.
+// Tickets 438 and 673: how the Worker resolves the help's addresses. `/docs`, `/docs/bo` and each published
+// guide are shown in the person's language; any other address under them leads to one of those.
 
 const COOKIE = '__Host-lang'
 
@@ -24,9 +24,14 @@ const varies = (response: Response) =>
 const TITLES = {
   '/docs': { es: 'Ayuda', en: 'Help', ca: 'Ajuda' },
   '/docs/bo': { es: 'Ayuda del backoffice', en: 'Backoffice help', ca: 'Ajuda del backoffice' },
+  '/docs/structure': {
+    es: 'Unidades: la estructura de tu empresa',
+    en: 'Units: the structure of your company',
+    ca: 'Unitats: l’estructura de la teva empresa',
+  },
 } as const
 
-const PAGES = ['/docs', '/docs/bo'] as const
+const PAGES = ['/docs', '/docs/bo', '/docs/structure'] as const
 
 // The languages: [Accept-Language, cookie, the language shown].
 const CASES = [
@@ -133,7 +138,7 @@ describe('the help in the language of the account', () => {
 })
 
 // Whatever is asked, the Location is the constant.
-async function expectSentTo(path: string, to: '/docs' | '/docs/bo') {
+async function expectSentTo(path: string, to: (typeof PAGES)[number]) {
   for (const asked of [{}, { acceptLanguage: 'ca', cookie: `${COOKIE}=es` }]) {
     const response = await help(path, asked)
 
@@ -142,12 +147,20 @@ async function expectSentTo(path: string, to: '/docs' | '/docs/bo') {
   }
 }
 
-describe('@id:public-site-438-2 every key of the app leads to the help’s home', () => {
+describe('@id:public-site-673-2 a key with no guide of its own goes up to the nearest one', () => {
+  for (const key of ['structure/unit', 'structure/unit/access', 'structure/', 'structure/%zz'])
+    it(`/docs/${key} redirects to /docs/structure`, () =>
+      expectSentTo(`/docs/${key}`, '/docs/structure'))
+})
+
+describe('@id:public-site-438-2 @id:public-site-673-3 a key with no guide above leads to the help’s home', () => {
   for (const key of [
     'team/member',
     'home',
     'companies',
-    'structure',
+    // Starts as a guide's, and is another word.
+    'structures',
+    'team/structure',
     'history/entry',
     'team/member/',
     // Starts as the backoffice's, and is not one.

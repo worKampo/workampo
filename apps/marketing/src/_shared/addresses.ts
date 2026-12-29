@@ -1,13 +1,17 @@
+import { type GuideKey, HELP_GUIDES } from '@workampo/core/domain'
 import { LANGUAGES, type Language } from '@workampo/i18n'
 
-/** A page of the web, after its language: the landing, the help and the backoffice's help. */
-export type PagePath = '' | 'docs/' | 'docs/bo/'
+type GuidePath = `docs/${GuideKey}/`
+/** A page of the web, after its language: the landing, the help, its guides and the backoffice's help. */
+export type PagePath = '' | 'docs/' | 'docs/bo/' | GuidePath
+
+export const guidePath = (key: GuideKey): GuidePath => `docs/${key}/`
 
 // The same page with no language in its address: the Worker answers in the visitor's own.
-const ANY_LANGUAGE = { '': '/', 'docs/': '/docs', 'docs/bo/': '/docs/bo' } as const
+const anyLanguage = (path: PagePath) => `/${path.replace(/\/$/, '')}`
 
 // The backoffice's help is for our own team, so no search engine is told of it.
-const LISTED: PagePath[] = ['', 'docs/']
+const LISTED: PagePath[] = ['', 'docs/', ...HELP_GUIDES.map(({ key }) => guidePath(key))]
 
 export function alternates(site: URL | undefined, path: PagePath) {
   return [
@@ -15,7 +19,7 @@ export function alternates(site: URL | undefined, path: PagePath) {
       hreflang: language,
       href: pageUrl({ site, language, path }),
     })),
-    { hreflang: 'x-default', href: new URL(ANY_LANGUAGE[path], site).href },
+    { hreflang: 'x-default', href: new URL(anyLanguage(path), site).href },
   ]
 }
 

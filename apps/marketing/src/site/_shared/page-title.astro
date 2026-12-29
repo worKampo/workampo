@@ -1,0 +1,42 @@
+---
+import type { Language } from '@workampo/i18n'
+import CopyLink from './copy-link.astro'
+
+type Props = { lang: Language; title: string }
+
+const { lang, title } = Astro.props
+---
+
+<div class="titled">
+  <h1 id="_top">{title}<i aria-hidden="true"></i></h1>
+  <CopyLink lang={lang} />
+</div>
+
+<style>
+  div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.5rem;
+  }
+
+  /* Room for the button beside it: a long title breaks inside itself, never the button below it. */
+  h1 {
+    max-width: calc(100% - 52px);
+    color: var(--text);
+    font-weight: 600;
+    font-size: clamp(2.25rem, 4vw, 3rem);
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+  }
+
+  /* The full stop of the logo's colour. */
+  i {
+    display: inline-block;
+    width: 0.17em;
+    height: 0.17em;
+    margin-left: 0.07em;
+    border-radius: 50%;
+    background: var(--sun);
+  }
+</style>

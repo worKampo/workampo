@@ -7,6 +7,7 @@
       "!docs",
       "!**/worker-configuration.d.ts",
       "!.github/ISSUE_TEMPLATE",
+      "!apps/marketing/src/content",
       "!packages/db/migrations/*/meta"
     ]
   },
