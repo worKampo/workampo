@@ -39,6 +39,13 @@
     "missing": "Falta alguna cosa en aquesta guia?",
     "write": "Escriu-nos"
   },
+  "changelog": {
+    "title": "Novetats",
+    "lead": "El que canvia a {{appName}}, amb la data i l’enllaç a la seva guia.",
+    "subscribe": "Subscriu-t’hi (RSS)",
+    "launch": "Llançament",
+    "improvement": "Millora"
+  },
   "backoffice": {
     "title": "Ajuda del backoffice",
     "lead": "Des del backoffice, l’equip de {{appName}} revisa les empreses i les atén."

@@ -1,5 +1,6 @@
 import { helpTexts } from '@workampo/core/i18n'
 import type { Language } from '@workampo/i18n'
+import { shortDate } from '../../_shared/short-date'
 
 const WORDS_A_MINUTE = 200
 
@@ -13,15 +14,9 @@ export function updatedLine({
   updated: Date
   text: string
 }) {
-  const date = new Intl.DateTimeFormat(lang, {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    timeZone: 'UTC',
-  }).format(updated)
   const minutes = Math.max(1, Math.round(text.split(/\s+/).length / WORDS_A_MINUTE))
 
   return helpTexts[lang].guide.updated
-    .replace('{{date}}', date)
+    .replace('{{date}}', shortDate(lang, updated))
     .replace('{{minutes}}', String(minutes))
 }

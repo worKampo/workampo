@@ -27,6 +27,13 @@
     "more": "Accessible name of the links to the previous and the next guide.",
     "missing": "Last line of a guide; the link «write» follows it."
   },
+  "changelog": {
+    "_screen": "The changelog of the product, in the frame of the help: its entries by date, each with a label that says what kind of change it is.",
+    "title": "Title of the page; the same words as its link in the app and in the web.",
+    "subscribe": "Button that opens the page's RSS feed.",
+    "launch": "Label of the entry of the day the product opens.",
+    "improvement": "Label of an entry about something new or better."
+  },
   "backoffice": {
     "_screen": "Help of the backoffice, the product team's own tool; only the team opens it. It has the same box to write to support."
   }

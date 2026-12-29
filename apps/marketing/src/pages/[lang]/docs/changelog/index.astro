@@ -1,0 +1,21 @@
+---
+import { LANGUAGES } from '@workampo/i18n'
+import { publishedNews } from '../../../../_shared/published-news'
+import Changelog from '../../../../changelog/changelog.astro'
+
+// With no news to publish there is no page.
+export const getStaticPaths = async () => {
+  const pages = await Promise.all(
+    LANGUAGES.map(async (lang) => ({
+      params: { lang },
+      props: { lang, news: await publishedNews(lang) },
+    })),
+  )
+
+  return pages.filter(({ props }) => props.news.length > 0)
+}
+
+const { lang, news } = Astro.props
+---
+
+<Changelog lang={lang} news={news} />

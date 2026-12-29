@@ -1,9 +1,11 @@
 import { type GuideKey, HELP_GUIDES } from '@workampo/core/domain'
 import { LANGUAGES, type Language } from '@workampo/i18n'
 
+export const CHANGELOG_PATH = 'docs/changelog/'
+
 type GuidePath = `docs/${GuideKey}/`
-/** A page of the web, after its language: the landing, the help, its guides and the backoffice's help. */
-export type PagePath = '' | 'docs/' | 'docs/bo/' | GuidePath
+/** A page of the web, after its language: the landing, the help, its guides, the backoffice's and the changelog. */
+export type PagePath = '' | 'docs/' | 'docs/bo/' | typeof CHANGELOG_PATH | GuidePath
 
 export const guidePath = (key: GuideKey): GuidePath => `docs/${key}/`
 

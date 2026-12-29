@@ -2,6 +2,7 @@ import starlight from '@astrojs/starlight'
 import tailwindcss from '@tailwindcss/vite'
 import { APP_NAME } from '@workampo/i18n'
 import { defineConfig } from 'astro/config'
+import { showsDrafts } from '../../scripts/build/changelog/changelog.mjs'
 
 // Astro sends no usage data, on any machine nor in CI.
 process.env.ASTRO_TELEMETRY_DISABLED = '1'
@@ -48,5 +49,10 @@ export default defineConfig({
   // Tailwind only reads the app's tokens for the help (packages/ui).
   // Vite's own CSS minifier joins `animation` and `animation-timeline` in one rule browsers refuse, and
   // the landing stays still: esbuild leaves them apart.
-  vite: { plugins: [tailwindcss()], build: { assetsInlineLimit: 0, cssMinify: 'esbuild' } },
+  vite: {
+    plugins: [tailwindcss()],
+    build: { assetsInlineLimit: 0, cssMinify: 'esbuild' },
+    // Every build but production's shows the drafts of the changelog (ADR-0086).
+    define: { __SHOWS_DRAFTS__: JSON.stringify(showsDrafts(process.env)) },
+  },
 })

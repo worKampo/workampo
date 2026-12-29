@@ -1,10 +1,11 @@
 ---
 import PageTitle from './_shared/page-title.astro'
-import { guideOf, siteLanguage } from './site.page'
+import { guideOf, isChangelog, siteLanguage } from './site.page'
 
 const { entry, lang } = Astro.locals.starlightRoute
-// A guide puts its own title, under its path.
-const isGuide = guideOf(Astro.url.pathname) !== undefined
+const { pathname } = Astro.url
+// A guide puts its own title, under its path, and the changelog beside its button.
+const hasOwnTitle = guideOf(pathname) !== undefined || isChangelog(pathname)
 ---
 
-{!isGuide && <PageTitle lang={siteLanguage(lang)} title={entry.data.title} />}
+{!hasOwnTitle &&<PageTitle lang={siteLanguage(lang)} title={entry.data.title} />}

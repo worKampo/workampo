@@ -23,6 +23,12 @@ export function mountWeb(app: Hono<AppEnv>) {
   app.get('/docs', (c) => helpPage(c, 'docs/'))
   app.get('/docs/bo', (c) => helpPage(c, 'docs/bo/'))
   app.get('/docs/bo/*', (c) => c.redirect('/docs/bo'))
+  // Built only when there is news to publish (ADR-0086); until then it is one more key with no guide.
+  app.get('/docs/changelog', async (c) => {
+    const page = await helpPage(c, 'docs/changelog/')
+
+    return page.status === 404 ? c.redirect('/docs') : page
+  })
   for (const { key } of HELP_GUIDES) app.get(`/docs/${key}`, (c) => helpPage(c, `docs/${key}/`))
   app.get('/docs/*', (c) => {
     const guide = nearestGuide(c.req.path.slice('/docs/'.length), HELP_GUIDES)

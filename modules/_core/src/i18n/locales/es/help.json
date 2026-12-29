@@ -39,6 +39,13 @@
     "missing": "¿Falta algo en esta guía?",
     "write": "Escríbenos"
   },
+  "changelog": {
+    "title": "Novedades",
+    "lead": "Lo que cambia en {{appName}}, con su fecha y el enlace a su guía.",
+    "subscribe": "Suscribirse (RSS)",
+    "launch": "Lanzamiento",
+    "improvement": "Mejora"
+  },
   "backoffice": {
     "title": "Ayuda del backoffice",
     "lead": "Desde el backoffice, el equipo de {{appName}} revisa las empresas y las atiende."

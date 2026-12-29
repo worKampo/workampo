@@ -1,0 +1,59 @@
+---
+// The changelog: what changes in the product, by date and not by version (ADR-0086).
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro'
+import { helpTexts } from '@workampo/core/i18n'
+import type { Language } from '@workampo/i18n'
+import type { News } from '../_shared/published-news'
+import PageTitle from '../site/_shared/page-title.astro'
+import Entry from './changelog.entry.astro'
+
+type Props = { lang: Language; news: News[] }
+
+const { lang, news } = Astro.props
+const { changelog: t } = helpTexts[lang]
+---
+
+<StarlightPage
+  frontmatter={{
+    title: t.title,
+    description: t.lead,
+    template: 'splash',
+    tableOfContents: false,
+    pagefind: false,
+  }}
+>
+  <div class="top">
+    <div class="about">
+      <PageTitle lang={lang} title={t.title} />
+      <p>{t.lead}</p>
+    </div>
+  </div>
+  <div class="news">
+    {news.map((item) => <Entry lang={lang} item={item} />)}
+  </div>
+</StarlightPage>
+
+<style>
+  .top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1.25rem;
+  }
+
+  .about {
+    min-width: 0;
+  }
+
+  p {
+    max-width: 36rem;
+    margin-top: 0.75rem;
+    color: var(--text-2);
+    font-size: 1.125rem;
+  }
+
+  .news {
+    margin-top: clamp(2rem, 5vh, 3rem);
+  }
+</style>
