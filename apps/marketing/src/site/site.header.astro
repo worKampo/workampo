@@ -2,17 +2,21 @@
 import { landingTexts } from '@workampo/core/i18n'
 import { APP_NAME, LANGUAGE_NAMES, LANGUAGES, type Language } from '@workampo/i18n'
 import Brand from '../_shared/brand/brand.astro'
+import { guideOf } from './site.page'
 
 type Props = { lang: Language }
 
 const { lang } = Astro.props
 const help = `/${lang}/docs/`
 const t = landingTexts[lang].header
+// In a guide the help is where you are, and its link still leads to another page.
+const isGuide = guideOf(Astro.url.pathname) !== undefined
+const current = Astro.url.pathname === help ? 'page' : isGuide || undefined
 ---
 
 <header>
   <a class="home" href={`/${lang}/`} aria-label={APP_NAME}><Brand /></a>
-  <a class="wide" href={help} aria-current={Astro.url.pathname === help ? 'page' : undefined}>{t.help}</a>
+  <a class="wide" href={help} aria-current={current}>{t.help}</a>
   <a class="wide" href={`/${lang}/#contacto`}>{t.contact}</a>
   <a href="/login">{t.sign_in}</a>
   <select data-language aria-label={t.language}>

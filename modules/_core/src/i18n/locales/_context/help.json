@@ -10,6 +10,14 @@
     "lead": "What the product is, in one sentence, for someone who has never used it.",
     "write": "Button that opens an email to support."
   },
+  "guide": {
+    "_screen": "A guide of the help: the list of guides on one side, the text in the middle and its sections on the other.",
+    "guides": "Accessible name of the list of guides.",
+    "path": "Accessible name of the path above the title (Help / Your company).",
+    "updated": "Under the title: a short date and the minutes it takes to read.",
+    "more": "Accessible name of the links to the previous and the next guide.",
+    "missing": "Last line of a guide; the link «write» follows it."
+  },
   "backoffice": {
     "_screen": "Help of the backoffice, the product team's own tool; only the team opens it. It has the same box to write to support."
   }

@@ -19,6 +19,17 @@
     "write_text": "Escríbenos y te respondemos por email.",
     "write": "Escribir a soporte"
   },
+  "guide": {
+    "guides": "Guías",
+    "path": "Ruta",
+    "updated": "Actualizada el {{date}} · {{minutes}} min",
+    "in_this_guide": "En esta guía",
+    "more": "Más guías",
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "missing": "¿Falta algo en esta guía?",
+    "write": "Escríbenos"
+  },
   "backoffice": {
     "title": "Ayuda del backoffice",
     "lead": "Desde el backoffice, el equipo de {{appName}} revisa las empresas y las atiende."

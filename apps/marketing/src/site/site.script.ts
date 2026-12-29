@@ -6,28 +6,34 @@ const COPIED_MS = 2000
 
 languageSelect(sitePath(window.location.pathname))
 
-const copy = document.querySelector<HTMLButtonElement>('[data-copy-link]')
-const status = copy?.parentElement?.querySelector('[role="status"]')
-let clearing: number | undefined
-copy?.addEventListener('click', async () => {
-  if (!status) return
-  const address = `${window.location.origin}${window.location.pathname}`
-  let copied = true
-  try {
-    await navigator.clipboard.writeText(address)
-  } catch {
-    copied = false
-  }
-  // The last copy's notice is the one that stays: an earlier one's timer never clears it. Cleared after the
-  // copy, since a second click can come while the first one is still copying.
-  clearTimeout(clearing)
-  if (!copied) {
-    // It stays on the page, with the address to select by hand.
-    status.textContent = `${copy.dataset.refused} ${address}`
-    return
-  }
-  status.textContent = copy.dataset.copied ?? ''
-  clearing = window.setTimeout(() => {
-    status.textContent = ''
-  }, COPIED_MS)
-})
+for (const copy of document.querySelectorAll<HTMLButtonElement>('[data-copy-link]')) copyLink(copy)
+
+// The page's address or, with a section's button, the section's.
+function copyLink(copy: HTMLButtonElement) {
+  const status = copy.parentElement?.querySelector('[role="status"]')
+  const section = copy.parentElement?.querySelector('h2[id]')?.id
+  let clearing: number | undefined
+  copy.addEventListener('click', async () => {
+    if (!status) return
+    const page = `${window.location.origin}${window.location.pathname}`
+    const address = section ? `${page}#${section}` : page
+    let copied = true
+    try {
+      await navigator.clipboard.writeText(address)
+    } catch {
+      copied = false
+    }
+    // The last copy's notice is the one that stays: an earlier one's timer never clears it. Cleared after the
+    // copy, since a second click can come while the first one is still copying.
+    clearTimeout(clearing)
+    if (!copied) {
+      // It stays on the page, with the address to select by hand.
+      status.textContent = `${copy.dataset.refused} ${address}`
+      return
+    }
+    status.textContent = copy.dataset.copied ?? ''
+    clearing = window.setTimeout(() => {
+      status.textContent = ''
+    }, COPIED_MS)
+  })
+}

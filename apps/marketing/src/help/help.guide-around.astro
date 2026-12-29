@@ -1,0 +1,68 @@
+---
+// The guides before and after this one, in the order of the index.
+import { type GuideKey, guidesAround, HELP_GUIDES } from '@workampo/core/domain'
+import { helpTexts } from '@workampo/core/i18n'
+import type { Language } from '@workampo/i18n'
+import { guideLink } from './_shared/published-topics'
+
+type Props = { lang: Language; current: GuideKey }
+
+const { lang, current } = Astro.props
+const t = helpTexts[lang].guide
+const { previous, next } = guidesAround<GuideKey>(current, HELP_GUIDES)
+const before = previous && (await guideLink(lang, previous))
+const after = next && (await guideLink(lang, next))
+---
+
+{
+  (before || after) && (
+    <nav aria-label={t.more}>
+      {before && (
+        <a href={before.href} rel="prev">
+          <span>{t.previous}</span>
+          {before.title}
+        </a>
+      )}
+      {after && (
+        <a class="next" href={after.href} rel="next">
+          <span>{t.next}</span>
+          {after.title}
+        </a>
+      )}
+    </nav>
+  )
+}
+
+<style>
+  nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-top: 2.75rem;
+  }
+
+  a {
+    padding: 0.8rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: var(--text);
+    background: var(--surface);
+    line-height: 1.45;
+
+    &:hover {
+      border-color: var(--text-2);
+      background: var(--surface-hover);
+    }
+  }
+
+  .next {
+    grid-column: 2;
+    text-align: right;
+  }
+
+  span {
+    display: block;
+    color: var(--text-2);
+    font-size: 0.875rem;
+  }
+</style>

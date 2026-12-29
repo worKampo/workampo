@@ -24,9 +24,13 @@ const { lang, guide, entry } = Astro.props
 const { title, description, updated, short } = entry.data
 const { guide: t, home } = helpTexts[lang]
 const { Content, headings } = await render(entry)
-const sections = headings
-  .filter(({ depth }) => depth === 2)
-  .map(({ slug, text }) => ({ slug, text: short?.[slug] ?? text }))
+// The same id in every language, so a section's link does not change with it: markdown's own would.
+if (headings.length > 0)
+  throw new Error(`${entry.id}: a section is written <h2 id="…">, not «## ${headings[0]?.text}»`)
+const text = entry.body ?? ''
+const sections = [...text.matchAll(/<h2 id="([\w-]+)">(.+?)<\/h2>/g)].map(
+  ([, id = '', name = '']) => ({ id, name: short?.[id] ?? name }),
+)
 ---
 
 <StarlightPage
@@ -39,7 +43,7 @@ const sections = headings
         <a href={`/${lang}/docs/`}>{home.title}</a> / <span>{home[`${guide.topic}_title`]}</span>
       </nav>
       <PageTitle lang={lang} title={title} />
-      <p>{updatedLine({ lang, updated, text: entry.body ?? '' })}</p>
+      <p>{updatedLine({ lang, updated, text })}</p>
     </div>
     <Toc lang={lang} sections={sections} />
     <article aria-labelledby="_top">
@@ -56,9 +60,9 @@ const sections = headings
 <style>
   .guide {
     display: grid;
-    grid-template:
-      "nav head head toc" auto
-      "nav body body toc" 1fr / repeat(4, minmax(0, 1fr));
+    grid-template-areas: "nav head head toc" "nav body body toc";
+    grid-template-rows: auto 1fr;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     column-gap: 1rem;
   }
 
@@ -114,10 +118,9 @@ const sections = headings
 
   @media (max-width: 1100px) {
     .guide {
-      grid-template:
-        "nav head" auto
-        "nav toc" auto
-        "nav body" 1fr / minmax(0, 1fr) minmax(0, 2.4fr);
+      grid-template-areas: "nav head" "nav toc" "nav body";
+      grid-template-rows: auto auto 1fr;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr);
       column-gap: 1.5rem;
     }
   }
