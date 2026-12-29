@@ -77,7 +77,10 @@ async function doTickets({ request, gh, start, end, unended = [], onChange = () 
     end.current = null
     results.push({ number: next.number, title: next.title, ...result })
     if (result.rest) {
-      request = queue.insertAfter(request, { ticket: next.number, rest: result.rest })
+      const split = { ticket: next.number, rest: result.rest }
+      request = queue.insertAfter(request, split)
+      const isKnown = tickets.some((t) => t.number === result.rest)
+      if (!isKnown) end.waiting = queue.addRest(waiting, split)
       onChange(request)
     }
     if (result.outcome === 'broken') return { ...end, isBroken: true }

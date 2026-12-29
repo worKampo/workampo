@@ -57,6 +57,21 @@ test('a broken queue also lists the tickets it did not reach', async () => {
   ])
 })
 
+test('a broken queue lists the rest of a split ticket, once', async () => {
+  const start = async () => ({ outcome: 'broken', why: 'Staging falla', decisions: [], rest: 9 })
+  const listed = async (tickets) => {
+    const gh = { tickets: async () => tickets }
+    return told(await runQueue({ request: { tickets: [1, 2] }, gh, start }))
+  }
+  const shown = await listed([ticket(1), ticket(2)])
+  assert.match(shown, /^Terminados 0\/3 /)
+  assert.match(shown, /■ #9 Lo que queda de #1\n {2}Sin hacer: la cola se paró antes\n■ #2 T2/)
+  // Started again after a cut, the queue already has it, with its own title.
+  const known = await listed([ticket(1), ticket(9), ticket(2)])
+  assert.match(known, /^Terminados 0\/3 /)
+  assert.match(known, /■ #9 T9\n/)
+})
+
 const ticket = (number, more) => ({
   ...{ number, title: `T${number}`, state: 'open', labels: [], body: '', blockedBy: [] },
   ...more,

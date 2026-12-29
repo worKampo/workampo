@@ -48,6 +48,12 @@ export function insertAfter(request, { ticket, rest }) {
   return { tickets: request.tickets.flatMap((n) => (n === ticket ? [n, rest] : [n])) }
 }
 
+/** Those left to do with the rest of a split ticket, which GitHub has not been asked for yet. */
+export function addRest(waiting, { ticket, rest }) {
+  const added = { number: rest, title: `Lo que queda de #${ticket}` }
+  return waiting.flatMap((t) => (t.number === ticket ? [t, added] : [t]))
+}
+
 // Why a ticket is not for this run, or null. `skipped` holds the ones this run already gave up on.
 function reasonToSkip(ticket, skipped) {
   if (skipped.has(ticket.number)) return skipped.get(ticket.number)
