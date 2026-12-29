@@ -1,6 +1,6 @@
 // What `pnpm go` shows: lines that stay, and below them a grey one that says what it is doing now.
 // Without a real console there are no colours and nothing is redrawn: only a line now and then.
-import { createLine, duration, statusText } from './go.console.line.mjs'
+import { createLine, dayOf, duration, statusText, timeOf } from './go.console.line.mjs'
 
 const COLORS = { '✓': 32, '◆': 33, '!': 33, '✗': 31, '■': '97;41' }
 const GREY = 90
@@ -10,13 +10,6 @@ const TURN = 100
 // Always short: one as wide as the console would break when it is made narrower.
 const RULER = '─'.repeat(12)
 const TICKET_RULER = '─'.repeat(40)
-
-const timeOf = (date) => date.toTimeString().slice(0, 5)
-/** lunes 28 dic 2026 */
-const dayOf = (date) => {
-  const how = { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' }
-  return date.toLocaleDateString('es', how).replace(/,| de/g, '')
-}
 
 /** 3 · 3 y 4 · 3, 4 y 5 */
 const listed = (numbers) =>
