@@ -26,6 +26,15 @@ export type {
   SaveResult,
 } from './data-list/data-list.types'
 export { FilterButton } from './filters/filter-button/filter-button'
+export { Matrix } from './matrix/matrix'
+export type {
+  MatrixCell,
+  MatrixColumn,
+  MatrixGroup,
+  MatrixLabels,
+  MatrixProps,
+  MatrixRow,
+} from './matrix/matrix.types'
 export { FiguresSummary, type FiguresSummaryProps } from './parts/_shared/figures-summary'
 export { BulkBar, type BulkBarProps } from './parts/bulk-bar/bulk-bar'
 export { ListEmpty, type ListEmptyProps } from './parts/list-empty/list-empty'

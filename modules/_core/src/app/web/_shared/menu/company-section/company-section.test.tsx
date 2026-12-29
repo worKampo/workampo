@@ -99,6 +99,7 @@ describe('the «Empresa» section of the menu', () => {
     expect(screen.getAllByRole('link').map((link) => link.textContent)).toEqual([
       'Estructura',
       'Equipo',
+      'Roles',
       'Historial',
     ])
   })
@@ -110,6 +111,18 @@ describe('the «Empresa» section of the menu', () => {
       '/c/northwind/team',
     )
   })
+
+  // Ticket #408.
+  it.each(['member', 'viewer', null] as const)(
+    '@id:companies-408-2 «Roles» is for everyone (role %s)',
+    async (role) => {
+      await show(undefined, viewerOf(role))
+
+      expect((await screen.findByRole('link', { name: 'Roles' })).getAttribute('href')).toBe(
+        '/c/northwind/roles',
+      )
+    },
+  )
 
   it.each(['member', 'viewer', null] as const)(
     '@id:companies-410-2 whoever sees nobody has no «Equipo» (role %s)',

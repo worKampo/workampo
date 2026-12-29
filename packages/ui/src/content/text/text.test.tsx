@@ -18,5 +18,5 @@ it('Text sets size, tone and alignment from the token scale', () => {
   const text = screen.getByText('or')
 
   expect(text.tagName).toBe('P')
-  expect(text.className).toBe('text-xs text-text-2 text-center')
+  expect(text.className).toBe('text-xs [&_a]:text-xs text-text-2 text-center')
 })

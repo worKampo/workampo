@@ -59,7 +59,7 @@ export function Segmented({
       onKeyUp={endKeyPress}
       onBlur={endKeyPress}
       className={cx(
-        'inline-flex gap-0.5 rounded-lg border border-border bg-muted p-0.5',
+        'inline-flex gap-0.5 rounded-lg border border-border bg-chrome-control p-0.5',
         className,
       )}
     >

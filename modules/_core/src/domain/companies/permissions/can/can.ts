@@ -24,10 +24,10 @@ export type ActionCheck = { action: Action; unitPath: string }
 const OWNER = 'owner'
 
 // Whether a role grants an action. A key that is not a system role grants nothing.
-function roleGrants(
+export function roleGrants(
   roles: SystemRoles,
   { roleKey, actionKey }: { roleKey: string; actionKey: string },
-) {
+): boolean {
   if (roleKey === OWNER) return true
   return roles.get(roleKey)?.includes(actionKey) ?? false
 }

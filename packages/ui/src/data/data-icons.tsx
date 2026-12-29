@@ -110,6 +110,19 @@ export const DataIcons = {
       <path d="m6 9 6 6 6-6" />
     </svg>
   ),
+  // Matrix: yes.
+  check: (
+    <svg aria-hidden="true" {...svg}>
+      <path d="m5 12 5 5 9-10" />
+    </svg>
+  ),
+  // Matrix: only in part.
+  halfCircle: (
+    <svg aria-hidden="true" {...svg}>
+      <circle cx="12" cy="12" r="8" />
+      <path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" />
+    </svg>
+  ),
   // Expand or collapse a tree row: turned by its state.
   treeToggle: (
     <svg aria-hidden="true" {...svg}>

@@ -13,6 +13,7 @@ import { personSummaryRoute } from '../../members/person-summary/person-summary.
 import { removeAccessRoute } from '../../members/remove-access/remove-access.route'
 import { removeMemberRoute } from '../../members/remove-member/remove-member.route'
 import { requireMember } from '../../require-member.middleware'
+import { listRolesRoute } from '../../roles/list-roles/list-roles.route'
 import { unitsRouter } from '../../units/units.router'
 import { viewsRouter } from '../../views/views.router'
 import { readContextRoute } from '../read-context/read-context.route'
@@ -34,3 +35,4 @@ export const workspaceRouter = new Hono<AppEnv>()
   .route('/', changeAccessRoute)
   .route('/', removeAccessRoute)
   .route('/', removeMemberRoute)
+  .route('/', listRolesRoute)

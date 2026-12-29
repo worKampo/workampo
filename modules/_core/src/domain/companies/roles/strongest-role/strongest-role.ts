@@ -1,4 +1,4 @@
-const ROLES_BY_STRENGTH = ['owner', 'admin', 'member', 'viewer'] as const
+export const ROLES_BY_STRENGTH = ['owner', 'admin', 'member', 'viewer'] as const
 
 export type Role = (typeof ROLES_BY_STRENGTH)[number]
 

@@ -1,0 +1,65 @@
+{
+  "page": {
+    "title": "Roles",
+    "load_error": "No se han podido cargar los roles.",
+    "load_error_detail": "Tus datos están a salvo; solo ha fallado esta vista.",
+    "same": "Los roles son los mismos en todas las empresas.",
+    "from_team": "Los accesos de cada persona se dan desde <team>Equipo</team>."
+  },
+  "matrix": {
+    "rows": "Qué puede hacer",
+    "role": "Rol",
+    "yes": "Sí",
+    "no": "No"
+  },
+  "about": {
+    "owner": "Todo, también pasar la propiedad y borrar la empresa. Siempre en toda la empresa.",
+    "admin": "Gestiona a las personas y la estructura de donde tiene el acceso.",
+    "member": "Usa la app donde tiene el acceso. No cambia accesos ni ajustes.",
+    "viewer": "Ve lo que hay donde tiene el acceso, sin cambiar nada."
+  },
+  "reach": {
+    "unit_and_inside": "En su unidad y lo que tiene dentro",
+    "inside_only": "Dentro de su unidad, no en ella",
+    "company": "Si su acceso es en toda la empresa",
+    "read_only": "Solo ver",
+    "after_transfer": "Pasando antes la propiedad"
+  },
+  "areas": {
+    "app": "La app",
+    "team": "Equipo",
+    "structure": "Estructura",
+    "company": "Empresa"
+  },
+  "fixed": {
+    "use_app": "Usar la app y sus módulos",
+    "leave": "Salir de la empresa",
+    "see_structure": "Ver la estructura"
+  },
+  "actions": {
+    "core": {
+      "members": {
+        "view": "Ver quién está y sus accesos",
+        "invite": "Invitar y dar o quitar accesos",
+        "remove": "Quitar a alguien de la empresa"
+      },
+      "units": {
+        "manage": "Crear, mover y desactivar unidades"
+      },
+      "company": {
+        "edit": "Cambiar el nombre, el logo y el idioma",
+        "transfer": "Pasar la propiedad y borrar la empresa"
+      },
+      "history": {
+        "view": "Ver el historial, también lo que hizo el soporte"
+      }
+    }
+  },
+  "notes": {
+    "core": {
+      "members": {
+        "invite": "Solo puede dar roles que no permitan más que el suyo."
+      }
+    }
+  }
+}

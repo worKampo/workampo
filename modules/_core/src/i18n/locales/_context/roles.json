@@ -1,0 +1,34 @@
+{
+  "page": {
+    "_screen": "Empresa › Roles: a table with what each role of the company can do, only to read.",
+    "from_team": "After `same`, only for whoever can open the Team page: <team> is the link to it, with the name it has in the menu."
+  },
+  "matrix": {
+    "_screen": "The table: a row per thing that can be done, a column per role.",
+    "rows": "The header of the first column, and the table's accessible name.",
+    "role": "On a phone, the accessible name of the selector of the role shown.",
+    "yes": "Read by a screen reader in place of the check.",
+    "no": "Read by a screen reader in place of the dash or the cross."
+  },
+  "about": {
+    "_screen": "On a phone, under the chosen role: what it is for."
+  },
+  "reach": {
+    "_screen": "In a small cell of the table, when a role can do something only in part: where, or how. The role holds in a unit (a place of the company) and in the units inside it.",
+    "inside_only": "In the units inside theirs, but not in theirs.",
+    "read_only": "For the use of the app.",
+    "after_transfer": "The owner can leave the company only once someone else is the owner."
+  },
+  "areas": {
+    "_screen": "The titles that group the rows; the last three are pages or sections of the menu."
+  },
+  "fixed": {
+    "_screen": "Rows: what everyone can do. They follow «What they can do»."
+  },
+  "actions": {
+    "_screen": "Rows: one per permission, with its key. They follow «What they can do»."
+  },
+  "notes": {
+    "_screen": "A small line under a row, for what its name does not say."
+  }
+}

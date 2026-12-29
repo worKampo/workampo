@@ -38,6 +38,7 @@ import { gzipSync } from 'node:zlib'
 // Ticket 692 raised the signed-in shell for the error text of an invitation's last access in `companies`, in the three languages; changing an invitation's accesses loads only with Equipo (154,044; budget 154,000 before).
 // Ticket 718 raised the signed-in shell for the wait of a company's pages: what each route says of its skeleton, the texts it asks for with its data and the function that gives every page its wait; the skeleton itself loads with the company's menu (154,378; budget 154,100 before).
 // Ticket 730 raised the signed-in shell for the last company opened: `/home` reads its code from the browser, looks for it in the list and asks whether it still opens before going there (154,519; budget 154,450 before).
+// Ticket 408 raised the signed-in shell for the Roles page's route and menu entry, and because the pieces it shares with other pages became chunks of their own; the page, its calls and its texts (`roles` namespace) load only when opened (155,056; budget 154,600 before).
 // A screen as the web's build manifest names it: relative to apps/web.
 const fromWeb = (path) => posix.relative('apps/web', path)
 
@@ -55,7 +56,7 @@ export const BUDGETS = [
       'modules/_core/src/app/web/companies/selection/company-picker/company-picker.page.tsx',
     ),
     namespaces: ['common', 'access', 'companies'],
-    maxBytes: 154_600,
+    maxBytes: 155_100,
   },
 ]
 
