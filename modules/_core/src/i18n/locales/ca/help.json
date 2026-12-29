@@ -19,6 +19,15 @@
     "write_text": "Escriu-nos i et respondrem per correu.",
     "write": "Escriu a suport"
   },
+  "search": {
+    "label": "Cerca a l’ajuda",
+    "placeholder": "Cerca",
+    "example": "Cerca, per exemple «accés»",
+    "found_one": "1 guia trobada",
+    "found": "{{count}} guies trobades",
+    "none": "Cap guia parla de «{{words}}». Prova amb una altra paraula.",
+    "failed": "No s’ha pogut cercar. Comprova la connexió i torna-ho a provar."
+  },
   "guide": {
     "guides": "Guies",
     "path": "Ruta",

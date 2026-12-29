@@ -10,6 +10,15 @@
     "lead": "What the product is, in one sentence, for someone who has never used it.",
     "write": "Button that opens an email to support."
   },
+  "search": {
+    "_screen": "The field that searches the guides, in the home of the help and above the list of guides of each one. The results are the guides themselves.",
+    "label": "Accessible name of the field.",
+    "placeholder": "Inside the field of a guide, which is narrow: one word.",
+    "example": "Inside the field of the home, with a word that some published guide has.",
+    "found_one": "Only read out by a screen reader.",
+    "found": "Only read out by a screen reader; count is 2 or more.",
+    "none": "words is what the person typed."
+  },
   "guide": {
     "_screen": "A guide of the help: the list of guides on one side, the text in the middle and its sections on the other.",
     "guides": "Accessible name of the list of guides.",

@@ -1,0 +1,92 @@
+---
+// The field that searches the help. It leads to the help's home with what was typed in `?q=`, which is where
+// the results are (help.home.script.ts): a guide needs no script of its own.
+import { helpTexts } from '@workampo/core/i18n'
+import type { Language } from '@workampo/i18n'
+
+type Props = { lang: Language; place: 'home' | 'guide' }
+
+const { lang, place } = Astro.props
+const t = helpTexts[lang].search
+---
+
+<form role="search" action={`/${lang}/docs/`} class={place} data-search>
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <circle cx="11" cy="11" r="7"></circle>
+    <path d="m20 20-3.5-3.5"></path>
+  </svg>
+  <input
+    type="search"
+    name="q"
+    aria-label={t.label}
+    placeholder={place === 'home' ? t.example : t.placeholder}
+    autocomplete="off"
+  />
+</form>
+
+<style>
+  form {
+    --icon-left: 0.75rem;
+
+    position: relative;
+  }
+
+  .home {
+    --icon-left: 1rem;
+
+    max-width: 36rem;
+    margin-top: -0.25rem;
+  }
+
+  .guide {
+    margin-bottom: 1.5rem;
+  }
+
+  svg {
+    position: absolute;
+    top: calc(50% - 8px);
+    left: var(--icon-left);
+    width: 16px;
+    height: 16px;
+    color: var(--text-2);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    pointer-events: none;
+  }
+
+  input {
+    width: 100%;
+    height: 44px;
+    padding: 0 1rem 0 2.5rem;
+    border: 1px solid var(--field-border);
+    border-radius: 8px;
+    color: var(--text);
+    background: var(--surface);
+    font-size: 0.9375rem;
+
+    &:hover {
+      border-color: var(--field-hover-border);
+    }
+
+    &::placeholder {
+      color: var(--text-2);
+    }
+  }
+
+  .home input {
+    height: 52px;
+    padding-left: 2.9rem;
+    border-radius: 12px;
+    font-size: 1rem;
+  }
+
+  /* Below 16px a phone zooms the page in when the field takes the focus. */
+  @media (pointer: coarse) {
+    input {
+      font-size: 1rem;
+    }
+  }
+</style>

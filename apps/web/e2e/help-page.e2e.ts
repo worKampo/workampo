@@ -1,6 +1,6 @@
 import { expect, type Page, test } from '@playwright/test'
 
-// Tickets #438 and #673: what the help's pages must keep whatever Starlight brings, on the compiled page.
+// Tickets #438, #673 and #753: what the help's pages must keep whatever Starlight brings, on the compiled page.
 
 const PAGES = ['/es/docs/', '/es/docs/bo/', '/es/docs/structure/']
 
@@ -27,6 +27,61 @@ for (const path of PAGES) {
   })
 }
 
+// The notice of the title's button; the home has another, the search's.
+const copyStatus = (page: Page) => page.locator('.titled').first().getByRole('status')
+
+// At /docs the page is in the browser's language, English here.
+for (const [path, found] of [
+  ['/es/docs/?q=mover', '1 guía encontrada'],
+  ['/docs?q=move', '1 guide found'],
+] as const)
+  test(`the search at ${path} breaks nothing of the content policy, which stays strict`, async ({
+    page,
+  }) => {
+    const blocked = await violations(page)
+    const response = await page.goto(path)
+
+    await expect(page.getByText(found)).toHaveRole('status')
+    expect(response?.headers()['content-security-policy']).not.toContain('unsafe')
+    expect(blocked).toEqual([])
+  })
+
+test('when the search cannot be loaded, it says so and the topics stay', async ({ page }) => {
+  await page.route('**/pagefind/**', (route) => route.abort())
+  await page.goto('/es/docs/?q=mover')
+
+  await expect(page.getByText('No se ha podido buscar')).toHaveRole('status')
+  await expect(page.locator('main section')).toHaveCount(4)
+  await expect(page.locator('main section').last()).toBeVisible()
+})
+
+// The words of the index, and what the engine needs to start: it says nothing when either is missing.
+for (const file of ['index/*', '*.pf_meta'])
+  test(`when only ${file} of the search cannot be loaded, it says so, and searching again works`, async ({
+    page,
+    context,
+  }) => {
+    let cut = 0
+    await context.route(`**/pagefind/${file}`, (route) => {
+      cut++
+      return route.abort()
+    })
+    await page.goto('/es/docs/?q=mover')
+    await expect(page.getByText('No se ha podido buscar')).toHaveRole('status')
+    expect(cut).toBeGreaterThan(0)
+
+    await context.unroute(`**/pagefind/${file}`)
+    await page.getByRole('searchbox').press('Enter')
+    await expect(page.getByText('1 guía encontrada')).toHaveRole('status')
+  })
+
+test('what was typed is shown as text, never as part of the page', async ({ page }) => {
+  await page.goto(`/es/docs/?q=${encodeURIComponent('<img src=x>$& zzzz')}`)
+
+  await expect(page.getByText('Ninguna guía habla de «<img src=x>$& zzzz»')).toBeVisible()
+  await expect(page.locator('main img')).toHaveCount(0)
+})
+
 test('the button of the title copies the address of the page and says so', async ({
   page,
   context,
@@ -35,7 +90,7 @@ test('the button of the title copies the address of the page and says so', async
   await page.goto('/es/docs/#top')
   await page.getByRole('button', { name: 'Copiar enlace' }).click()
 
-  await expect(page.getByRole('status')).toHaveText('Enlace copiado')
+  await expect(copyStatus(page)).toHaveText('Enlace copiado')
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
     new URL('/es/docs/', page.url()).href,
   )
@@ -95,7 +150,7 @@ test('when the browser refuses to copy, the address stays there to select by han
   await page.goto('/es/docs/')
   await page.getByRole('button', { name: 'Copiar enlace' }).click()
 
-  await expect(page.getByRole('status')).toHaveText(
+  await expect(copyStatus(page)).toHaveText(
     `No se ha podido copiar. Selecciónalo y cópialo a mano: ${new URL('/es/docs/', page.url()).href}`,
   )
 })
@@ -106,15 +161,15 @@ test('a copy refused after a good one keeps its notice', async ({ page, context 
   await page.goto('/es/docs/')
   const copy = page.getByRole('button', { name: 'Copiar enlace' })
   await copy.click()
-  await expect(page.getByRole('status')).toHaveText('Enlace copiado')
+  await expect(copyStatus(page)).toHaveText('Enlace copiado')
 
   await page.evaluate(() => {
     navigator.clipboard.writeText = () => Promise.reject(new Error('refused'))
   })
   await copy.click()
-  await expect(page.getByRole('status')).toContainText('No se ha podido copiar')
+  await expect(copyStatus(page)).toContainText('No se ha podido copiar')
   await page.clock.runFor(3000)
-  await expect(page.getByRole('status')).toContainText('No se ha podido copiar')
+  await expect(copyStatus(page)).toContainText('No se ha podido copiar')
 })
 
 test('a second click before the first copy ends keeps its notice the whole time', async ({
@@ -138,9 +193,9 @@ test('a second click before the first copy ends keeps its notice the whole time'
   await endCopy()
   await page.clock.runFor(1000)
 
-  await expect(page.getByRole('status')).toHaveText('Enlace copiado')
+  await expect(copyStatus(page)).toHaveText('Enlace copiado')
   await page.clock.runFor(1500)
-  await expect(page.getByRole('status')).toHaveText('')
+  await expect(copyStatus(page)).toHaveText('')
 })
 
 test('only the help’s home says its link is the current page', async ({ page }) => {

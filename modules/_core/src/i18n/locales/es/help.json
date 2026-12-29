@@ -19,6 +19,15 @@
     "write_text": "Escríbenos y te respondemos por email.",
     "write": "Escribir a soporte"
   },
+  "search": {
+    "label": "Buscar en la ayuda",
+    "placeholder": "Buscar",
+    "example": "Buscar, por ejemplo «acceso»",
+    "found_one": "1 guía encontrada",
+    "found": "{{count}} guías encontradas",
+    "none": "Ninguna guía habla de «{{words}}». Prueba con otra palabra.",
+    "failed": "No se ha podido buscar. Comprueba tu conexión y vuelve a intentarlo."
+  },
   "guide": {
     "guides": "Guías",
     "path": "Ruta",

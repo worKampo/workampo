@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test'
-import { newEmail, signInWithCode } from '../../../../../e2e/support/acceptance-support'
+import { newEmail, signInWithCode } from '../../../../../../e2e/support/acceptance-support'
 
 // Tickets #438 and #673: the help at /docs, its shared frame, its guides and the ways into it.
 test.use({ locale: 'es-ES' })
