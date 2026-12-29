@@ -54,7 +54,7 @@ test('the grey line says the phase and what it does, each with its time, and sta
 
 test('each turn writes only the symbol, and the text only when it changes', () => {
   const { view, pass, read } = open()
-  view.phase('Revisión')
+  view.phase('Revisando')
   view.doing('lee a.ts', 0)
   read()
   const turns = [...'⠙⠹⠸⠼⠴⠦⠧⠇⠏⠋']
@@ -63,27 +63,27 @@ test('each turn writes only the symbol, and the text only when it changes', () =
     assert.equal(read(), `${grey(turn)}\r`)
   }
   pass(1 / 60)
-  assert.equal(read(), `${grey('⠙')}\r${drawn('Revisión (1 s) · lee a.ts (1 s)', '⠙')}`)
+  assert.equal(read(), `${grey('⠙')}\r${drawn('Revisando (1 s) · lee a.ts (1 s)', '⠙')}`)
 })
 
 test('what it does now says its seconds, and the phase only its minutes', () => {
   const { view, pass, read } = open()
-  view.phase('Revisión')
+  view.phase('Revisando')
   view.doing('lee a.ts', 0)
   pass(2 + 14 / 60)
-  assert.match(read(), /Revisión \(2 min\) · lee a\.ts \(2 min 14 s\)/)
+  assert.match(read(), /Revisando \(2 min\) · lee a\.ts \(2 min 14 s\)/)
 })
 
 test('the cursor is hidden while it turns and always comes back', () => {
   const { view, pass, read } = open()
-  view.phase('Revisión')
-  assert.equal(read(), `${HIDE}${drawn('Revisión (0 s)')}`)
-  view.phase('Esperando a la CI')
+  view.phase('Revisando')
+  assert.equal(read(), `${HIDE}${drawn('Revisando (0 s)')}`)
+  view.phase('Esperando los tests')
   assert.ok(!read().includes(SHOW))
   view.phase(null)
   assert.ok(read().endsWith(SHOW))
   // Cut in the middle, as Ctrl+C or a failure do.
-  view.phase('Revisión')
+  view.phase('Revisando')
   read()
   view.close()
   assert.equal(read(), `${ERASE}${SHOW}`)
@@ -94,17 +94,17 @@ test('the cursor is hidden while it turns and always comes back', () => {
 
 test('a phase that ends leaves how long it took', () => {
   const { view, pass, read } = open()
-  view.phase('Revisión')
+  view.phase('Revisando')
   pass(6)
   read()
-  assert.equal(view.phase('Esperando a la CI', 'falta e2e'), 'Revisión')
-  const now = drawn('Esperando a la CI (0 s) · falta e2e', '⠙')
-  assert.equal(read(), `${ERASE}${grey('Revisión (6 min)')}\n${now}`)
+  assert.equal(view.phase('Esperando los tests', 'falta e2e'), 'Revisando')
+  const now = drawn('Esperando los tests (0 s) · falta e2e', '⠙')
+  assert.equal(read(), `${ERASE}${grey('Revisando (6 min)')}\n${now}`)
   // The same phase again goes on, with its time.
   pass(65)
   read()
-  view.phase('Esperando a la CI', 'falta check')
-  assert.equal(read(), drawn('Esperando a la CI (1 h 5 min) · falta check', '⠹'))
+  view.phase('Esperando los tests', 'falta check')
+  assert.equal(read(), drawn('Esperando los tests (1 h 5 min) · falta check', '⠹'))
 })
 
 test('a phase that only changes its name keeps its time and leaves no line', () => {
@@ -115,6 +115,13 @@ test('a phase that only changes its name keeps its time and leaves no line', () 
   read()
   view.rename('Construyendo')
   assert.equal(read(), drawn('Construyendo (2 min) · escribe el plan', '⠙'))
+  // E3: from the code to its delivery the time is another, and what it does goes on with its own.
+  view.doing('Escribe qué probar', 2 * MINUTE)
+  pass(1)
+  read()
+  view.rename('Preparando la entrega', { isNew: true })
+  const line = 'Preparando la entrega (0 s) · Escribe qué probar (1 min 0 s)'
+  assert.equal(read(), drawn(line, '⠹'))
 })
 
 /** What a person sees at the end: each erase takes away the grey line, always the last one. */
@@ -173,11 +180,11 @@ test('without a real console: a line for each phase, another every five minutes,
   view.doing('busca')
   for (let i = 0; i < 9; i++) pass(1)
   view.entry('01:52 ✓ API')
-  view.phase('Revisión')
+  view.phase('Revisando')
   view.phase(null)
   assert.deepEqual(read().split('\n'), [
     ...['Construyendo', 'Construyendo (5 min) · busca', '01:52 ✓ API'],
-    ...['Construyendo (9 min) → Revisión', 'Revisión (0 s)', ''],
+    ...['Construyendo (9 min) → Revisando', 'Revisando (0 s)', ''],
   ])
 })
 
@@ -189,7 +196,7 @@ test('a console that fails does not stop the work', () => {
     },
   }
   const view = createConsole({ out })
-  view.phase('Revisión')
+  view.phase('Revisando')
   view.entry('01:52 ✓ API')
   view.phase(null)
 })

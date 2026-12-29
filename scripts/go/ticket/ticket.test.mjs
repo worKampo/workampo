@@ -115,9 +115,9 @@ test('the console says each phase, and which checks of the CI are left', async (
   await run()
   assert.deepEqual(shown().match(/→ .*/g), [
     '→ Esperando al límite de la suscripción · sigo a las 11:30',
-    ...['→ Preparando', '→ Construyendo'],
-    ...['→ Revisión', '→ Preparando la PR', '→ Corrigiendo'],
-    ...['→ Esperando a la CI · falta e2e', '→ Esperando a staging'],
+    ...['→ Preparando', '→ Construyendo', '→ Preparando la entrega'],
+    ...['→ Revisando', '→ Abriendo la PR', '→ Corrigiendo'],
+    ...['→ Esperando los tests · falta e2e', '→ Desplegando en staging'],
   ])
 })
 
@@ -329,9 +329,10 @@ test('a resumed ticket says its phase from the start, wherever it was cut', asyn
   }
   assert.equal(await resumed({}, 'No steps yet\n'), 'Preparando')
   assert.equal(await resumed({}, '- [ ] 1. Do it\n'), 'Construyendo')
-  assert.equal(await resumed({}), 'Revisión')
-  assert.equal(await resumed({ pr: 50 }), 'Esperando a la CI')
-  assert.equal(await resumed({ pr: 50, merged: 'merged' }), 'Esperando a staging')
+  assert.equal(await resumed({}), 'Preparando la entrega')
+  assert.equal(await resumed({ isBuilt: true }), 'Revisando')
+  assert.equal(await resumed({ pr: 50 }), 'Esperando los tests')
+  assert.equal(await resumed({ pr: 50, merged: 'merged' }), 'Desplegando en staging')
 })
 
 test('a step without its commit leaves the ticket unfinished, whatever its mark says', async () => {

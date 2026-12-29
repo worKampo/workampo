@@ -173,6 +173,7 @@ export async function openDiary({ gh, ticket, own, branch, files, folder, view, 
     if (steps.isCodeDone && !isCodeDone) {
       isCodeDone = true
       view.codeDone(new Date(state.since))
+      view.rename('Preparando la entrega', { isNew: true })
     }
     if (isNext) beginStep(steps.next, steps.all)
     const body = renderComment({ state, plan: steps.plan, entries })

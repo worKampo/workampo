@@ -33,7 +33,7 @@ test('a green PR waits for the review, attends it and then waits only for the te
   assert.deepEqual(did, ['fix', 'reply 11 C', 'reply 12 N', 'merge sha2'])
   assert.match(end(w), /10:06 ✓ CI en verde/)
   assert.doesNotMatch(w.comment(), /Sin revisión externa/)
-  assert.match(w.shown(), /Esperando a la CI · falta e2e/)
+  assert.match(w.shown(), /Esperando los tests · falta e2e/)
   assert.match(w.shown(), /→ Esperando la revisión de CodeRabbit/)
 })
 
