@@ -129,6 +129,20 @@ describe('Empresa › Roles', () => {
     expect(member.getAttribute('aria-checked')).toBe('true')
   })
 
+  it('@id:companies-752-1 @id:companies-752-2 on a phone the note of an action goes only with a role that can do it', async () => {
+    stubPhone()
+    openRoles()
+    const invite = async () =>
+      (await screen.findByText('Invitar y dar o quitar accesos')).closest('li') as HTMLElement
+    const note = 'Solo puede dar roles que no permitan más que el suyo.'
+
+    expect(within(await invite()).getByText(note)).toBeTruthy()
+    await userEvent.click(screen.getByRole('radio', { name: 'Miembro' }))
+
+    expect(within(await invite()).getByRole('img', { name: 'No' })).toBeTruthy()
+    expect(within(await invite()).queryByText(note)).toBeNull()
+  })
+
   it('says so when the roles do not load, and tries again', async () => {
     let fails = true
     openRoles({

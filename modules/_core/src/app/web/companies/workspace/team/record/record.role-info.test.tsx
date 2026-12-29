@@ -53,6 +53,21 @@ describe('the ⓘ of an access', () => {
     )
   })
 
+  it('@id:companies-752-3 says nothing under an action its role cannot do', async () => {
+    const reach = { owner: 'full', admin: 'unit_and_inside', member: 'none', viewer: 'none' }
+    const { record } = await openAccesses({
+      roles: [access('viewer', 'norte')],
+      roleActions: () => Response.json({ items: [{ action: 'core.members.invite', reach }] }),
+    })
+
+    await userEvent.click(iconOf(record, 'Qué puede hacer un Lector'))
+
+    const dialog = within(await dialogOf('Qué puede hacer un Lector'))
+    const invite = (await dialog.findByText('Invitar y dar o quitar accesos')).closest('li')
+    expect(within(invite as HTMLElement).getByRole('img', { name: 'No' })).toBeTruthy()
+    expect(dialog.queryByText(/Solo puede dar roles/)).toBeNull()
+  })
+
   it.each([
     { how: 'Esc', close: (dialog: HTMLElement) => fireEvent(dialog, new Event('cancel')) },
     {

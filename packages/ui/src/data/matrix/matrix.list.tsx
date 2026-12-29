@@ -50,7 +50,9 @@ export function MatrixList({
                 {typeof cell === 'object' && (
                   <span className="block text-xs text-text-2">{cell.text}</span>
                 )}
-                {row.note && <span className="block text-xs text-text-2">{row.note}</span>}
+                {row.note && cell && cell !== 'no' && (
+                  <span className="block text-xs text-text-2">{row.note}</span>
+                )}
               </div>
             </li>
           )

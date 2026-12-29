@@ -6,7 +6,7 @@ import { MatrixList } from './matrix.list'
 
 afterEach(unstubScreen)
 
-function renderMatrix(onColumnChange = vi.fn()) {
+function renderMatrix(onColumnChange = vi.fn(), column = 'admin') {
   render(
     <Matrix
       labels={{ rows: 'Qué puede hacer', columns: 'Rol', yes: 'Sí', no: 'No' }}
@@ -29,7 +29,7 @@ function renderMatrix(onColumnChange = vi.fn()) {
           ],
         },
       ]}
-      column="admin"
+      column={column}
       onColumnChange={onColumnChange}
     />,
   )
@@ -70,6 +70,16 @@ it('@id:companies-408-3 on touch shows the chosen column alone, and choosing ano
   expect(within(leave as HTMLElement).getByRole('img', { name: 'Sí' })).toBeTruthy()
   fireEvent.click(screen.getByRole('radio', { name: 'Lector' }))
   expect(onColumnChange).toHaveBeenCalledWith('viewer')
+})
+
+it('@id:companies-752-1 on touch a row that the chosen column does not allow has no note', () => {
+  stubScreen('touch')
+
+  renderMatrix(vi.fn(), 'viewer')
+
+  const [invite] = screen.getAllByRole('listitem')
+  expect(within(invite as HTMLElement).getByRole('img', { name: 'No' })).toBeTruthy()
+  expect(invite?.textContent).toBe('Invitar')
 })
 
 it('@id:companies-732-1 one column on its own is a list per group, titled under what holds it', () => {
