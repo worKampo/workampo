@@ -1,7 +1,5 @@
 export type AutoAvatarResult =
-  | { status: 'saved' }
-  | { status: 'invalid'; error: string }
-  | { status: 'failed' }
+  { status: 'saved' } | { status: 'invalid'; error: string } | { status: 'failed' }
 
 export type AutoAvatarLabels = {
   change: string

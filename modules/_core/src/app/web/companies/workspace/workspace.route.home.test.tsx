@@ -73,8 +73,8 @@ describe('the company home', () => {
 
   it('@id:companies-90-12 A1 a foreign and a missing company render the same HTML, with no slug', async () => {
     const api = workspaceApi({ northwind: 'Northwind Logistics' })
-    // React's generated ids count up across renders; nothing else may differ.
-    const html = () => document.body.innerHTML.replace(/«r[0-9a-z]+»|:r[0-9a-z]+:/g, '<id>')
+    // React's generated ids count up across renders, `_r_1_` since 19.2; nothing else may differ.
+    const html = () => document.body.innerHTML.replace(/_r_[0-9a-z]+_/g, '<id>')
     renderApp({ path: '/c/sol-bakery', answer: api })
     await screen.findByRole('heading', { level: 1, name: 'Página no encontrada' })
     const foreign = html()

@@ -13,10 +13,7 @@ export type CompanyChangeArea =
   | 'invitation_cancels'
   | 'invitation_accepts'
 export type RateLimitPurpose =
-  | 'code_request'
-  | 'code_attempt'
-  | 'company_create'
-  | `${CompanyChangeArea}_change`
+  'code_request' | 'code_attempt' | 'company_create' | `${CompanyChangeArea}_change`
 export type RateLimitSubjectKind = 'email' | 'ip' | 'user' | 'company'
 
 export function windowStart(now: Date, windowSeconds: number): Date {
