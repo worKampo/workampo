@@ -75,6 +75,12 @@ test('@id:public-site-753-3 a word of no guide says so, and leaves the topics an
   await expect(page.getByText('Ninguna guía habla de «elefante»')).toHaveRole('status')
   await expect(topics(page)).toHaveText(TOPICS)
   await expect(page.getByRole('link', { name: 'Escribir a soporte' })).toBeVisible()
+
+  // The guide has «pero» and «pulsa».
+  for (const word of ['perro', 'pulso']) {
+    await searchField(page).fill(word)
+    await expect(page.getByText(`Ninguna guía habla de «${word}»`)).toHaveRole('status')
+  }
 })
 
 test('@id:public-site-753-4 a word only the Spanish guide has is not found in Catalan', async ({
@@ -84,8 +90,13 @@ test('@id:public-site-753-4 a word only the Spanish guide has is not found in Ca
   await expect(topics(page)).toHaveText(['Tu empresa'])
   await page.goto('/ca/docs/')
 
-  await searchField(page, 'Cerca a l’ajuda').fill('unidad')
-  await expect(page.getByRole('status').filter({ hasText: 'Cap guia parla de' })).toHaveCount(1)
+  // The Catalan guide has «unitat», «accés» and «nom».
+  for (const word of ['unidad', 'acceso', 'nombre']) {
+    await searchField(page, 'Cerca a l’ajuda').fill(word)
+    await expect(
+      page.getByRole('status').filter({ hasText: `Cap guia parla de «${word}»` }),
+    ).toHaveCount(1)
+  }
 
   await searchField(page, 'Cerca a l’ajuda').fill('unitat')
   await expect(foundGuides(page)).toHaveText([GUIDE.ca])

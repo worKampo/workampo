@@ -5,6 +5,7 @@ import { hasEveryWord } from '@workampo/core/domain'
 type Guide = { url: string; content: string; locations: number[] }
 type Pagefind = {
   search: (words: string) => Promise<{ results: { data: () => Promise<Guide> }[] }>
+  destroy: () => Promise<void>
 }
 
 const INDEX = '/pagefind/pagefind.js'
@@ -57,10 +58,27 @@ function searchHome({
 
 async function guidesWith(words: string) {
   const pagefind: Pagefind = await import(/* @vite-ignore */ INDEX)
-  const { results } = await pagefind.search(words)
-  const guides = await Promise.all(results.map((result) => result.data()))
+  try {
+    const { results } = await pagefind.search(words)
+    if (results.length === 0) await checkIndex(pagefind)
+    const guides = await Promise.all(results.map((result) => result.data()))
+    const typed = { typed: words, lang: document.documentElement.lang }
 
-  return new Set(guides.filter((guide) => hasEveryWord(words, guide)).map(({ url }) => url))
+    return new Set(guides.filter((guide) => hasEveryWord(typed, guide)).map(({ url }) => url))
+  } catch (error) {
+    // An engine that could not start never recovers: without it, the next search starts a new one.
+    await pagefind.destroy()
+    throw error
+  }
+}
+
+// When the words of the index cannot be downloaded the engine says nothing and finds nothing, so it is asked for
+// a guide that is on the page.
+async function checkIndex(pagefind: Pagefind) {
+  const title = document.querySelector('[data-topic] li a')?.textContent?.trim()
+  if (!title) return
+  const { results } = await pagefind.search(title)
+  if (results.length === 0) throw new Error('The words of the search index are missing')
 }
 
 type Answer = { text: string; found?: Set<string> }

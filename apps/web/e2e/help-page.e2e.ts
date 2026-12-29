@@ -55,6 +55,26 @@ test('when the search cannot be loaded, it says so and the topics stay', async (
   await expect(page.locator('main section').last()).toBeVisible()
 })
 
+// The words of the index, and what the engine needs to start: it says nothing when either is missing.
+for (const file of ['index/*', '*.pf_meta'])
+  test(`when only ${file} of the search cannot be loaded, it says so, and searching again works`, async ({
+    page,
+    context,
+  }) => {
+    let cut = 0
+    await context.route(`**/pagefind/${file}`, (route) => {
+      cut++
+      return route.abort()
+    })
+    await page.goto('/es/docs/?q=mover')
+    await expect(page.getByText('No se ha podido buscar')).toHaveRole('status')
+    expect(cut).toBeGreaterThan(0)
+
+    await context.unroute(`**/pagefind/${file}`)
+    await page.getByRole('searchbox').press('Enter')
+    await expect(page.getByText('1 guía encontrada')).toHaveRole('status')
+  })
+
 test('what was typed is shown as text, never as part of the page', async ({ page }) => {
   await page.goto(`/es/docs/?q=${encodeURIComponent('<img src=x>$& zzzz')}`)
 
