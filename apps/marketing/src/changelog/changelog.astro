@@ -3,6 +3,7 @@
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro'
 import { helpTexts } from '@workampo/core/i18n'
 import type { Language } from '@workampo/i18n'
+import { CHANGELOG_FEED, CHANGELOG_PATH } from '../_shared/addresses'
 import type { News } from '../_shared/published-news'
 import PageTitle from '../site/_shared/page-title.astro'
 import Entry from './changelog.entry.astro'
@@ -27,6 +28,12 @@ const { changelog: t } = helpTexts[lang]
       <PageTitle lang={lang} title={t.title} />
       <p>{t.lead}</p>
     </div>
+    <a href={`/${lang}/${CHANGELOG_PATH}${CHANGELOG_FEED}`} type="application/rss+xml">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M5 19a1 1 0 1 0 0-.01M5 11a8 8 0 0 1 8 8M5 4a15 15 0 0 1 15 15"></path>
+      </svg>
+      {t.subscribe}
+    </a>
   </div>
   <div class="news">
     {news.map((item) => <Entry lang={lang} item={item} />)}
@@ -51,6 +58,34 @@ const { changelog: t } = helpTexts[lang]
     margin-top: 0.75rem;
     color: var(--text-2);
     font-size: 1.125rem;
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-height: 44px;
+    padding: 0 1.1rem;
+    border: 1px solid var(--border-hard);
+    border-radius: 8px;
+    color: var(--text);
+    background: var(--surface);
+    font-weight: 500;
+
+    &:hover {
+      border-color: var(--text-2);
+      background: var(--surface-hover);
+    }
+  }
+
+  svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 
   .news {

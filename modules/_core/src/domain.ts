@@ -2,6 +2,7 @@
 export { ACCESS_ERROR_CODES } from './domain/access/errors'
 export { ERROR_CODES } from './domain/errors'
 export { newestFirst, newsDate } from './domain/public-site/changelog/changelog'
+export { rssXml } from './domain/public-site/changelog/changelog.feed'
 export {
   type GuideKey,
   guidesAround,

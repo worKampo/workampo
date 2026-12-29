@@ -2,6 +2,8 @@ import { type GuideKey, HELP_GUIDES } from '@workampo/core/domain'
 import { LANGUAGES, type Language } from '@workampo/i18n'
 
 export const CHANGELOG_PATH = 'docs/changelog/'
+/** Its RSS feed, under the page of each language. */
+export const CHANGELOG_FEED = 'rss.xml'
 
 type GuidePath = `docs/${GuideKey}/`
 /** A page of the web, after its language: the landing, the help, its guides, the backoffice's and the changelog. */
