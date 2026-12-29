@@ -10,8 +10,8 @@ export async function publishedNews(language: Language) {
   const all = await getCollection('changelog')
   const written = (code: Language): Named[] =>
     all
-      .filter(({ id }) => id.startsWith(`${code}/`))
-      .map((entry) => ({ name: entry.id.slice(code.length + 1), entry }))
+      .filter(({ id }) => id.endsWith(`/${code}`))
+      .map((entry) => ({ name: entry.id.slice(0, -code.length - 1), entry }))
   const own = written(language)
   for (const code of LANGUAGES) assertSame(own, written(code))
 

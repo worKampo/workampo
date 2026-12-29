@@ -16,7 +16,7 @@ const guides = defineCollection({
     .strict(),
 })
 
-// An entry of the changelog: <language>/<date>-<slug>.md, the same name in every language (ADR-0086).
+// An entry of the changelog: <date>-<slug>/<language>.md, in every language (ADR-0086).
 const changelog = defineCollection({
   loader: namedGlob({ base: './src/content/changelog', pattern: '**/*.md' }),
   schema: z

@@ -11,9 +11,9 @@ const STG = { DEPLOY_ENVIRONMENT: 'stg' }
 function folder(t, entries) {
   const dir = mkdtempSync(join(tmpdir(), 'changelog-'))
   t.after(() => rmSync(dir, { recursive: true, force: true }))
-  mkdirSync(join(dir, 'es'))
+  for (const name of Object.keys(entries)) mkdirSync(join(dir, name))
   for (const [name, frontmatter] of Object.entries(entries))
-    writeFileSync(join(dir, 'es', `${name}.md`), `---\n${frontmatter}\n---\n\ndraft: true\n`)
+    writeFileSync(join(dir, name, 'es.md'), `---\n${frontmatter}\n---\n\ndraft: true\n`)
 
   return dir
 }

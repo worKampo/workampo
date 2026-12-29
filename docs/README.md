@@ -9,7 +9,7 @@ What goes in each folder of `docs/`. Agents start at [`AGENTS.md`](../AGENTS.md)
 | [`adr/`](adr/README.md) | One decision per file and its why. A changed decision is a new ADR |
 | [`product/`](product/vision.md) | Vision, MVP and roadmap |
 | `process/` | The rules that are not about one tool: [how code is written](process/code-conventions.md), [how it is reviewed](process/review.md) and [the accounts](process/bootstrap.md) |
-| `procedures/` | How one thing is done: [tests](procedures/testing.md), [migrations](procedures/db-migrations.md), [backfills](procedures/backfills.md), [seeds](procedures/seeds.md), [living specs](procedures/living-specs.md), [screens](procedures/design-ui.md), [guides of the help](procedures/help-article.md) and [threat model](procedures/threat-model.md) |
+| `procedures/` | How one thing is done: [tests](procedures/testing.md), [migrations](procedures/db-migrations.md), [backfills](procedures/backfills.md), [seeds](procedures/seeds.md), [living specs](procedures/living-specs.md), [screens](procedures/design-ui.md), [guides of the help](procedures/help-article.md), [entries of the changelog](procedures/changelog-entry.md) and [threat model](procedures/threat-model.md) |
 | [`design/`](design/README.md) | Visual language, components, patterns, copy and brand |
 | [`runbooks/`](runbooks/deploy.md) | Operations steps: deploy, rollback, finding an error |
 | `notes/` | Proposals, deferred ideas and references that are not a decision yet |

@@ -78,6 +78,24 @@ test('links: a missing heading is reported, in another file or the same one', ()
   ])
 })
 
+test('links: a text of the public web links to a guide by its address', () => {
+  const content = 'apps/marketing/src/content'
+  const entry = `${content}/changelog/2027-01-15-one/es.md`
+  const links = (text) =>
+    check(
+      [entry],
+      repo({ [entry]: text, [`${content}/docs/es/structure.md`]: '<h2 id="move">Mover</h2>' }),
+    )
+
+  assert.deepEqual(links('[a](/es/docs/structure/) [b](/es/docs/structure/#move)'), [])
+  assert.deepEqual(links('[a](/es/docs/gone/)\n[b](/es/docs/structure/#gone)'), [
+    `${entry}:1: link to a missing file /es/docs/gone/`,
+    `${entry}:2: link to a missing heading /es/docs/structure/#gone`,
+  ])
+  // In any other document it is the path of a file of the repo.
+  assert.equal(run('[a](/es/docs/structure/)').length, 1)
+})
+
 test('wikilinks: reported outside code, ignored inside it', () => {
   const doc = { path: 'a.md', text: 'See [[ADR-0001]].\n`[[ok]]`\n```toml\n[[ok]]\n```' }
   assert.deepEqual(wikilinks(doc), [
