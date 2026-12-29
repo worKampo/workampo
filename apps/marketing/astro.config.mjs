@@ -6,7 +6,7 @@ import { defineConfig } from 'astro/config'
 // Astro sends no usage data, on any machine nor in CI.
 process.env.ASTRO_TELEMETRY_DISABLED = '1'
 
-// worKampo's web, static files of the app's Worker (ADR-0012): apps/web's build puts them beside the SPA.
+// The public web, static files of the app's Worker (ADR-0012): apps/web's build puts them beside the SPA.
 export default defineConfig({
   // The production address of project.yaml: hreflang, canonical and the sitemap need it whole.
   site: 'https://app.workampo.workers.dev',
