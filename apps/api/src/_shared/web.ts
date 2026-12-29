@@ -29,6 +29,7 @@ export function mountWeb(app: Hono<AppEnv>) {
 
     return page.status === 404 ? c.redirect('/docs') : page
   })
+  app.get('/docs/changelog/', (c) => c.redirect('/docs/changelog'))
   for (const { key } of HELP_GUIDES) app.get(`/docs/${key}`, (c) => helpPage(c, `docs/${key}/`))
   app.get('/docs/*', (c) => {
     const guide = nearestGuide(c.req.path.slice('/docs/'.length), HELP_GUIDES)
