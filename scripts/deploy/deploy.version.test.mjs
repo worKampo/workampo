@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { deploy } from './deploy.mjs'
 import { deploysOf, fakeIo, SAMPLE_CONFIG, SHA } from './deploy.test-support.mjs'
@@ -84,4 +85,17 @@ test('R6 a minimum equal to the build date deploys, and none at all too', async 
     assert.equal(deploysOf(calls).length, 2)
     assert.match(varsOf(deploysOf(calls).at(-1).args).APP_VERSION ?? '', HASH)
   }
+})
+
+test('@id:public-site-439-4 the web build knows its environment, so no draft reaches production', async () => {
+  for (const env of ['stg', 'prod']) {
+    const { io, calls } = fakeIo()
+
+    await deploy({ env, all: false }, io)
+
+    assert.equal(turboBuildOf(calls).options?.env?.DEPLOY_ENVIRONMENT, env)
+  }
+  // Turbo hides from a task the variables its configuration does not name.
+  const { tasks } = JSON.parse(readFileSync(new URL('../../turbo.json', import.meta.url), 'utf8'))
+  assert.ok(tasks.build.env.includes('DEPLOY_ENVIRONMENT'))
 })

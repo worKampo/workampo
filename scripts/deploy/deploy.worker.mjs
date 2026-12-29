@@ -24,7 +24,13 @@ export function deployWorker({ worker, env, sha, message, spa }, io) {
   // The Worker serves other packages' builds (apps/web as Static Assets); build them before
   // migrating, so a failed build leaves the databases untouched.
   io.run('turbo', ['run', 'build', '--filter', `${worker.package}^...`], {
-    env: { ...io.env, VITE_APP_VERSION: spa.version, VITE_APP_BUILD_DATE: spa.buildDate },
+    env: {
+      ...io.env,
+      VITE_APP_VERSION: spa.version,
+      VITE_APP_BUILD_DATE: spa.buildDate,
+      // What is a draft stays out of production (scripts/build/changelog/changelog.mjs).
+      DEPLOY_ENVIRONMENT: env,
+    },
   })
 
   for (const db of d1Databases(config, env))
