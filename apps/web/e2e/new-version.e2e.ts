@@ -232,6 +232,10 @@ test.describe('on a phone', () => {
 
     const dialog = page.getByRole('alertdialog', DIALOG)
     await expect(dialog).toBeVisible()
+    // It is already visible while it rises: measured before it stops, its bottom is still below the screen.
+    await dialog.evaluate((node) =>
+      Promise.all(node.getAnimations().map((animation) => animation.finished)),
+    )
     const sheet = await dialog.boundingBox()
     const button = await dialog.getByRole('button', { name: 'Recargar' }).boundingBox()
     expect(sheet && sheet.y + sheet.height).toBeCloseTo(812, 0)
