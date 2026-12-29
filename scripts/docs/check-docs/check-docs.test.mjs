@@ -53,6 +53,12 @@ test('anchors number repeated headings and skip code and frontmatter', () => {
   assert.ok(anchors('<a id="custom"></a>').has('custom'))
 })
 
+test('anchors: an HTML heading counts, the same one written as code does not', () => {
+  const heading = '<h2 id="move">Move</h2>'
+  assert.deepEqual([...anchors(heading)], ['move'])
+  assert.deepEqual([...anchors(`\`\`\`html\n${heading}\n\`\`\`\nWrite \`${heading}\`.`)], [])
+})
+
 test('links: existing files, directories, headings and external URLs pass', () => {
   const text = [
     '[a](b.md#second-part) [self](#top) [dir](../../tools/ui) [css](../../tools/ui/tokens.css)',

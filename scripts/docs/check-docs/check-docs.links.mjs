@@ -66,7 +66,7 @@ export function anchors(text) {
       seen.set(base, n + 1)
       found.add(n ? `${base}-${n}` : base)
     }
-    for (const [, id] of raw[i].matchAll(/<(?:a|h[1-6])\s+(?:[^>]*\s)?(?:id|name)="([^"]+)"/g))
+    for (const [, id] of line.matchAll(/<(?:a|h[1-6])\s+(?:[^>]*\s)?(?:id|name)="([^"]+)"/g))
       found.add(id)
   }
   return found
