@@ -21,8 +21,9 @@ Antes de leer las reglas:
 - Las filas van por áreas: La app, Equipo, Estructura y Empresa. Una acción nueva aparece sola y un módulo añade su área. Usar la app, salir de la empresa y ver la estructura no son acciones del catálogo: van en una lista fija. Pasar la propiedad y borrar la empresa comparten fila.
 - Lo que se puede solo en parte se dice con palabras: «En su unidad y lo que tiene dentro», «Dentro de su unidad, no en ella», «Si su acceso es en toda la empresa», «Solo ver» y «Pasando antes la propiedad».
 - En el ordenador es una tabla con los cuatro roles. En la tableta y el móvil se ve un rol cada vez, el que dice la dirección (`?tab=`). Empieza en Administrador, que no añade nada.
+- Una acción puede llevar una nota debajo. Donde se ve un rol cada vez, también en el diálogo «Qué puede hacer», sale solo si ese rol puede hacerla, entera o en parte. En la tabla del ordenador sale siempre: la fila es de los cuatro roles.
 
-Último ticket: #408
+Último ticket: #752
 
 ```gherkin
 @id:companies-408-1
@@ -48,6 +49,24 @@ Example: Una acción nueva no se queda fuera
   Given una acción del catálogo sin texto para esta página
   When se pasan los tests
   Then fallan y dicen cuál es
+
+@id:companies-752-1
+Example: Un rol que no puede invitar
+  Given Empresa › Roles en un móvil
+  When elijo "Miembro"
+  Then "Invitar y dar o quitar accesos" lleva la ✗, sin ninguna nota debajo
+
+@id:companies-752-2
+Example: Un rol que sí puede invitar
+  Given Empresa › Roles en un móvil
+  When elijo "Administrador"
+  Then debajo de "Invitar y dar o quitar accesos" sale su nota
+
+@id:companies-752-3
+Example: En el diálogo
+  Given una persona con el rol "Lector"
+  When abro "Qué puede hacer"
+  Then la acción de invitar lleva la ✗, sin ninguna nota debajo
 ```
 
 #### Al dar un acceso o invitar, un icono junto a cada rol cuenta qué puede hacer, sin salir de Equipo

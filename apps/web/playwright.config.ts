@@ -28,6 +28,9 @@ export default defineConfig({
   use: {
     baseURL: deployedUrl ?? LOCAL_URL,
     ignoreHTTPSErrors: !deployedUrl,
+    // With ignoreHTTPSErrors alone Chromium drops each connection to the local certificate and tries again;
+    // at times it runs out of retries (ERR_TOO_MANY_RETRIES) and the page is left without its stylesheet.
+    ...(!deployedUrl && { launchOptions: { args: ['--ignore-certificate-errors'] } }),
     trace: 'retain-on-failure',
   },
   // The app's own suites (e2e/) and every module's scenarios (modules/*/e2e/acceptance/web/ and

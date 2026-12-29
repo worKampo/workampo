@@ -31,7 +31,7 @@ export function MatrixTable({ columns, groups, labels }: MatrixProps) {
               {labels.rows}
             </th>
             {columns.map((column) => (
-              <th key={column.id} scope="col" className={cx(head, 'w-37.5 text-center')}>
+              <th key={column.id} scope="col" className={cx(head, 'w-32 text-center')}>
                 {column.name}
               </th>
             ))}
