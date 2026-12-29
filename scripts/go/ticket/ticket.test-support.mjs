@@ -1,4 +1,4 @@
-import { createConsole } from '../go.console.mjs'
+import { createConsole } from '../console/console.mjs'
 import { noticeKey } from '../notice/notice.mjs'
 import { doTicket } from './ticket.mjs'
 

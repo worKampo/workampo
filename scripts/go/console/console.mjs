@@ -1,7 +1,7 @@
 // What `pnpm go` shows: lines that stay, and below them a grey one that says what it is doing now.
 // Without a real console there are no colours and nothing is redrawn: only a line now and then.
-import { createLine, dayOf, duration, statusText, timeOf } from './go.console.line.mjs'
-import { wrap } from './go.console.wrap.mjs'
+import { createLine, dayOf, duration, statusText, timeOf } from './console.line.mjs'
+import { wrap } from './console.wrap.mjs'
 
 const COLORS = { '✓': 32, '◆': 33, '!': 33, '✗': 31, '■': '97;41' }
 const GREY = 90

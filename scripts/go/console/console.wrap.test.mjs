@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { stripVTControlCharacters } from 'node:util'
-import { createConsole } from './go.console.mjs'
+import { createConsole } from './console.mjs'
 
 /** What a console of that width shows of what `write` does. */
 function shown(write, { isTTY = true, columns = 40 } = {}) {

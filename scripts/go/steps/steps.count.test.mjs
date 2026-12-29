@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { createConsole } from '../go.console.mjs'
+import { createConsole } from '../console/console.mjs'
 import { openDiary, parseComment } from '../go.diary.mjs'
 import { world } from '../ticket/ticket.test-support.mjs'
 import { agentPlan, countSteps, fullPlan } from './steps.count.mjs'

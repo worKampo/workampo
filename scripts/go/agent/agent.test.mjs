@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { createConsole } from '../go.console.mjs'
+import { createConsole } from '../console/console.mjs'
 import { claudeReader } from './agent.claude.mjs'
 import { cleanEnv, runAgent } from './agent.mjs'
 
