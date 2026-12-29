@@ -45,6 +45,13 @@ describe('hasEveryWord', () => {
     expect(hasEveryWord(es(typed), found(word, word))).toBe(false)
   })
 
+  it.each([
+    ['loss', 'loses'],
+    ['loses', 'loss'],
+  ])('@id:public-site-753-3 the English «%s» is not a form of «%s»', (typed, word) => {
+    expect(hasEveryWord({ typed, lang: 'en' }, found(word, word))).toBe(false)
+  })
+
   it('@id:public-site-753-3 with several words, each one has to be there', () => {
     expect(hasEveryWord(es('almacen unidad'), found(TEXT, '«Almacén»', 'unidad.'))).toBe(true)
     expect(hasEveryWord(es('almacen elefante'), found(TEXT, '«Almacén»', 'el'))).toBe(false)

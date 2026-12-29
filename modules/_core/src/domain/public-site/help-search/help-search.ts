@@ -35,24 +35,27 @@ export function hasEveryWord(
 ) {
   const all = content.split(/\s+/)
   const found = [...new Set(locations)].flatMap((at) => parts(all[at] ?? ''))
-  const singulars = new Set(found.flatMap((word) => singularsOf(word, lang)))
   const words = parts(typed)
 
   return (
     words.length > 0 &&
-    words.every(
-      (word) =>
-        found.some((other) => other.startsWith(word)) ||
-        singularsOf(word, lang).some((singular) => singulars.has(singular)),
-    )
+    words.every((word) => found.some((other) => isSameWord({ typed: word, found: other, lang })))
   )
 }
 
-/** The word itself and what it could be the plural of. */
+/** One has to be the singular of the other: «loss» and «loses» only share what is left without their endings. */
+function isSameWord({ typed, found, lang }: { typed: string; found: string; lang: string }) {
+  return (
+    found.startsWith(typed) ||
+    singularsOf(typed, lang).includes(found) ||
+    singularsOf(found, lang).includes(typed)
+  )
+}
+
+/** What a word could be the plural of. */
 function singularsOf(word: string, lang: string) {
-  const singulars = (PLURALS[lang] ?? [])
+  return (PLURALS[lang] ?? [])
     .filter(([ending]) => ending.test(word))
     .map(([ending, singular]) => word.replace(ending, singular))
-
-  return [word, ...singulars.filter((singular) => singular.length >= SHORTEST_SINGULAR)]
+    .filter((singular) => singular.length >= SHORTEST_SINGULAR)
 }
