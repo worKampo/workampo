@@ -103,6 +103,32 @@ test('@id:companies-413-7 closing the record with a role chosen and not saved as
   await expect(record).toBeHidden()
 })
 
+test('@id:companies-732-1 the ⓘ of an access tells what its role can do and leads to it in Roles', async ({
+  page,
+}) => {
+  test.skip(isStaging, LOCAL_ONLY)
+  test.slow()
+  const { company, ana } = await anaInTeam(page)
+  await page.goto(`/c/${company.slug}/team?member=${ana.userId}`)
+  const record = recordOf(page, 'Ana Prado')
+  await record.getByRole('tab', { name: 'Accesos (1)' }).click()
+  const icon = record.getByRole('button', { name: 'Qué puede hacer un Miembro' })
+  await icon.click()
+  const dialog = page.getByRole('dialog', { name: 'Qué puede hacer un Miembro' })
+  await expect(dialog.getByRole('region', { name: 'Estructura' })).toBeVisible()
+
+  const opened = page.waitForEvent('popup')
+  await dialog.getByRole('link', { name: /^Ver todos los roles/ }).click()
+  const roles = await opened
+  await expect(roles).toHaveURL(/\/roles\?tab=member$/)
+  await expect(roles.getByRole('heading', { name: 'Roles', level: 1 })).toBeVisible()
+
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
+  await expect(record).toBeVisible()
+  await expect(icon).toBeFocused()
+})
+
 // What can be moved sideways inside the page, by its text.
 const sideways = (page: Page) =>
   page.evaluate(() =>

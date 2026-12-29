@@ -32,6 +32,7 @@ describe('the ⓘ of an access', () => {
     await userEvent.click(iconOf(record))
 
     const dialog = within(await dialogOf())
+    expect(document.activeElement).toBe(dialog.getByRole('heading', { name: ADMIN }))
     const structure = within(await dialog.findByRole('region', { name: 'Estructura' }))
     const units = structure.getByText('Crear, mover y desactivar unidades')
     expect(units.textContent).toContain('Dentro de su unidad, no en ella')

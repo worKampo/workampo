@@ -74,6 +74,26 @@ test('@id:companies-411-1 inviting two people ends on the CSV of their links, an
   }
 })
 
+test('@id:companies-732-2 reading what a role can do keeps the role chosen and the emails written', async ({
+  page,
+}) => {
+  const { company } = await northwindTree(page)
+  const emails = [emailFor('ana'), emailFor('luis')]
+  const drawer = await openInvite(page, company.slug)
+  await fillInvite(drawer, { emails })
+  const icon = drawer.getByRole('button', { name: 'Qué puede hacer un Administrador' })
+
+  await icon.click()
+  const dialog = page.getByRole('dialog', { name: 'Qué puede hacer un Administrador' })
+  await expect(dialog.getByRole('region', { name: 'Estructura' })).toBeVisible()
+  await page.keyboard.press('Escape')
+
+  await expect(dialog).toBeHidden()
+  await expect(icon).toBeFocused()
+  await expect(role(drawer, 'Miembro')).toBeChecked()
+  for (const email of emails) await expect(tag(drawer, email)).toBeVisible()
+})
+
 test('@id:companies-411-14 inviting one person shows the message to send by hand, and the CSV too', async ({
   page,
   context,

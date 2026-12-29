@@ -27,7 +27,7 @@ export function ChoiceCards({
         // The outline is only for the focus of its radio: what goes in `aside` has its own.
         <div
           key={option.value}
-          className="flex items-start rounded-xl border border-border bg-surface has-checked:border-text has-checked:ring-1 has-checked:ring-text has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-ui"
+          className="flex items-start rounded-xl border border-border bg-surface has-checked:border-text has-checked:ring-1 has-checked:ring-text has-input-focus-visible:outline-2 has-input-focus-visible:outline-offset-2 has-input-focus-visible:outline-ui"
         >
           <label className="flex min-w-0 grow cursor-pointer items-start gap-2.5 p-3">
             <input
@@ -51,7 +51,7 @@ export function ChoiceCards({
               )}
             </span>
           </label>
-          {option.aside && <div className="shrink-0 py-1.5 pe-1.5">{option.aside}</div>}
+          {option.aside && <div className="shrink-0 self-center pe-3">{option.aside}</div>}
         </div>
       ))}
     </div>

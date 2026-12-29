@@ -9,6 +9,8 @@
 @custom-variant read-only-input (&:where(input:read-only:enabled));
 /* A box that holds an editable-looking input that is read-only: `:has(:read-only)` alone would match the prefix, which is not editable. */
 @custom-variant has-read-only-input (&:has(:where(input:read-only:enabled)));
+/* A card pressed as a whole, by the focus of its own input: `has-focus-visible` would also match a button inside it. */
+@custom-variant has-input-focus-visible (&:has(input:focus-visible));
 
 :root {
   color-scheme: light;

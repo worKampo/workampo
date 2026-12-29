@@ -30,23 +30,23 @@ export function RoleInfoDialog({
       title={t(`info.${role}`)}
       closeLabel={t('info.close')}
       onCancel={onClose}
+      aside={
+        <Link
+          to="/c/$slug/roles"
+          params={{ slug }}
+          // The first tab of the page adds nothing to its address.
+          search={(role === 'admin' ? {} : { tab: role }) as never}
+          target="_blank"
+          aria-label={t('info.all_new_tab')}
+          className={buttonClassName({ variant: 'quiet' })}
+        >
+          {t('info.all')}
+        </Link>
+      }
       actions={
-        <>
-          <Link
-            to="/c/$slug/roles"
-            params={{ slug }}
-            // The first tab of the page adds nothing to its address.
-            search={(role === 'admin' ? {} : { tab: role }) as never}
-            target="_blank"
-            aria-label={t('info.all_new_tab')}
-            className={`${buttonClassName({ variant: 'quiet' })} sm:me-auto`}
-          >
-            {t('info.all')}
-          </Link>
-          <Button variant="secondary" onClick={onClose}>
-            {t('info.close')}
-          </Button>
-        </>
+        <Button variant="secondary" onClick={onClose}>
+          {t('info.close')}
+        </Button>
       }
     >
       <Text size="xs" tone="muted">
