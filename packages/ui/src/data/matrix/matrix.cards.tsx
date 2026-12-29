@@ -1,5 +1,5 @@
 import { useId } from 'react'
-import { CardList } from '../../content/list-row/list-row.card-list'
+import { CardList } from '../../content/content'
 import { Segmented } from '../../forms/segmented/segmented'
 import { DataIcons } from '../data-icons'
 import type { MatrixCell, MatrixLabels, MatrixProps } from './matrix.types'

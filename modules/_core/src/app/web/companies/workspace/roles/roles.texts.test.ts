@@ -1,8 +1,8 @@
 import { LANGUAGES } from '@workampo/i18n'
 import { expect, it } from 'vitest'
-import { roleAreas } from '#app/web/companies/workspace/roles/roles.areas'
+import { resources } from '#i18n/resources'
 import { coreModule } from '#module'
-import { resources } from './resources'
+import { roleAreas } from './roles.areas'
 
 // Ticket #408: Empresa › Roles tells every action of the catalogue, so a new one needs its text in every language.
 
