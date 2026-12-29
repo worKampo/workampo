@@ -39,6 +39,7 @@ import { gzipSync } from 'node:zlib'
 // Ticket 718 raised the signed-in shell for the wait of a company's pages: what each route says of its skeleton, the texts it asks for with its data and the function that gives every page its wait; the skeleton itself loads with the company's menu (154,378; budget 154,100 before).
 // Ticket 730 raised the signed-in shell for the last company opened: `/home` reads its code from the browser, looks for it in the list and asks whether it still opens before going there (154,519; budget 154,450 before).
 // Ticket 408 raised the signed-in shell for the Roles page's route and menu entry, and because the pieces it shares with other pages became chunks of their own; the page, its calls and its texts (`roles` namespace) load only when opened (155,056; budget 154,600 before).
+// Ticket 167 raised the signed-in shell for the call that loads, right after the start, the piece that moves the focus to the title of each new page; the piece itself stays out (155,159; budget 155,100 before).
 // A screen as the web's build manifest names it: relative to apps/web.
 const fromWeb = (path) => posix.relative('apps/web', path)
 
@@ -56,7 +57,7 @@ export const BUDGETS = [
       'modules/_core/src/app/web/companies/selection/company-picker/company-picker.page.tsx',
     ),
     namespaces: ['common', 'access', 'companies'],
-    maxBytes: 155_100,
+    maxBytes: 155_200,
   },
 ]
 

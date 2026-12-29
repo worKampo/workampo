@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Lo que todas las páginas de la app hacen igual, sea cual sea su tema: copiar su enlace, abrir la ayuda, recordar en la dirección qué tienes abierto y usarse con el teclado. También las pantallas de fuera de una empresa y las que avisan de que algo ha ido mal.
+Lo que todas las páginas de la app hacen igual, sea cual sea su tema: copiar su enlace, abrir la ayuda y recordar en la dirección qué tienes abierto. También las pantallas de fuera de una empresa y las que avisan de que algo ha ido mal.
 
 Lo nota cualquiera que use worKampo, esté o no en una empresa.
 
@@ -13,7 +13,7 @@ Antes de leer las reglas:
 - El **«?»** junto a un título abre la ayuda. Cada página tiene ya su **clave**, el nombre con el que se buscará su artículo, pero hoy el «?» lleva siempre a la portada de la ayuda.
 - Los ejemplos usan casi siempre la misma empresa, [Northwind Logistics](README.md#la-empresa-de-los-ejemplos), con sus sedes.
 
-El menú lateral está en [el menú](menu.md), y lo que se ve al no tener permiso, en [permisos](permissions.md).
+El menú lateral está en [el menú](menu.md); el teclado y la carga, en [ir de una página a otra](navigation.md), y lo que se ve al no tener permiso, en [permisos](permissions.md).
 
 ## Rules
 
@@ -269,9 +269,9 @@ Example: Una tarjeta que no cabe empieza arriba
   And la página hace scroll hasta el pie
 ```
 
-#### Cada pantalla fuera de una empresa nombra la pestaña con el título de la pantalla
+#### Cada pantalla nombra la pestaña con su título, también fuera de una empresa, y una nueva no puede salir sin él
 
-Último ticket: #315
+Último ticket: #167
 
 ```gherkin
 @id:companies-315-1
@@ -281,112 +281,12 @@ Example: Cada pantalla fuera de una empresa nombra la pestaña
   Then el título de la pestaña es "Elige una empresa · worKampo"
   When abro crear empresa
   Then el título de la pestaña es "Crear empresa · worKampo"
-```
 
-### El teclado y la carga
-
-#### La app se puede usar con teclado y lector de pantalla desde que carga
-
-Último ticket: #92
-
-```gherkin
-@id:companies-92-10
-Example: El primer foco salta al contenido y la pestaña nombra la página y la empresa
-  Given abro el inicio de mi empresa
-  Then el primer elemento con foco es "Saltar al contenido"
-  And el título de la pestaña es "Inicio · Northwind Logistics · worKampo"
-
-@id:companies-92-11
-Example: Una carga lenta muestra el cargador de la app, quieto con movimiento reducido
-  Given la app tarda más de 300 ms en tener el layout
-  Then veo el cargador de la app
-  And con movimiento reducido el cargador no se anima
-```
-
-#### Al ir de una página a otra de la empresa, el menú se queda y solo espera el contenido
-
-Último ticket: #718
-
-```gherkin
-@id:companies-718-1
-Example: Los textos de una página llegan junto con sus datos
-  Given Estructura, Equipo o Historial sin abrir todavía
-  When la abro
-  Then la app pide todos sus textos mientras llegan los datos, también los que usa de otras páginas
-  And al pintarla ya no pide ninguno
-
-@id:companies-718-2
-Example: Si los textos no llegan, la página se abre igual
-  Given los textos de una página fallan
-  When la abro
-  Then veo la página con sus datos
-
-@id:companies-718-3
-Example: Una página rápida no enseña ninguna carga
-  Given el inicio de mi empresa abierto y Estructura sin abrir todavía
-  When elijo Estructura y todo llega en menos de 300 ms
-  Then paso a Estructura sin ver ninguna carga
-  And el menú no se mueve
-
-@id:companies-718-4
-Example: Una página lenta enseña su esqueleto en el contenido
-  Given las respuestas tardan 1,5 segundos
-  When elijo Equipo
-  Then durante 300 ms sigue la página anterior
-  And después el contenido enseña el esqueleto de Equipo, con su título y su ancho
-  And el menú sigue en su sitio y marca Equipo
-  And al llegar los datos veo Equipo
-
-@id:companies-718-5
-Example: Unos textos lentos tampoco tapan el menú
-  Given lo único que tarda son los textos de la página
-  When elijo Equipo
-  Then el menú sigue a la vista
-  And nunca sale el cargador de toda la pantalla
-
-@id:companies-718-6
-Example: Una página ya abierta sale al momento
-  Given ya había abierto Estructura
-  When vuelvo a ella desde el inicio
-  Then sale al momento, sin esqueleto
-
-@id:companies-718-7
-Example: Los datos fallan con el esqueleto a la vista
-  Given veo el esqueleto de una página
-  When sus datos fallan
-  Then veo el aviso de error de esa página, con el menú en su sitio
-
-@id:companies-718-8
-Example: Al entrar por la dirección de una página espera toda la pantalla
-  Given la app sin abrir y una conexión lenta
-  When entro en la dirección de Equipo
-  Then veo el cargador de toda la pantalla hasta que salen el menú y la página
-
-@id:companies-718-9
-Example: Buscar en una lista no enseña el esqueleto
-  Given una lista abierta
-  When busco en ella
-  Then siguen sus filas hasta que llegan las nuevas, sin esqueleto
-
-@id:companies-718-10
-Example: Con movimiento reducido el esqueleto está quieto
-  Given pido movimiento reducido en mi dispositivo
-  When una página tarda y enseña su esqueleto
-  Then el esqueleto no se anima
-
-@id:companies-718-11
-Example: Al cambiar a otra empresa espera toda la pantalla
-  Given el inicio de una empresa abierto y otra empresa que tarda más de 300 ms
-  When cambio a la otra
-  Then veo el cargador de toda la pantalla, sin el menú de la anterior
-  And al llegar veo la otra empresa con su menú
-
-@id:companies-718-12
-Example: Si el esqueleto no se puede descargar, la empresa se abre igual
-  Given el esqueleto de las páginas no se descarga
-  When entro en una empresa y abro una página que tarda
-  Then el menú sigue a la vista mientras espero
-  And al llegar los datos veo la página
+@id:companies-167-8
+Example: Una página nueva sin título
+  Given una página que no pone su título de ventana
+  When se pasan los tests
+  Then fallan y dicen cuál es
 ```
 
 ### Sobre worKampo
@@ -438,4 +338,5 @@ Example: La copia falla y la versión se puede seleccionar
 
 - Lo que dicen los artículos de la ayuda: contenido de producto, fuera de las specs. Dónde está la ayuda: [`public-site`](../public-site.md).
 - La pantalla de entrada: [`access`](../access.md).
+- El foco al cambiar de página y lo que se ve mientras carga: [navigation.md](navigation.md).
 - «No tienes acceso a esto»: [permissions.md](permissions.md).

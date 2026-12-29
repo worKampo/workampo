@@ -29,6 +29,10 @@ export function createAppRouter<TRouteTree extends AnyRoute>({
     ...(history && { history }),
   })
   reloadOnNavigation({ router, watch: context.versionWatch, ...context.browser })
+  // After the entry bundle, which has a budget: nobody changes page before it is here. Without it the pages still open.
+  import('../../page-title-focus/page-title-focus')
+    .then(({ focusOnNavigation }) => focusOnNavigation(router))
+    .catch(() => {})
 
   return router
 }
