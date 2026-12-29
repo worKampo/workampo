@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { createConsole } from './go.console.mjs'
+import { createConsole } from './console/console.mjs'
 import { runQueue } from './go.mjs'
 import { summarize } from './go.summary.mjs'
 
-const RULER = '────────────'
+const RULER = '─'.repeat(40)
 const at = ([day, hour, minute]) => new Date(2026, 11, day, hour, minute)
 const done = (number, more) => ({
-  ...{ number, outcome: 'done', interventions: 0, decisions: [] },
+  ...{ number, title: `T${number}`, outcome: 'done', interventions: 0, decisions: [] },
   ...more,
 })
 
@@ -20,37 +20,60 @@ function open(time) {
 
 function told(end) {
   const { view, shown } = open(at([28, 17, 38]))
-  summarize(view, { end: { results: [], skips: [], isBroken: false, ...end }, ms: 78 * 60_000 })
+  const empty = { results: [], skips: [], waiting: [], current: null, isBroken: false }
+  summarize(view, { end: { ...empty, ...end }, ms: 78 * 60_000 })
   return shown()
 }
 
-test('several tickets end with their summary and the total time', () => {
+test('several tickets end with how many were done, the total time and a line for each', () => {
   const results = [done(712, { decisions: ['◆ blue'], interventions: 1 }), done(710)]
-  assert.equal(
-    told({ results }),
-    `${RULER} Resumen · 17:38
-Tiempo total: 1 h 18 min
-✓ #712 · 1 intervención
-◆ blue
-✓ #710 · 0 intervenciones
-`,
-  )
+  const list = '✓ #712 T712\n✓ #710 T710\n'
+  assert.equal(told({ results }), `Terminados 2/2 (1 h 18 min) ${RULER}\n\n${list}`)
 })
 
-test('E6: one ticket that ends well has no summary, and one that stops says why', () => {
+test('E3: one ticket that ends well has no summary, and one that stops says why', () => {
   assert.equal(told({ results: [done(712)] }), '')
-  const stopped = done(712, { outcome: 'skipped', why: 'Falta una clave', interventions: 1 })
-  const skips = [{ number: 712, why: 'Falta una clave' }]
-  const skipped = told({ results: [stopped], skips })
-  assert.match(skipped, /Resumen · 17:38\n.*\n■ #712 · 1 intervención\n {2}Falta una clave\n$/)
-  const left = told({ skips: [{ number: 3, why: 'lo hace product' }] })
-  assert.match(left, /\n {2}#3 sin hacer: lo hace product\n$/)
-  const broken = told({ results: [{ ...stopped, outcome: 'broken' }], isBroken: true })
-  assert.match(broken, /Falta una clave\n\nLa cola se para aquí/)
+  assert.equal(told({}), 'No queda nada por hacer.\n')
+  const stopped = done(712, { outcome: 'skipped', why: 'Falta una clave' })
+  const skips = [{ number: 712, title: 'T712', why: 'Falta una clave' }]
+  const list = '✓ #710 T710\n■ #712 T712\n  Falta una clave\n'
+  assert.equal(
+    told({ results: [done(710), stopped], skips }),
+    `Terminados 1/2 (1 h 18 min) ${RULER}\n\n${list}`,
+  )
+  const left = told({ skips: [{ number: 3, title: 'T3', why: 'lo hace product' }] })
+  assert.match(left, /^Terminados 0\/1 .*\n\n■ #3 T3\n {2}Sin hacer: lo hace product\n$/)
+})
+
+test('a broken queue also lists the tickets it did not reach', async () => {
+  const start = async () => ({ outcome: 'broken', why: 'Staging falla', decisions: [] })
+  const gh = { tickets: async () => [ticket(1), ticket(2)] }
+  const shown = told(await runQueue({ request: { prd: 11 }, gh, start }))
+  const [head, , ...lines] = shown.trimEnd().split('\n')
+  assert.match(head, /^Terminados 0\/2 /)
+  assert.deepEqual(lines, [
+    ...['■ #1 T1', '  Staging falla', '■ #2 T2', '  Sin hacer: la cola se paró antes', ''],
+    'La cola se para aquí. Cuando esté resuelto: pnpm go',
+  ])
+})
+
+test('a broken queue lists the rest of a split ticket, once', async () => {
+  const start = async () => ({ outcome: 'broken', why: 'Staging falla', decisions: [], rest: 9 })
+  const listed = async (tickets) => {
+    const gh = { tickets: async () => tickets }
+    return told(await runQueue({ request: { tickets: [1, 2] }, gh, start }))
+  }
+  const shown = await listed([ticket(1), ticket(2)])
+  assert.match(shown, /^Terminados 0\/3 /)
+  assert.match(shown, /■ #9 Lo que queda de #1\n {2}Sin hacer: la cola se paró antes\n■ #2 T2/)
+  // Started again after a cut, the queue already has it, with its own title.
+  const known = await listed([ticket(1), ticket(9), ticket(2)])
+  assert.match(known, /^Terminados 0\/3 /)
+  assert.match(known, /■ #9 T9\n/)
 })
 
 const ticket = (number, more) => ({
-  ...{ number, state: 'open', labels: [], body: '', blockedBy: [] },
+  ...{ number, title: `T${number}`, state: 'open', labels: [], body: '', blockedBy: [] },
   ...more,
 })
 
@@ -88,10 +111,25 @@ test('a queue that fails still says what it had done, what it skipped and why it
   const product = ticket(3, { labels: ['owner:product'] })
   const gh = { tickets: async () => [ticket(1), ticket(2), product] }
   const end = await runQueue({ request: { prd: 11 }, gh, start })
-  const shown = told(end)
+  assert.match(
+    told(end),
+    /^Terminados 1\/3 .*\n\n✓ #1 T1\n■ #3 T3\n {2}Sin hacer: lo hace product\n■ #2 T2\n {2}GitHub POST: 422\n\nLa cola se/,
+  )
+})
+
+test('a queue that fails between two tickets says so apart from them', async () => {
+  const lists = [[ticket(1), ticket(2)]]
+  const gh = {
+    tickets: async () => {
+      if (!lists.length) throw new Error('GitHub GET: 422')
+      return lists.shift()
+    },
+  }
+  const start = async ({ ticket: { number } }) => done(number)
+  const shown = told(await runQueue({ request: { prd: 11 }, gh, start }))
   assert.match(
     shown,
-    /✓ #1 .*\n {2}#3 sin hacer: lo hace product\n✗ GitHub POST: 422\n\nLa cola se/,
+    /✓ #1 T1\n■ #2 T2\n {2}Sin hacer: .*\n\n✗ GitHub GET: 422\nLa cola se para aquí/,
   )
 })
 

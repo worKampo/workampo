@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { stripVTControlCharacters } from 'node:util'
-import { createConsole } from './go.console.mjs'
+import { createConsole } from './console.mjs'
 
 const MINUTE = 60_000
 const ESC = '\x1b'

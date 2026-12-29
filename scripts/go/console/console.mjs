@@ -1,6 +1,7 @@
 // What `pnpm go` shows: lines that stay, and below them a grey one that says what it is doing now.
 // Without a real console there are no colours and nothing is redrawn: only a line now and then.
-import { createLine, dayOf, duration, statusText, timeOf } from './go.console.line.mjs'
+import { createLine, dayOf, duration, statusText, timeOf } from './console.line.mjs'
+import { wrap } from './console.wrap.mjs'
 
 const COLORS = { '✓': 32, '◆': 33, '!': 33, '✗': 31, '■': '97;41' }
 const GREY = 90
@@ -8,8 +9,7 @@ const BOLD = 1
 const QUIET = 5 * 60_000
 const TURN = 100
 // Always short: one as wide as the console would break when it is made narrower.
-const RULER = '─'.repeat(12)
-const TICKET_RULER = '─'.repeat(40)
+const RULER = '─'.repeat(40)
 
 /** 3 · 3 y 4 · 3, 4 y 5 */
 const listed = (numbers) =>
@@ -48,9 +48,11 @@ export function createConsole({ out = process.stdout, now = Date.now } = {}) {
     }
     line.draw(status)
   }
+  // Without the last column: some consoles would leave a blank line after a full one.
+  const fitted = (text) => (out.isTTY ? wrap(text, (out.columns || 80) - 1) : text)
   const print = (text) => {
     line.erase()
-    write(`${missingBlanks()}${text}\n`)
+    write(`${missingBlanks()}${fitted(text)}\n`)
     blanks = 0
     wanted = 0
     draw()
@@ -65,6 +67,13 @@ export function createConsole({ out = process.stdout, now = Date.now } = {}) {
     const today = dayOf(new Date(now()))
     if (day && day !== today) note(today)
     day = today
+  }
+  /** Each ticket of a queue and its summary: the only places with two blank lines above. */
+  const part = (text) => {
+    gap(2)
+    dated()
+    print(paint(`${text} ${RULER}`, BOLD))
+    gap()
   }
   const timed = (text) => {
     dated()
@@ -103,20 +112,13 @@ export function createConsole({ out = process.stdout, now = Date.now } = {}) {
       day = dayOf(date)
       print(`${paint(text, BOLD)}   ${paint(`${day}, ${timeOf(date)}`, GREY)}`)
     },
-    /** Where a ticket of a queue begins: the only place with two blank lines above. */
+    /** Where a ticket of a queue begins. */
     place({ at, all }) {
       said.clear()
-      gap(2)
-      dated()
-      print(paint(`Ticket ${at}/${all} ${TICKET_RULER}`, BOLD))
-      gap()
+      part(`Ticket ${at}/${all}`)
     },
-    /** What goes before the summary. */
-    ruler(text) {
-      gap()
-      dated()
-      note(`${RULER} ${text} · ${timeOf(new Date(now()))}`)
-    },
+    /** What goes before the summary. `ms`: what the whole run took. */
+    finished: ({ done, all, ms }) => part(`Terminados ${done}/${all} (${duration(ms)})`),
     title: (text) => print(paint(text, BOLD)),
     /** The steps in their two groups: the one that is not being done now goes in grey. */
     steps({ building, delivery, isDelivering }) {
