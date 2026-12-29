@@ -19,12 +19,12 @@ export function duration(ms) {
 const exactDuration = (ms) =>
   ms < 60_000 ? duration(ms) : `${duration(ms)} ${Math.floor(ms / 1000) % 60} s`
 
-/** Where it does not fit, what it does is cut: never the phase, the step nor the times. */
-export function statusText({ phase, step, now }, width = Number.POSITIVE_INFINITY) {
+/** Where it does not fit, what it does is cut: never the phase nor the times. */
+export function statusText({ phase, now }, width = Number.POSITIVE_INFINITY) {
   const { name, since, doing, doingSince } = phase
-  const head = [name, step, duration(now - since)].filter(Boolean).join(' · ')
+  const head = `${name} (${duration(now - since)})`
   if (!doing) return head
-  const time = doingSince === undefined ? '' : ` · ${exactDuration(now - doingSince)}`
+  const time = doingSince === undefined ? '' : ` (${exactDuration(now - doingSince)})`
   const what = [...doing.replace(/\p{Cc}/gu, ' ')]
   const room = width - head.length - time.length - ' · '.length
   if (what.length <= room) return `${head} · ${what.join('')}${time}`

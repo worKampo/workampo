@@ -27,11 +27,10 @@ export function createConsole({ out = process.stdout, now = Date.now } = {}) {
   const paint = (text, color) => (out.isTTY ? `\x1b[${color}m${text}\x1b[0m` : text)
   // { name, since, doing, doingSince, toldAt, isTold } of the phase under way.
   let phase = null
-  let step = null
-  // A blank line is only asked for, and goes before the next line: so there are never two together,
-  // nor one above the grey line.
-  let isFirst = true
-  let isApart = false
+  // Blank lines are only asked for, and go before what is written next, also the grey line: `blanks`
+  // are those already there, so asking twice never adds up. Nothing goes above the first line.
+  let blanks = Number.POSITIVE_INFINITY
+  let wanted = 0
   let day = null
   // The notes that are said only once for each ticket.
   const said = new Set()
@@ -43,15 +42,27 @@ export function createConsole({ out = process.stdout, now = Date.now } = {}) {
     } catch {}
   }
   const line = createLine({ out, write })
-  const status = (width) => statusText({ phase, step, now: now() }, width)
+  const status = (width) => statusText({ phase, now: now() }, width)
+  const missingBlanks = () => '\n'.repeat(Math.max(0, wanted - blanks))
   const draw = () => {
-    if (phase && out.isTTY) line.draw(status)
+    if (!phase || !out.isTTY) return
+    const missing = missingBlanks()
+    if (missing) {
+      line.erase()
+      write(missing)
+      blanks = wanted
+    }
+    line.draw(status)
   }
   const print = (text) => {
     line.erase()
-    write(`${isApart && !isFirst ? '\n' : ''}${text}\n`)
-    isFirst = false
-    isApart = false
+    write(`${missingBlanks()}${text}\n`)
+    blanks = 0
+    wanted = 0
+    draw()
+  }
+  const gap = (lines = 1) => {
+    wanted = Math.max(wanted, lines)
     draw()
   }
   const note = (text) => print(paint(text, GREY))
@@ -91,9 +102,7 @@ export function createConsole({ out = process.stdout, now = Date.now } = {}) {
       line.close()
     },
     /** A blank line before what comes next. */
-    gap() {
-      isApart = true
-    },
+    gap: () => gap(),
     /** How a run begins. */
     header(text) {
       const date = new Date(now())
@@ -103,13 +112,13 @@ export function createConsole({ out = process.stdout, now = Date.now } = {}) {
     /** What goes between a ticket and the next: its place in the queue. Its first line has the time. */
     place(text) {
       said.clear()
-      isApart = true
+      gap()
       dated()
       note(`${text} ${RULER}`)
     },
     /** What goes before the summary. */
     ruler(text) {
-      isApart = true
+      gap()
       dated()
       note(`${RULER} ${text} · ${timeOf(new Date(now()))}`)
     },
@@ -141,14 +150,14 @@ export function createConsole({ out = process.stdout, now = Date.now } = {}) {
       const time = since === undefined ? '' : ` (${duration(now() - since)})`
       if (phase) phase.isTold = true
       timed(`✓ ${which}${time}`)
-      isApart = true
+      gap()
     },
     /** The agent has finished its steps. `since`: when the ticket began. */
     codeDone(since) {
       const [time, long] = [timeOf(new Date(now())), duration(now() - since)]
-      isApart = true
+      gap()
       this.entry(`${time} ✓ Código terminado (${long}) · empieza la entrega`)
-      isApart = true
+      gap()
     },
     /** Begins a phase, or ends the last with null, and gives the name of the one before. */
     phase(name, doing = null) {
@@ -159,7 +168,7 @@ export function createConsole({ out = process.stdout, now = Date.now } = {}) {
         return name
       }
       phase = null
-      const ended = before && `${before.name} · ${duration(now() - before.since)}`
+      const ended = before && `${before.name} (${duration(now() - before.since)})`
       const begun = name && [name, doing].filter(Boolean).join(' · ')
       // When a step has closed in it, how long it took is already said.
       if (out.isTTY) ended && !before.isTold && note(ended)
@@ -181,10 +190,6 @@ export function createConsole({ out = process.stdout, now = Date.now } = {}) {
     doing(text, since) {
       if (phase) Object.assign(phase, { doing: text, doingSince: since })
       draw()
-    },
-    /** Which step of the count it is on. */
-    step({ next, done, all }) {
-      step = all ? `paso ${next?.number ?? done.length} de ${all}` : null
     },
   }
 }

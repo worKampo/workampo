@@ -56,7 +56,6 @@ function createIntro({ files, view, count, state }) {
       state.status = 'construyendo'
       view.rename('Construyendo')
     }
-    view.step(steps)
     const block = (title, text) => {
       if (!text || shown[title]) return
       shown[title] = true
