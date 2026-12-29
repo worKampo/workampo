@@ -2,6 +2,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { stubScreen, unstubScreen } from '../test-support/ui/_shared/sample-screen.test-support'
 import { Matrix } from './matrix'
+import { MatrixList } from './matrix.list'
 
 afterEach(unstubScreen)
 
@@ -69,4 +70,26 @@ it('@id:companies-408-3 on touch shows the chosen column alone, and choosing ano
   expect(within(leave as HTMLElement).getByRole('img', { name: 'Sí' })).toBeTruthy()
   fireEvent.click(screen.getByRole('radio', { name: 'Lector' }))
   expect(onColumnChange).toHaveBeenCalledWith('viewer')
+})
+
+it('@id:companies-732-1 one column on its own is a list per group, titled under what holds it', () => {
+  render(
+    <MatrixList
+      labels={{ rows: 'Qué puede hacer', columns: 'Rol', yes: 'Sí', no: 'No' }}
+      groups={[
+        {
+          id: 'team',
+          name: 'Equipo',
+          rows: [{ id: 'invite', label: 'Invitar', cells: { viewer: 'no' } }],
+        },
+      ]}
+      column="viewer"
+      heading="h3"
+    />,
+  )
+
+  expect(screen.getByRole('heading', { level: 3, name: 'Equipo' })).toBeTruthy()
+  const team = screen.getByRole('region', { name: 'Equipo' })
+  expect(within(team).getByRole('img', { name: 'No' })).toBeTruthy()
+  expect(screen.queryByRole('radiogroup')).toBeNull()
 })

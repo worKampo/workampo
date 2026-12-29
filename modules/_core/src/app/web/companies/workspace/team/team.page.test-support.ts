@@ -94,6 +94,13 @@ const COUNTS = {
 
 const LIMIT = { perRequest: 50, perCompany: 40, windowSeconds: 3600, remaining: 40 }
 
+const ROLE_ACTIONS = [
+  {
+    action: 'core.units.manage',
+    reach: { owner: 'full', admin: 'inside_only', member: 'none', viewer: 'none' },
+  },
+]
+
 // `asked` keeps the query of each list asked for and `people` what each record answers. A reader with another `role`
 // in the company, or of only some units (`manages`), is what the context and the tree say of them.
 export function teamApi({
@@ -108,6 +115,7 @@ export function teamApi({
   views,
   limit = LIMIT,
   invitations,
+  roleActions = () => Response.json({ items: ROLE_ACTIONS }),
 }: {
   items?: Row[]
   counts?: Partial<Record<'role' | 'state', Record<string, number>>>
@@ -121,6 +129,8 @@ export function teamApi({
   limit?: Row
   // What a request about invitations answers; `path` is what comes after `/invitations`.
   invitations?: (path: string, request: Request) => Response | Promise<Response>
+  // What each role can do (#732).
+  roleActions?: () => Response
 } = {}) {
   const tree = NORTHWIND_TREE.map((unit) => ({
     ...unit,
@@ -138,6 +148,7 @@ export function teamApi({
     if (pathname === '/api/t/northwind/')
       return Response.json({ ...NORTHWIND, role, seesPeople: true })
     if (pathname === '/api/t/northwind/units') return units?.() ?? rest(request)
+    if (pathname === '/api/t/northwind/roles') return roleActions()
     if (pathname !== '/api/t/northwind/members') return rest(request)
     asked.push(searchParams)
 

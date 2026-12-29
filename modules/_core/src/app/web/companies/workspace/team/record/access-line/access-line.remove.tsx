@@ -10,8 +10,10 @@ import type { AccessEditing } from './access-line.types'
 // docs/design/patterns.md, "Focus after removing": the ✕ of the next line or, with none, of the one before.
 const besideOf = (button: HTMLElement) => {
   const line = button.closest('li')
+  const beside = line?.nextElementSibling ?? line?.previousElementSibling
 
-  return (line?.nextElementSibling ?? line?.previousElementSibling)?.querySelector('button')
+  // The last button of its line: before it is the one that tells the role.
+  return [...(beside?.querySelectorAll('button') ?? [])].at(-1)
 }
 
 // ✕: takes the access away at once, with no question, since its toast offers «Deshacer». The only one a person has stays,

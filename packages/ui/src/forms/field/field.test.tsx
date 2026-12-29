@@ -17,6 +17,19 @@ describe('Field', () => {
     expect(input.getAttribute('aria-describedby')).toBe(screen.getByText('We send you a code').id)
   })
 
+  it('what goes beside the control is not part of its label or its help', () => {
+    render(
+      <Field label="Role" help="Sees it all" beside={<button type="button">What it can do</button>}>
+        {(props) => <Input {...props} />}
+      </Field>,
+    )
+
+    const input = screen.getByRole('textbox', { name: 'Role' })
+
+    expect(input.getAttribute('aria-describedby')).toBe(screen.getByText('Sees it all').id)
+    expect(screen.getByRole('button', { name: 'What it can do' })).toBeTruthy()
+  })
+
   it('a false or empty error or success leaves the help in place', () => {
     render(
       <Field label="Email" help="We send you a code" error="" success={false}>

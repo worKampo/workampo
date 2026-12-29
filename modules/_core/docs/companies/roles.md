@@ -50,6 +50,31 @@ Example: Una acción nueva no se queda fuera
   Then fallan y dicen cuál es
 ```
 
+#### Al dar un acceso o invitar, un icono junto a cada rol cuenta qué puede hacer, sin salir de Equipo
+
+- Está en cada acceso de una ficha, junto al rol de «Dar acceso» y en cada rol de «Invitar miembros», donde pulsarlo no cambia el rol elegido. También lo tiene quien solo mira la ficha.
+- Abre un diálogo con lo que puede hacer ese rol, sacado de la misma lista que la página de roles. Un rol que la web no conoce no lleva icono.
+- Abrirlo y cerrarlo no pierde nada de lo que se está escribiendo, y el foco vuelve al icono.
+- «Ver todos los roles» abre la página de roles en otra pestaña, con ese rol elegido.
+
+Último ticket: #732
+
+```gherkin
+@id:companies-732-1
+Example: Desde un acceso de una ficha
+  Given la ficha de Ana, con un acceso de Administrador
+  When pulso el icono junto a "Administrador"
+  Then veo qué puede hacer un Administrador
+  And "Ver todos los roles" abre la página de roles
+
+@id:companies-732-2
+Example: Al invitar no cambia lo elegido
+  Given invito con "Miembro" elegido y dos emails escritos
+  When pulso el icono de "Administrador" y cierro el diálogo
+  Then sigue elegido "Miembro" y los emails siguen escritos
+  And el foco está en el icono de "Administrador"
+```
+
 ## Terms
 
 - [company](../../../../docs/glossary.md#company)

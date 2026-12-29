@@ -6,6 +6,16 @@
     "same": "Los roles son los mismos en todas las empresas.",
     "from_team": "Los accesos de cada persona se dan desde <team>Equipo</team>."
   },
+  "info": {
+    "owner": "Qué puede hacer un Propietario",
+    "admin": "Qué puede hacer un Administrador",
+    "member": "Qué puede hacer un Miembro",
+    "viewer": "Qué puede hacer un Lector",
+    "all": "Ver todos los roles",
+    "all_new_tab": "Ver todos los roles (se abre en otra pestaña)",
+    "loading": "Cargando lo que puede hacer",
+    "close": "Cerrar"
+  },
   "matrix": {
     "rows": "Qué puede hacer",
     "role": "Rol",

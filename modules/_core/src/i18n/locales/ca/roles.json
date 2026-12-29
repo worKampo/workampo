@@ -6,6 +6,16 @@
     "same": "Els rols són els mateixos a totes les empreses.",
     "from_team": "Els accessos de cada persona es donen des d’<team>Equip</team>."
   },
+  "info": {
+    "owner": "Què pot fer un Propietari",
+    "admin": "Què pot fer un Administrador",
+    "member": "Què pot fer un Membre",
+    "viewer": "Què pot fer un Lector",
+    "all": "Veure tots els rols",
+    "all_new_tab": "Veure tots els rols (s’obre en una altra pestanya)",
+    "loading": "Carregant el que pot fer",
+    "close": "Tanca"
+  },
   "matrix": {
     "rows": "Què pot fer",
     "role": "Rol",

@@ -3,16 +3,18 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CardRow } from '../../../../../_shared/layout/_shared/card-row'
 import { Ends } from '../../../../../_shared/layout/_shared/ends'
+import { Row } from '../../../../../_shared/layout/_shared/row'
 import { Stack } from '../../../../../_shared/layout/_shared/stack'
 import { PlaceName } from '../../../../../_shared/record/_shared/place-name'
 import { RoleBadge } from '../../../../../_shared/roles/role-badge/role-badge'
+import { RoleInfo } from '../../../_shared/role-info/role-info'
 import type { Access } from '../access-notes/access-notes'
 import { AccessRemove } from './access-line.remove'
 import { AccessRole } from './access-line.role'
 import type { AccessEditing } from './access-line.types'
 
 // A line of a list of accesses: where, what it adds to the others and the role, a badge or, for whoever may change it, its
-// select with the ✕ at the end. On a phone the role goes under the note and the ✕ stays at the right.
+// select with the ✕ at the end; beside it, what that role can do. On a phone the role goes under the note and the ✕ stays at the right.
 export function AccessLine({
   slug,
   access,
@@ -46,11 +48,14 @@ export function AccessLine({
             </Text>
           )}
         </Stack>
-        {editing ? (
-          <AccessRole slug={slug} access={access} place={place} change={editing.setRole} />
-        ) : (
-          <RoleBadge value={roleKey} />
-        )}
+        <Row gap="xs" fixed>
+          {editing ? (
+            <AccessRole slug={slug} access={access} place={place} change={editing.setRole} />
+          ) : (
+            <RoleBadge value={roleKey} />
+          )}
+          <RoleInfo slug={slug} roleKey={roleKey} />
+        </Row>
       </Ends>
       {editing && <AccessRemove slug={slug} access={access} place={place} editing={editing} />}
     </CardRow>

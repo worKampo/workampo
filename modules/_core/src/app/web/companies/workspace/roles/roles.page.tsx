@@ -1,6 +1,6 @@
 import { getRouteApi, notFound } from '@tanstack/react-router'
 import { Text } from '@workampo/ui/content'
-import { Matrix, type MatrixCell } from '@workampo/ui/data'
+import { Matrix } from '@workampo/ui/data'
 import { Page } from '@workampo/ui/layout'
 import { Trans, useTranslation } from 'react-i18next'
 import { errorKeyOf } from '#app/use-cases/_shared/error-key/error-key'
@@ -11,7 +11,7 @@ import { useDocumentTitle } from '../../../_shared/document-title/document-title
 import { LoadError } from '../../../_shared/load-error'
 import { RouterTextLink } from '../../../_shared/router/_shared/router-text-link'
 import { usePageTab } from '../../../_shared/tabs/page-tab/page-tab.hook'
-import { type RoleRow, roleAreas } from './roles.areas'
+import { useRoleMatrix } from '../_shared/role-matrix/role-matrix.hook'
 
 const rolesRoute = getRouteApi('/c/$slug/roles')
 
@@ -22,6 +22,7 @@ export function RolesPage() {
   const { t: tc } = useTranslation('companies')
   const { slug } = rolesRoute.useParams()
   const roles = useRoles(slug)
+  const matrix = useRoleMatrix(roles.data?.items ?? [])
   const seesPeople = useCompanyContext(slug).data?.seesPeople
   const [role = 'admin', setRole] = usePageTab()
   const title = t('page.title')
@@ -38,36 +39,14 @@ export function RolesPage() {
   )
   if (!roles.data) return <Page title={title}>{loadError}</Page>
 
-  const cellOf = (reach: RoleRow['reach'][keyof RoleRow['reach']]): MatrixCell => {
-    if (reach === 'full') return 'yes'
-    if (reach === 'none') return 'no'
-
-    return { text: t(`reach.${reach}`) }
-  }
-
   return (
     <Page title={title}>
       <Matrix
-        labels={{
-          rows: t('matrix.rows'),
-          columns: t('matrix.role'),
-          yes: t('matrix.yes'),
-          no: t('matrix.no'),
-        }}
+        {...matrix}
         columns={ROLES_BY_STRENGTH.map((id) => ({
           id,
           name: tc(`shell.roles.${id}`),
           description: t(`about.${id}`),
-        }))}
-        groups={roleAreas(roles.data.items).map((area) => ({
-          id: area.id,
-          name: t(`areas.${area.id}`, { defaultValue: area.id }),
-          rows: area.rows.map((row) => ({
-            id: row.id,
-            label: t(row.text, { defaultValue: row.id }),
-            note: row.note && t(row.note, { defaultValue: '' }),
-            cells: Object.fromEntries(ROLES_BY_STRENGTH.map((id) => [id, cellOf(row.reach[id])])),
-          })),
         }))}
         column={role}
         onColumnChange={setRole}

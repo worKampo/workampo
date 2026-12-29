@@ -17,6 +17,7 @@ export function Field({
   success,
   error,
   group,
+  beside,
   children,
 }: {
   label: ReactNode
@@ -28,6 +29,8 @@ export function Field({
   success?: ReactNode
   error?: ReactNode
   group?: boolean
+  // At the right of the control, which takes the rest of the width: an icon about what is chosen.
+  beside?: ReactNode
   children: (control: ControlProps) => ReactNode
 }) {
   const id = useId()
@@ -41,11 +44,19 @@ export function Field({
     .filter(Boolean)
     .join(' ')
   const positive = !error && Boolean(success)
-  const control = children({
+  const alone = children({
     id,
     ...(error ? { 'aria-invalid': true } : {}),
     ...(describedBy ? { 'aria-describedby': describedBy } : {}),
   })
+  const control = beside ? (
+    <div className="flex items-center gap-1">
+      <div className="min-w-0 grow">{alone}</div>
+      {beside}
+    </div>
+  ) : (
+    alone
+  )
 
   const name = (
     <label htmlFor={id} className="text-xs leading-4 font-medium text-text-1">

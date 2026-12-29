@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { roleAreas } from './roles.areas'
+import { roleAreas } from './role-matrix.areas'
 
 const REACH = { owner: 'full', admin: 'none', member: 'none', viewer: 'none' } as const
 

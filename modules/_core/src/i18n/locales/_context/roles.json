@@ -3,6 +3,12 @@
     "_screen": "Empresa › Roles: a table with what each role of the company can do, only to read.",
     "from_team": "After `same`, only for whoever can open the Team page: <team> is the link to it, with the name it has in the menu."
   },
+  "info": {
+    "_screen": "Empresa › Equipo: a dialog with what one role can do, opened from an ⓘ icon beside that role. The four first texts are the title of the dialog and the tooltip and accessible name of the icon, with the name the role has everywhere.",
+    "all": "At the foot of the dialog: the link to the Roles page.",
+    "all_new_tab": "Accessible name of the same link; it says that it opens in another tab. Same text as `all` plus the parenthesis.",
+    "loading": "Read by a screen reader while the list loads."
+  },
   "matrix": {
     "_screen": "The table: a row per thing that can be done, a column per role.",
     "rows": "The header of the first column, and the table's accessible name.",
@@ -11,7 +17,7 @@
     "no": "Read by a screen reader in place of the dash or the cross."
   },
   "about": {
-    "_screen": "On a phone, under the chosen role: what it is for."
+    "_screen": "What a role is for: on a phone, under the chosen role, and at the top of the dialog of one role."
   },
   "reach": {
     "_screen": "In a small cell of the table, when a role can do something only in part: where, or how. The role holds in a unit (a place of the company) and in the units inside it.",

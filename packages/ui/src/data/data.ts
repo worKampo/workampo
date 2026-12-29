@@ -27,6 +27,7 @@ export type {
 } from './data-list/data-list.types'
 export { FilterButton } from './filters/filter-button/filter-button'
 export { Matrix } from './matrix/matrix'
+export { MatrixList } from './matrix/matrix.list'
 export type {
   MatrixCell,
   MatrixColumn,
