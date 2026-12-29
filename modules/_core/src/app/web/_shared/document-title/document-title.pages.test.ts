@@ -34,4 +34,18 @@ describe('the window title of every page', () => {
 
     expect(missing).toEqual(['/web/new/new.page.tsx'])
   })
+
+  it('@id:companies-167-8 a call inside a comment or a text gives no title', () => {
+    const missing = pagesWithoutTitle({
+      '/web/block/block.page.tsx': "/*\n  useDocumentTitle(t('block'))\n*/",
+      '/web/line/line.page.tsx': "// useDocumentTitle(t('line'))",
+      '/web/text/text.page.tsx': "const help = 'useDocumentTitle()'",
+    })
+
+    expect(missing).toEqual([
+      '/web/block/block.page.tsx',
+      '/web/line/line.page.tsx',
+      '/web/text/text.page.tsx',
+    ])
+  })
 })
