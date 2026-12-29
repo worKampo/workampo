@@ -4,7 +4,7 @@ import { pastResults, runQueue, tidy } from './go.mjs'
 import { headOf, insertAfter, nextTicket, parseArgs, readQueue, writeQueue } from './go.queue.mjs'
 
 const ticket = (number, more) => ({
-  ...{ number, state: 'open', labels: [], body: '', blockedBy: [] },
+  ...{ number, title: `T${number}`, state: 'open', labels: [], body: '', blockedBy: [] },
   ...more,
 })
 const done = { outcome: 'done', decisions: [], interventions: 0 }
@@ -139,7 +139,8 @@ test('a queue that was cut remembers what its done tickets decided', async () =>
   }
   const { past, left } = await pastResults({ request: { prd: 11 }, gh })
   assert.deepEqual(left, [3])
-  assert.deepEqual(past, [{ ...done, number: 1, interventions: 1, decisions: ['◆ blue'] }])
+  const first = { number: 1, title: 'T1', interventions: 1, decisions: ['◆ blue'] }
+  assert.deepEqual(past, [{ ...done, ...first }])
 })
 
 test('a ticket that cannot be done is skipped, with those that depend on it', async () => {
@@ -147,7 +148,7 @@ test('a ticket that cannot be done is skipped, with those that depend on it', as
   const ends = { 1: { outcome: 'skipped', why: 'a key' } }
   const { started, skips } = await play({ tickets, ends })
   assert.equal(started, '1,3')
-  assert.deepEqual(skips[0], { number: 1, why: 'a key' })
+  assert.deepEqual(skips[0], { number: 1, title: 'T1', why: 'a key' })
 })
 
 test('a broken staging stops the queue', async () => {

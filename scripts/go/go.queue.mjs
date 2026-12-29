@@ -59,15 +59,18 @@ function reasonToSkip(ticket, skipped) {
 }
 
 /**
- * The one place that decides the next ticket, whatever list it comes from: { next, skips }.
- * `tickets`: { number, state, labels, body, blockedBy } in order, blockedBy only the open ones.
- * `isUnended` is one that the deploy closed before `pnpm go` could end it.
+ * The one place that decides the next ticket, whatever list it comes from: { next, skips, waiting },
+ * `waiting` being those that can be done, with the next one.
+ * `tickets`: { number, title, state, labels, body, blockedBy } in order, blockedBy only the open
+ * ones. `isUnended` is one that the deploy closed before `pnpm go` could end it.
  */
 export function nextTicket(tickets, skipped = new Map()) {
   const open = tickets.filter((t) => t.state === 'open' || t.isUnended)
-  const skips = open.map((t) => ({ number: t.number, why: reasonToSkip(t, skipped) }))
-  const next = open.find((_, i) => !skips[i].why) ?? null
-  return { next, skips: skips.filter((s) => s.why) }
+  const waiting = open.filter((t) => !reasonToSkip(t, skipped))
+  const skips = open
+    .filter((t) => !waiting.includes(t))
+    .map((t) => ({ number: t.number, title: t.title, why: reasonToSkip(t, skipped) }))
+  return { next: waiting[0] ?? null, skips, waiting }
 }
 
 /** How many of them will be done, also those that only wait for another of the queue. */

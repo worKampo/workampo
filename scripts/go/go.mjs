@@ -32,13 +32,13 @@ const isUnended = async (state, gh) =>
 export async function pastResults({ request, gh }) {
   const tickets = await gh.tickets(request)
   const closed = tickets.filter((t) => t.state === 'closed')
-  const read = closed.map(async ({ number }) => {
+  const read = closed.map(async ({ number, title }) => {
     const { own } = await gh.talk(number)
     if (!own) return []
     const { state, entries } = parseComment(own.body)
     const decisions = withMark(entries, '◆')
     const { interventions } = state
-    const result = { number, outcome: 'done', interventions, decisions }
+    const result = { number, title, outcome: 'done', interventions, decisions }
     return [{ isUnended: await isUnended(state, gh), result }]
   })
   const all = (await Promise.all(read)).flat()
@@ -64,16 +64,18 @@ async function doTickets({ request, gh, start, end, unended = [], onChange = () 
         ...{ ...t, blockedBy: t.blockedBy.filter(isLeft) },
         isUnended: unended.includes(t.number),
       }))
-    const { next, skips } = queue.nextTicket(tickets, skipped)
-    end.skips = skips
+    const { next, skips, waiting } = queue.nextTicket(tickets, skipped)
+    Object.assign(end, { skips, waiting })
     if (!next) return end
     const place = {
       at: results.length + 1,
       all: results.length + queue.countPlanned(tickets, skipped),
     }
     const decisions = results.flatMap((r) => r.decisions)
+    end.current = next.number
     const result = await start({ ticket: next, decisions, place })
-    results.push({ number: next.number, ...result })
+    end.current = null
+    results.push({ number: next.number, title: next.title, ...result })
     if (result.rest) {
       request = queue.insertAfter(request, { ticket: next.number, rest: result.rest })
       onChange(request)
@@ -84,12 +86,13 @@ async function doTickets({ request, gh, start, end, unended = [], onChange = () 
 }
 
 /**
- * Does the tickets of a request until none can be done: { results, skips, isBroken, failure }.
- * `failure` is what cut it, so that what was done until then is told all the same.
+ * Does the tickets of a request until none can be done: { results, skips, waiting, current, isBroken,
+ * failure }. `failure` is what cut it, so that what was done until then is told all the same:
+ * `current` is the ticket it cut, if it was in one, and `waiting` those that were left to do.
  */
 export async function runQueue({ past = [], ...queued }) {
   // Filled in as it goes: a failure loses neither what was done nor why the rest was skipped.
-  const end = { results: [...past], skips: [], isBroken: false }
+  const end = { results: [...past], skips: [], waiting: [], current: null, isBroken: false }
   return doTickets({ ...queued, end }).catch((error) => ({ ...end, failure: shortError(error) }))
 }
 
