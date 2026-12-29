@@ -16,4 +16,18 @@ const guides = defineCollection({
     .strict(),
 })
 
-export const collections = { guides }
+// An entry of the changelog: <date>-<slug>/<language>.md, in every language (ADR-0086).
+const changelog = defineCollection({
+  loader: namedGlob({ base: './src/content/changelog', pattern: '**/*.md' }),
+  schema: z
+    .object({
+      title: z.string(),
+      description: z.string(),
+      kind: z.enum(['launch', 'improvement']),
+      // Seen in local and in staging, never in production.
+      draft: z.boolean().default(false),
+    })
+    .strict(),
+})
+
+export const collections = { guides, changelog }

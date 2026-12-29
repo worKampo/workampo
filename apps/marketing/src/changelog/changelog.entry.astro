@@ -1,0 +1,167 @@
+---
+// One entry: its day and its kind on one side, and what changes on the other.
+import { render } from 'astro:content'
+import { helpTexts } from '@workampo/core/i18n'
+import type { Language } from '@workampo/i18n'
+import type { News } from '../_shared/published-news'
+import { shortDate } from '../_shared/short-date'
+import CopyLink from '../site/_shared/copy-link.astro'
+
+type Props = { lang: Language; item: News }
+
+const { lang, item } = Astro.props
+const { name, date, entry } = item
+const { title, description, kind } = entry.data
+const { Content, headings } = await render(entry)
+// Markdown would give each heading an id, the same one in every entry that repeats it.
+if (headings.length > 0)
+  throw new Error(`${entry.id}: a heading is written <h3>…</h3>, not «### ${headings[0]?.text}»`)
+---
+
+<article aria-labelledby={name}>
+  <div class="when">
+    <time datetime={date.toISOString().slice(0, 10)}>{shortDate(lang, date)}</time>
+    <span>{helpTexts[lang].changelog[kind]}</span>
+  </div>
+  <div class="what">
+    <div class="titled">
+      <h2 id={name}>{title}</h2>
+      <CopyLink lang={lang} describedBy={name} />
+    </div>
+    <p>{description}</p>
+    <Content />
+  </div>
+</article>
+
+<style>
+  article {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+    padding: 2.25rem 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .when {
+    position: sticky;
+    top: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    align-self: start;
+    gap: 0.5rem;
+  }
+
+  time {
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  .when span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.15rem 0.6rem;
+    border-radius: 999px;
+    color: var(--text);
+    background: var(--muted);
+    font-weight: 600;
+    font-size: 0.8125rem;
+
+    &::before {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      content: "";
+    }
+  }
+
+  .what {
+    grid-column: 2 / 4;
+    min-width: 0;
+    font-size: 1.0625rem;
+    line-height: 1.65;
+  }
+
+  .titled {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 0.5rem;
+  }
+
+  h2 {
+    max-width: calc(100% - 52px);
+    color: var(--text);
+    font-weight: 600;
+    font-size: 1.625rem;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    scroll-margin-top: 1.5rem;
+  }
+
+  /* What the markdown of the entry brings. */
+  .what :global(p) {
+    margin-top: 0.9rem;
+  }
+
+  .what .titled + p {
+    margin-top: 0.6rem;
+  }
+
+  .what :global(h3) {
+    margin-top: 1.4rem;
+    color: var(--text);
+    font-weight: 600;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  .what :global(ul) {
+    margin-top: 0.35rem;
+    padding-left: 1.15rem;
+    list-style: disc;
+  }
+
+  .what :global(li) {
+    margin-top: 0.3rem;
+  }
+
+  .what :global(li::marker) {
+    color: var(--text-2);
+  }
+
+  .what :global(a) {
+    color: var(--text);
+    text-decoration: underline var(--border-hard);
+    text-underline-offset: 0.25em;
+  }
+
+  .what :global(a:hover) {
+    text-decoration: underline 2px var(--sun);
+  }
+
+  @media (max-width: 1100px) {
+    .what {
+      grid-column: 2 / 5;
+    }
+  }
+
+  @media (max-width: 760px) {
+    article {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .when {
+      position: static;
+      flex-direction: row;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .what {
+      grid-column: auto;
+    }
+  }
+</style>

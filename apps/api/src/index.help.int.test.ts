@@ -1,5 +1,6 @@
 import { env, exports } from 'cloudflare:workers'
 import { describe, expect, it } from 'vitest'
+import { app } from './index'
 import { newSession, ORIGIN } from './index.test-support'
 
 // Tickets 438 and 673: how the Worker resolves the help's addresses. `/docs`, `/docs/bo` and each published
@@ -29,9 +30,14 @@ const TITLES = {
     en: 'Units: the structure of your company',
     ca: 'Unitats: l’estructura de la teva empresa',
   },
+  '/docs/changelog': {
+    es: 'Novedades',
+    en: 'What’s new',
+    ca: 'Novetats',
+  },
 } as const
 
-const PAGES = ['/docs', '/docs/bo', '/docs/structure'] as const
+const PAGES = ['/docs', '/docs/bo', '/docs/structure', '/docs/changelog'] as const
 
 // The languages: [Accept-Language, cookie, the language shown].
 const CASES = [
@@ -168,6 +174,24 @@ describe('@id:public-site-438-2 @id:public-site-673-3 a key with no guide above 
     'board',
   ])
     it(`/docs/${key} redirects to /docs`, () => expectSentTo(`/docs/${key}`, '/docs'))
+})
+
+describe('the address of the changelog', () => {
+  it('@id:public-site-439-1 with a slash at the end, it leads to the page', () =>
+    expectSentTo('/docs/changelog/', '/docs/changelog'))
+
+  it('@id:public-site-439-4 leads to the help’s home in a build with no published entry', async () => {
+    // The tests' build has the page, so the real assets are asked for one that was never built.
+    const ASSETS = {
+      fetch: (request: Request) =>
+        env.ASSETS.fetch(new Request(request.url.replace('/changelog/', '/not-built/'), request)),
+    }
+
+    const response = await app.request(`${ORIGIN}/docs/changelog`, {}, { ...env, ASSETS })
+
+    expect(response.status).toBe(302)
+    expect(response.headers.get('Location')).toBe('/docs')
+  })
 })
 
 describe('@id:public-site-438-3 every key of the backoffice leads to its page', () => {

@@ -293,7 +293,7 @@ Example: Una página nueva sin título
 
 #### «Sobre worKampo» dice qué versión de la web tiene cargada el navegador, fuera del menú de usuario, que es solo de la cuenta
 
-Último ticket: #446
+Último ticket: #439
 
 ```gherkin
 @id:companies-266-1
@@ -316,7 +316,7 @@ Example: La versión se copia con un clic
 Example: Novedades abre el changelog
   Given tengo abierto «Sobre worKampo»
   When elijo "Novedades"
-  Then se abre la página de novedades del sitio público en otra pestaña
+  Then se abre la página de novedades del sitio público en otra pestaña, en mi idioma
 
 @id:companies-266-4
 Example: La copia falla y la versión se puede seleccionar

@@ -1,9 +1,13 @@
 import { type GuideKey, HELP_GUIDES } from '@workampo/core/domain'
 import { LANGUAGES, type Language } from '@workampo/i18n'
 
+export const CHANGELOG_PATH = 'docs/changelog/'
+/** Its RSS feed, under the page of each language. */
+export const CHANGELOG_FEED = 'rss.xml'
+
 type GuidePath = `docs/${GuideKey}/`
-/** A page of the web, after its language: the landing, the help, its guides and the backoffice's help. */
-export type PagePath = '' | 'docs/' | 'docs/bo/' | GuidePath
+/** A page of the web, after its language: the landing, the help, its guides, the backoffice's and the changelog. */
+export type PagePath = '' | 'docs/' | 'docs/bo/' | typeof CHANGELOG_PATH | GuidePath
 
 export const guidePath = (key: GuideKey): GuidePath => `docs/${key}/`
 
@@ -35,8 +39,9 @@ export function pageUrl({
   return new URL(`/${language}/${path}`, site).href
 }
 
-export function sitemapXml(site: URL | undefined) {
-  const urls = LISTED.flatMap((path) => {
+export function sitemapXml(site: URL | undefined, hasNews: boolean) {
+  const paths: PagePath[] = hasNews ? [...LISTED, CHANGELOG_PATH] : LISTED
+  const urls = paths.flatMap((path) => {
     const links = alternates(site, path)
       .map(
         ({ hreflang, href }) =>

@@ -39,6 +39,13 @@
     "missing": "Is something missing from this guide?",
     "write": "Write to us"
   },
+  "changelog": {
+    "title": "What’s new",
+    "lead": "What changes in {{appName}}, with its date and a link to its guide.",
+    "subscribe": "Subscribe (RSS)",
+    "launch": "Launch",
+    "improvement": "Improvement"
+  },
   "backoffice": {
     "title": "Backoffice help",
     "lead": "The backoffice is where the {{appName}} team reviews companies and looks after them."

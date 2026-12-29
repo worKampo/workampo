@@ -66,7 +66,8 @@ export function anchors(text) {
       seen.set(base, n + 1)
       found.add(n ? `${base}-${n}` : base)
     }
-    for (const [, id] of raw[i].matchAll(/<a\s+(?:[^>]*\s)?(?:id|name)="([^"]+)"/g)) found.add(id)
+    for (const [, id] of line.matchAll(/<(?:a|h[1-6])\s+(?:[^>]*\s)?(?:id|name)="([^"]+)"/g))
+      found.add(id)
   }
   return found
 }
@@ -98,6 +99,15 @@ function directories(files) {
 const isHistory = ({ doc, resolved }) =>
   /^docs\/adr\/(archive\/)?\d{4}-/.test(doc.path) && !resolved.startsWith('docs/adr/')
 
+// A text of the public web links to a guide by its address, which is the guide's file.
+const guideFile = ({ doc, path }) => {
+  const [, language, key] = path.match(/^\/([a-z]{2})\/docs\/(.+?)\/$/) ?? []
+
+  return key && doc.path.startsWith('apps/marketing/src/content/')
+    ? `/apps/marketing/src/content/docs/${language}/${key}.md`
+    : path
+}
+
 /**
  * Rule: a relative link must point to a file of the repo and, for markdown, to one of its headings.
  * `files` is the set of repo paths (POSIX, from the root); `read` returns a markdown file's text.
@@ -112,7 +122,7 @@ export function brokenLinks(doc, { files, read }) {
     const anchor = hash < 0 ? null : target.slice(hash + 1)
     let path
     try {
-      path = decodeURIComponent(pathPart)
+      path = guideFile({ doc, path: decodeURIComponent(pathPart) })
     } catch {
       problems.push({ line, message: `malformed link ${target}` })
       continue

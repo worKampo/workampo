@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react'
 import { APP_NAME } from '@workampo/i18n'
 import { defineConfig } from 'vitest/config'
 import { brandName } from '../../scripts/build/brand-name/brand-name.mjs'
+import { hasNews } from '../../scripts/build/changelog/changelog.mjs'
 import { buildVersion } from '../../scripts/build/spa-version/spa-version.mjs'
 import { limitLocalTestWorkers } from '../../scripts/lib/local-test-workers/local-test-workers.mjs'
 
@@ -10,7 +11,11 @@ limitLocalTestWorkers()
 
 // Every build carries a real version (R8); dev and vitest run as 'dev'.
 export default defineConfig(({ command }) => ({
-  ...(command === 'build' && { define: defineVersion() }),
+  define: {
+    ...(command === 'build' && defineVersion()),
+    // The app links to the changelog only when the web built with it has one.
+    'import.meta.env.VITE_NEWS_PUBLISHED': JSON.stringify(hasNews(process.env)),
+  },
   plugins: [react(), tailwindcss(), brandName(APP_NAME)],
   // The size budget reads which chunks each screen needs (scripts/build/web-size-budget/web-size-budget.mjs).
   // The router in one chunk: split across the lazy screens that share it, it gzips worse.

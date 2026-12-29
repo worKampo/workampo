@@ -53,6 +53,12 @@ test('anchors number repeated headings and skip code and frontmatter', () => {
   assert.ok(anchors('<a id="custom"></a>').has('custom'))
 })
 
+test('anchors: an HTML heading counts, the same one written as code does not', () => {
+  const heading = '<h2 id="move">Move</h2>'
+  assert.deepEqual([...anchors(heading)], ['move'])
+  assert.deepEqual([...anchors(`\`\`\`html\n${heading}\n\`\`\`\nWrite \`${heading}\`.`)], [])
+})
+
 test('links: existing files, directories, headings and external URLs pass', () => {
   const text = [
     '[a](b.md#second-part) [self](#top) [dir](../../tools/ui) [css](../../tools/ui/tokens.css)',
@@ -76,6 +82,24 @@ test('links: a missing heading is reported, in another file or the same one', ()
     'docs/x/a.md:1: link to a missing heading b.md#gone',
     'docs/x/a.md:2: link to a missing heading #nowhere',
   ])
+})
+
+test('links: a text of the public web links to a guide by its address', () => {
+  const content = 'apps/marketing/src/content'
+  const entry = `${content}/changelog/2027-01-15-one/es.md`
+  const links = (text) =>
+    check(
+      [entry],
+      repo({ [entry]: text, [`${content}/docs/es/structure.md`]: '<h2 id="move">Mover</h2>' }),
+    )
+
+  assert.deepEqual(links('[a](/es/docs/structure/) [b](/es/docs/structure/#move)'), [])
+  assert.deepEqual(links('[a](/es/docs/gone/)\n[b](/es/docs/structure/#gone)'), [
+    `${entry}:1: link to a missing file /es/docs/gone/`,
+    `${entry}:2: link to a missing heading /es/docs/structure/#gone`,
+  ])
+  // In any other document it is the path of a file of the repo.
+  assert.equal(run('[a](/es/docs/structure/)').length, 1)
 })
 
 test('wikilinks: reported outside code, ignored inside it', () => {

@@ -36,6 +36,7 @@ export function renderApp({
   location = recordingLocation().location,
   timers = manualTimers().timers,
   menu = [coreMenu],
+  newsPublished = true,
   helpPublished,
 }: {
   path: string
@@ -46,6 +47,7 @@ export function renderApp({
   location?: LocationPort
   timers?: Timers
   menu?: MenuSection[]
+  newsPublished?: boolean
   helpPublished?: boolean
 }) {
   const versionWatch = createVersionWatch({ ownVersion: version, ownBuildDate: buildDate, timers })
@@ -64,6 +66,7 @@ export function renderApp({
       versionWatch,
       menu,
       browser: { location, storage },
+      newsPublished,
       ...(helpPublished !== undefined && { helpPublished }),
     },
     history: createMemoryHistory({ initialEntries: [path] }),

@@ -22,6 +22,8 @@ export type RouterContext = {
   browser: { location: LocationPort; storage: ReloadStorage }
   // The menu sections of the mounted modules, in order (ADR-0097).
   menu: MenuSection[]
+  // Whether the web of this build has its changelog (ADR-0086): in production, not until its first entry.
+  newsPublished: boolean
   // Overrides HELP_PUBLISHED (tests).
   helpPublished?: boolean
 }
