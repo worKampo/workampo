@@ -130,9 +130,11 @@ test('@id:companies-613-6 hovering ✓ for the first time shows «Guardar · Ent
   await discard.hover()
   await expect(tooltip('Descartar cambios · Esc')).toBeVisible()
 
-  // Away from both, and then the focus alone: they are out of the tab order, so it is given by script.
+  // Away from both, and then the focus alone: they are out of the tab order, so it is given by script. A key
+  // goes first: when the last thing pressed was the pointer, a focus does not open the tooltip.
   await name.hover()
   await expect(page.getByRole('tooltip')).toHaveCount(0)
+  await name.press('End')
   await discard.focus()
   await expect(tooltip('Descartar cambios · Esc')).toBeVisible()
 })
