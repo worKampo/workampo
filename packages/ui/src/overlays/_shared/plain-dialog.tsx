@@ -73,7 +73,7 @@ export function PlainDialog({
       onClose={(event) => {
         if (!event.currentTarget.open) event.currentTarget.showModal()
       }}
-      className="mx-0 mt-auto mb-0 h-fit max-h-5/6 w-full max-w-none overflow-y-auto overscroll-contain rounded-t-2xl border-0 bg-surface p-0 pb-safe text-text shadow-(--shadow-modal) backdrop:bg-scrim sm:m-auto sm:max-w-120 sm:rounded-xl sm:pb-0 motion-safe:animate-sheet-rise motion-safe:backdrop:animate-fade sm:motion-safe:animate-grow"
+      className="mx-0 mt-auto mb-0 h-fit max-h-5/6 w-full max-w-none overflow-y-auto overscroll-contain rounded-t-2xl border-0 bg-surface p-0 text-text shadow-(--shadow-modal) backdrop:bg-scrim sm:m-auto sm:max-w-120 sm:rounded-xl motion-safe:animate-sheet-rise motion-safe:backdrop:animate-fade sm:motion-safe:animate-grow"
     >
       <MenuScope container={host}>
         <div className="sticky top-0 flex items-start justify-between gap-2 bg-surface px-6 pt-6 pb-2">
@@ -99,9 +99,12 @@ export function PlainDialog({
           )}
         </div>
         <div className="flex flex-col gap-4 px-6 pt-2 pb-4 text-body text-text-1">{children}</div>
-        <div className="sticky bottom-0 flex flex-col gap-2 border-t border-border bg-surface px-6 py-4 sm:flex-row sm:justify-end">
-          {aside && <div className="flex flex-col sm:me-auto">{aside}</div>}
-          {actions}
+        {/* The safe area goes here: as padding of the dialog, which scrolls, the body would show under the buttons. */}
+        <div className="sticky bottom-0 border-t border-border bg-surface pb-safe sm:pb-0">
+          <div className="flex flex-col gap-2 px-6 py-4 sm:flex-row sm:justify-end">
+            {aside && <div className="flex flex-col sm:me-auto">{aside}</div>}
+            {actions}
+          </div>
         </div>
       </MenuScope>
     </dialog>
