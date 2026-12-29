@@ -182,12 +182,26 @@ Entrega
 
 test('the comment has the whole count, and plan.md only the steps of the agent', async () => {
   const { comment, store } = await follow()
-  const group = (name, steps) => `**${name}**\n- [ ] ${steps.join('\n- [ ] ')}\n\n`
+  const group = (name, steps) => `- **${name}**\n  - [ ] ${steps.join('\n  - [ ] ')}\n`
   const groups = group('Construcción', ['1. One', '2. Two']) + group('Entrega', OWN)
-  assert.ok(comment().includes(`It is simple.\n\n${groups}### Diario`), comment())
+  assert.ok(comment().includes(`It is simple.\n\n${groups}\n### Diario`), comment())
   assert.equal(store.get('plan.md'), TWO)
   const { plan } = parseComment(comment())
   assert.equal(plan, 'It is simple.\n\n- [ ] 1. One\n- [ ] 2. Two')
+  const notes = '- [x] 1. One\n\n  A note\n- [ ] 2. Two'
+  assert.equal(agentPlan(fullPlan(notes, {})), notes)
+})
+
+test('E5: a comment with a form from before gives only the steps of the agent, with their marks', async () => {
+  const titles = `It is simple.\n\n**Construcción**\n- [x] 1. One\n- [ ] 2. Two\n\n**Entrega**\n- [ ] ${OWN.join('\n- [ ] ')}`
+  assert.equal(agentPlan(titles), 'It is simple.\n\n- [x] 1. One\n- [ ] 2. Two')
+  const first = await follow()
+  first.committed.push(1)
+  await first.diary.sync()
+  const own = first.comment().replace(/(?<=### Plan\n\n)[\s\S]*(?=\n\n### Diario)/, titles)
+  const again = await follow({ own, committed: [1] })
+  assert.equal(again.store.get('plan.md'), 'It is simple.\n\n- [x] 1. One\n- [ ] 2. Two')
+  assert.match(again.comment(), /\n- \*\*Construcción\*\*\n {2}- \[x\] 1\. One\n/)
   // One from before the groups, and one from before the program had its steps.
   const old = `- [x] 1. One\n- [ ] 2. Two\n- [ ] ${OWN.join('\n- [ ] ')}`
   assert.equal(agentPlan(old), '- [x] 1. One\n- [ ] 2. Two')

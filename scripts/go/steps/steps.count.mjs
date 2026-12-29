@@ -9,9 +9,12 @@ const OWN = [
 ]
 const BUILDING = 'Construcción'
 const DELIVERY = 'Entrega'
+// Its group is a point of the list; before it was a paragraph, and before that there was none.
 const OWN_LINES = new RegExp(
-  `(?:\\n\\n\\*\\*${DELIVERY}\\*\\*)?${OWN.map((text) => `\\n- \\[[ x]\\] \\d+\\. ${text}`).join('')}\\s*$`,
+  `(?:\\n(?:- |\\n)\\*\\*${DELIVERY}\\*\\*)?${OWN.map((text) => `\\n(?: {2})?- \\[[ x]\\] \\d+\\. ${text}`).join('')}\\s*$`,
 )
+const BUILDING_POINT = new RegExp(`^- \\*\\*${BUILDING}\\*\\*\\n(?= {2}- \\[)`, 'm')
+const BUILDING_TITLE = new RegExp(`^\\*\\*${BUILDING}\\*\\*\\n(?=- \\[)`, 'm')
 
 // A fix after the merge goes through a review and a PR again, but it is all part of the last step.
 const ownDone = ({ isReviewed, pr, merged, repairs, isWorking }) =>
@@ -62,18 +65,25 @@ function planParts(plan, state) {
   }
 }
 
-/** The whole plan, as the ticket's comment has it. */
+const point = (name, steps) => `- **${name}**\n${steps.replace(/^(?=.)/gm, '  ')}`
+
+/** The whole plan, as the ticket's comment has it: each group is a point, with its steps inside. */
 export function fullPlan(plan, state) {
   const parts = planParts(plan, state)
   if (!parts) return plan.trim()
   const { intro, building, delivery } = parts
-  const groups = [`**${BUILDING}**\n${building}`, `**${DELIVERY}**\n${delivery}`]
-  return [intro, ...groups].filter(Boolean).join('\n\n')
+  const groups = `${point(BUILDING, building)}\n${point(DELIVERY, delivery)}`
+  return [intro, groups].filter(Boolean).join('\n\n')
 }
 
-/** Only the agent's part of a plan that was read from the comment, also from before its groups. */
-export const agentPlan = (plan) =>
-  plan.replace(OWN_LINES, '').replace(new RegExp(`^\\*\\*${BUILDING}\\*\\*\\n(?=- \\[)`, 'm'), '')
+/** Only the agent's part of a plan that was read from the comment, in any of the forms it has had. */
+export function agentPlan(plan) {
+  const agent = plan.replace(OWN_LINES, '')
+  const [intro, steps] = agent.split(BUILDING_POINT)
+  return steps === undefined
+    ? agent.replace(BUILDING_TITLE, '')
+    : `${intro}${steps.replace(/^ {2}/gm, '')}`
+}
 
 const boxText = (text) => text.replace(/^- \[([ x])\]/gm, (_, box) => (box === 'x' ? '[✓]' : '[ ]'))
 
