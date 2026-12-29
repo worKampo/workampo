@@ -1,7 +1,7 @@
 import { expect, type Page, test } from '@playwright/test'
 import { newEmail, signInWithCode } from '../../../../../e2e/support/acceptance-support'
 
-// Ticket #438: the help at /docs, its shared frame and the ways into it.
+// Tickets #438 and #673: the help at /docs, its shared frame, its guides and the ways into it.
 test.use({ locale: 'es-ES' })
 
 const SUPPORT = 'soporte@workampo.example'
@@ -10,6 +10,10 @@ const TEXTS = {
   es: { title: 'Ayuda', bo: 'Ayuda del backoffice', support: 'Escribir a soporte' },
   en: { title: 'Help', bo: 'Backoffice help', support: 'Write to support' },
   ca: { title: 'Ajuda', bo: 'Ajuda del backoffice', support: 'Escriu a suport' },
+} as const
+const GUIDE = {
+  es: 'Unidades: la estructura de tu empresa',
+  ca: 'Unitats: l’estructura de la teva empresa',
 } as const
 const TOPICS = ['Empezar', 'Equipo y roles', 'Tu empresa', 'Tu cuenta y tus datos']
 const LANGUAGES = ['es', 'en', 'ca'] as const
@@ -28,6 +32,21 @@ async function expectHelpIn(page: Page, language: keyof typeof TEXTS) {
     'href',
     `mailto:${SUPPORT}`,
   )
+}
+
+// Every link of the page leads to a page of ours that exists.
+async function expectPublishedLinks(page: Page) {
+  const hrefs = await page
+    .locator('a[href]')
+    .evaluateAll((links) => links.map((link) => link.getAttribute('href') ?? ''))
+  for (const href of new Set(hrefs)) {
+    if (href.startsWith('mailto:') || href.startsWith('#')) continue
+    const url = new URL(href, page.url())
+    expect(url.origin).toBe(new URL(page.url()).origin)
+    // Changelog and legal are not published: not linked.
+    expect(url.pathname).not.toMatch(/changelog|novedades|legal|terms|privacy/i)
+    expect((await page.request.get(url.href)).status(), href).toBe(200)
+  }
 }
 
 // A signed-in person, named E2E, with a company, standing on its Estructura.
@@ -94,17 +113,25 @@ test('@id:public-site-438-1 the home has the four topics, the frame’s header a
   // The language is the only choice of the page: there is no theme switch.
   await expect(page.getByRole('combobox')).toHaveCount(1)
 
-  const hrefs = await page
-    .locator('a[href]')
-    .evaluateAll((links) => links.map((link) => link.getAttribute('href') ?? ''))
-  for (const href of new Set(hrefs)) {
-    if (href.startsWith('mailto:') || href.startsWith('#')) continue
-    const url = new URL(href, page.url())
-    expect(url.origin).toBe(new URL(page.url()).origin)
-    // Changelog and legal are not published: not linked.
-    expect(url.pathname).not.toMatch(/changelog|novedades|legal|terms|privacy/i)
-    expect((await page.request.get(url.href)).status(), href).toBe(200)
-  }
+  await expectPublishedLinks(page)
+})
+
+test('@id:public-site-673-4 the home and the index of a guide link only to published guides', async ({
+  page,
+}) => {
+  await page.goto('/docs')
+  await expectPublishedLinks(page)
+  const guides = page.locator('main section').getByRole('listitem').getByRole('link')
+  await expect(guides).toHaveText([GUIDE.es])
+
+  await guides.click()
+
+  await expect(page).toHaveURL((url) => url.pathname === '/es/docs/structure/')
+  await expect(title(page, GUIDE.es)).toBeVisible()
+  await expect(
+    page.getByRole('navigation', { name: 'Guías' }).getByRole('link', { name: GUIDE.es }),
+  ).toHaveAttribute('aria-current', 'page')
+  await expectPublishedLinks(page)
 })
 
 test('@id:public-site-438-1 the language of the header leads to each fixed address', async ({
@@ -125,10 +152,19 @@ test('@id:public-site-438-1 the language of the header leads to each fixed addre
   }
 })
 
-test('@id:public-site-438-2 a key of the app leads to the help’s home in my language', async ({
+test('@id:public-site-673-2 a key of Estructura with no guide of its own leads to the one of Estructura', async ({
   page,
 }) => {
-  for (const path of ['/docs/team/member', '/docs/home', '/docs/structure#new']) {
+  await page.goto('/docs/structure/unit#move')
+
+  await expect(page).toHaveURL((url) => `${url.pathname}${url.hash}` === '/docs/structure#move')
+  await expect(title(page, GUIDE.es)).toBeVisible()
+})
+
+test('@id:public-site-438-2 @id:public-site-673-3 a key with no guide leads to the help’s home in my language', async ({
+  page,
+}) => {
+  for (const path of ['/docs/team/member', '/docs/home']) {
     const response = await page.goto(path)
 
     expect(response?.status(), path).toBe(200)
@@ -182,7 +218,7 @@ test('@id:public-site-438-4 a key that is the URL of another domain leads to the
   expect(outside).toEqual([])
 })
 
-test('@id:public-site-438-5 the «?» of Estructura opens the help’s home in another tab', async ({
+test('@id:public-site-438-5 @id:public-site-673-1 the «?» of Estructura opens its guide in another tab', async ({
   page,
 }) => {
   await openStructure(page)
@@ -190,12 +226,13 @@ test('@id:public-site-438-5 the «?» of Estructura opens the help’s home in a
 
   const tab = await pressHelp(page, 'Ayuda sobre esta página (se abre en otra pestaña)')
 
-  expect(pathOf(tab)).toBe('/docs')
-  await expectHelpIn(tab, 'es')
+  expect(pathOf(tab)).toBe('/docs/structure')
+  await expect(tab.locator('html')).toHaveAttribute('lang', 'es')
+  await expect(title(tab, GUIDE.es)).toBeVisible()
   expect(page.url()).toBe(before)
 })
 
-test('@id:public-site-438-5 with my account in Catalan and a Spanish browser, the «?» opens it in Catalan', async ({
+test('@id:public-site-438-5 @id:public-site-673-1 with my account in Catalan and a Spanish browser, the «?» opens it in Catalan', async ({
   page,
 }) => {
   await openStructure(page)
@@ -204,8 +241,9 @@ test('@id:public-site-438-5 with my account in Catalan and a Spanish browser, th
 
   const tab = await pressHelp(page, 'Ajuda sobre aquesta pàgina (s’obre en una altra pestanya)')
 
-  expect(pathOf(tab)).toBe('/docs')
-  await expectHelpIn(tab, 'ca')
+  expect(pathOf(tab)).toBe('/docs/structure')
+  await expect(tab.locator('html')).toHaveAttribute('lang', 'ca')
+  await expect(title(tab, GUIDE.ca)).toBeVisible()
 })
 
 // How light each of the first frames of the next pages is (0 black, 1 white).
