@@ -27,13 +27,13 @@ export default defineConfig(({ command }) => ({
   },
   // Development only: the Worker serves the API on the same origin in every environment.
   // The app's port is 8787, or the one `pnpm dev` sets in WORKAMPO_API_PORT for another folder.
-  // The landing and the help are not Vite's: their addresses go to the Worker too, which serves the built ones.
+  // The landing, the help and the legal texts are not Vite's: their addresses go to the Worker too, which serves
+  // the built ones.
   server: {
     proxy: Object.fromEntries(
-      ['/api', '^/(es|en|ca)/', '^/landing/', '^/docs(/|\\?|$)', '^/(\\?|$)'].map((path) => [
-        path,
-        `http://localhost:${process.env.WORKAMPO_API_PORT ?? 8787}`,
-      ]),
+      ['/api', '^/(es|en|ca)/', '^/landing/', '^/docs(/|\\?|$)', '^/legal/', '^/(\\?|$)'].map(
+        (path) => [path, `http://localhost:${process.env.WORKAMPO_API_PORT ?? 8787}`],
+      ),
     ),
   },
   // A test's own finds wait up to 5 s (asyncUtilTimeout); the test needs room above that for its

@@ -48,6 +48,7 @@
   },
   "legal": {
     "texts": "Legal texts",
+    "text": "Legal text",
     "in_force": "In force",
     "updated": "Updated on {{date}}",
     "version": "Version {{version}}",

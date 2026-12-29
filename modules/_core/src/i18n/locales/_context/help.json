@@ -37,6 +37,7 @@
   "legal": {
     "_screen": "A legal text of the product (privacy, terms, cookies…), in the frame of the help: the list of texts on one side, the text in the middle and its sections on the other. The texts themselves are not here.",
     "texts": "Heading of the list of texts.",
+    "text": "Label of the select that changes to another text, on a phone.",
     "in_force": "Label under the title: this is the version that applies now.",
     "updated": "Under the title: a short date.",
     "version": "Under the title; version is a year and a month, such as 2027-01.",
