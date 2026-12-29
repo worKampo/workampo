@@ -37,6 +37,33 @@ export function parseTry(text) {
   return { path, text: (path ? rest.join('\n') : text).trim(), isClear }
 }
 
+const NO_ADDRESS = 'No hay una pantalla apuntada para probarlo.'
+const addressOf = (path, { staging }) => new URL(path, staging).href
+
+// A decision goes with the lines that follow it, until a blank one or the next point.
+function withoutDecisions(text) {
+  let isDecision = false
+  const kept = text.split(/\r?\n/).filter((line) => {
+    if (/^\W*◆/.test(line)) isDecision = true
+    else if (!line.trim() || /^\s*[-*] /.test(line)) isDecision = false
+    return !isDecision
+  })
+  return kept
+    .join('\n')
+    .replace(/\n\s*\n\s*\n/g, '\n\n')
+    .trim()
+}
+
+/** What the console says to try: as the notice, without the decisions, which its diary has above. */
+export function tryText({ files, person }) {
+  const { path, text, isClear } = parseTry(files.read(TRY))
+  const what = withoutDecisions(text)
+  if (path) return `Para probarlo: ${addressOf(path, person)}\n${what}`.trim()
+  // Why there is no screen is one line, also when it was written in several.
+  if (isClear) return what.split(/\n\s*(?:\n|[-*] )/)[0].replace(/\s*\n\s*/g, ' ')
+  return what ? `Para probarlo:\n${what}` : NO_ADDRESS
+}
+
 function workingLines({ files, diary, person }) {
   const { path, text } = parseTry(files.read(TRY))
   // A ticket built before try.md existed still says what it does and what it decided.
@@ -44,8 +71,8 @@ function workingLines({ files, diary, person }) {
   const known = text || [files.read('about.md').trim(), decisions.join('\n')].join('\n\n').trim()
   return [
     '**ya funciona en staging.**',
-    path && `Pruébalo en ${new URL(path, person.staging).href}`,
-    !path && !text && 'No hay una pantalla apuntada para probarlo.',
+    path && `Pruébalo en ${addressOf(path, person)}`,
+    !path && !text && NO_ADDRESS,
     known,
     `Lo que veas mal va a los hallazgos, en #${person.findings}, o a un ticket nuevo si es grave.`,
   ]

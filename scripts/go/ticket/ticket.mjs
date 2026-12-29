@@ -4,7 +4,7 @@ import { fixBody, fixTitle, forceTitle, isGoodTitle } from '../../git/message/me
 import { slug } from '../folder/folder.mjs'
 import { openDiary, withMark } from '../go.diary.mjs'
 import { counted, INTERVENTIONS } from '../go.summary.mjs'
-import { noticeStopped, noticeWorking, parseTry, TRY } from '../notice/notice.mjs'
+import { noticeStopped, noticeWorking, parseTry, TRY, tryText } from '../notice/notice.mjs'
 import { review } from '../review/review.mjs'
 import { planSteps } from '../steps/steps.mjs'
 import { Stop } from './ticket.errors.mjs'
@@ -135,6 +135,8 @@ async function drive(job) {
   // Before it is said to be done: a cut in between would leave it without its notice.
   await noticeWorking(job)
   await say(job, { mark: '✓', text: `Funciona en staging. ${total(job)}`, status: 'hecho' })
+  view.gap()
+  view.log(tryText(job))
   await gh.close(ticket.number)
   folder.updateMain()
 }
