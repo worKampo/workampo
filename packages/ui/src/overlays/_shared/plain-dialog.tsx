@@ -37,6 +37,7 @@ export function PlainDialog({
   const titleId = useId()
   // The title, only in a dialog with its ×.
   const readTitle = useRef<HTMLHeadingElement>(null)
+  const pressedOutside = useRef(false)
   const resolveFocus = useRef(returnFocus)
   resolveFocus.current = returnFocus
 
@@ -55,9 +56,13 @@ export function PlainDialog({
   return (
     // biome-ignore lint/a11y/useKeyWithClickEvents: the keyboard way out is Esc, the native cancel event
     <dialog
-      // Its children fill it, so a click on the element itself is a click on the backdrop.
+      // Its children fill it, so a press on the element itself is on the backdrop. The click alone does not tell: selecting
+      // text from one child to another gives it to the dialog too.
+      onMouseDown={(event) => {
+        pressedOutside.current = event.target === event.currentTarget
+      }}
       onClick={(event) => {
-        if (!closeLabel || event.target !== event.currentTarget) return
+        if (!closeLabel || !pressedOutside.current || event.target !== event.currentTarget) return
         if (!event.currentTarget.querySelector(FIELD)) onCancel()
       }}
       ref={(node) => {

@@ -55,7 +55,13 @@ describe('the ⓘ of an access', () => {
 
   it.each([
     { how: 'Esc', close: (dialog: HTMLElement) => fireEvent(dialog, new Event('cancel')) },
-    { how: 'a click outside', close: (dialog: HTMLElement) => fireEvent.click(dialog) },
+    {
+      how: 'a click outside',
+      close: (dialog: HTMLElement) => {
+        fireEvent.mouseDown(dialog)
+        fireEvent.click(dialog)
+      },
+    },
     {
       how: 'its ×',
       close: (dialog: HTMLElement) =>
@@ -70,6 +76,18 @@ describe('the ⓘ of an access', () => {
     await waitFor(() => expect(screen.queryByRole('dialog', { name: ADMIN })).toBeNull())
     expect(screen.getByRole('dialog', { name: 'Ana' })).toBeTruthy()
     expect(document.activeElement).toBe(iconOf(record))
+  })
+
+  it('selecting its text from the title to the body does not close it', async () => {
+    const { record } = await openAccesses({ roles: [access('admin', 'norte')] })
+    await userEvent.click(iconOf(record))
+    const dialog = await dialogOf()
+
+    // Pressed in one block and released in another, the browser gives the click to what holds both: the dialog.
+    fireEvent.mouseDown(within(dialog).getByRole('heading', { name: ADMIN }))
+    fireEvent.click(dialog)
+
+    expect(screen.queryByRole('dialog', { name: ADMIN })).toBeTruthy()
   })
 
   it('is there too for who only reads the access', async () => {
