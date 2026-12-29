@@ -1,0 +1,130 @@
+---
+// A guide: the text of its markdown file between the index of the guides and the one of its sections.
+import { type CollectionEntry, render } from 'astro:content'
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro'
+import type { HELP_GUIDES } from '@workampo/core/domain'
+import { helpTexts } from '@workampo/core/i18n'
+import type { Language } from '@workampo/i18n'
+import { SUPPORT_EMAIL } from '../_shared/addresses'
+import CopyLink from '../site/_shared/copy-link.astro'
+import PageTitle from '../site/_shared/page-title.astro'
+import { updatedLine } from './_shared/updated-line'
+import Around from './help.guide-around.astro'
+import Index from './help.guide-index.astro'
+import Text from './help.guide-text.astro'
+import Toc from './help.guide-toc.astro'
+
+type Props = {
+  lang: Language
+  guide: (typeof HELP_GUIDES)[number]
+  entry: CollectionEntry<'guides'>
+}
+
+const { lang, guide, entry } = Astro.props
+const { title, description, updated, short } = entry.data
+const { guide: t, home } = helpTexts[lang]
+const { Content, headings } = await render(entry)
+const sections = headings
+  .filter(({ depth }) => depth === 2)
+  .map(({ slug, text }) => ({ slug, text: short?.[slug] ?? text }))
+---
+
+<StarlightPage
+  frontmatter={{ title, description, template: 'splash', tableOfContents: false }}
+>
+  <div class="guide">
+    <Index lang={lang} current={guide.key} />
+    <div class="head">
+      <nav aria-label={t.path}>
+        <a href={`/${lang}/docs/`}>{home.title}</a> / <span>{home[`${guide.topic}_title`]}</span>
+      </nav>
+      <PageTitle lang={lang} title={title} />
+      <p>{updatedLine({ lang, updated, text: entry.body ?? '' })}</p>
+    </div>
+    <Toc lang={lang} sections={sections} />
+    <article aria-labelledby="_top">
+      <Text>
+        <Content />
+        <CopyLink slot="copy" lang={lang} describedBy="SECTION" />
+      </Text>
+      <Around lang={lang} current={guide.key} />
+      <p class="missing">{t.missing} <a href={`mailto:${SUPPORT_EMAIL}`}>{t.write}</a>.</p>
+    </article>
+  </div>
+</StarlightPage>
+
+<style>
+  .guide {
+    display: grid;
+    grid-template:
+      "nav head head toc" auto
+      "nav body body toc" 1fr / repeat(4, minmax(0, 1fr));
+    column-gap: 1rem;
+  }
+
+  .head {
+    grid-area: head;
+    min-width: 0;
+  }
+
+  article {
+    grid-area: body;
+    min-width: 0;
+  }
+
+  nav {
+    margin-bottom: 0.6rem;
+    color: var(--text-2);
+    font-size: 0.9375rem;
+  }
+
+  a {
+    text-decoration: underline var(--border-hard);
+    text-underline-offset: 0.25em;
+
+    &:hover {
+      text-decoration: underline 2px var(--sun);
+    }
+  }
+
+  nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-block: -10px;
+  }
+
+  .head p {
+    margin-top: 1.25rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-2);
+    font-size: 0.875rem;
+  }
+
+  .missing {
+    margin-top: 1.5rem;
+    color: var(--text-2);
+    font-size: 0.875rem;
+
+    a {
+      color: var(--text);
+    }
+  }
+
+  @media (max-width: 1100px) {
+    .guide {
+      grid-template:
+        "nav head" auto
+        "nav toc" auto
+        "nav body" 1fr / minmax(0, 1fr) minmax(0, 2.4fr);
+      column-gap: 1.5rem;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .guide {
+      display: block;
+    }
+  }
+</style>

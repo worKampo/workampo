@@ -1,5 +1,6 @@
+import { HELP_GUIDES } from '@workampo/core/domain'
 import { LANGUAGES, type Language } from '@workampo/i18n'
-import type { PagePath } from '../_shared/addresses'
+import { guidePath, type PagePath } from '../_shared/addresses'
 
 /** The page's language as one of ours: Starlight hands it as plain text. */
 export function siteLanguage(lang: string): Language {
@@ -9,6 +10,14 @@ export function siteLanguage(lang: string): Language {
   return language
 }
 
+/** The guide an address shows, if it is one of the published. */
+export function guideOf(pathname: string) {
+  return HELP_GUIDES.find(({ key }) => pathname.endsWith(`/${guidePath(key)}`))
+}
+
 export function sitePath(pathname: string): PagePath {
+  const guide = guideOf(pathname)
+  if (guide) return guidePath(guide.key)
+
   return pathname.includes('/docs/bo') ? 'docs/bo/' : 'docs/'
 }

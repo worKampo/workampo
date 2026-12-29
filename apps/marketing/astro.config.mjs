@@ -1,5 +1,6 @@
 import starlight from '@astrojs/starlight'
 import tailwindcss from '@tailwindcss/vite'
+import { APP_NAME } from '@workampo/i18n'
 import { defineConfig } from 'astro/config'
 
 // Astro sends no usage data, on any machine nor in CI.
@@ -17,7 +18,7 @@ export default defineConfig({
     { name: '@astrojs/sitemap', hooks: {} },
     // The help at /docs (ADR-0025), in our own frame: with the CSP, none of its inline scripts may stay.
     starlight({
-      title: 'worKampo',
+      title: APP_NAME,
       locales: {
         es: { label: 'Español', lang: 'es' },
         en: { label: 'English', lang: 'en' },

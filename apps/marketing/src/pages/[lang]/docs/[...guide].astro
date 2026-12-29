@@ -1,0 +1,29 @@
+---
+import { getCollection } from 'astro:content'
+import { HELP_GUIDES } from '@workampo/core/domain'
+import { LANGUAGES } from '@workampo/i18n'
+import Guide from '../../../help/help.guide.astro'
+
+// The list and the files say the same, or nothing is built: no link to a guide without its text, and no
+// text that nobody can reach.
+export const getStaticPaths = async () => {
+  const entries = await getCollection('guides')
+  const pages = LANGUAGES.flatMap((lang) =>
+    HELP_GUIDES.map((guide) => {
+      const entry = entries.find(({ id }) => id === `${lang}/${guide.key}`)
+      if (!entry) throw new Error(`The guide «${guide.key}» has no text in ${lang}`)
+
+      return { params: { lang, guide: guide.key }, props: { lang, guide, entry } }
+    }),
+  )
+  const unlisted = entries.filter((entry) => !pages.some(({ props }) => props.entry === entry))
+  if (unlisted.length > 0)
+    throw new Error(`Not in HELP_GUIDES: ${unlisted.map(({ id }) => id).join(', ')}`)
+
+  return pages
+}
+
+const { lang, guide, entry } = Astro.props
+---
+
+<Guide lang={lang} guide={guide} entry={entry} />
