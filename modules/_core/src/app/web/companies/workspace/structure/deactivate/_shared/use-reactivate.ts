@@ -2,8 +2,8 @@ import { useTranslation } from 'react-i18next'
 import { errorKeyOf } from '#app/use-cases/_shared/error-key/error-key'
 import { useReactivateUnit } from '#app/use-cases/companies/units/deactivate-unit/deactivate-unit.hook'
 import type { UnitList } from '#app/use-cases/companies/units/units.types'
+import { focusTitleIfLost } from '../../../../../_shared/page-title-focus/page-title-focus'
 import { useToast } from '../../../../../_shared/toast/toast'
-import { focusTitleIfLost } from '../../../_shared/page-title-focus/page-title-focus'
 
 // «Reactivar» runs at once, with no question: it gives nothing to anyone but the unit itself (what it holds stays off
 // until each one is reactivated). It answers with a toast, or says why not (the unit above is off).

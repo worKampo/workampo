@@ -5,6 +5,7 @@ import {
   type RouterHistory,
 } from '@tanstack/react-router'
 import { reloadOnNavigation } from '../../new-version/reload-on-navigation/reload-on-navigation'
+import { focusOnNavigation } from './focus-on-navigation'
 import type { RouterContext } from './root-route'
 import { RouteError } from './route-error'
 
@@ -29,6 +30,7 @@ export function createAppRouter<TRouteTree extends AnyRoute>({
     ...(history && { history }),
   })
   reloadOnNavigation({ router, watch: context.versionWatch, ...context.browser })
+  focusOnNavigation(router)
 
   return router
 }

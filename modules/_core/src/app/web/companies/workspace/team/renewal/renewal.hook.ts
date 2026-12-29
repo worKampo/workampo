@@ -4,8 +4,8 @@ import type { Invitation } from '#app/use-cases/companies/invitations/read-invit
 import { useRenewInvitations } from '#app/use-cases/companies/invitations/renew-invitation/renew-invitation.hook'
 import type { RenewalRefusal } from '#app/use-cases/companies/invitations/renew-invitation/renew-invitation.many'
 import type { MemberRow } from '#app/use-cases/companies/members/list-members/list-members.hook'
+import { focusTitleIfLost } from '../../../../_shared/page-title-focus/page-title-focus'
 import { useToast } from '../../../../_shared/toast/toast'
-import { focusTitleIfLost } from '../../_shared/page-title-focus/page-title-focus'
 
 // `altKey`: the code its record's address carries, for who may open it.
 export type Invited = { id: string; email: string; altKey: string | null }

@@ -8,8 +8,8 @@ import { ApiError } from '#app/use-cases/_shared/api-error/api-error'
 import { errorKeyOf } from '#app/use-cases/_shared/error-key/error-key'
 import type { Member } from '#app/use-cases/companies/members/person-summary/person-summary.record.hook'
 import { useRemoveMember } from '#app/use-cases/companies/members/remove-member/remove-member.hook'
+import { pageTitle } from '../../../../_shared/page-title-focus/page-title-focus'
 import { useToast } from '../../../../_shared/toast/toast'
-import { pageTitle } from '../../_shared/page-title-focus/page-title-focus'
 import { firstName } from '../_shared/first-name'
 
 // «¿Quitar a X?», over their record. Nothing undoes it, so the word is typed first. Without connection, or refused, it

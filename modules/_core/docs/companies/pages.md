@@ -303,6 +303,60 @@ Example: Una carga lenta muestra el cargador de la app, quieto con movimiento re
   And con movimiento reducido el cargador no se anima
 ```
 
+#### Al cambiar de página el foco va a su título, salvo que la página lo ponga en otro sitio
+
+Último ticket: #167
+
+Vale para todas las páginas, dentro y fuera de una empresa. Abrir la app no es cambiar de página. Tampoco lo es lo que solo cambia la búsqueda o el `#` de la dirección: abrir una ficha, filtrar o cambiar de pestaña.
+
+```gherkin
+@id:companies-167-1
+Example: Al cambiar de página, el foco va a su título
+  Given estoy en Estructura
+  When abro Equipo desde el menú
+  Then el foco está en el título "Equipo", sin anillo a la vista
+
+@id:companies-167-2
+Example: La primera carga no mueve el foco
+  Given abro la app desde un enlace
+  When pulso Tab
+  Then el foco llega a "Saltar al contenido"
+
+@id:companies-167-3
+Example: Abrir una ficha o buscar no cuenta como cambiar de página
+  Given estoy en Equipo
+  When abro la ficha de "Ana"
+  Then el foco va a la ficha, y no al título "Equipo"
+  When la cierro y busco en la lista
+  Then el foco sigue en el buscador
+
+@id:companies-167-4
+Example: En el móvil, tras elegir en el menú
+  Given uso un móvil con el menú abierto
+  When elijo "Equipo"
+  Then el menú se cierra y el foco está en el título "Equipo"
+
+@id:companies-167-5
+Example: Si la página tarda, el foco espera a su título
+  Given los datos de Equipo tardan
+  When abro Equipo y veo su esqueleto
+  Then el foco no va al esqueleto
+  And al llegar los datos va al título "Equipo"
+
+@id:companies-167-6
+Example: Si la página pone el foco en otro sitio, manda la página
+  Given estoy en Inicio
+  When abro un enlace a la ficha de "Ana" en Equipo
+  Then el foco está en la ficha
+
+@id:companies-167-7
+Example: Atrás hace lo mismo que un enlace
+  Given he ido de Estructura a Equipo
+  When vuelvo atrás
+  Then el foco está en el título "Estructura"
+  And la página no se desplaza por ello
+```
+
 #### Al ir de una página a otra de la empresa, el menú se queda y solo espera el contenido
 
 Último ticket: #718
