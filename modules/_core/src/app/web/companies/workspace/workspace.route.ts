@@ -151,6 +151,28 @@ const teamRoute = createRoute({
   ),
 )
 
+// Roles: on touch it shows one role at a time, a tab in the address; the first one is where it opens.
+const rolesRoute = createRoute({
+  getParentRoute: () => companyRoute,
+  path: 'roles',
+  staticData: {
+    help: 'roles',
+    loading: { title: 'shell.pages.roles', list: 'tree' },
+    tabs: ['admin', 'owner', 'member', 'viewer'],
+  },
+  loader: async ({ context, params, cause }) => {
+    if (cause === 'stay') return
+    await Promise.all([
+      loadTexts('roles'),
+      import('./roles/roles.loader').then(({ loadRoles }) => loadRoles(context, params.slug)),
+    ])
+  },
+}).lazy(() =>
+  import('./roles/roles.page').then(({ RolesPage }) =>
+    createLazyRoute('/c/$slug/roles')({ component: RolesPage }),
+  ),
+)
+
 // Subpages that do not exist yet sit under the guard, so a link to one survives signing in; the
 // index route outranks this splat for the company home itself.
 const companySubpageRoute = createRoute({
@@ -165,5 +187,12 @@ const companySubpageRoute = createRoute({
 
 // Every page here waits in the content area, never over the menu.
 export const workspaceRoute = companyRoute.addChildren(
-  withPageLoading([companyHomeRoute, structureRoute, teamRoute, historyRoute, companySubpageRoute]),
+  withPageLoading([
+    companyHomeRoute,
+    structureRoute,
+    teamRoute,
+    rolesRoute,
+    historyRoute,
+    companySubpageRoute,
+  ]),
 )

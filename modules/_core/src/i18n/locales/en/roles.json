@@ -1,0 +1,65 @@
+{
+  "page": {
+    "title": "Roles",
+    "load_error": "The roles could not be loaded.",
+    "load_error_detail": "Your data is safe; only this view has failed.",
+    "same": "The roles are the same in every company.",
+    "from_team": "Each person's accesses are given from <team>Team</team>."
+  },
+  "matrix": {
+    "rows": "What they can do",
+    "role": "Role",
+    "yes": "Yes",
+    "no": "No"
+  },
+  "about": {
+    "owner": "Everything, also passing on the ownership and deleting the company. Always in the whole company.",
+    "admin": "Manages the people and the structure where they have the access.",
+    "member": "Uses the app where they have the access. Does not change accesses or settings.",
+    "viewer": "Sees what is there where they have the access, without changing anything."
+  },
+  "reach": {
+    "unit_and_inside": "In their unit and everything inside it",
+    "inside_only": "Inside their unit, not in the unit itself",
+    "company": "If their access is in the whole company",
+    "read_only": "View only",
+    "after_transfer": "After passing on the ownership"
+  },
+  "areas": {
+    "app": "The app",
+    "team": "Team",
+    "structure": "Structure",
+    "company": "Company"
+  },
+  "fixed": {
+    "use_app": "Use the app and its modules",
+    "leave": "Leave the company",
+    "see_structure": "See the structure"
+  },
+  "actions": {
+    "core": {
+      "members": {
+        "view": "See who is in it and their accesses",
+        "invite": "Invite, and give or remove accesses",
+        "remove": "Remove someone from the company"
+      },
+      "units": {
+        "manage": "Create, move and deactivate units"
+      },
+      "company": {
+        "edit": "Change the name, the logo and the language",
+        "transfer": "Pass on the ownership and delete the company"
+      },
+      "history": {
+        "view": "See the history, also what support did"
+      }
+    }
+  },
+  "notes": {
+    "core": {
+      "members": {
+        "invite": "They can only give the roles they have."
+      }
+    }
+  }
+}
