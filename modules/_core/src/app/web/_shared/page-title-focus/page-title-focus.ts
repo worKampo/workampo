@@ -31,11 +31,14 @@ export function focusOnNavigation(router: AnyRouter) {
   router.subscribe('onRendered', ({ fromLocation, pathChanged }) => {
     if (!fromLocation || !pathChanged) return
 
-    // A drawer or side menu that goes away gives the focus back to its opener in an effect after the paint.
+    // What held the focus on the page before: typing in the new one navigates too, and would overwrite it.
+    const left = before
+    // A drawer or side menu that goes away gives the focus back to its opener after the paint, so the next frame. Both
+    // waits are frames: they end with the window, and a timer would not.
     requestAnimationFrame(() =>
-      setTimeout(() => {
+      requestAnimationFrame(() => {
         // Without scrolling: Back keeps the place the page was at.
-        if (!isPlacedByPage(before)) pageTitle()?.focus({ preventScroll: true })
+        if (!isPlacedByPage(left)) pageTitle()?.focus({ preventScroll: true })
       }),
     )
   })

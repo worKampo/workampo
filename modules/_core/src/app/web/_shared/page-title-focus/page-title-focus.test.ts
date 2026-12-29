@@ -1,5 +1,6 @@
+import type { AnyRouter } from '@tanstack/react-router'
 import { afterEach, describe, expect, it } from 'vitest'
-import { focusTitleIfLost, pageTitle } from './page-title-focus'
+import { focusOnNavigation, focusTitleIfLost, pageTitle } from './page-title-focus'
 
 // Ticket #73: after «Desactivar» or «Reactivar» the focus never falls to the page body.
 
@@ -7,6 +8,38 @@ const frame = () => new Promise((resolve) => requestAnimationFrame(resolve))
 
 afterEach(() => {
   document.body.innerHTML = ''
+})
+
+// Ticket #167: only the two events the focus listens to.
+function fakeRouter() {
+  const listeners = new Map<string, (event: object) => void>()
+  const router = {
+    subscribe: (name: string, listener: (event: object) => void) => listeners.set(name, listener),
+  } as unknown as AnyRouter
+
+  return {
+    router,
+    leave: () => listeners.get('onBeforeNavigate')?.({}),
+    arrive: () => listeners.get('onRendered')?.({ fromLocation: {}, pathChanged: true }),
+  }
+}
+
+describe('the focus on the title of the page just opened', () => {
+  it('@id:companies-167-10 leaves whoever already types in the search of the new page', async () => {
+    document.body.innerHTML = '<main><h1>Equipo</h1><input type="search" /></main>'
+    const search = document.querySelector('input') as HTMLInputElement
+    const { router, leave, arrive } = fakeRouter()
+    focusOnNavigation(router)
+
+    leave()
+    arrive()
+    search.focus()
+    // The first letter goes to the address: another navigation, before the focus has moved.
+    leave()
+    await new Promise((resolve) => setTimeout(resolve, 100))
+
+    expect(document.activeElement).toBe(search)
+  })
 })
 
 describe('the page title as the place the focus goes back to', () => {

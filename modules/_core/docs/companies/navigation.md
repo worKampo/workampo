@@ -89,6 +89,12 @@ Example: Si la página empieza por un formulario, el foco se queda en su primer 
   When voy a crear empresa
   Then el foco está en el campo "Nombre de la empresa", y no en el título
 
+@id:companies-167-10
+Example: Si ya escribo en la página nueva, el foco se queda donde escribo
+  Given acabo de llegar a Equipo
+  When escribo enseguida en el buscador
+  Then el foco sigue en el buscador y no se pierde ninguna letra
+
 @id:companies-167-7
 Example: Atrás hace lo mismo que un enlace
   Given he ido de Estructura a Equipo
