@@ -12,8 +12,8 @@
     "retry": "Reintentar"
   },
   "legal": {
-    "signed_in": "© {{year}} {{appName}} · Términos · Privacidad",
-    "accepting": "© {{year}} {{appName}} · Al continuar, aceptas los Términos y la Política de privacidad."
+    "signed_in": "© {{year}} {{appName}} · <terms>Términos</terms> · <privacy>Privacidad</privacy>",
+    "accepting": "© {{year}} {{appName}} · Al continuar, aceptas los <terms>Términos</terms> y la <privacy>Política de privacidad</privacy>."
   },
   "system_pages": {
     "not_found": {

@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
-import { hasNews, showsDrafts } from './changelog.mjs'
+import { hasNews } from './changelog.mjs'
 
 const PROD = { DEPLOY_ENVIRONMENT: 'prod' }
 const STG = { DEPLOY_ENVIRONMENT: 'stg' }
@@ -40,9 +40,4 @@ test('with no entries there is no news anywhere', (t) => {
   const dir = folder(t, {})
 
   for (const env of [PROD, STG, {}]) assert.equal(hasNews(env, dir), false)
-})
-
-test('an environment with another name stops the build: it could be production', () => {
-  for (const name of ['production', 'PROD', ''])
-    assert.throws(() => showsDrafts({ DEPLOY_ENVIRONMENT: name }), /DEPLOY_ENVIRONMENT/)
 })

@@ -286,13 +286,12 @@ test('@id:access-280-2 before signing in the footer asks to accept the terms, an
   await expect(title(page)).toBeVisible()
 
   await expect(footer(page)).toHaveText(NOTICE)
-  // Text, not links, while the legal pages do not exist.
-  await expect(footer(page).getByRole('link')).toHaveCount(0)
+  await expect(footer(page).getByRole('link')).toHaveText(['Términos', 'Política de privacidad'])
 
   await signInWithCode(page, IN_THREE)
   await expect(page).toHaveURL(/\/companies$/)
   await expect(page.getByRole('link', { name: 'Crear otra empresa' })).toBeVisible()
 
   await expect(footer(page)).toHaveText(LINKS)
-  await expect(footer(page).getByRole('link')).toHaveCount(0)
+  await expect(footer(page).getByRole('link')).toHaveText(['Términos', 'Privacidad'])
 })

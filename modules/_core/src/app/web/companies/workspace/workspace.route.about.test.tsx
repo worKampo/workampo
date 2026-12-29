@@ -25,7 +25,11 @@ describe('«Sobre worKampo»', () => {
   const BUILD_DATE = '2026-12-04T09:30:00Z'
 
   async function openAboutMenu(
-    options: { buildDate?: string; newsPublished?: boolean } = { buildDate: BUILD_DATE },
+    options: {
+      buildDate?: string
+      newsPublished?: boolean
+      legalPublished?: readonly ('privacy' | 'terms')[]
+    } = { buildDate: BUILD_DATE },
   ) {
     renderApp({ path: '/c/northwind', answer: shellApi(), version: VERSION, ...options })
     await screen.findByText(HOME)
@@ -147,11 +151,22 @@ describe('«Sobre worKampo»', () => {
   it('marks what does not exist yet as disabled', async () => {
     const menu = await openAboutMenu()
 
-    for (const name of [/Informar de un problema/, /Privacidad/, /Términos/]) {
-      const item = within(menu).getByRole('menuitem', { name })
-      expect(item.getAttribute('aria-disabled')).toBe('true')
-      expect(item.textContent).toContain('Próximamente')
-    }
+    const item = within(menu).getByRole('menuitem', { name: /Informar de un problema/ })
+    expect(item.getAttribute('aria-disabled')).toBe('true')
+    expect(item.textContent).toContain('Próximamente')
+  })
+
+  it('@id:public-site-672-4 each legal text opens in another tab once published, and until then says it is coming', async () => {
+    const menu = await openAboutMenu({ legalPublished: ['privacy'] })
+
+    const privacy = within(menu).getByRole('menuitem', { name: 'Privacidad' })
+    // With no language: the Worker answers in the account's.
+    expect(privacy.getAttribute('href')).toBe('/legal/privacy')
+    expect(privacy.getAttribute('target')).toBe('_blank')
+    const terms = within(menu).getByRole('menuitem', { name: /Términos/ })
+    expect(terms.getAttribute('href')).toBeNull()
+    expect(terms.getAttribute('aria-disabled')).toBe('true')
+    expect(terms.textContent).toContain('Próximamente')
   })
 
   it('shows no version line when the build has no date', async () => {

@@ -12,8 +12,8 @@
     "retry": "Torna-ho a provar"
   },
   "legal": {
-    "signed_in": "© {{year}} {{appName}} · Termes · Privacitat",
-    "accepting": "© {{year}} {{appName}} · En continuar, acceptes els Termes i la Política de privacitat."
+    "signed_in": "© {{year}} {{appName}} · <terms>Termes</terms> · <privacy>Privacitat</privacy>",
+    "accepting": "© {{year}} {{appName}} · En continuar, acceptes els <terms>Termes</terms> i la <privacy>Política de privacitat</privacy>."
   },
   "system_pages": {
     "not_found": {

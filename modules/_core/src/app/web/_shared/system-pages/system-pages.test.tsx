@@ -72,7 +72,7 @@ function statusIcon(heading: HTMLElement) {
   return { icon, classes: classes.join(' ') }
 }
 
-// Ticket 280, round 6: the bar holds the logo and nothing else; the footer is text, with no links yet.
+// Ticket 280, round 6: the bar holds the logo and nothing else; the footer has the legal links.
 const YEAR = new Date().getFullYear()
 
 // The logo's name is split in two weights («wor» + <b>Kampo</b>), so Testing Library's own-text match cannot find it.
@@ -89,7 +89,8 @@ function expectBareBarAndFooter() {
   expect(footer.textContent?.replace(/\s+/g, ' ').trim()).toBe(
     `© ${YEAR} worKampo · Términos · Privacidad`,
   )
-  expect(within(footer).queryAllByRole('link')).toHaveLength(0)
+  const links = within(footer).getAllByRole('link')
+  expect(links.map((link) => link.getAttribute('href'))).toEqual(['/legal/terms', '/legal/privacy'])
 }
 
 describe('the root 404', () => {

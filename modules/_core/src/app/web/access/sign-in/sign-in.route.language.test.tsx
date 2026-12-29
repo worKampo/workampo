@@ -339,8 +339,13 @@ describe('the legal footer before signing in', () => {
   function expectLegalFooter() {
     const footer = screen.getByRole('contentinfo')
     expect(footer.textContent?.replace(/\s+/g, ' ').trim()).toBe(LEGAL)
-    // «Términos» and «Política de privacidad» are text until the legal pages exist.
-    expect(within(footer).queryAllByRole('link')).toHaveLength(0)
+    const links = within(footer).getAllByRole('link')
+    expect(links.map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
+      ['Términos', '/legal/terms'],
+      ['Política de privacidad', '/legal/privacy'],
+    ])
+    // Another tab: the email or the code typed here is not lost.
+    for (const link of links) expect(link.getAttribute('target')).toBe('_blank')
     expect(screen.getByRole('main').contains(footer)).toBe(false)
   }
 
@@ -350,6 +355,22 @@ describe('the legal footer before signing in', () => {
 
     expectLegalFooter()
   })
+
+  it.each([
+    { published: [], hrefs: [] },
+    { published: ['privacy'], hrefs: ['/legal/privacy'] },
+  ] as const)(
+    '@id:public-site-672-4 with only $published published, the footer reads the same and links only to that',
+    async ({ published, hrefs }) => {
+      renderApp({ path: '/login', answer: signInApi, legalPublished: published })
+      await screen.findByRole('textbox')
+
+      const footer = screen.getByRole('contentinfo')
+      expect(footer.textContent).toBe(LEGAL)
+      const links = within(footer).queryAllByRole('link')
+      expect(links.map((link) => link.getAttribute('href'))).toEqual(hrefs)
+    },
+  )
 
   it('@id:access-280-2 the code screen has the same footer and the language control in the bar', async () => {
     renderApp({ path: '/login', answer: signInApi })

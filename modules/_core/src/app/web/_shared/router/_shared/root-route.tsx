@@ -3,6 +3,7 @@ import { createRootRouteWithContext } from '@tanstack/react-router'
 import { AppLoader } from '@workampo/ui/feedback'
 import { useTranslation } from 'react-i18next'
 import type { ApiClient } from '#app/use-cases/_shared/api-client'
+import type { LegalText } from '#domain/public-site/legal-texts'
 import type { MenuSection } from '../../../menu'
 import type {
   LocationPort,
@@ -24,6 +25,8 @@ export type RouterContext = {
   menu: MenuSection[]
   // Whether the web of this build has its changelog (ADR-0086): in production, not until its first entry.
   newsPublished: boolean
+  // The legal texts that web publishes: in production, each from its first version that is not a draft.
+  legalPublished: readonly LegalText[]
   // Overrides HELP_PUBLISHED (tests).
   helpPublished?: boolean
 }
