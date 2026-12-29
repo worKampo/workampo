@@ -11,7 +11,12 @@ function Probe() {
     <ChoiceCards
       label="Rol"
       options={[
-        { value: 'admin', label: 'Administrador', description: 'Todo menos la propiedad.' },
+        {
+          value: 'admin',
+          label: 'Administrador',
+          description: 'Todo menos la propiedad.',
+          aside: <button type="button">Qué puede hacer</button>,
+        },
         { value: 'member', label: 'Miembro' },
       ]}
       value={value}
@@ -31,6 +36,15 @@ it('#411 a group of radios, each named by its label and described by its line', 
   )
   expect(text?.textContent).toBe('Todo menos la propiedad.')
   expect(radio('Miembro').getAttribute('aria-describedby')).toBeNull()
+})
+
+it('#732 pressing what a card has at its end does not choose it', () => {
+  render(<Probe />)
+
+  fireEvent.click(screen.getByRole('button', { name: 'Qué puede hacer' }))
+
+  expect(radio('Miembro').checked).toBe(true)
+  expect(radio('Administrador').checked).toBe(false)
 })
 
 it('#411 pressing anywhere on a card chooses it', () => {

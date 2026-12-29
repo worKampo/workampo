@@ -5,6 +5,7 @@ import {
   INVITATION_ROLES,
   type InvitationRole,
 } from '#domain/companies/invitations/invitation-access/invitation-access'
+import { RoleInfo } from '../../_shared/role-info/role-info'
 import { placeButton } from '../../_shared/unit-tree/unit-tree'
 import { InviteEmails } from './invite-drawer.emails'
 import type { useInviteForm } from './invite-drawer.use-invite-form'
@@ -12,10 +13,12 @@ import type { useInviteForm } from './invite-drawer.use-invite-form'
 // Who, with which role and where. `places` is only where the reader may invite.
 export function InviteForm({
   id,
+  slug,
   form,
   places,
 }: {
   id: string
+  slug: string
   form: ReturnType<typeof useInviteForm>
   places: UnitPickerOption[]
 }) {
@@ -43,6 +46,7 @@ export function InviteForm({
           value: role,
           label: t(`companies:shell.roles.${role}`),
           description: t(`invite.role_${role}`),
+          aside: <RoleInfo slug={slug} roleKey={role} />,
         }))}
       />
       <Field

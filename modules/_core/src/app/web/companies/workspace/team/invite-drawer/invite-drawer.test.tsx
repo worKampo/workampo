@@ -95,6 +95,20 @@ describe('Invitar miembros', () => {
     expect(drawer.getByRole('button', { name: 'Crear 1 invitación' })).toBeTruthy()
   })
 
+  it('@id:companies-732-2 what a role can do is told without choosing it or losing what is written', async () => {
+    const { drawer, field } = await openForm()
+    await userEvent.type(field, 'eva@example.com,tom@example.com,')
+    const icon = drawer.getByRole('button', { name: 'Qué puede hacer un Administrador' })
+
+    await userEvent.click(icon)
+    const dialog = within(await screen.findByRole('dialog', { name: /^Qué puede hacer/ }))
+    await userEvent.click(dialog.getAllByRole('button', { name: 'Cerrar' })[0] as Element)
+
+    await waitFor(() => expect(document.activeElement).toBe(icon))
+    expect(drawer.getByRole<HTMLInputElement>('radio', { name: 'Miembro' }).checked).toBe(true)
+    expect(drawer.getAllByRole('button', { name: /^Quitar / })).toHaveLength(2)
+  })
+
   it('@id:companies-411-14 one person gets the message ready to send, with the link in it', async () => {
     const { drawer, field, sent } = await openForm()
     await userEvent.type(field, 'eva@example.com')

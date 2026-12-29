@@ -109,7 +109,7 @@ function Inviting({
         },
       }}
     >
-      <InviteForm id={FORM_ID} form={form} places={places} />
+      <InviteForm id={FORM_ID} slug={slug} form={form} places={places} />
     </RouteDrawer>
   )
 }
