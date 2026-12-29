@@ -20,7 +20,8 @@ Entrar en worKampo, los planes y la web pública están fuera de esta carpeta: a
 | ---------------------------------------- | ---------------------------------------------------------------------------------------------- |
 | [company.md](company.md)                 | La empresa: crearla, su dirección y su código, entrar, elegir entre varias                     |
 | [menu.md](menu.md)                       | El menú: qué enseña, fijarlo, el móvil, «Recientes», cambiar de empresa                        |
-| [pages.md](pages.md)                     | Las páginas: copiar su enlace, la ayuda, el menú de usuario, el teclado, «Sobre worKampo»      |
+| [pages.md](pages.md)                     | Las páginas: copiar su enlace, la ayuda, el menú de usuario, «Sobre worKampo»                  |
+| [navigation.md](navigation.md)           | Ir de una página a otra: el teclado, el foco y lo que se ve mientras carga                     |
 | [views.md](views.md)                     | Las vistas de una tabla: las que vienen con la app y las que guarda cada persona               |
 | [units.md](units.md)                     | Estructura: el árbol de unidades, crearlas, sus tipos, moverlas y desactivarlas                |
 | [permissions.md](permissions.md)         | Roles y accesos: qué permite cada rol, dar y quitar accesos, qué se ve al no tener permiso     |
