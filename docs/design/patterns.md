@@ -87,7 +87,8 @@ Main column: max 880 px (a page with a table: from 1280 px up to the screen, by 
 Shell accessibility (lessons from the previous project's UI audit):
 
 - A **"Skip to content"** link is the first focusable element and jumps to `<main id="content" tabindex="-1">`.
-- Every page sets a **unique `<title>`**: `{page} · {company} · worKampo` (public pages: `{page} · worKampo`). Each page gives its name with `useDocumentTitle(page)` (`modules/_core/src/app/web/_shared/document-title/`) and the shell adds the company.
+- Every page sets a **unique `<title>`**: `{page} · {company} · worKampo` (public pages: `{page} · worKampo`). Each page gives its name with `useDocumentTitle(page)` (`modules/_core/src/app/web/_shared/document-title/`) and the shell adds the company. A test names the `*.page.tsx` that gives none (`document-title.pages.test.ts`).
+- **On a change of page the focus goes to its `h1`** (the person, 2026-12-05; ticket 167), with no ring, so the keyboard starts there and a screen reader says the page's name. The router does it for every page (`focusOnNavigation`, `modules/_core/src/app/web/_shared/page-title-focus/`): a page adds nothing. It never happens on the first load, nor when only the search or the `#` changes (a drawer, a filter, a tab). A slow page gets it on its own title, never on its skeleton. Choosing in the side menu closes it and leads to the title too. A page that focuses something in its content on mount (a field, the drawer its address opens) keeps it there.
 - Controls revealed on hover (row actions, copy buttons) also appear on **`:focus-within`**, and are **always visible on touch** devices.
 - Sticky table columns and headers have an **opaque background**, so scrolled content never shows through.
 

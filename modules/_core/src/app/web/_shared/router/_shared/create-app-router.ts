@@ -5,7 +5,6 @@ import {
   type RouterHistory,
 } from '@tanstack/react-router'
 import { reloadOnNavigation } from '../../new-version/reload-on-navigation/reload-on-navigation'
-import { focusOnNavigation } from './focus-on-navigation'
 import type { RouterContext } from './root-route'
 import { RouteError } from './route-error'
 
@@ -30,7 +29,10 @@ export function createAppRouter<TRouteTree extends AnyRoute>({
     ...(history && { history }),
   })
   reloadOnNavigation({ router, watch: context.versionWatch, ...context.browser })
-  focusOnNavigation(router)
+  // After the entry bundle, which has a budget: nobody changes page before it is here. Without it the pages still open.
+  import('../../page-title-focus/page-title-focus')
+    .then(({ focusOnNavigation }) => focusOnNavigation(router))
+    .catch(() => {})
 
   return router
 }

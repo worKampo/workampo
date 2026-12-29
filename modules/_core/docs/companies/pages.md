@@ -269,9 +269,9 @@ Example: Una tarjeta que no cabe empieza arriba
   And la página hace scroll hasta el pie
 ```
 
-#### Cada pantalla fuera de una empresa nombra la pestaña con el título de la pantalla
+#### Cada pantalla nombra la pestaña con su título, también fuera de una empresa, y una nueva no puede salir sin él
 
-Último ticket: #315
+Último ticket: #167
 
 ```gherkin
 @id:companies-315-1
@@ -281,6 +281,12 @@ Example: Cada pantalla fuera de una empresa nombra la pestaña
   Then el título de la pestaña es "Elige una empresa · worKampo"
   When abro crear empresa
   Then el título de la pestaña es "Crear empresa · worKampo"
+
+@id:companies-167-8
+Example: Una página nueva sin título
+  Given una página que no pone su título de ventana
+  When se pasan los tests
+  Then fallan y dicen cuál es
 ```
 
 ### El teclado y la carga
@@ -353,8 +359,7 @@ Example: Si la página pone el foco en otro sitio, manda la página
 Example: Atrás hace lo mismo que un enlace
   Given he ido de Estructura a Equipo
   When vuelvo atrás
-  Then el foco está en el título "Estructura"
-  And la página no se desplaza por ello
+  Then el foco está en el título "Estructura", sin desplazar la página
 ```
 
 #### Al ir de una página a otra de la empresa, el menú se queda y solo espera el contenido
