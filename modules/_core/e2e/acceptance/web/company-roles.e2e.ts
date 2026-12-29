@@ -30,6 +30,15 @@ test('@id:companies-408-1 the four roles in a table, from the menu, with what is
   ])
   const units = matrix(page).getByRole('row', { name: /Crear, mover y desactivar unidades/ })
   await expect(units.getByRole('cell').nth(1)).toHaveText('Dentro de su unidad, no en ella')
+  // Ticket #752: at 1280 px, the default window, this action fits in one line.
+  const lines = await matrix(page)
+    .getByRole('rowheader', { name: 'Quitar a alguien de la empresa' })
+    .evaluate((cell) => {
+      const text = document.createRange()
+      text.selectNodeContents(cell)
+      return text.getClientRects().length
+    })
+  expect(lines).toBe(1)
   await toTeam(page).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Equipo' })).toBeVisible()
 })
