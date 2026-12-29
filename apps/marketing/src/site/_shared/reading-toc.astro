@@ -1,15 +1,12 @@
 ---
-// «In this guide»: its sections, beside the text or, with less room, above it.
-import { helpTexts } from '@workampo/core/i18n'
-import type { Language } from '@workampo/i18n'
+// The sections of a page to read, beside its text or, with less room, above it.
+type Props = { title: string; sections: { id: string; name: string }[] }
 
-type Props = { lang: Language; sections: { id: string; name: string }[] }
-
-const { lang, sections } = Astro.props
+const { title, sections } = Astro.props
 ---
 
-<nav aria-labelledby="guide-sections">
-  <h2 id="guide-sections">{helpTexts[lang].guide.in_this_guide}</h2>
+<nav aria-labelledby="page-sections">
+  <h2 id="page-sections">{title}</h2>
   <ol>
     {
       sections.map(({ id, name }) => (

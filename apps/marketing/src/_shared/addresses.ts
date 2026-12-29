@@ -1,4 +1,4 @@
-import { type GuideKey, HELP_GUIDES } from '@workampo/core/domain'
+import { type GuideKey, HELP_GUIDES, type LegalText } from '@workampo/core/domain'
 import { LANGUAGES, type Language } from '@workampo/i18n'
 
 export const CHANGELOG_PATH = 'docs/changelog/'
@@ -6,10 +6,12 @@ export const CHANGELOG_PATH = 'docs/changelog/'
 export const CHANGELOG_FEED = 'rss.xml'
 
 type GuidePath = `docs/${GuideKey}/`
-/** A page of the web, after its language: the landing, the help, its guides, the backoffice's and the changelog. */
-export type PagePath = '' | 'docs/' | 'docs/bo/' | typeof CHANGELOG_PATH | GuidePath
+type LegalPath = `legal/${LegalText}/`
+/** A page of the web, after its language: the landing, the help, its guides, the backoffice's, the changelog and the legal texts. */
+export type PagePath = '' | 'docs/' | 'docs/bo/' | typeof CHANGELOG_PATH | GuidePath | LegalPath
 
 export const guidePath = (key: GuideKey): GuidePath => `docs/${key}/`
+export const legalPath = (key: LegalText): LegalPath => `legal/${key}/`
 
 // The same page with no language in its address: the Worker answers in the visitor's own.
 const anyLanguage = (path: PagePath) => `/${path.replace(/\/$/, '')}`
@@ -39,9 +41,9 @@ export function pageUrl({
   return new URL(`/${language}/${path}`, site).href
 }
 
-export function sitemapXml(site: URL | undefined, hasNews: boolean) {
-  const paths: PagePath[] = hasNews ? [...LISTED, CHANGELOG_PATH] : LISTED
-  const urls = paths.flatMap((path) => {
+/** `published`: the pages that are not in every build. */
+export function sitemapXml(site: URL | undefined, published: PagePath[]) {
+  const urls = [...LISTED, ...published].flatMap((path) => {
     const links = alternates(site, path)
       .map(
         ({ hreflang, href }) =>
@@ -62,3 +64,4 @@ export function sitemapXml(site: URL | undefined, hasNews: boolean) {
 // Example addresses until the web opens to customers (issue 435, «Antes de abrirla a clientes»).
 export const CONTACT_EMAIL = 'hola@workampo.example'
 export const SUPPORT_EMAIL = 'soporte@workampo.example'
+export const PRIVACY_EMAIL = 'privacidad@workampo.example'

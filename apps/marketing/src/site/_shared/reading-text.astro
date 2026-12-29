@@ -1,6 +1,7 @@
 ---
-// The text of a guide as its markdown gives it, with what markdown cannot say: each section's button to copy
-// its link (the slot «copy», described by SECTION), and the icon of a note (a quote in the markdown).
+// The text of a page to read as its markdown gives it, with what markdown cannot say: each section's button to
+// copy its link (the slot «copy», described by SECTION), the icon of a note (a quote in the markdown) and a table
+// that scrolls by itself when it does not fit.
 const NOTE_ICON =
   '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg>'
 const copy = await Astro.slots.render('copy')
@@ -11,6 +12,8 @@ const text = [intro, ...sections.map(withCopy)]
   .join('')
   .replaceAll('<blockquote>', `<div class="note" role="note">${NOTE_ICON}<div>`)
   .replaceAll('</blockquote>', '</div></div>')
+  .replaceAll('<table>', '<div class="wide"><table>')
+  .replaceAll('</table>', '</table></div>')
 
 // A section comes from its title's id on: its title and its button go in one line.
 function withCopy(section: string) {
@@ -22,7 +25,7 @@ function withCopy(section: string) {
 }
 ---
 
-<div class="text" data-pagefind-body set:html={text} />
+<div class="text" set:html={text} />
 
 <style is:global>
   .text {
@@ -86,6 +89,36 @@ function withCopy(section: string) {
       line-height: 1.35;
       letter-spacing: -0.01em;
       scroll-margin-top: 1.5rem;
+    }
+
+    .wide {
+      margin-top: 1rem;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      font-size: 0.9375rem;
+      line-height: 1.5;
+    }
+
+    th {
+      color: var(--text-2);
+      font-weight: 600;
+      font-size: 0.8125rem;
+      text-align: start;
+    }
+
+    :is(th, td) {
+      padding: 0.65rem 0.75rem 0.65rem 0;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    code {
+      color: var(--text);
+      overflow-wrap: anywhere;
+      font-size: 0.875rem;
     }
 
     img {

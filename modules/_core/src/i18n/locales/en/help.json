@@ -46,6 +46,15 @@
     "launch": "Launch",
     "improvement": "Improvement"
   },
+  "legal": {
+    "texts": "Legal texts",
+    "in_force": "In force",
+    "updated": "Updated on {{date}}",
+    "version": "Version {{version}}",
+    "in_this_document": "In this document",
+    "previous": "Earlier versions: {{versions}}. When something important changes, we ask you to accept it again when you log in.",
+    "no_previous": "none yet"
+  },
   "backoffice": {
     "title": "Backoffice help",
     "lead": "The backoffice is where the {{appName}} team reviews companies and looks after them."

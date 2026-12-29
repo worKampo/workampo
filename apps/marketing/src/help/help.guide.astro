@@ -8,11 +8,13 @@ import type { Language } from '@workampo/i18n'
 import { SUPPORT_EMAIL } from '../_shared/addresses'
 import CopyLink from '../site/_shared/copy-link.astro'
 import PageTitle from '../site/_shared/page-title.astro'
+import Reading from '../site/_shared/reading.astro'
+import { readingSections } from '../site/_shared/reading-sections'
+import Text from '../site/_shared/reading-text.astro'
+import Toc from '../site/_shared/reading-toc.astro'
 import { updatedLine } from './_shared/updated-line'
 import Around from './help.guide-around.astro'
 import Index from './help.guide-index.astro'
-import Text from './help.guide-text.astro'
-import Toc from './help.guide-toc.astro'
 
 type Props = {
   lang: Language
@@ -24,13 +26,11 @@ const { lang, guide, entry } = Astro.props
 const { title, description, updated, short } = entry.data
 const { guide: t, home } = helpTexts[lang]
 const { Content, headings } = await render(entry)
-// The same id in every language, so a section's link does not change with it: markdown's own would.
-if (headings.length > 0)
-  throw new Error(`${entry.id}: a section is written <h2 id="…">, not «## ${headings[0]?.text}»`)
 const text = entry.body ?? ''
-const sections = [...text.matchAll(/<h2 id="([\w-]+)">(.+?)<\/h2>/g)].map(
-  ([, id = '', name = '']) => ({ id, name: short?.[id] ?? name }),
-)
+const sections = readingSections(entry, headings).map(({ id, name }) => ({
+  id,
+  name: short?.[id] ?? name,
+}))
 ---
 
 <StarlightPage
@@ -43,7 +43,7 @@ const sections = [...text.matchAll(/<h2 id="([\w-]+)">(.+?)<\/h2>/g)].map(
     pagefind: false,
   }}
 >
-  <div class="guide">
+  <Reading>
     <Index lang={lang} current={guide.key} />
     <div class="head">
       <nav aria-label={t.path}>
@@ -52,37 +52,21 @@ const sections = [...text.matchAll(/<h2 id="([\w-]+)">(.+?)<\/h2>/g)].map(
       <div data-pagefind-body><PageTitle lang={lang} title={title} /></div>
       <p>{updatedLine({ lang, updated, text })}</p>
     </div>
-    <Toc lang={lang} sections={sections} />
+    <Toc title={t.in_this_guide} sections={sections} />
     <article aria-labelledby="_top">
-      <Text>
-        <Content />
-        <CopyLink slot="copy" lang={lang} describedBy="SECTION" />
-      </Text>
+      <div data-pagefind-body>
+        <Text>
+          <Content />
+          <CopyLink slot="copy" lang={lang} describedBy="SECTION" />
+        </Text>
+      </div>
       <Around lang={lang} current={guide.key} />
       <p class="missing">{t.missing} <a href={`mailto:${SUPPORT_EMAIL}`}>{t.write}</a>.</p>
     </article>
-  </div>
+  </Reading>
 </StarlightPage>
 
 <style>
-  .guide {
-    display: grid;
-    grid-template-areas: "nav head head toc" "nav body body toc";
-    grid-template-rows: auto 1fr;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    column-gap: 1rem;
-  }
-
-  .head {
-    grid-area: head;
-    min-width: 0;
-  }
-
-  article {
-    grid-area: body;
-    min-width: 0;
-  }
-
   nav {
     margin-bottom: 0.6rem;
     color: var(--text-2);
@@ -120,21 +104,6 @@ const sections = [...text.matchAll(/<h2 id="([\w-]+)">(.+?)<\/h2>/g)].map(
 
     a {
       color: var(--text);
-    }
-  }
-
-  @media (max-width: 1100px) {
-    .guide {
-      grid-template-areas: "nav head" "nav toc" "nav body";
-      grid-template-rows: auto auto 1fr;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr);
-      column-gap: 1.5rem;
-    }
-  }
-
-  @media (max-width: 760px) {
-    .guide {
-      display: block;
     }
   }
 </style>

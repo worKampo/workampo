@@ -1,0 +1,25 @@
+---
+import { LANGUAGES } from '@workampo/i18n'
+import { publishedLegal } from '../../../_shared/published-legal'
+import Legal from '../../../legal/legal.astro'
+
+// A text that is not published has no page.
+export const getStaticPaths = async () => {
+  const pages = await Promise.all(
+    LANGUAGES.map(async (lang) => {
+      const texts = await publishedLegal(lang)
+
+      return texts.map((text) => ({
+        params: { lang, text: text.key },
+        props: { lang, text, texts },
+      }))
+    }),
+  )
+
+  return pages.flat()
+}
+
+const { lang, text, texts } = Astro.props
+---
+
+<Legal lang={lang} text={text} texts={texts} />
