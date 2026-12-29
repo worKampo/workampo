@@ -3,6 +3,7 @@ import { landingTexts } from '@workampo/core/i18n'
 import { APP_NAME, type Language } from '@workampo/i18n'
 import { SUPPORT_EMAIL } from '../_shared/addresses'
 import Brand from '../_shared/brand/brand.astro'
+import { footerLegal } from '../_shared/published-legal'
 import { newsPage } from '../_shared/published-news'
 import { isChangelog } from './site.page'
 
@@ -11,10 +12,11 @@ type Props = { lang: Language }
 const { lang } = Astro.props
 const help = `/${lang}/docs/`
 const news = await newsPage(lang)
+const legal = await footerLegal(lang)
 const t = landingTexts[lang]
 ---
 
-<!-- Only links to published pages, as the landing's footer: legal adds its own with its page. -->
+<!-- Only links to published pages, as the landing's footer. -->
 <footer>
   <a class="home" href={`/${lang}/`} aria-label={APP_NAME}><Brand isMono /></a>
   <div class="columns">
@@ -28,7 +30,16 @@ const t = landingTexts[lang]
       <h2 id="footer-companies">{t.footer.for_companies}</h2>
       <a href={`/${lang}/#contacto`}>{t.header.contact}</a>
       <a href={`mailto:${SUPPORT_EMAIL}`}>{t.footer.support}</a>
+      {legal.companies.map(({ key, href }) => <a href={href} aria-current={Astro.url.pathname.startsWith(href) ? 'page' : undefined}>{t.footer.texts[key]}</a>)}
     </nav>
+    {
+      legal.everyone.length > 0 && (
+        <nav aria-labelledby="footer-legal">
+          <h2 id="footer-legal">{t.footer.legal}</h2>
+          {legal.everyone.map(({ key, href }) => <a href={href} aria-current={Astro.url.pathname.startsWith(href) ? 'page' : undefined}>{t.footer.texts[key]}</a>)}
+        </nav>
+      )
+    }
   </div>
   <div class="fine">{t.footer.copyright}</div>
 </footer>

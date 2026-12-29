@@ -76,6 +76,15 @@
     "product": "Producte",
     "for_companies": "Per a empreses",
     "support": "Suport",
+    "legal": "Legal",
+    "texts": {
+      "notice": "Avís legal",
+      "privacy": "Privacitat",
+      "terms": "Termes",
+      "cookies": "Galetes",
+      "dpa": "Encàrrec del tractament",
+      "subprocessors": "Subencarregats"
+    },
     "copyright": "© 2026 {{appName}}. Les teves dades es guarden a la UE.",
     "photo": "Foto: ",
     "photo_edited": ", retocada"

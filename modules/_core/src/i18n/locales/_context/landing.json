@@ -56,6 +56,15 @@
     "product": "Heading of the links about the product.",
     "for_companies": "Heading of the links for companies.",
     "support": "Link that writes to support.",
+    "legal": "Heading of the links to the legal texts.",
+    "texts": {
+      "notice": "Link to the legal notice: who is behind the web.",
+      "privacy": "Link to the privacy policy, by its short name.",
+      "terms": "Link to the terms of use, by its short name.",
+      "cookies": "Link to the cookie policy, by its short name.",
+      "dpa": "Link, for companies, to the data processing agreement of the GDPR (article 28).",
+      "subprocessors": "Link, for companies, to the list of the companies that process data for us."
+    },
     "photo": "Before the author's link of the cover photo's credit, which its licence asks for.",
     "photo_edited": "After the licence's link: the photo was changed."
   }

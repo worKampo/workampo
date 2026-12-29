@@ -76,6 +76,15 @@
     "product": "Producto",
     "for_companies": "Para empresas",
     "support": "Soporte",
+    "legal": "Legal",
+    "texts": {
+      "notice": "Aviso legal",
+      "privacy": "Privacidad",
+      "terms": "Términos",
+      "cookies": "Cookies",
+      "dpa": "Encargo del tratamiento",
+      "subprocessors": "Subencargados"
+    },
     "copyright": "© 2026 {{appName}}. Tus datos se guardan en la UE.",
     "photo": "Foto: ",
     "photo_edited": ", retocada"

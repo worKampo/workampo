@@ -1,5 +1,5 @@
 import { getCollection } from 'astro:content'
-import { LEGAL_TEXTS } from '@workampo/core/domain'
+import { LEGAL_TEXTS, type LegalText } from '@workampo/core/domain'
 import { LANGUAGES, type Language } from '@workampo/i18n'
 import { legalPath } from './addresses'
 
@@ -28,6 +28,18 @@ export async function publishedLegal(language: Language) {
 
     return { key, href: `/${language}/${legalPath(key)}`, entry: own.entry }
   }).filter(({ entry }) => __SHOWS_DRAFTS__ || !entry.data.draft)
+}
+
+/** The published texts as the two footers show them: what a company signs, and what is for everyone. */
+export async function footerLegal(language: Language) {
+  const published = await publishedLegal(language)
+  const pick = (keys: LegalText[]) =>
+    keys.flatMap((key) => published.filter((text) => text.key === key))
+
+  return {
+    companies: pick(['dpa', 'subprocessors']),
+    everyone: pick(['notice', 'privacy', 'terms', 'cookies']),
+  }
 }
 
 export type Legal = Awaited<ReturnType<typeof publishedLegal>>[number]
