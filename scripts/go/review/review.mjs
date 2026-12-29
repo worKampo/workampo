@@ -20,7 +20,7 @@ export function reviewText({ found, fixed, isChanged }) {
 /** Only a security finding asks for another pass. */
 export async function review(job) {
   const { ticket, state, files, folder, diary, view } = job
-  if (!state.isReviewed) view.phase('Revisión')
+  if (!state.isReviewed) view.phase('Revisando')
   await say(job, { status: 'en revisión' })
   // Saved with the ticket: a cut loses no count. `open` is what the pass under way has found, and
   // `from` where its lines of the diary begin.
@@ -35,7 +35,7 @@ export async function review(job) {
   }
   for (let pass = 1; !state.isReviewed; pass++) {
     if (pass > TRIES) throw new Stop('La revisión no queda bien tras varios intentos.')
-    view.phase('Revisión')
+    view.phase('Revisando')
     files.remove('review.md')
     await work(job, reviewPrompt(ticket))
     const text = files.read('review.md')

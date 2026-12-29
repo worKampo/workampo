@@ -1,4 +1,5 @@
 // The grey line of `pnpm go`, the last one of the console: a symbol that turns and what it does now.
+// And how the console writes its times.
 const FRAMES = [...'⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏']
 const GREY = 90
 // Down to the end: a line that a narrower window broke in two goes whole.
@@ -7,6 +8,14 @@ const HIDE = '\x1b[?25l'
 const SHOW = '\x1b[?25h'
 // The symbol and its space, and the last column: a line that wraps could not be written over.
 const MARGIN = 3
+
+/** 08:12 */
+export const timeOf = (date) => date.toTimeString().slice(0, 5)
+/** lunes 28 dic 2026 */
+export const dayOf = (date) => {
+  const how = { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' }
+  return date.toLocaleDateString('es', how).replace(/,| de/g, '')
+}
 
 /** 40 s · 24 min · 1 h 5 min */
 export function duration(ms) {
@@ -19,12 +28,12 @@ export function duration(ms) {
 const exactDuration = (ms) =>
   ms < 60_000 ? duration(ms) : `${duration(ms)} ${Math.floor(ms / 1000) % 60} s`
 
-/** Where it does not fit, what it does is cut: never the phase, the step nor the times. */
-export function statusText({ phase, step, now }, width = Number.POSITIVE_INFINITY) {
+/** Where it does not fit, what it does is cut: never the phase nor the times. */
+export function statusText({ phase, now }, width = Number.POSITIVE_INFINITY) {
   const { name, since, doing, doingSince } = phase
-  const head = [name, step, duration(now - since)].filter(Boolean).join(' · ')
+  const head = `${name} (${duration(now - since)})`
   if (!doing) return head
-  const time = doingSince === undefined ? '' : ` · ${exactDuration(now - doingSince)}`
+  const time = doingSince === undefined ? '' : ` (${exactDuration(now - doingSince)})`
   const what = [...doing.replace(/\p{Cc}/gu, ' ')]
   const room = width - head.length - time.length - ' · '.length
   if (what.length <= room) return `${head} · ${what.join('')}${time}`

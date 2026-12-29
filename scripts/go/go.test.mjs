@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { pastResults, runQueue, tidy } from './go.mjs'
-import { insertAfter, nextTicket, parseArgs, readQueue, writeQueue } from './go.queue.mjs'
+import { headOf, insertAfter, nextTicket, parseArgs, readQueue, writeQueue } from './go.queue.mjs'
 
 const ticket = (number, more) => ({
   ...{ number, state: 'open', labels: [], body: '', blockedBy: [] },
@@ -17,6 +17,14 @@ test('an order is a ticket, a list or a PRD, and the queue file gives back the s
   assert.throws(() => parseArgs(['prd']), /Uso/)
   assert.throws(() => parseArgs(['all']), /no es un número/)
   assert.equal(readQueue(''), null)
+})
+
+test('a run begins with its tickets, only those that are left', () => {
+  const request = { tickets: [408, 732] }
+  assert.equal(headOf(request, [408, 732]), 'Tickets #408 #732')
+  assert.equal(headOf(request, [732]), 'Ticket #732')
+  assert.equal(headOf(request, []), 'Tickets #408 #732')
+  assert.equal(headOf({ prd: 11 }, [408]), 'PRD #11')
 })
 
 test('the next ticket is the first that can be done, and the others say why not', () => {
@@ -70,8 +78,14 @@ test('a ticket the deploy closed before pnpm go could end it is ended, and only 
     talk: async (number) => ({ own: { body: commentOf(states[number]) } }),
     pr: async (number) => ({ merged: number === 50 }),
   }
-  const { past, unended } = await pastResults({ request: { prd: 11 }, gh })
-  assert.deepEqual(unended, [1, 2])
+  const { past, unended, left } = await pastResults({ request: { prd: 11 }, gh })
+  assert.deepEqual(
+    [unended, left],
+    [
+      [1, 2],
+      [1, 2],
+    ],
+  )
   assert.deepEqual(
     past.map((p) => p.number),
     [3, 4],
@@ -123,7 +137,8 @@ test('a queue that was cut remembers what its done tickets decided', async () =>
     ],
     talk: async (number) => ({ own: number === 1 && { body } }),
   }
-  const { past } = await pastResults({ request: { prd: 11 }, gh })
+  const { past, left } = await pastResults({ request: { prd: 11 }, gh })
+  assert.deepEqual(left, [3])
   assert.deepEqual(past, [{ ...done, number: 1, interventions: 1, decisions: ['◆ blue'] }])
 })
 

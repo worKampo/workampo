@@ -115,9 +115,9 @@ test('the console says each phase, and which checks of the CI are left', async (
   await run()
   assert.deepEqual(shown().match(/→ .*/g), [
     '→ Esperando al límite de la suscripción · sigo a las 11:30',
-    ...['→ Preparando', '→ Construyendo'],
-    ...['→ Revisión', '→ Preparando la PR', '→ Corrigiendo'],
-    ...['→ Esperando a la CI · falta e2e', '→ Esperando a staging'],
+    ...['→ Preparando', '→ Construyendo', '→ Preparando la entrega'],
+    ...['→ Revisando', '→ Abriendo la PR', '→ Corrigiendo'],
+    ...['→ Esperando los tests · falta e2e', '→ Desplegando en staging'],
   ])
 })
 
@@ -147,9 +147,9 @@ Entrega
 [ ] 3. PR: tests y comentarios, hasta fusionarla
 [ ] 4. Comprobar que funciona en staging
 
-10:02 [✓] Paso 1 de 4
+10:02 ✓ Paso 1 terminado
 
-10:02 [✓] Código terminado · 0 s · empieza la entrega
+10:02 ✓ Código terminado (0 s) · empieza la entrega
 `
   assert.ok(first.shown().startsWith(start), first.shown())
   assert.doesNotMatch(first.comment(), /Quien recibe/)
@@ -160,18 +160,15 @@ Entrega
   assert.match(again.comment(), /10:02 ▶ Se retoma: 4 de 4 pasos/)
 })
 
-test('each ticket of a queue says its place, with the name of a whole PRD, and one alone does not', async () => {
+test('each ticket of a queue says its place, and one alone does not', async () => {
   const first = async (place) => {
     const { run, shown } = world({ place })
     await run()
-    return shown().split('\n').slice(0, 2)
+    return shown().split('\n').slice(0, 3)
   }
   const title = '#412 Aceptar una invitación'
-  const [at, all] = [2, 4]
-  assert.deepEqual(await first({ at, all }), ['Ticket 2 de 4 ────────────', title])
-  const prd = await first({ at, all, isPrd: true })
-  assert.deepEqual(prd, ['Ticket 2 de 4 · Equipo ────────────', title])
-  assert.deepEqual(await first({ at: 1, all: 1, isPrd: true }), [title, '10:02 ▶ Empieza'])
+  assert.deepEqual(await first({ at: 2, all: 4 }), [`Ticket 2/4 ${'─'.repeat(40)}`, '', title])
+  assert.deepEqual((await first({ at: 1, all: 1 })).slice(0, 2), [title, '10:02 ▶ Empieza'])
 })
 
 test('until there is a plan the comment says that it is being prepared, and then built', async () => {
@@ -329,9 +326,10 @@ test('a resumed ticket says its phase from the start, wherever it was cut', asyn
   }
   assert.equal(await resumed({}, 'No steps yet\n'), 'Preparando')
   assert.equal(await resumed({}, '- [ ] 1. Do it\n'), 'Construyendo')
-  assert.equal(await resumed({}), 'Revisión')
-  assert.equal(await resumed({ pr: 50 }), 'Esperando a la CI')
-  assert.equal(await resumed({ pr: 50, merged: 'merged' }), 'Esperando a staging')
+  assert.equal(await resumed({}), 'Preparando la entrega')
+  assert.equal(await resumed({ isBuilt: true }), 'Revisando')
+  assert.equal(await resumed({ pr: 50 }), 'Esperando los tests')
+  assert.equal(await resumed({ pr: 50, merged: 'merged' }), 'Desplegando en staging')
 })
 
 test('a step without its commit leaves the ticket unfinished, whatever its mark says', async () => {

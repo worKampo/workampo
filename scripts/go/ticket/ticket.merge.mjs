@@ -61,7 +61,7 @@ export async function attendPr(job) {
     else if (job.now() - since > 120 * MINUTE) throw new Stop('La PR lleva dos horas sin avanzar.')
     else {
       if (isWaiting) job.view.phase(`Esperando la revisión de ${reviewer}`)
-      else job.view.phase('Esperando a la CI', waitText(waiting))
+      else job.view.phase('Esperando los tests', waitText(waiting))
       await job.sleep(MINUTE)
     }
   }
@@ -102,7 +102,7 @@ export async function isDeployed(job) {
       }
       await say(job, { mark: '✗', text: 'El despliegue a staging falla: lo reintento' })
     }
-    job.view.phase('Esperando a staging')
+    job.view.phase('Desplegando en staging')
     await job.sleep(MINUTE)
   }
   throw queueStop('El despliegue a staging no termina.')

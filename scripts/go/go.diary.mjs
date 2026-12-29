@@ -56,7 +56,6 @@ function createIntro({ files, view, count, state }) {
       state.status = 'construyendo'
       view.rename('Construyendo')
     }
-    view.step(steps)
     const block = (title, text) => {
       if (!text || shown[title]) return
       shown[title] = true
@@ -77,7 +76,8 @@ function createIntro({ files, view, count, state }) {
   }
 }
 
-const isStep = (entry, number) => new RegExp(`^[▶▷] Paso ${number} de `).test(textOf(entry))
+// The diaries from before said it as «Paso 2 de 5».
+const isStep = (entry, number) => new RegExp(`^[▶▷] Paso ${number}(?:/| de )`).test(textOf(entry))
 
 /** Opens the ticket's comment, or starts one. */
 export async function openDiary({ gh, ticket, own, branch, files, folder, view, now }) {
@@ -141,13 +141,13 @@ export async function openDiary({ gh, ticket, own, branch, files, folder, view, 
     await sendUnsent()
     isBegun = true
   }
-  const close = ({ numbers, all }) => {
+  const close = (numbers) => {
     const since = numbers.includes(current?.number) ? current.since : undefined
-    view.closed({ numbers, all, since })
+    view.closed({ numbers, since })
   }
   /** Each step is said once in the comment, and again in the console after a cut. */
   const beginStep = ({ number, text, isOwn }, all) => {
-    const line = [isOwn ? '▷' : '▶', `Paso ${number} de ${all}: ${text}`]
+    const line = [isOwn ? '▷' : '▶', `Paso ${number}/${all}: ${text}`]
     const isSaid = entries.some((entry) => isStep(entry, number))
     view.gap()
     view.entry(isSaid ? stamp(...line) : keep(...line))
@@ -169,11 +169,14 @@ export async function openDiary({ gh, ticket, own, branch, files, folder, view, 
       add(entry[0], entry.slice(1).trim())
     }
     done = steps.done
-    if (closed.length) close({ numbers: closed, all: steps.all })
+    if (closed.length) close(closed)
     if (steps.isCodeDone && !isCodeDone) {
-      isCodeDone = true
       view.codeDone(new Date(state.since))
+      view.rename('Preparando la entrega')
     }
+    // An undone commit opens its step again: it is being built, not delivered.
+    if (!steps.isCodeDone && isCodeDone) view.rename('Construyendo')
+    isCodeDone = steps.isCodeDone
     if (isNext) beginStep(steps.next, steps.all)
     const body = renderComment({ state, plan: steps.plan, entries })
     if (body !== saved) id = await gh.saveComment({ number: ticket.number, id, body })

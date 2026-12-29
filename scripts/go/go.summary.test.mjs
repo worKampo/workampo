@@ -98,8 +98,8 @@ test('a queue that fails still says what it had done, what it skipped and why it
 test('it begins with the product, the date and the time', () => {
   const { view, shown } = open(at([28, 16, 20]))
   view.header('worKampo · flujo')
-  view.log('Empiezo #712')
-  assert.equal(shown(), 'worKampo · flujo   lunes 28 dic 2026, 16:20\nEmpiezo #712\n')
+  view.log('Ticket #712')
+  assert.equal(shown(), 'worKampo · flujo   lunes 28 dic 2026, 16:20\nTicket #712\n')
 })
 
 test('a new day is said before the next line that has its time', () => {
@@ -116,6 +116,6 @@ test('a new day is said before the next line that has its time', () => {
     ...['23:50 ✓ one', 'no time', '', 'martes 29 dic 2026', '00:05 ✓ two', '00:06 ✓ three', ''],
   ])
   clock.time = at([30, 9, 0])
-  view.place('Ticket 2 de 2')
-  assert.ok(shown().endsWith(`\n\nmiércoles 30 dic 2026\nTicket 2 de 2 ${RULER}\n`))
+  view.place({ at: 2, all: 2 })
+  assert.ok(shown().endsWith(`\n\n\nmiércoles 30 dic 2026\nTicket 2/2 ${'─'.repeat(40)}\n`))
 })

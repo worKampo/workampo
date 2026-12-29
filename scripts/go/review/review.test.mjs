@@ -24,7 +24,7 @@ test('E5: what the review finds and is fixed begins with ✓ Corregido, and is c
   const line = 'se podía aceptar dos veces, en lo que acababa de escribir'
   const w = world({ agent: { review: [finds('fallo')], fix: [fixes(line)] } })
   await w.run()
-  const end = `10:02 ✓ Corregido: ${line}\n10:02 ✓ Revisión interna: 1 fallo encontrado y corregido\n10:02 [✓] `
+  const end = `10:02 ✓ Corregido: ${line}\n10:02 ✓ Revisión interna: 1 fallo encontrado y corregido\n10:02 ✓ Paso 2 terminado`
   assert.ok(w.shown().includes(end), w.shown())
   assert.doesNotMatch(w.shown(), /✗/)
   assert.match(fixPrompt({ number: 1, file: 'x', what: 'y' }), /✓ Corregido: .*ya estaba así/)

@@ -46,8 +46,8 @@ test('each step is marked by its commit, and the diary says when the next begins
   await diary.sync()
   assert.equal(marks(), 'xxxx')
   assert.deepEqual(said(diary), [
-    ...['▶ Empieza', '▶ Paso 1 de 7: One', '✓ one', '▶ Paso 2 de 7: Two'],
-    ...['✓ two and three', '▶ Paso 4 de 7: Four', '✓ four'],
+    ...['▶ Empieza', '▶ Paso 1/7: One', '✓ one', '▶ Paso 2/7: Two'],
+    ...['✓ two and three', '▶ Paso 4/7: Four', '✓ four'],
   ])
 })
 
@@ -79,7 +79,7 @@ test('an undone commit opens its step again, also in GitHub, and a cut repeats n
   const steps = said(second).filter((text) => text.startsWith('▶ Paso'))
   assert.deepEqual(
     steps,
-    [1, 2, 3].map((n) => `▶ Paso ${n} de 7: ${['One', 'Two', 'Three'][n - 1]}`),
+    [1, 2, 3].map((n) => `▶ Paso ${n}/7: ${['One', 'Two', 'Three'][n - 1]}`),
   )
 })
 
