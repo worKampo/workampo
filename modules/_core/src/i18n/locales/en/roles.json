@@ -6,6 +6,16 @@
     "same": "The roles are the same in every company.",
     "from_team": "Each person's accesses are given from <team>Team</team>."
   },
+  "info": {
+    "owner": "What an Owner can do",
+    "admin": "What an Administrator can do",
+    "member": "What a Member can do",
+    "viewer": "What a Viewer can do",
+    "all": "See all the roles",
+    "all_new_tab": "See all the roles (opens in another tab)",
+    "loading": "Loading what they can do",
+    "close": "Close"
+  },
   "matrix": {
     "rows": "What they can do",
     "role": "Role",

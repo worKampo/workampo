@@ -139,7 +139,7 @@ const teamRoute = createRoute({
   loader: async ({ context, params, location, cause }) => {
     if (cause === 'stay') return
     await Promise.all([
-      loadTexts('team', 'lists', 'history'),
+      loadTexts('team', 'lists', 'history', 'roles'),
       import('./team/team.loader').then(({ loadTeam }) =>
         loadTeam(context, { slug: params.slug, search: location.search }),
       ),

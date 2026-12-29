@@ -6,7 +6,11 @@ import { OverlaysIcons } from '../overlays-icons'
 
 // A modal question that is not an alert: it holds a choice (a picker) and the buttons that answer it. A native
 // <dialog>, like the alert dialog of the design system: showModal makes the page inert and traps the focus with
-// no injected styles, which the CSP would block. Esc calls `onCancel`; the dialog never closes itself.
+// no injected styles, which the CSP would block. Esc calls `onCancel`, and so does a click outside when it has its × and
+// no field, where a stray click must not lose what was typed; the dialog never closes itself. A long body scrolls between
+// the title and the buttons, which stay in sight.
+const FIELD = 'input:not([type="hidden"]), textarea, select, [contenteditable]'
+
 export function PlainDialog({
   title,
   closeLabel,
@@ -42,7 +46,13 @@ export function PlainDialog({
   }, [])
 
   return (
+    // biome-ignore lint/a11y/useKeyWithClickEvents: the keyboard way out is Esc, the native cancel event
     <dialog
+      // Its children fill it, so a click on the element itself is a click on the backdrop.
+      onClick={(event) => {
+        if (!closeLabel || event.target !== event.currentTarget) return
+        if (!event.currentTarget.querySelector(FIELD)) onCancel()
+      }}
       ref={(node) => {
         dialog.current = node
         setHost(node)
@@ -59,7 +69,7 @@ export function PlainDialog({
       className="mx-0 mt-auto mb-0 h-fit max-h-dvh w-full max-w-none overflow-y-auto overscroll-contain rounded-t-2xl border-0 bg-surface p-0 pb-safe text-text shadow-(--shadow-modal) backdrop:bg-scrim sm:m-auto sm:max-w-120 sm:rounded-xl sm:pb-0 motion-safe:animate-sheet-rise motion-safe:backdrop:animate-fade sm:motion-safe:animate-grow"
     >
       <MenuScope container={host}>
-        <div className="flex items-start justify-between gap-2 px-6 pt-6">
+        <div className="sticky top-0 flex items-start justify-between gap-2 bg-surface px-6 pt-6 pb-2">
           <h2
             id={titleId}
             className="min-w-0 text-base font-semibold text-text [overflow-wrap:anywhere]"
@@ -80,8 +90,8 @@ export function PlainDialog({
             </DeferredTooltip>
           )}
         </div>
-        <div className="flex flex-col gap-4 px-6 py-4 text-body text-text-1">{children}</div>
-        <div className="flex flex-col gap-2 border-t border-border px-6 py-4 sm:flex-row sm:justify-end">
+        <div className="flex flex-col gap-4 px-6 pt-2 pb-4 text-body text-text-1">{children}</div>
+        <div className="sticky bottom-0 flex flex-col gap-2 border-t border-border bg-surface px-6 py-4 sm:flex-row sm:justify-end">
           {actions}
         </div>
       </MenuScope>
