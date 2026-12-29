@@ -39,7 +39,7 @@ test('once merged it says that the deploy begins, and it ends counting in singul
   }
   const w = world({ agent: { build: [decide] } })
   await w.run()
-  assert.match(w.shown(), /▷ Paso 4 de 4: .*\n10:02 Empieza el despliegue a staging\n/)
+  assert.match(w.shown(), /▷ Paso 4\/4: .*\n10:02 Empieza el despliegue a staging\n/)
   assert.match(w.shown(), /· 1 decisión para revisar · 0 intervenciones\n$/)
   const again = world({ own: w.comment() })
   await again.run()

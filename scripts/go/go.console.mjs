@@ -135,17 +135,19 @@ export function createConsole({ out = process.stdout, now = Date.now } = {}) {
       print(`${time}${color ? paint(mark, color) : mark}${strong.replaceAll('\n', indent)}`)
     },
     /** The short line of what has just been closed: one step, or several done together. */
-    closed({ numbers, all, since }) {
-      const which = `${numbers.length === 1 ? 'Paso' : 'Pasos'} ${listed(numbers)} de ${all}`
-      const time = since === undefined ? '' : ` · ${duration(now() - since)}`
+    closed({ numbers, since }) {
+      const isOne = numbers.length === 1
+      const which = `${isOne ? 'Paso' : 'Pasos'} ${listed(numbers)} ${isOne ? 'terminado' : 'terminados'}`
+      const time = since === undefined ? '' : ` (${duration(now() - since)})`
       if (phase) phase.isTold = true
-      timed(`[✓] ${which}${time}`)
+      timed(`✓ ${which}${time}`)
       isApart = true
     },
     /** The agent has finished its steps. `since`: when the ticket began. */
     codeDone(since) {
+      const [time, long] = [timeOf(new Date(now())), duration(now() - since)]
       isApart = true
-      timed(`[✓] Código terminado · ${duration(now() - since)} · empieza la entrega`)
+      this.entry(`${time} ✓ Código terminado (${long}) · empieza la entrega`)
       isApart = true
     },
     /** Begins a phase, or ends the last with null, and gives the name of the one before. */

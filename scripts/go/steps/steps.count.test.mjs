@@ -67,7 +67,7 @@ Construcción
 Entrega
 [ ] ${OWN.join('\n[ ] ')}
 
-16:24 ▶ Paso 1 de 5: One
+16:24 ▶ Paso 1/5: One
 `,
   )
   pass(7)
@@ -77,7 +77,7 @@ Entrega
   assert.equal(read(), '16:31 ✓ It is done\n')
   committed.push(1)
   await diary.sync()
-  assert.equal(read(), '16:31 [✓] Paso 1 de 5 · 7 min\n\n16:31 ▶ Paso 2 de 5: Two\n')
+  assert.equal(read(), '16:31 ✓ Paso 1 terminado (7 min)\n\n16:31 ▶ Paso 2/5: Two\n')
   // The last one of the agent also says that the code is finished, only once.
   pass(25)
   committed.push(2)
@@ -85,14 +85,14 @@ Entrega
   await diary.sync()
   assert.equal(
     read(),
-    `16:56 [✓] Paso 2 de 5 · 25 min
+    `16:56 ✓ Paso 2 terminado (25 min)
 
-16:56 [✓] Código terminado · 32 min · empieza la entrega
+16:56 ✓ Código terminado (32 min) · empieza la entrega
 `,
   )
   diary.state.isBuilt = true
   await diary.sync()
-  assert.equal(read(), '\n16:56 ▷ Paso 3 de 5: Revisión interna\n')
+  assert.equal(read(), '\n16:56 ▷ Paso 3/5: Revisión interna\n')
 })
 
 test('steps done together close in one line, and one done before its turn says no time', async () => {
@@ -102,16 +102,16 @@ test('steps done together close in one line, and one done before its turn says n
   together.committed.push(1, 2)
   await together.diary.sync()
   // The review only begins when the agent has finished.
-  const code = '16:27 [✓] Código terminado · 3 min · empieza la entrega'
-  assert.equal(together.read(), `16:27 [✓] Pasos 1 y 2 de 5 · 3 min\n\n${code}\n`)
+  const code = '16:27 ✓ Código terminado (3 min) · empieza la entrega'
+  assert.equal(together.read(), `16:27 ✓ Pasos 1 y 2 terminados (3 min)\n\n${code}\n`)
   together.diary.state.isBuilt = true
   await together.diary.sync()
-  assert.equal(together.read(), '\n16:27 ▷ Paso 3 de 5: Revisión interna\n')
+  assert.equal(together.read(), '\n16:27 ▷ Paso 3/5: Revisión interna\n')
   const early = await follow()
   early.read()
   early.committed.push(2)
   await early.diary.sync()
-  assert.equal(early.read(), '16:24 [✓] Paso 2 de 5\n')
+  assert.equal(early.read(), '16:24 ✓ Paso 2 terminado\n')
 })
 
 test('E3: resumed, what is done is marked in the plan and the total is the same', async () => {
@@ -121,10 +121,20 @@ test('E3: resumed, what is done is marked in the plan and the total is the same'
   const again = await follow({ own: first.comment(), committed: [1] })
   const shown = again.read()
   assert.match(shown, /\[✓\] 1\. One\n\[ \] 2\. Two\nEntrega\n\[ \] 3\. Revisión interna\n/)
-  assert.ok(shown.endsWith('\n\n16:24 ▶ Paso 2 de 5: Two\n'), shown)
-  assert.doesNotMatch(shown, /\[✓\] Paso/)
+  assert.ok(shown.endsWith('\n\n16:24 ▶ Paso 2/5: Two\n'), shown)
+  assert.doesNotMatch(shown, /✓ Paso/)
   assert.match(again.comment(), /▶ Se retoma: 1 de 5 pasos/)
-  assert.equal(again.comment().match(/▶ Paso 2 de 5/g).length, 1)
+  assert.equal(again.comment().match(/▶ Paso 2\/5/g).length, 1)
+})
+
+test('a ticket cut with the words from before does not say its step again in GitHub', async () => {
+  const first = await follow()
+  first.committed.push(1)
+  await first.diary.sync()
+  const own = first.comment().replace(/Paso (\d)\/5/g, 'Paso $1 de 5')
+  const again = await follow({ own, committed: [1] })
+  assert.ok(again.read().endsWith('\n\n16:24 ▶ Paso 2/5: Two\n'))
+  assert.deepEqual(again.comment().match(/▶ Paso 2.*/g), ['▶ Paso 2 de 5: Two  '])
 })
 
 test('resumed with a diary, its line goes first and then the plan and what was left unsent', async () => {
@@ -149,7 +159,7 @@ Entrega
 
 16:24 ✓ Never sent
 
-16:24 ▶ Paso 2 de 5: Two
+16:24 ▶ Paso 2/5: Two
 `,
   )
 })
@@ -170,13 +180,13 @@ test('the comment has the whole count, and plan.md only the steps of the agent',
 
 test('on a real console a step begins in bold and closes in grey, with no other colour', async () => {
   const { diary, committed, read } = await follow({ isTTY: true })
-  assert.ok(read().includes('\n\x1b[1m16:24 ▶ Paso 1 de 5: One\x1b[0m\n'))
+  assert.ok(read().includes('\n\x1b[1m16:24 ▶ Paso 1/5: One\x1b[0m\n'))
   committed.push(1, 2)
   diary.state.isBuilt = true
   await diary.sync()
   const shown = read()
-  assert.ok(shown.includes('\n\x1b[1m16:24 ▷ Paso 3 de 5: Revisión interna\x1b[0m\n'))
-  assert.ok(shown.includes('\x1b[90m16:24 [✓] Pasos 1 y 2 de 5 · 0 s\x1b[0m\n'))
+  assert.ok(shown.includes('\n\x1b[1m16:24 ▷ Paso 3/5: Revisión interna\x1b[0m\n'))
+  assert.ok(shown.includes('\x1b[90m16:24 ✓ Pasos 1 y 2 terminados (0 s)\x1b[0m\n'))
 })
 
 test('the group that is not being done now is grey', async () => {
@@ -208,10 +218,10 @@ test('E2: the total and the step stay while the CI is fixed, until staging', asy
   const w = world({ ci: ['e2e', 'left'] })
   await w.run()
   const shown = w.shown()
-  assert.deepEqual(shown.match(/(?:[▶▷] |\[✓\] )Pasos? .*/g), [
-    ...['[✓] Paso 1 de 4', '▷ Paso 2 de 4: Revisión interna', '[✓] Paso 2 de 4 · 0 s'],
-    ...['▷ Paso 3 de 4: PR: tests y comentarios, hasta fusionarla', '[✓] Paso 3 de 4 · 1 min'],
-    ...['▷ Paso 4 de 4: Comprobar que funciona en staging', '[✓] Paso 4 de 4 · 0 s'],
+  assert.deepEqual(shown.match(/[▶▷✓] Pasos? .*/g), [
+    ...['✓ Paso 1 terminado', '▷ Paso 2/4: Revisión interna', '✓ Paso 2 terminado (0 s)'],
+    ...['▷ Paso 3/4: PR: tests y comentarios, hasta fusionarla', '✓ Paso 3 terminado (1 min)'],
+    ...['▷ Paso 4/4: Comprobar que funciona en staging', '✓ Paso 4 terminado (0 s)'],
   ])
   assert.doesNotMatch(shown, /\n\n\n/)
 })
