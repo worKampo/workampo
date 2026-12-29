@@ -41,6 +41,7 @@ import { gzipSync } from 'node:zlib'
 // Ticket 408 raised the signed-in shell for the Roles page's route and menu entry, and because the pieces it shares with other pages became chunks of their own; the page, its calls and its texts (`roles` namespace) load only when opened (155,056; budget 154,600 before).
 // Ticket 167 raised the signed-in shell for the call that loads, right after the start, the piece that moves the focus to the title of each new page; the piece itself stays out (155,159; budget 155,100 before).
 // Ticket 733 raised both for React 19.3, which alone weighs 10,592 more than 19.1 (react and react-dom/client: 57,200 before, 67,792 now); the rest is i18next and the form resolvers, under 800 each, and no library of the app is repeated (/login 202,260 and the shell 165,668; budgets 191,800 and 155,200 before).
+// Ticket 672 raised the signed-in shell for the links of the legal footer, which the 404 and the 500 carry in the entry bundle, and the list of texts this build publishes; <Trans> would have added 5,000 more (166,008; budget 165,800 before).
 // A screen as the web's build manifest names it: relative to apps/web.
 const fromWeb = (path) => posix.relative('apps/web', path)
 
@@ -58,7 +59,7 @@ export const BUDGETS = [
       'modules/_core/src/app/web/companies/selection/company-picker/company-picker.page.tsx',
     ),
     namespaces: ['common', 'access', 'companies'],
-    maxBytes: 165_800,
+    maxBytes: 166_100,
   },
 ]
 
