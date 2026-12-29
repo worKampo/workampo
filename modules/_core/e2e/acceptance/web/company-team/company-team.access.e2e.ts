@@ -158,12 +158,16 @@ test('on a phone with a bar at the bottom, what a role can do never shows under 
       scrolls: element.scrollHeight > element.clientHeight,
       room: bottom - (close?.getBoundingClientRect().bottom ?? bottom),
       isOfTheButtons: Boolean(under?.contains(close ?? null)) && !under?.querySelector('section'),
+      // Opaque, like the dialog: with no background of its own, the list would be seen through it.
+      background: under && getComputedStyle(under).backgroundColor,
+      surface: getComputedStyle(element).backgroundColor,
     }
   }, PHONE_BAR)
 
   expect(strip.scrolls).toBe(true)
   expect(strip.room).toBeGreaterThanOrEqual(PHONE_BAR)
   expect(strip.isOfTheButtons).toBe(true)
+  expect(strip.background).toBe(strip.surface)
 })
 
 // What can be moved sideways inside the page, by its text.
