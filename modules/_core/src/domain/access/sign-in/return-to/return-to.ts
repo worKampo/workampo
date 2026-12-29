@@ -1,4 +1,4 @@
-export const RETURN_TO_MAX_LENGTH = 1024
+const RETURN_TO_MAX_LENGTH = 1024
 
 // Browsers drop tab and newline, so `/\t/x` becomes `//x`; they also read `\` as `/`.
 const isUnsafeCharacter = (char: string) =>

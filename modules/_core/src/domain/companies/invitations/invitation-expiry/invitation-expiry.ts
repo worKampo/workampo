@@ -11,8 +11,7 @@ export const isInvitationExpired = (expiresAt: string, now: Date): boolean =>
 const SOON_DAYS = 2
 
 export type InvitationDeadline =
-  | { state: 'pending' | 'expiring'; days: number }
-  | { state: 'expired'; days: 0 }
+  { state: 'pending' | 'expiring'; days: number } | { state: 'expired'; days: 0 }
 
 // How long a link has left, in days begun: «Caduca pronto» in its last two.
 export function invitationDeadline(expiresAt: string, now: Date): InvitationDeadline {

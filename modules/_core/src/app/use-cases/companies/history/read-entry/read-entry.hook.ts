@@ -8,10 +8,7 @@ import { historyEntryQueryKey } from '../../_api/history-query-keys'
 // An entry never changes, but who may read it can: it is not kept once closed for long.
 const FRESH_MS = 5000
 
-export function historyEntryQueryOptions(
-  client: ApiClient,
-  { slug, id }: { slug: string; id: string },
-) {
+function historyEntryQueryOptions(client: ApiClient, { slug, id }: { slug: string; id: string }) {
   return queryOptions({
     queryKey: historyEntryQueryKey(slug, id),
     queryFn: () => readHistoryEntry(client, { slug, id }),

@@ -35,18 +35,18 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@sentry/cloudflare": "11.12.0",
-    "@sentry/hono": "11.12.0",
+    "@sentry/cloudflare": "11.29.0",
+    "@sentry/hono": "11.29.0",
     "@workampo/protocol": "workspace:*",
     "drizzle-orm": "0.45.4",
-    "hono": "4.13.26",
+    "hono": "4.13.28",
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.7",
-    "@cloudflare/vitest-plugin": "1.8.1",
-    "@cloudflare/workers-types": "5.20261112.1",
+    "@biomejs/biome": "2.6.12",
+    "@cloudflare/vitest-plugin": "1.13.2",
+    "@cloudflare/workers-types": "5.20261223.1",
     "typescript": "6.0.3",
-    "vitest": "5.1.0"
+    "vitest": "5.1.2"
   }
 }

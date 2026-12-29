@@ -65,8 +65,12 @@ describe('the company switcher', () => {
     await screen.findByText('Bienvenido a Clínica Norte')
     expect(asked).toContain('GET /api/t/clinica-norte/')
     const button = await companyButton(/Clínica Norte/)
+    // By keyboard: after a click, focus alone opens no tooltip.
+    await userEvent.tab()
     button.focus()
-    expect((await screen.findByRole('tooltip')).textContent).toBe('Clínica Norte · Administrador')
+    await waitFor(() =>
+      expect(screen.getByRole('tooltip').textContent).toBe('Clínica Norte · Administrador'),
+    )
   })
 
   it('@id:companies-447-2 each company shows my role in it, the current one is checked, and nothing offers to create a company', async () => {

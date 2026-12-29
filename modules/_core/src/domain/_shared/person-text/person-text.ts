@@ -4,8 +4,7 @@
 export const personText = (text: string) => text.trim().normalize('NFC')
 
 export type ParsedText =
-  | { ok: true; value: string }
-  | { ok: false; reason: 'required' | 'too_long' }
+  { ok: true; value: string } | { ok: false; reason: 'required' | 'too_long' }
 
 // Required and at most `max` characters, counted by code point once trimmed and in NFC. Kept exactly as typed
 // otherwise: markup and any script are plain text.

@@ -4,8 +4,7 @@
 export type TreeUnit = { id: string; parentId: string | null; path: string; isActive: boolean }
 
 export type MoveCheck =
-  | { ok: true }
-  | { ok: false; reason: 'root' | 'cycle' | 'inactive_target' | 'same_place' }
+  { ok: true } | { ok: false; reason: 'root' | 'cycle' | 'inactive_target' | 'same_place' }
 
 export function pathOf(parentPath: string, id: string): string {
   return `${parentPath}${id}/`

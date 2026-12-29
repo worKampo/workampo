@@ -15,8 +15,9 @@ allowBuilds:
   # The binary comes from its platform package; its postinstall is not needed.
   "@sentry/cli": false
 
-# Starlight brings a sitemap package with the types of Node: every workspace would get them, the browser's
+# Starlight (a sitemap package) and wrangler (`ws`) bring the types of Node: every workspace would get them, the browser's
 # code too. They are types only, nothing runs with them.
 overrides:
   "sitemap>@types/node": "-"
   "@types/sax>@types/node": "-"
+  "@types/ws>@types/node": "-"

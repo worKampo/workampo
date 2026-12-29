@@ -4,7 +4,7 @@ import type { Role } from '../strongest-role/strongest-role'
 
 // How far a role takes an action, whoever holds it: everywhere (the owner, whose access is always the whole company),
 // nowhere, or as far as the action's scope lets an access reach.
-export type RoleReach = 'full' | 'none' | 'unit_and_inside' | 'inside_only' | 'company'
+type RoleReach = 'full' | 'none' | 'unit_and_inside' | 'inside_only' | 'company'
 
 export type ActionReach = { action: string; reach: Record<Role, RoleReach> }
 

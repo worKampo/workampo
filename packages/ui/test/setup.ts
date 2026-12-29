@@ -9,4 +9,7 @@ HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
   this.removeAttribute('open')
 }
 
+// Nor a screen to measure: since 31.3 its matchMedia answers for one 1024 px wide. A test that needs one stubs it.
+Reflect.deleteProperty(window, 'matchMedia')
+
 afterEach(cleanup)

@@ -20,7 +20,7 @@ export const RESERVED_SLUGS: readonly string[] = [
   'workampo',
 ]
 
-export const SLUG_MIN = 3
+const SLUG_MIN = 3
 export const SLUG_MAX = 40
 
 const FORMAT = /^[a-z0-9]+(-[a-z0-9]+)*$/
