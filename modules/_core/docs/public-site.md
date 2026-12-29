@@ -185,6 +185,46 @@ Example: Solo guías publicadas
   Then ninguno lleva a una guía que no existe
 ```
 
+### La ayuda se busca desde la portada, al escribir, y desde una guía, que lleva a la portada con lo escrito ya buscado (en un móvil la guía no tiene campo: se busca en la portada)
+
+Los resultados salen en el sitio de los temas: cada tema, con solo sus guías encontradas. Con el campo vacío vuelven todos. Un lector de pantalla oye cuántas guías hay, o que no hay ninguna.
+
+Último ticket: #753
+
+```gherkin
+@id:public-site-753-1
+Example: Buscar
+  Given la portada de la ayuda en español
+  When busco una palabra de la guía de Estructura
+  Then veo esa guía en los resultados, en español
+
+@id:public-site-753-2
+Example: Buscar desde una guía
+  Given que estoy leyendo la guía de Estructura
+  When busco una palabra en el campo de la guía
+  Then llego a la portada con los resultados de esa palabra
+```
+
+### Se busca en el título y el texto de las guías publicadas en el idioma de la página, nunca en otro, y una guía sale solo si tiene todas las palabras escritas; las tildes y las mayúsculas dan igual
+
+Vale el principio de una palabra y otra forma de la misma («almacenes» encuentra «almacén»), pero no una palabra distinta que solo empieza parecido. Sin resultados, o si no se ha podido buscar, lo dice y quedan a mano los temas y el contacto de soporte.
+
+Último ticket: #753
+
+```gherkin
+@id:public-site-753-3
+Example: Sin resultados
+  Given la portada de la ayuda
+  When busco una palabra que no está en ninguna guía
+  Then veo que no hay resultados, los temas y el contacto de soporte
+
+@id:public-site-753-4
+Example: Cada idioma, lo suyo
+  Given la portada de la ayuda en catalán
+  When busco una palabra que solo está en la guía en español
+  Then no sale ningún resultado
+```
+
 ### El «?» de la app abre la guía de la pantalla en otra pestaña, en mi idioma
 
 Último ticket: #673

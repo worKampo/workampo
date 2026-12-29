@@ -19,6 +19,15 @@
     "write_text": "Write to us and we’ll reply by email.",
     "write": "Write to support"
   },
+  "search": {
+    "label": "Search the help",
+    "placeholder": "Search",
+    "example": "Search, for example “access”",
+    "found_one": "1 guide found",
+    "found": "{{count}} guides found",
+    "none": "No guide mentions “{{words}}”. Try another word.",
+    "failed": "We couldn’t search. Check your connection and try again."
+  },
   "guide": {
     "guides": "Guides",
     "path": "Path",

@@ -8,3 +8,4 @@ export {
   HELP_TOPICS,
   nearestGuide,
 } from './domain/public-site/help-guides/help-guides'
+export { hasEveryWord } from './domain/public-site/help-search/help-search'

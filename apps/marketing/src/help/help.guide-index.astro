@@ -4,6 +4,7 @@ import type { GuideKey } from '@workampo/core/domain'
 import { helpTexts } from '@workampo/core/i18n'
 import type { Language } from '@workampo/i18n'
 import { publishedTopics } from './_shared/published-topics'
+import Search from './_shared/search.astro'
 
 type Props = { lang: Language; current: GuideKey }
 
@@ -12,6 +13,7 @@ const topics = (await publishedTopics(lang)).filter(({ guides }) => guides.lengt
 ---
 
 <nav aria-label={helpTexts[lang].guide.guides}>
+  <Search lang={lang} place="guide" />
   {
     topics.map((topic) => (
       <div>
