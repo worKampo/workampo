@@ -16,6 +16,9 @@ Les trobaràs a **Empresa › Estructura**. La primera fila és sempre la teva e
 
 > Si no necessites separar la teva empresa en parts, no en creïs cap: cada accés val per a tota l’empresa.
 
+![Estructura amb dues seus, cadascuna amb el seu magatzem a dins](./structure-light.png)
+![Estructura amb dues seus, cadascuna amb el seu magatzem a dins](./structure-dark.png)
+
 <h2 id="new">Crear una unitat</h2>
 
 1. A **Estructura**, prem **Nova**. Si va dins d’una altra unitat, obre el menú **…** d’aquesta unitat i tria **Afegeix una unitat a dins**.

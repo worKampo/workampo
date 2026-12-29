@@ -65,6 +65,25 @@ test('each link of «En esta guía» leads to its section', async ({ page }) => 
   for (const target of targets) await expect(page.locator(`h2${target}`)).toHaveCount(1)
 })
 
+for (const theme of ['light', 'dark'] as const)
+  test(`with the ${theme} theme, a guide shows and loads only its ${theme} capture`, async ({
+    page,
+  }) => {
+    const loaded: string[] = []
+    page.on('request', (request) => {
+      const capture = request.url().match(/structure-(\w+)\./)?.[1]
+      if (capture) loaded.push(capture)
+    })
+    await page.emulateMedia({ colorScheme: theme })
+    await page.goto('/es/docs/structure/')
+    const capture = page.getByRole('img', { name: /Estructura con dos sedes/ })
+
+    await expect(capture).toHaveAttribute('src', new RegExp(`structure-${theme}\\.`))
+    await capture.scrollIntoViewIfNeeded()
+    await expect(capture).toHaveJSProperty('complete', true)
+    expect(loaded).toEqual([theme])
+  })
+
 test('when the browser refuses to copy, the address stays there to select by hand', async ({
   page,
 }) => {

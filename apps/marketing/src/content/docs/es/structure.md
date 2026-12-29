@@ -16,6 +16,9 @@ Las encuentras en **Empresa › Estructura**. La primera fila es siempre tu empr
 
 > Si no necesitas separar tu empresa en partes, no crees ninguna: cada acceso vale para toda la empresa.
 
+![Estructura con dos sedes, cada una con su almacén dentro](./structure-light.png)
+![Estructura con dos sedes, cada una con su almacén dentro](./structure-dark.png)
+
 <h2 id="new">Crear una unidad</h2>
 
 1. En **Estructura**, pulsa **Nueva**. Si va dentro de otra unidad, abre el menú **…** de esa unidad y elige **Añadir unidad dentro**.

@@ -16,6 +16,9 @@ You will find them in **Company › Structure**. The first row is always your co
 
 > If you don't need to split your company into parts, don't create any: every access is for the whole company.
 
+![Structure with two sites, each with its warehouse inside](./structure-light.png)
+![Structure with two sites, each with its warehouse inside](./structure-dark.png)
+
 <h2 id="new">Create a unit</h2>
 
 1. In **Structure**, press **New**. If it goes inside another unit, open that unit's **…** menu and choose **Add unit inside**.

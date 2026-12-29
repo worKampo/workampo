@@ -88,6 +88,24 @@ function withCopy(section: string) {
       scroll-margin-top: 1.5rem;
     }
 
+    img {
+      width: 100%;
+      height: auto;
+      margin-top: 1.1rem;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    /* A capture comes twice, light and dark: the one of the other theme is neither shown nor loaded. */
+    img[src*="-dark."],
+    .dark & img[src*="-light."] {
+      display: none;
+    }
+
+    .dark & img[src*="-dark."] {
+      display: block;
+    }
+
     .note {
       display: flex;
       gap: 0.65rem;
