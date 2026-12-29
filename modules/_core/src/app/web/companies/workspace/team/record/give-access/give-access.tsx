@@ -8,6 +8,7 @@ import {
   type InvitationRole,
 } from '#domain/companies/invitations/invitation-access/invitation-access'
 import { RecordBlock } from '../../../../../_shared/record/record-section/record-section.block'
+import { RoleInfo } from '../../../_shared/role-info/role-info'
 import { type SavedChange, useSavedDatum } from '../../../_shared/saved-field/saved-field.hook'
 import { placeButton, placeOptions } from '../../../_shared/unit-tree/unit-tree'
 import type { Access } from '../access-notes/access-notes'
@@ -74,7 +75,11 @@ export function GiveAccess({
           return submit()
         }}
       >
-        <Field label={t('invite.role')} help={t(`access.role_${roleKey}`)}>
+        <Field
+          label={t('invite.role')}
+          help={t(`access.role_${roleKey}`)}
+          beside={<RoleInfo slug={slug} roleKey={roleKey} />}
+        >
           {(control) => (
             <Select
               {...control}

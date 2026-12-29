@@ -66,6 +66,23 @@ describe('giving an access', () => {
     await waitFor(() => expect(record.getAllByRole('listitem')).toHaveLength(1))
   })
 
+  it('#732 tells what the chosen role can do, and what was chosen stays', async () => {
+    const { record, block, sent } = await openBlock({ roles: [access('member', 'norte')] })
+    await chooseUnit(block, /^Sede Sur/)
+    await chooseRole(block, 'Administrador')
+    const icon = block.getByRole('button', { name: 'Qué puede hacer un Administrador' })
+
+    await userEvent.click(icon)
+    const dialog = within(await screen.findByRole('dialog', { name: /^Qué puede hacer/ }))
+    await userEvent.click(dialog.getAllByRole('button', { name: 'Cerrar' })[0] as Element)
+
+    await waitFor(() => expect(document.activeElement).toBe(icon))
+    expect(roleOf(block).value).toBe('admin')
+    expect(block.getByLabelText('Dónde').textContent).toContain('Sede Sur')
+    expect(record.getByRole('group', { name: 'Dar acceso' })).toBeTruthy()
+    expect(sent).toEqual([])
+  })
+
   it('@id:companies-413-2 one they already have says so and is not sent', async () => {
     const { block, sent } = await openBlock({ roles: [access('member', 'norte')] })
 
