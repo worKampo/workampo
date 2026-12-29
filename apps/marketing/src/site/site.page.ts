@@ -10,9 +10,11 @@ export function siteLanguage(lang: string): Language {
   return language
 }
 
-/** The guide an address shows, if it is one of the published. */
+/** The guide an address shows, if it is one of the published. The app's «?» opens it with no slash at the end. */
 export function guideOf(pathname: string) {
-  return HELP_GUIDES.find(({ key }) => pathname.endsWith(`/${guidePath(key)}`))
+  const address = pathname.endsWith('/') ? pathname : `${pathname}/`
+
+  return HELP_GUIDES.find(({ key }) => address.endsWith(`/${guidePath(key)}`))
 }
 
 export function sitePath(pathname: string): PagePath {

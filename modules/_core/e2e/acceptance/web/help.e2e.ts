@@ -128,9 +128,11 @@ test('@id:public-site-673-4 the home and the index of a guide link only to publi
 
   await expect(page).toHaveURL((url) => url.pathname === '/es/docs/structure/')
   await expect(title(page, GUIDE.es)).toBeVisible()
-  await expect(
-    page.getByRole('navigation', { name: 'Guías' }).getByRole('link', { name: GUIDE.es }),
-  ).toHaveAttribute('aria-current', 'page')
+  // The whole index: a link to a guide that does not exist is sent to the home, which answers 200.
+  const index = page.getByRole('navigation', { name: 'Guías' }).getByRole('link')
+  await expect(index).toHaveText([GUIDE.es])
+  await expect(index).toHaveAttribute('href', '/es/docs/structure/')
+  await expect(index).toHaveAttribute('aria-current', 'page')
   await expectPublishedLinks(page)
 })
 
@@ -150,6 +152,18 @@ test('@id:public-site-438-1 the language of the header leads to each fixed addre
     await expect(page).toHaveURL((url) => url.pathname === `/${language}/docs/`)
     await expectHelpIn(page, language)
   }
+})
+
+test('@id:public-site-673-1 the language of the header keeps the guide the «?» opened', async ({
+  page,
+}) => {
+  // The address the «?» opens: no language, and no slash at the end.
+  await page.goto('/docs/structure')
+
+  await page.locator('header').getByRole('combobox').selectOption({ label: 'Català' })
+
+  await expect(page).toHaveURL((url) => url.pathname === '/ca/docs/structure/')
+  await expect(title(page, GUIDE.ca)).toBeVisible()
 })
 
 test('@id:public-site-673-2 a key of Estructura with no guide of its own leads to the one of Estructura', async ({

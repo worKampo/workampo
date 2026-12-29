@@ -81,6 +81,8 @@ for (const theme of ['light', 'dark'] as const)
     await expect(capture).toHaveAttribute('src', new RegExp(`structure-${theme}\\.`))
     await capture.scrollIntoViewIfNeeded()
     await expect(capture).toHaveJSProperty('complete', true)
+    // A broken image is complete too, with no width.
+    await expect(capture).not.toHaveJSProperty('naturalWidth', 0)
     expect(loaded).toEqual([theme])
   })
 
