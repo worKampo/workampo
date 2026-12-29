@@ -26,7 +26,8 @@ export default defineConfig({
       },
       defaultLocale: 'en',
       disable404Route: true,
-      pagefind: false,
+      // The search of the help's home: only what a guide marks with data-pagefind-body, one index per language.
+      pagefind: true,
       expressiveCode: false,
       components: {
         Head: './src/site/site.head.astro',

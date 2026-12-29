@@ -21,6 +21,14 @@ it("hashed files, the app's and the landing's, are immutable and the shell is ne
   expect(headersFor('/spa')).toEqual(['Cache-Control: no-cache'])
 })
 
+it('only the worker of the help’s search may run WebAssembly, never a page', () => {
+  expect(headers.match(/wasm-unsafe-eval/g)).toHaveLength(1)
+  expect(headersFor('/pagefind/pagefind-worker.js')).toEqual([
+    '! Content-Security-Policy',
+    "Content-Security-Policy: default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'",
+  ])
+})
+
 // The Worker answers with the app only at the addresses of _redirects; the rest is the landing or a 404.
 // A page with no line there would be a 404 when it is reloaded.
 it('@id:public-site-435-8 every address of the app answers with its shell, and nothing else does', () => {
