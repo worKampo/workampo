@@ -113,6 +113,17 @@ describe('the focus when the page changes', () => {
     expect(drawer.contains(focused())).toBe(true)
   })
 
+  it('@id:companies-167-9 a form keeps the focus on its first field', async () => {
+    const { router } = await openPage({ path: '', name: HOME })
+
+    await router.navigate({ href: '/companies/new' })
+    const field = await screen.findByLabelText('Nombre de la empresa')
+    await waitFor(() => expect(focused()).toBe(field))
+    await settle()
+
+    expect(focused()).toBe(field)
+  })
+
   it('@id:companies-167-7 Back does the same as a link, and asks for no scroll', async () => {
     const { router, go } = await openPage({ path: '/structure', name: 'Estructura' })
     await go('/team')

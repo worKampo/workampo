@@ -355,6 +355,12 @@ Example: Si la página pone el foco en otro sitio, manda la página
   When abro un enlace a la ficha de "Ana" en Equipo
   Then el foco está en la ficha
 
+@id:companies-167-9
+Example: Si la página empieza por un formulario, el foco se queda en su primer campo
+  Given estoy en Inicio
+  When voy a crear empresa
+  Then el foco está en el campo "Nombre de la empresa", y no en el título
+
 @id:companies-167-7
 Example: Atrás hace lo mismo que un enlace
   Given he ido de Estructura a Equipo
