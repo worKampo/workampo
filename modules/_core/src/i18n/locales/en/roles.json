@@ -58,7 +58,7 @@
   "notes": {
     "core": {
       "members": {
-        "invite": "They can only give the roles they have."
+        "invite": "They can only give roles that allow no more than their own."
       }
     }
   }

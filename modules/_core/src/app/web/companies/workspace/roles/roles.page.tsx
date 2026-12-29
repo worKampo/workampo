@@ -28,19 +28,15 @@ export function RolesPage() {
   useDocumentTitle(title)
 
   if (errorKeyOf(roles.error) === 'companies:errors.not_found') throw notFound()
-  if (!roles.data)
-    return (
-      <Page title={title}>
-        {roles.isError && (
-          <LoadError
-            title={t('page.load_error')}
-            detail={t('page.load_error_detail')}
-            error={roles.error}
-            onRetry={() => void roles.refetch()}
-          />
-        )}
-      </Page>
-    )
+  const loadError = roles.isError && (
+    <LoadError
+      title={t('page.load_error')}
+      detail={t('page.load_error_detail')}
+      error={roles.error}
+      onRetry={() => void roles.refetch()}
+    />
+  )
+  if (!roles.data) return <Page title={title}>{loadError}</Page>
 
   const cellOf = (reach: RoleRow['reach'][keyof RoleRow['reach']]): MatrixCell => {
     if (reach === 'full') return 'yes'
@@ -86,6 +82,7 @@ export function RolesPage() {
           />
         )}
       </Text>
+      {loadError}
     </Page>
   )
 }

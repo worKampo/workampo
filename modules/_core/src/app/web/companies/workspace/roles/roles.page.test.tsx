@@ -1,6 +1,7 @@
-import { cleanup, configure, screen, within } from '@testing-library/react'
+import { cleanup, configure, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { rolesQueryKey } from '#app/use-cases/companies/_api/query-keys'
 import type { RoleAction } from '#app/use-cases/companies/roles/list-roles/list-roles.hook'
 import { initI18n } from '../../../_shared/i18n/i18n'
 import { problem, renderApp } from '../../../_shared/testing/_shared/render-app'
@@ -139,5 +140,24 @@ describe('Empresa › Roles', () => {
     fails = false
     await userEvent.click(screen.getByRole('button', { name: 'Reintentar' }))
     expect(await screen.findByRole('table')).toBeTruthy()
+  })
+
+  it('keeps the table when a later load fails, says so, and tries again', async () => {
+    let fails = false
+    const { queryClient } = openRoles({
+      answer: () =>
+        fails ? problem({ status: 400, code: 'api.unknown' }) : Response.json({ items: ITEMS }),
+    })
+    await screen.findByRole('table')
+
+    fails = true
+    void queryClient.invalidateQueries({ queryKey: rolesQueryKey('northwind') })
+    expect(await screen.findByText('No se han podido cargar los roles.')).toBeTruthy()
+    expect(screen.getByRole('table')).toBeTruthy()
+
+    fails = false
+    await userEvent.click(screen.getByRole('button', { name: 'Reintentar' }))
+    await waitFor(() => expect(screen.queryByText('No se han podido cargar los roles.')).toBeNull())
+    expect(screen.getByRole('table')).toBeTruthy()
   })
 })

@@ -58,7 +58,7 @@
   "notes": {
     "core": {
       "members": {
-        "invite": "Només pot donar els rols que té."
+        "invite": "Només pot donar rols que no permetin més que el seu."
       }
     }
   }

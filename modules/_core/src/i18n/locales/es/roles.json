@@ -58,7 +58,7 @@
   "notes": {
     "core": {
       "members": {
-        "invite": "Solo puede dar los roles que tiene."
+        "invite": "Solo puede dar roles que no permitan más que el suyo."
       }
     }
   }
