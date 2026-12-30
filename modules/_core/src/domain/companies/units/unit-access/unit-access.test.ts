@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { type Assignment, accessOf, adminsOf, moveDiff, peopleCount } from './unit-access'
+import { accessOf, adminsOf, type MemberAccess, moveDiff, peopleCount } from './unit-access'
 
-// Who reaches a unit, from the assignments of the company (on active units, as the caller passes them). An
-// assignment on a unit is an access to it and to everything inside it. Lists come back without repeats, in any
+// Who reaches a unit, from the accesses of the company (on active units, as the caller passes them). An
+// access on a unit reaches it and everything inside it. Lists come back without repeats, in any
 // order.
 
 const ROOT = 'r/'
@@ -12,7 +12,7 @@ const OFICINA_NORTE = 'r/sn/on/'
 const SEDE_SUR = 'r/ss/'
 const FINANZAS = 'r/fi/'
 
-const a = (memberId: string, [roleKey, unitPath]: [string, string]): Assignment => ({
+const a = (memberId: string, [roleKey, unitPath]: [string, string]): MemberAccess => ({
   memberId,
   roleKey,
   unitPath,
@@ -40,12 +40,12 @@ const byMember = (rows: readonly { memberId: string; viaPath: string }[]) =>
   [...rows].sort((x, y) => x.memberId.localeCompare(y.memberId))
 
 describe('accessOf', () => {
-  it('@id:companies-73-22 here are those assigned on the unit itself, once each', () => {
+  it('@id:companies-73-22 here are those with an access on the unit itself, once each', () => {
     expect(sorted(accessOf(SEDE_NORTE, NORTHWIND).here)).toEqual(['bea', 'eva'])
     expect(accessOf(ALMACEN_NORTE, NORTHWIND).here).toEqual(['dani'])
   })
 
-  it('@id:companies-73-22 above are those assigned on a unit above, with the unit they come through', () => {
+  it('@id:companies-73-22 above are those with an access on a unit above, with the unit they come through', () => {
     expect(byMember(accessOf(ALMACEN_NORTE, NORTHWIND).above)).toEqual([
       { memberId: 'ana', viaPath: ROOT },
       { memberId: 'bea', viaPath: SEDE_NORTE },
@@ -55,14 +55,14 @@ describe('accessOf', () => {
     ])
   })
 
-  it('@id:companies-73-22 neither list holds those assigned below the unit or beside it', () => {
+  it('@id:companies-73-22 neither list holds those with an access below the unit or beside it', () => {
     const { here, above } = accessOf(SEDE_NORTE, NORTHWIND)
     const everyone = [...here, ...above.map((row) => row.memberId)]
 
     for (const outside of ['dani', 'fran', 'carla', 'hugo']) expect(everyone).not.toContain(outside)
   })
 
-  it('@id:companies-73-22 a unit nobody is assigned on has nobody here', () => {
+  it('@id:companies-73-22 a unit nobody has an access on has nobody here', () => {
     expect(accessOf('r/sn/an/p1/', NORTHWIND).here).toEqual([])
     expect(accessOf(SEDE_NORTE, []).above).toEqual([])
   })

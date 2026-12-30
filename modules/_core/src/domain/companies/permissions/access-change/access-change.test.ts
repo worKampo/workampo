@@ -11,7 +11,7 @@ import {
   SYSTEM_ROLES,
   targetOf,
 } from '../_shared/permissions.test-support'
-import type { Assignment } from '../can/can'
+import type { MemberAccess } from '../can/can'
 import {
   type AccessChange,
   type AccessTarget,
@@ -34,9 +34,9 @@ const ROLES = new Map([
   ['recruiter', ['core.members.view', 'core.members.invite']],
 ])
 
-const actorOn = (memberId: string, assignments: readonly Assignment[]): Actor => ({
+const actorOn = (memberId: string, accesses: readonly MemberAccess[]): Actor => ({
   memberId,
-  permissions: permissionsOf(assignments, { roles: ROLES }),
+  permissions: permissionsOf(accesses, { roles: ROLES }),
 })
 
 const ME = 'me'

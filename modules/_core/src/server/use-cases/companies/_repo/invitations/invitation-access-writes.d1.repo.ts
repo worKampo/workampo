@@ -13,7 +13,7 @@ import {
   writeTellingEntries,
 } from '../../../_shared/_repo/audit-event.d1.repo'
 import { shardClient } from '../../../_shared/_repo/shard.d1.repo'
-import { accessChangesOf, accessEventOf } from '../members/assignment-writes.d1.repo'
+import { accessChangesOf, accessEventOf } from '../members/member-access-writes.d1.repo'
 
 type Held = { id: string; roleKey: InvitationRole }
 

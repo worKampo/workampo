@@ -8,7 +8,7 @@ import {
   seedNorthwind,
   type Unit,
 } from '../../units/units.test-support'
-import { assignmentWritesRepo, type Role } from './assignment-writes.d1.repo'
+import { memberAccessWritesRepo, type Role } from './member-access-writes.d1.repo'
 
 // Tickets #591 and #413: the write of an access, with no logic of who may write it. One access per person and unit
 // (E11), its entry in the history with it or neither, inside its company, and only while everything is as it was read.
@@ -51,7 +51,7 @@ async function northwind() {
       { role: 'viewer', unitId: tree.sedeSur.id },
     ],
   })
-  const repo = await assignmentWritesRepo(env, SHARD)
+  const repo = await memberAccessWritesRepo(env, SHARD)
   const stamp = {
     tenantId: company.id,
     at: LATER,

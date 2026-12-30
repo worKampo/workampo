@@ -23,7 +23,7 @@ export async function readMemberPermissions(
     memberId: read.memberId,
     permissions: {
       status: read.status,
-      assignments: read.accesses.map(({ roleKey, path, isActive }) => ({
+      accesses: read.accesses.map(({ roleKey, path, isActive }) => ({
         roleKey,
         reach: { kind: 'unit', path, isActive },
       })),

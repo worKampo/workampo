@@ -86,7 +86,7 @@ export const companiesOf = (userId: string) => count('core_members', ['user_id',
 export async function shardRows(tenantId: string) {
   return {
     units: await count('core_unit', ['tenant_id', tenantId]),
-    assignments: await count('core_member_access', ['tenant_id', tenantId]),
+    accesses: await count('core_member_access', ['tenant_id', tenantId]),
     profiles: await count('core_company_config', ['tenant_id', tenantId]),
   }
 }

@@ -1,7 +1,7 @@
 import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
 import type { AuditChange } from '#domain/_shared/audit-entry/audit-entry'
 import type { PastChange } from '../../../_shared/_repo/audit-event.d1.repo'
-import { ACCESS_ACTIONS } from '../../_repo/members/assignment-writes.d1.repo'
+import { ACCESS_ACTIONS } from '../../_repo/members/member-access-writes.d1.repo'
 import { CompaniesError } from '../../errors'
 import { changeAccess } from '../change-access/change-access.logic'
 import { giveAccess } from '../give-access/give-access.logic'

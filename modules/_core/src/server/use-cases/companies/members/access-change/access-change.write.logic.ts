@@ -2,7 +2,7 @@ import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
 import { isRootPath } from '#domain/companies/units/unit-tree/unit-tree'
 import { countChange } from '../../../_shared/rate-limit/company-change/company-change'
 import { pastChangeRepo } from '../../_repo/history/past-change.d1.repo'
-import { assignmentWritesRepo, type Role } from '../../_repo/members/assignment-writes.d1.repo'
+import { memberAccessWritesRepo, type Role } from '../../_repo/members/member-access-writes.d1.repo'
 import { membershipWritesRepo } from '../../_repo/members/membership-writes.d1.repo'
 import { CompaniesError } from '../../errors'
 import { now } from '../../units/units.unit-scope.logic'
@@ -68,7 +68,7 @@ const copyMainRole = (env: GlobalDbEnv, { company, memberId, roleKey }: Change) 
 async function writeShard(env: GlobalDbEnv, { company, memberId, read, roleKey, undoes }: Change) {
   const { tenantId, shardId } = company.company
 
-  return (await assignmentWritesRepo(env, shardId)).write({
+  return (await memberAccessWritesRepo(env, shardId)).write({
     tenantId,
     person: { memberId, userId: read.userId },
     unit: read.unit,

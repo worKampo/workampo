@@ -98,7 +98,7 @@ Example: Al invitar no cambia lo elegido
 
 - [company](../../../../docs/glossary.md#company)
 - [role](../../../../docs/glossary.md#role)
-- [assignment](../../../../docs/glossary.md#assignment)
+- [member access](../../../../docs/glossary.md#member-access)
 - [unit](../../../../docs/glossary.md#unit)
 
 ## Out of scope

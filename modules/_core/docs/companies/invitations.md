@@ -387,7 +387,7 @@ Example: No se deshacen
 - [company](../../../../docs/glossary.md#company)
 - [member](../../../../docs/glossary.md#member)
 - [role](../../../../docs/glossary.md#role)
-- [assignment](../../../../docs/glossary.md#assignment)
+- [member access](../../../../docs/glossary.md#member-access)
 - [unit](../../../../docs/glossary.md#unit)
 - [leaving](../../../../docs/glossary.md#leaving)
 

@@ -42,7 +42,7 @@ Empresa de los ejemplos de las unidades: «Northwind Logistics», con Sede Norte
 - [user](../../../../docs/glossary.md#user)
 - [unit](../../../../docs/glossary.md#unit)
 - [role](../../../../docs/glossary.md#role)
-- [assignment](../../../../docs/glossary.md#assignment)
+- [member access](../../../../docs/glossary.md#member-access)
 
 ## Out of scope
 

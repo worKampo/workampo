@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   addChildUnit,
   addCompanyWithRoles,
-  assign,
+  insertAccess,
   join,
   roleOf,
 } from './list-my-companies.roles.test-support'
@@ -16,7 +16,7 @@ import {
   slugs,
 } from './list-my-companies.test-support'
 
-// Ticket #447: each company carries my role in it, read from my assignments on its root unit in its own
+// Ticket #447: each company carries my role in it, read from my accesses on its root unit in its own
 // shard (owner > admin > member > viewer), and nothing else of the server's.
 describe('GET /api/companies, my role in each company', () => {
   it('@id:companies-447-2 gives my role on the root of each company', async () => {
@@ -37,9 +37,9 @@ describe('GET /api/companies, my role in each company', () => {
   it('@id:companies-447-4 a role on a unit below the root does not count, and no role on the root gives null', async () => {
     const { token, userId } = await newSession()
     const below = await addCompanyWithRoles(userId, { name: 'Alfa', roles: ['viewer'] })
-    await assign(below, { role: 'owner', unitId: await addChildUnit(below.id) })
+    await insertAccess(below, { role: 'owner', unitId: await addChildUnit(below.id) })
     const onlyBelow = await addCompanyWithRoles(userId, { name: 'Beta', roles: [] })
-    await assign(onlyBelow, { role: 'admin', unitId: await addChildUnit(onlyBelow.id) })
+    await insertAccess(onlyBelow, { role: 'admin', unitId: await addChildUnit(onlyBelow.id) })
     const none = await addCompanyWithRoles(userId, { name: 'Gamma', roles: [] })
 
     const { items, total } = await page(token)
@@ -52,7 +52,7 @@ describe('GET /api/companies, my role in each company', () => {
 
   it('@id:companies-447-2 a company whose shard part never landed is listed with a null role', async () => {
     const { token, userId } = await newSession()
-    // Only the global rows: no root unit, no assignment (#161).
+    // Only the global rows: no root unit, no access (#161).
     const halfCreated = await addCompany(userId, { name: 'Northwind' })
 
     const { items } = await page(token)

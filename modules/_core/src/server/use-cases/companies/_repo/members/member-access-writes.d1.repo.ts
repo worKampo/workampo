@@ -2,7 +2,7 @@ import { newId } from '@workampo/server/crypto/uuid'
 import { and, eq, ne, sql } from 'drizzle-orm'
 import { pathIds } from '#domain/companies/units/unit-tree/unit-tree'
 import { coreAuditEvents } from '#module'
-import { assignments, members, units } from '#server/db/schema/shard.d1'
+import { memberAccesses, members, units } from '#server/db/schema/shard.d1'
 import {
   type AuditActor,
   isLastChange,
@@ -13,7 +13,7 @@ import {
 } from '../../../_shared/_repo/audit-event.d1.repo'
 import { shardClient } from '../../../_shared/_repo/shard.d1.repo'
 
-export type Role = typeof assignments.$inferSelect.roleKey
+export type Role = typeof memberAccesses.$inferSelect.roleKey
 
 const OWNER: Role = 'owner'
 
@@ -39,7 +39,7 @@ type AccessWrite = {
 }
 
 // The write of a member's access in the shard, with no rule of who may write it. One access per person and unit (E11).
-export async function assignmentWritesRepo(env: { DB_GLOBAL: D1Database }, shardId: string) {
+export async function memberAccessWritesRepo(env: { DB_GLOBAL: D1Database }, shardId: string) {
   const db = await shardClient(env, shardId)
 
   return {
@@ -79,15 +79,19 @@ export async function assignmentWritesRepo(env: { DB_GLOBAL: D1Database }, shard
       function statementOf({ person: { memberId } }: AccessWrite) {
         if (from === null)
           return db
-            .insert(assignments)
+            .insert(memberAccesses)
             .select(
-              sql`${selectRow(assignments, { id: newId(), tenantId, memberId, roleKey: to, unitId: unit.id, createdAt: at })} WHERE ${isWritten}`,
+              sql`${selectRow(memberAccesses, { id: newId(), tenantId, memberId, roleKey: to, unitId: unit.id, createdAt: at })} WHERE ${isWritten}`,
             )
-        const held = and(eq(assignments.id, from.id), eq(assignments.tenantId, tenantId), isWritten)
+        const held = and(
+          eq(memberAccesses.id, from.id),
+          eq(memberAccesses.tenantId, tenantId),
+          isWritten,
+        )
 
         return to === null
-          ? db.delete(assignments).where(held)
-          : db.update(assignments).set({ roleKey: to, createdAt: at }).where(held)
+          ? db.delete(memberAccesses).where(held)
+          : db.update(memberAccesses).set({ roleKey: to, createdAt: at }).where(held)
       }
     },
   }
@@ -96,18 +100,18 @@ export async function assignmentWritesRepo(env: { DB_GLOBAL: D1Database }, shard
 // They still hold that access, and it can be changed or removed.
 const holds = ({ tenantId, unit, to }: AccessWrite, from: { id: string; roleKey: Role }) =>
   rowExists(
-    assignments,
+    memberAccesses,
     and(
-      eq(assignments.id, from.id),
-      eq(assignments.tenantId, tenantId),
-      eq(assignments.roleKey, from.roleKey),
-      ne(assignments.roleKey, OWNER),
-      sql`EXISTS (SELECT 1 FROM core_unit u WHERE u.tenant_id = ${tenantId} AND u.id = ${assignments.unitId} AND u.path = ${unit.path})`,
+      eq(memberAccesses.id, from.id),
+      eq(memberAccesses.tenantId, tenantId),
+      eq(memberAccesses.roleKey, from.roleKey),
+      ne(memberAccesses.roleKey, OWNER),
+      sql`EXISTS (SELECT 1 FROM core_unit u WHERE u.tenant_id = ${tenantId} AND u.id = ${memberAccesses.unitId} AND u.path = ${unit.path})`,
       to === null
         ? sql`EXISTS (SELECT 1 FROM core_member_access other
             JOIN core_unit u ON u.id = other.unit_id AND u.tenant_id = other.tenant_id AND u.is_active = 1
-            WHERE other.tenant_id = ${tenantId} AND other.member_id = ${assignments.memberId} AND other.id <> ${assignments.id})`
-        : sql`EXISTS (SELECT 1 FROM core_member m WHERE m.tenant_id = ${tenantId} AND m.id = ${assignments.memberId} AND m.status = 'active')`,
+            WHERE other.tenant_id = ${tenantId} AND other.member_id = ${memberAccesses.memberId} AND other.id <> ${memberAccesses.id})`
+        : sql`EXISTS (SELECT 1 FROM core_member m WHERE m.tenant_id = ${tenantId} AND m.id = ${memberAccesses.memberId} AND m.status = 'active')`,
     ),
   )
 
@@ -115,7 +119,7 @@ const holds = ({ tenantId, unit, to }: AccessWrite, from: { id: string; roleKey:
 const isFree = ({ tenantId, person: { memberId }, unit }: AccessWrite) =>
   sql`${rowExists(members, and(eq(members.tenantId, tenantId), eq(members.id, memberId), eq(members.status, 'active')))}
     AND ${rowExists(units, and(eq(units.tenantId, tenantId), eq(units.id, unit.id), eq(units.path, unit.path), eq(units.isActive, true)))}
-    AND NOT ${rowExists(assignments, and(eq(assignments.tenantId, tenantId), eq(assignments.memberId, memberId), eq(assignments.unitId, unit.id)))}`
+    AND NOT ${rowExists(memberAccesses, and(eq(memberAccesses.tenantId, tenantId), eq(memberAccesses.memberId, memberId), eq(memberAccesses.unitId, unit.id)))}`
 
 // What the entry of an access tells, be it a person's or an invitation's.
 type Told = {

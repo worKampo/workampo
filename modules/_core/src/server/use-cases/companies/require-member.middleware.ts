@@ -69,7 +69,7 @@ async function activePermissions(
 // or not active may be a half-created company (its shard batch never landed): only then is the root checked, and
 // without it the creator completes it here and enters (#161); anyone else gets the 404 and completes nothing. A
 // member left behind by a lost batch is admitted, and readContext completes that company for its creator.
-// A member is let in while one of their assignments is on a unit that is on. With none, 403 with the company's
+// A member is let in while one of their accesses is on a unit that is on. With none, 403 with the company's
 // name, so the page can say they no longer have access there. A company with no root is half created: it keeps
 // its own path.
 async function requirePermissions(env: GlobalDbEnv, caller: Caller) {
@@ -77,11 +77,11 @@ async function requirePermissions(env: GlobalDbEnv, caller: Caller) {
   const hasRoot = async () => (await unitRepo(env, company.shardId)).hasRoot(company.tenantId)
   const permissions =
     (await activePermissions(env, caller)) ?? (await completed(env, { ...caller, hasRoot }))
-  if (hasAccess(permissions.assignments) || !(await hasRoot())) return permissions
-  // The root, the creator's member and assignment are written in one batch: a root seen now that was not there
-  // at the first read brings the assignment with it, so the refusal reads once more.
+  if (hasAccess(permissions.accesses) || !(await hasRoot())) return permissions
+  // The root, the creator's member and access are written in one batch: a root seen now that was not there
+  // at the first read brings the access with it, so the refusal reads once more.
   const again = await activePermissions(env, caller)
-  if (again && hasAccess(again.assignments)) return again
+  if (again && hasAccess(again.accesses)) return again
 
   throw new CompaniesError('companies.no_access', { fields: { company: company.name } })
 }

@@ -1,7 +1,7 @@
 // Ticket #74: the fixtures of the permission rules' tests: «Northwind Logistics» as paths, the core actions and
 // the system roles written out from decision 1, and builders of a member's permissions.
 import type { Action } from '../actions/actions'
-import type { Assignment, MemberPermissions, SystemRoles } from '../can/can'
+import type { MemberAccess, MemberPermissions, SystemRoles } from '../can/can'
 import type { MembershipStatus } from '../membership/membership'
 
 // «Northwind Logistics» as paths: Sede Norte (Almacén Norte, Oficina Norte), Sede Sur (Almacén Sur) and
@@ -47,24 +47,24 @@ export const SYSTEM_ROLES: SystemRoles = new Map([
   ['viewer', []],
 ])
 
-// An assignment on an active unit, and one on a unit that is off.
-export const on = (roleKey: string, path: string): Assignment => ({
+// An access on an active unit, and one on a unit that is off.
+export const on = (roleKey: string, path: string): MemberAccess => ({
   roleKey,
   reach: { kind: 'unit', path, isActive: true },
 })
 
-export const off = (roleKey: string, path: string): Assignment => ({
+export const off = (roleKey: string, path: string): MemberAccess => ({
   roleKey,
   reach: { kind: 'unit', path, isActive: false },
 })
 
 export const permissionsOf = (
-  assignments: readonly Assignment[],
+  accesses: readonly MemberAccess[],
   {
     status = 'active',
     roles = SYSTEM_ROLES,
   }: { status?: MembershipStatus; roles?: SystemRoles } = {},
-): MemberPermissions => ({ status, assignments, roles })
+): MemberPermissions => ({ status, accesses, roles })
 
 // A member an access change or a removal acts on: whether they are the owner, and their status in the shard
 // (#594: giving or changing an access of someone leaving is refused).

@@ -1,8 +1,8 @@
 import type { ListQuery } from '@workampo/protocol/list-query'
 import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
 import { type Role, strongestRole } from '#domain/companies/roles/strongest-role/strongest-role'
-import { assignmentRepo } from '../../_repo/assignment.d1.repo'
 import { memberRepo } from '../../_repo/member.d1.repo'
+import { memberAccessRepo } from '../../_repo/member-access.d1.repo'
 
 type Membership = { tenantId: string; memberId: string; shardId: string }
 
@@ -37,7 +37,7 @@ async function rolesOnRoots(env: GlobalDbEnv, memberships: readonly Membership[]
 
   const rowsByShard = await Promise.all(
     [...byShard].map(async ([shardId, ofShard]) => {
-      const rows = await (await assignmentRepo(env, shardId)).rolesOnRoots(ofShard)
+      const rows = await (await memberAccessRepo(env, shardId)).rolesOnRoots(ofShard)
       const mine = new Set(ofShard.map(membershipKey))
 
       return rows.filter((row) => mine.has(membershipKey(row)))

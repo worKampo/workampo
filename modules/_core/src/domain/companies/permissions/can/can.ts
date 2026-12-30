@@ -2,11 +2,11 @@ import { isInside, isRootPath } from '../../units/unit-tree/unit-tree'
 import type { Action, ActionScope } from '../actions/actions'
 import type { MembershipStatus } from '../membership/membership'
 
-// What an assignment reaches: today always a unit, by its path, and whether it is on. A tag (issue 82) would be
+// What an access reaches: today always a unit, by its path, and whether it is on. A tag (issue 82) would be
 // one more kind.
 type Reach = { kind: 'unit'; path: string; isActive: boolean }
 
-export type Assignment = { roleKey: string; reach: Reach }
+export type MemberAccess = { roleKey: string; reach: Reach }
 
 // The system roles and the action keys each grants, as DB_GLOBAL stores them. The owner has no entry: it holds
 // every action by rule.
@@ -15,7 +15,7 @@ export type SystemRoles = ReadonlyMap<string, readonly string[]>
 // All a member may do in a company, adding up their accesses, read on each request and never kept between them (#74).
 export type MemberPermissions = {
   status: MembershipStatus
-  assignments: readonly Assignment[]
+  accesses: readonly MemberAccess[]
   roles: SystemRoles
 }
 
@@ -32,10 +32,10 @@ export function roleGrants(
   return roles.get(roleKey)?.includes(actionKey) ?? false
 }
 
-// The paths of the assignments that grant the action: only with an active membership and on active units.
+// The paths of the accesses that grant the action: only with an active membership and on active units.
 function grantingPaths(permissions: MemberPermissions, action: Action): string[] {
   if (permissions.status !== 'active') return []
-  return permissions.assignments
+  return permissions.accesses
     .filter(
       ({ roleKey, reach }) =>
         reach.isActive && roleGrants(permissions.roles, { roleKey, actionKey: action.key }),
@@ -43,7 +43,7 @@ function grantingPaths(permissions: MemberPermissions, action: Action): string[]
     .map(({ reach }) => reach.path)
 }
 
-// Whether an assignment on `path` reaches `unitPath` for an action of that scope. A company action is granted by
+// Whether an access on `path` reaches `unitPath` for an action of that scope. A company action is granted by
 // the root alone, whatever unit is asked.
 function reaches(scope: ActionScope, { path, unitPath }: { path: string; unitPath: string }) {
   switch (scope) {
@@ -56,7 +56,7 @@ function reaches(scope: ActionScope, { path, unitPath }: { path: string; unitPat
   }
 }
 
-// Whether the member may do the action on the unit: the union of what their assignments grant on it and above.
+// Whether the member may do the action on the unit: the union of what their accesses grant on it and above.
 export function can(permissions: MemberPermissions, { action, unitPath }: ActionCheck): boolean {
   return grantingPaths(permissions, action).some((path) =>
     reaches(action.scope, { path, unitPath }),
@@ -73,7 +73,7 @@ export function canInside(
   return grantingPaths(permissions, action).some((path) => reaches(scope, { path, unitPath }))
 }
 
-// The tops of the branches where the member holds the action, none inside another: the paths of the assignments
+// The tops of the branches where the member holds the action, none inside another: the paths of the accesses
 // that grant it. For a `unit-and-inside` action a listing shows what lies on them and inside; for an
 // `inside-only` one, only what lies inside, never the top itself. A company action holds only from the root.
 export function branchesOf(permissions: MemberPermissions, action: Action): string[] {

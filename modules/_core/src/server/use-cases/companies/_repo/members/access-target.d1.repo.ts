@@ -1,5 +1,5 @@
 import { and, eq } from 'drizzle-orm'
-import { assignments, members, units } from '#server/db/schema/shard.d1'
+import { memberAccesses, members, units } from '#server/db/schema/shard.d1'
 import { shardClient } from '../../../_shared/_repo/shard.d1.repo'
 
 // What giving, changing or removing an access (#593) and removing a member (#594) read before the rules decide:
@@ -35,15 +35,15 @@ export async function accessTargetRepo(env: { DB_GLOBAL: D1Database }, shardId: 
           .where(and(eq(members.tenantId, tenantId), eq(members.id, memberId))),
         db
           .select({
-            id: assignments.id,
-            roleKey: assignments.roleKey,
-            unitId: assignments.unitId,
+            id: memberAccesses.id,
+            roleKey: memberAccesses.roleKey,
+            unitId: memberAccesses.unitId,
             unitPath: units.path,
             isUnitActive: units.isActive,
           })
-          .from(assignments)
-          .innerJoin(units, and(eq(units.id, assignments.unitId), eq(units.tenantId, tenantId)))
-          .where(and(eq(assignments.tenantId, tenantId), eq(assignments.memberId, memberId))),
+          .from(memberAccesses)
+          .innerJoin(units, and(eq(units.id, memberAccesses.unitId), eq(units.tenantId, tenantId)))
+          .where(and(eq(memberAccesses.tenantId, tenantId), eq(memberAccesses.memberId, memberId))),
         db
           .select({ id: units.id, path: units.path, isActive: units.isActive })
           .from(units)
@@ -63,15 +63,15 @@ export async function accessTargetRepo(env: { DB_GLOBAL: D1Database }, shardId: 
           .where(and(eq(members.tenantId, tenantId), eq(members.id, memberId))),
         db
           .select({
-            id: assignments.id,
-            createdAt: assignments.createdAt,
-            roleKey: assignments.roleKey,
-            unitId: assignments.unitId,
+            id: memberAccesses.id,
+            createdAt: memberAccesses.createdAt,
+            roleKey: memberAccesses.roleKey,
+            unitId: memberAccesses.unitId,
             unitPath: units.path,
           })
-          .from(assignments)
-          .innerJoin(units, and(eq(units.id, assignments.unitId), eq(units.tenantId, tenantId)))
-          .where(and(eq(assignments.tenantId, tenantId), eq(assignments.memberId, memberId))),
+          .from(memberAccesses)
+          .innerJoin(units, and(eq(units.id, memberAccesses.unitId), eq(units.tenantId, tenantId)))
+          .where(and(eq(memberAccesses.tenantId, tenantId), eq(memberAccesses.memberId, memberId))),
       ])
 
       return { member: member[0], accesses }

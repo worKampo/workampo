@@ -29,7 +29,7 @@ export async function completeInShard(
 
   await commitShardCreation(env, {
     ...company,
-    assignmentId: newId(),
+    memberAccessId: newId(),
     defaultLanguage,
     userId,
     requestId,

@@ -14,7 +14,7 @@ A person with an account (persona); one user can belong to several companies. Th
 
 ### member
 
-A [user](#user) inside one company (miembro), kept in that company's shard (`core_member`): the membership's status (its source of truth), the company's own data about the person and a read-only copy of the person's data. It carries no role: roles are [assignments](#assignment). The `core_members` of `DB_GLOBAL` is the legacy table, the only one still in the plural, until ticket 558 drops it. [ADR-0095](adr/0095-company-people-live-in-their-shard.md), [ADR-0072](adr/0072-organization-units-and-scoped-roles.md).
+A [user](#user) inside one company (miembro), kept in that company's shard (`core_member`): the membership's status (its source of truth), the company's own data about the person and a read-only copy of the person's data. It carries no role: roles come with each [access](#member-access). The `core_members` of `DB_GLOBAL` is the legacy table, the only one still in the plural, until ticket 558 drops it. [ADR-0095](adr/0095-company-people-live-in-their-shard.md), [ADR-0072](adr/0072-organization-units-and-scoped-roles.md).
 
 ### membership
 
@@ -22,15 +22,15 @@ The index row of a user in a company (índice), in `DB_GLOBAL` (`core_user_membe
 
 ### role
 
-What a member may do in a company, given by an [assignment](#assignment) on a [unit](#unit): `owner`, `admin`, `member` or `viewer` among the system roles. [ADR-0054](adr/0054-roles-and-permissions.md), [ADR-0072](adr/0072-organization-units-and-scoped-roles.md).
+What a member may do in a company, given by an [access](#member-access) on a [unit](#unit): `owner`, `admin`, `member` or `viewer` among the system roles. [ADR-0054](adr/0054-roles-and-permissions.md), [ADR-0072](adr/0072-organization-units-and-scoped-roles.md).
 
 ### unit
 
 A node of the company's tree of sites, areas or groups, kept in the shard; the company has one root unit whose id is the company id. [ADR-0072](adr/0072-organization-units-and-scoped-roles.md).
 
-### assignment
+### member access
 
-A role given to a member on a unit (acceso), kept in the shard (`core_member_access`; the code still says `assignment`); one per member and unit, and the owner holds it on the root unit. [ADR-0072](adr/0072-organization-units-and-scoped-roles.md).
+A role given to a member on a unit (acceso), kept in the shard (`core_member_access`; in the code, `MemberAccess`); one per member and unit, and the owner holds it on the root unit. [ADR-0072](adr/0072-organization-units-and-scoped-roles.md).
 
 ### member permissions
 

@@ -398,7 +398,7 @@ Example: Lo que no llega a cambiar la estructura no cuenta para el límite
 - [company](../../../../docs/glossary.md#company)
 - [unit](../../../../docs/glossary.md#unit)
 - [role](../../../../docs/glossary.md#role)
-- [assignment](../../../../docs/glossary.md#assignment)
+- [member access](../../../../docs/glossary.md#member-access)
 - [code (`altKey`)](../../../../docs/glossary.md#code-altkey)
 
 ## Out of scope

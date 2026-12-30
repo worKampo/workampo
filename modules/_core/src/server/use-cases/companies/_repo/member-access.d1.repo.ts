@@ -1,5 +1,5 @@
 import { and, asc, eq, inArray, type SQL, sql } from 'drizzle-orm'
-import { assignments, members, units } from '#server/db/schema/shard.d1'
+import { memberAccesses, members, units } from '#server/db/schema/shard.d1'
 import { shardClient } from '../../_shared/_repo/shard.d1.repo'
 import { UNIT } from './units/unit-tree.d1.repo'
 
@@ -8,12 +8,12 @@ const MEMBERSHIPS_PER_QUERY = 45
 // Each unit or member id takes one, beside the company id.
 const IDS_PER_QUERY = 90
 
-// An assignment with its unit's path and the person who holds it, as the member copy in the shard has them.
+// An access with its unit's path and the person who holds it, as the member copy in the shard has them.
 const HOLDER = {
-  memberId: assignments.memberId,
+  memberId: memberAccesses.memberId,
   userId: members.userId,
-  roleKey: assignments.roleKey,
-  unitId: assignments.unitId,
+  roleKey: memberAccesses.roleKey,
+  unitId: memberAccesses.unitId,
   unitPath: units.path,
   status: members.status,
   name: members.name,
@@ -25,27 +25,30 @@ const HOLDER = {
 // The units at `path` and inside its branch.
 const inBranchOf = (path: string) => sql`substr(${units.path}, 1, length(${path})) = ${path}`
 
-export async function assignmentRepo(env: { DB_GLOBAL: D1Database }, shardId: string) {
+export async function memberAccessRepo(env: { DB_GLOBAL: D1Database }, shardId: string) {
   const db = await shardClient(env, shardId)
 
-  // Every assignment of the company whose unit passes `where`, with its unit and its member; the joins
+  // Every access of the company whose unit passes `where`, with its unit and its member; the joins
   // stay inside the company.
   const holders = (tenantId: string, where: SQL) =>
     db
       .select(HOLDER)
-      .from(assignments)
-      .innerJoin(units, and(eq(units.id, assignments.unitId), eq(units.tenantId, tenantId)))
-      .innerJoin(members, and(eq(members.id, assignments.memberId), eq(members.tenantId, tenantId)))
-      .where(and(eq(assignments.tenantId, tenantId), where))
+      .from(memberAccesses)
+      .innerJoin(units, and(eq(units.id, memberAccesses.unitId), eq(units.tenantId, tenantId)))
+      .innerJoin(
+        members,
+        and(eq(members.id, memberAccesses.memberId), eq(members.tenantId, tenantId)),
+      )
+      .where(and(eq(memberAccesses.tenantId, tenantId), where))
 
-  // The assignments whose `column` is one of `ids`, as many ids per query as D1 takes; none asks nothing.
+  // The accesses whose `column` is one of `ids`, as many ids per query as D1 takes; none asks nothing.
   const holdersOf = async (
     tenantId: string,
     {
       column,
       ids,
     }: {
-      column: typeof assignments.unitId | typeof assignments.memberId
+      column: typeof memberAccesses.unitId | typeof memberAccesses.memberId
       ids: readonly string[]
     },
   ) => {
@@ -59,34 +62,34 @@ export async function assignmentRepo(env: { DB_GLOBAL: D1Database }, shardId: st
   }
 
   return {
-    // The member's assignments in the company, each with its unit's path and state, in one query.
+    // The member's accesses in the company, each with its unit's path and state, in one query.
     ofMember: ({ tenantId, memberId }: { tenantId: string; memberId: string }) =>
       db
         .select({
-          roleKey: assignments.roleKey,
-          unitId: assignments.unitId,
+          roleKey: memberAccesses.roleKey,
+          unitId: memberAccesses.unitId,
           unitPath: units.path,
           unitIsActive: units.isActive,
         })
-        .from(assignments)
-        .innerJoin(units, and(eq(units.id, assignments.unitId), eq(units.tenantId, tenantId)))
-        .where(and(eq(assignments.tenantId, tenantId), eq(assignments.memberId, memberId)))
+        .from(memberAccesses)
+        .innerJoin(units, and(eq(units.id, memberAccesses.unitId), eq(units.tenantId, tenantId)))
+        .where(and(eq(memberAccesses.tenantId, tenantId), eq(memberAccesses.memberId, memberId)))
         .all(),
 
-    // Every assignment on these units (a unit and its ancestors), with who holds it.
+    // Every access on these units (a unit and its ancestors), with who holds it.
     onUnits: ({ tenantId, unitIds }: { tenantId: string; unitIds: readonly string[] }) =>
-      holdersOf(tenantId, { column: assignments.unitId, ids: unitIds }),
+      holdersOf(tenantId, { column: memberAccesses.unitId, ids: unitIds }),
 
-    // Every assignment of these members, with who holds it.
+    // Every access of these members, with who holds it.
     ofMembers: ({ tenantId, memberIds }: { tenantId: string; memberIds: readonly string[] }) =>
-      holdersOf(tenantId, { column: assignments.memberId, ids: memberIds }),
+      holdersOf(tenantId, { column: memberAccesses.memberId, ids: memberIds }),
 
-    // Every assignment on the unit at `path` and inside its branch, with who holds it; the root's path
+    // Every access on the unit at `path` and inside its branch, with who holds it; the root's path
     // gives the whole company.
     inBranch: ({ tenantId, path }: { tenantId: string; path: string }) =>
       holders(tenantId, inBranchOf(path)).all(),
 
-    // The company's whole tree, root first by path, and every assignment in it with who holds it, in one batch.
+    // The company's whole tree, root first by path, and every access in it with who holds it, in one batch.
     // The root's path is the company's id followed by the separator.
     tree: async ({ tenantId, rootPath }: { tenantId: string; rootPath: string }) => {
       const [tree, held] = await db.batch([
@@ -108,13 +111,13 @@ export async function assignmentRepo(env: { DB_GLOBAL: D1Database }, shardId: st
       unitId: string
     }) =>
       db
-        .select({ roleKey: assignments.roleKey })
-        .from(assignments)
+        .select({ roleKey: memberAccesses.roleKey })
+        .from(memberAccesses)
         .where(
           and(
-            eq(assignments.tenantId, tenantId),
-            eq(assignments.memberId, memberId),
-            eq(assignments.unitId, unitId),
+            eq(memberAccesses.tenantId, tenantId),
+            eq(memberAccesses.memberId, memberId),
+            eq(memberAccesses.unitId, unitId),
           ),
         )
         .all(),
@@ -129,22 +132,22 @@ export async function assignmentRepo(env: { DB_GLOBAL: D1Database }, shardId: st
         chunks.map((chunk) =>
           db
             .select({
-              tenantId: assignments.tenantId,
-              memberId: assignments.memberId,
-              roleKey: assignments.roleKey,
+              tenantId: memberAccesses.tenantId,
+              memberId: memberAccesses.memberId,
+              roleKey: memberAccesses.roleKey,
             })
-            .from(assignments)
+            .from(memberAccesses)
             .where(
               and(
                 inArray(
-                  assignments.tenantId,
+                  memberAccesses.tenantId,
                   chunk.map(({ tenantId }) => tenantId),
                 ),
                 inArray(
-                  assignments.memberId,
+                  memberAccesses.memberId,
                   chunk.map(({ memberId }) => memberId),
                 ),
-                eq(assignments.unitId, assignments.tenantId),
+                eq(memberAccesses.unitId, memberAccesses.tenantId),
               ),
             )
             .all(),

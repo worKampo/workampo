@@ -56,7 +56,7 @@ describe('POST /api/companies', () => {
     ).toMatchObject({ results: [{ topic: 'main', user_id: userId }] })
   })
 
-  it('@id:companies-90-1 writes the root unit, keyed by the company id, and my owner assignment on it', async () => {
+  it('@id:companies-90-1 writes the root unit, keyed by the company id, and my owner access on it', async () => {
     const { token } = await newSession()
     const slug = newSlug()
 

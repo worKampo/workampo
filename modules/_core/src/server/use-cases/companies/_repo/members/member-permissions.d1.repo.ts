@@ -1,5 +1,5 @@
 import { and, eq } from 'drizzle-orm'
-import { assignments, members, units } from '#server/db/schema/shard.d1'
+import { memberAccesses, members, units } from '#server/db/schema/shard.d1'
 import { shardClient } from '../../../_shared/_repo/shard.d1.repo'
 
 // The shard's half of the single read point of a member's permissions (#591, decision 5 of #74), read on every
@@ -17,14 +17,17 @@ export async function memberPermissionsRepo(env: { DB_GLOBAL: D1Database }, shar
           .from(members)
           .where(and(eq(members.tenantId, tenantId), eq(members.userId, userId))),
         db
-          .select({ roleKey: assignments.roleKey, path: units.path, isActive: units.isActive })
-          .from(assignments)
+          .select({ roleKey: memberAccesses.roleKey, path: units.path, isActive: units.isActive })
+          .from(memberAccesses)
           .innerJoin(
             members,
-            and(eq(members.id, assignments.memberId), eq(members.tenantId, assignments.tenantId)),
+            and(
+              eq(members.id, memberAccesses.memberId),
+              eq(members.tenantId, memberAccesses.tenantId),
+            ),
           )
-          .innerJoin(units, and(eq(units.id, assignments.unitId), eq(units.tenantId, tenantId)))
-          .where(and(eq(assignments.tenantId, tenantId), eq(members.userId, userId))),
+          .innerJoin(units, and(eq(units.id, memberAccesses.unitId), eq(units.tenantId, tenantId)))
+          .where(and(eq(memberAccesses.tenantId, tenantId), eq(members.userId, userId))),
       ])
       const [found] = member
       if (!found) return undefined

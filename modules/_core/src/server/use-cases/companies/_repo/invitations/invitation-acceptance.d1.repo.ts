@@ -2,7 +2,7 @@ import { newId } from '@workampo/server/crypto/uuid'
 import { and, eq, gt, sql } from 'drizzle-orm'
 import { pathIds } from '#domain/companies/units/unit-tree/unit-tree'
 import { coreAuditEvents } from '#module'
-import { assignments, members } from '#server/db/schema/shard.d1'
+import { memberAccesses, members } from '#server/db/schema/shard.d1'
 import { invitations } from '#server/db/schema/shard-invitations.d1'
 import {
   type AuditActor,
@@ -76,7 +76,7 @@ export async function invitationAcceptanceRepo(env: { DB_GLOBAL: D1Database }, s
         updatedAt: at,
         updatedBy: userId,
       })
-      const assignment = selectRow(assignments, {
+      const memberAccess = selectRow(memberAccesses, {
         id: sql`json_extract(g.value, '$.id')`,
         tenantId,
         memberId,
@@ -102,8 +102,8 @@ export async function invitationAcceptanceRepo(env: { DB_GLOBAL: D1Database }, s
             sql`${member} FROM core_invitation i WHERE i.tenant_id = ${tenantId} AND i.id = ${invitationId}
                 AND i.status = 'accepted' AND i.accepted_user_id = ${userId} AND i.updated_at = ${at} AND ${isOut}`,
           ),
-          db.insert(assignments).select(
-            sql`${assignment} ${onNow} ${asRead} WHERE ${ofInvitation}
+          db.insert(memberAccesses).select(
+            sql`${memberAccess} ${onNow} ${asRead} WHERE ${ofInvitation}
                 AND EXISTS (SELECT 1 FROM core_member m WHERE m.tenant_id = ${tenantId} AND m.id = ${memberId})`,
           ),
         ],

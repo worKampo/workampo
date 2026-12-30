@@ -29,7 +29,7 @@ export async function addChildUnit(tenantId: string) {
   return id
 }
 
-export async function assign(
+export async function insertAccess(
   { tenantId, memberId }: { tenantId: string; memberId: string },
   { role, unitId = tenantId }: { role: Role; unitId?: string },
 ) {
@@ -97,7 +97,7 @@ export async function addCompanyWithRoles(
     memberStatus: company.memberStatus ?? 'active',
   })
   await addRootUnit(id)
-  for (const role of roles) await assign({ tenantId: id, memberId }, { role })
+  for (const role of roles) await insertAccess({ tenantId: id, memberId }, { role })
 
   return { id, tenantId: id, slug, memberId }
 }
@@ -112,7 +112,7 @@ export async function join(
   }: { tenantId: string; roles: Role[]; memberStatus?: MemberStatus },
 ) {
   const memberId = await addMembership(userId, { tenantId, memberStatus })
-  for (const role of roles) await assign({ tenantId, memberId }, { role })
+  for (const role of roles) await insertAccess({ tenantId, memberId }, { role })
 
   return memberId
 }

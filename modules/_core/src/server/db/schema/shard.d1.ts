@@ -89,7 +89,7 @@ export const members = sqliteTable(
 )
 
 // By member, not by user: a re-invited member is a new member and inherits no role.
-export const assignments = sqliteTable(
+export const memberAccesses = sqliteTable(
   'core_member_access',
   {
     id: text().primaryKey(),

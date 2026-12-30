@@ -1,9 +1,9 @@
 // A module's actions (ADR-0072, ADR-0079): each with an immutable key that starts with the module's id, and the
-// reach of an assignment that grants it.
+// reach of an access that grants it.
 //
-// - `company`: the company itself; only an assignment on the root grants it.
-// - `unit-and-inside`: the unit and everything inside it; an assignment on the unit or above.
-// - `inside-only`: only what the unit holds inside; an assignment strictly above. So an administrator of a
+// - `company`: the company itself; only an access on the root grants it.
+// - `unit-and-inside`: the unit and everything inside it; an access on the unit or above.
+// - `inside-only`: only what the unit holds inside; an access strictly above. So an administrator of a
 //   branch manages the units inside it, never their own unit (#73).
 export type ActionScope = 'company' | 'unit-and-inside' | 'inside-only'
 

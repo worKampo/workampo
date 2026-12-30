@@ -1,6 +1,9 @@
 import { env } from 'cloudflare:workers'
 import { describe, expect, it } from 'vitest'
-import { addMember as addToCompany, assign } from '../../copies/_shared/copy-rows.test-support'
+import {
+  addMember as addToCompany,
+  insertAccess,
+} from '../../copies/_shared/copy-rows.test-support'
 import { readMemberPermissions } from '../../member-permissions'
 import { deactivateApi } from '../../units/deactivate-unit/deactivate-unit.test-support'
 import { addMember, ownCompany, rootOf, seedNorthwind } from '../../units/units.test-support'
@@ -74,7 +77,7 @@ describe('readMemberPermissions', () => {
 
     expect(read?.memberId).toBe(bea.memberId)
     expect(read?.permissions.status).toBe('active')
-    expect(byPath(read?.permissions.assignments ?? [])).toEqual(
+    expect(byPath(read?.permissions.accesses ?? [])).toEqual(
       byPath([
         { roleKey: 'admin', reach: unit(tree.sedeNorte.path) },
         { roleKey: 'member', reach: unit(tree.almacenSur.path) },
@@ -109,12 +112,12 @@ describe('readMemberPermissions', () => {
     })
 
     expect(read?.permissions.status).toBe('active')
-    expect(read?.permissions.assignments).toEqual([
+    expect(read?.permissions.accesses).toEqual([
       { roleKey: 'owner', reach: unit(rootOf(company).path) },
     ])
   })
 
-  it('a member with no access reads active with no assignments', async () => {
+  it('a member with no access reads active with an empty list', async () => {
     const { company } = await northwind()
     const luis = await addMember(company, { name: 'Luis', roles: [] })
 
@@ -126,7 +129,7 @@ describe('readMemberPermissions', () => {
 
     expect(read).toEqual({
       memberId: luis.memberId,
-      permissions: expect.objectContaining({ status: 'active', assignments: [] }),
+      permissions: expect.objectContaining({ status: 'active', accesses: [] }),
     })
   })
 
@@ -162,13 +165,13 @@ describe('readMemberPermissions', () => {
     const { company, tree, bea } = await northwind()
     const other = await northwind()
     const elsewhere = await addToCompany(other.company.id, bea.userId)
-    await assign({
+    await insertAccess({
       tenantId: other.company.id,
       memberId: elsewhere,
       unitId: other.company.id,
       roleKey: 'viewer',
     })
-    await assign({
+    await insertAccess({
       tenantId: other.company.id,
       memberId: elsewhere,
       unitId: other.tree.sedeSur.id,
@@ -187,11 +190,11 @@ describe('readMemberPermissions', () => {
     })
 
     expect(here?.memberId).toBe(bea.memberId)
-    expect(byPath(here?.permissions.assignments ?? []).map(({ reach }) => reach.path)).toEqual(
+    expect(byPath(here?.permissions.accesses ?? []).map(({ reach }) => reach.path)).toEqual(
       [tree.sedeNorte.path, tree.almacenSur.path].sort(),
     )
     expect(there?.memberId).toBe(elsewhere)
-    expect(byPath(there?.permissions.assignments ?? []).map(({ reach }) => reach.path)).toEqual(
+    expect(byPath(there?.permissions.accesses ?? []).map(({ reach }) => reach.path)).toEqual(
       [rootOf(other.company).path, other.tree.sedeSur.path].sort(),
     )
   })
@@ -214,7 +217,7 @@ describe('readMemberPermissions', () => {
       userId: marta.userId,
     })
 
-    expect(byPath(read?.permissions.assignments ?? [])).toEqual(
+    expect(byPath(read?.permissions.accesses ?? [])).toEqual(
       byPath([
         { roleKey: 'admin', reach: unit(tree.almacenNorte.path, false) },
         { roleKey: 'member', reach: unit(tree.sedeSur.path) },
@@ -237,7 +240,7 @@ describe('readMemberPermissions', () => {
     })
 
     expect(read?.permissions.status).toBe('leaving')
-    expect(read?.permissions.assignments).toHaveLength(2)
+    expect(read?.permissions.accesses).toHaveLength(2)
   })
 
   it('a removed access is gone on the next read: a person’s accesses are never kept', async () => {
@@ -252,7 +255,7 @@ describe('readMemberPermissions', () => {
       .run()
     const read = await readMemberPermissions(env, input)
 
-    expect(read?.permissions.assignments).toEqual([
+    expect(read?.permissions.accesses).toEqual([
       { roleKey: 'member', reach: unit(tree.almacenSur.path) },
     ])
   })

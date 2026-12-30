@@ -1,6 +1,6 @@
 import { sql } from 'drizzle-orm'
 import { coreAuditEvents } from '#module'
-import { assignments, type companyProfiles, members } from '#server/db/schema/shard.d1'
+import { type companyProfiles, memberAccesses, members } from '#server/db/schema/shard.d1'
 import { writeWithHistory } from '../../_shared/_repo/audit-event.d1.repo'
 import { shardClient } from '../../_shared/_repo/shard.d1.repo'
 import { companyProfileRepo } from './company-profile.d1.repo'
@@ -16,7 +16,7 @@ export type ShardCreation = {
   name: string
   // The same id as the index row in DB_GLOBAL.
   memberId: string
-  assignmentId: string
+  memberAccessId: string
   defaultLanguage: (typeof companyProfiles.$inferInsert)['defaultLanguage']
   userId: string
   // The request that writes it, for the history.
@@ -64,9 +64,9 @@ export async function commitShardCreation(env: Env, writes: ShardCreation) {
       })
       .onConflictDoNothing(),
     db
-      .insert(assignments)
+      .insert(memberAccesses)
       .values({
-        id: writes.assignmentId,
+        id: writes.memberAccessId,
         tenantId,
         memberId,
         roleKey: 'owner',

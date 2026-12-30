@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { deactivationEffect } from './unit-access'
 
 // Ticket #73, E13: what deactivating a unit turns off and who loses the access. `units`: every unit of the company;
-// `assignments`: those on active units, as the caller reads them. The result gives the unit and the active
+// `accesses`: those on active units, as the caller reads them. The result gives the unit and the active
 // units inside it, and the people whose every access lies inside the branch; the dialog counts them.
-type Assignment = { memberId: string; roleKey: string; unitPath: string }
+type MemberAccess = { memberId: string; roleKey: string; unitPath: string }
 type Unit = { id: string; path: string; isActive: boolean }
 
 const ROOT = 'r/'
@@ -21,7 +21,7 @@ const u = (path: string, isActive = true): Unit => ({
   path,
   isActive,
 })
-const a = (memberId: string, [roleKey, unitPath]: [string, string]): Assignment => ({
+const a = (memberId: string, [roleKey, unitPath]: [string, string]): MemberAccess => ({
   memberId,
   roleKey,
   unitPath,
@@ -86,7 +86,7 @@ describe('deactivationEffect', () => {
 
   it('@id:companies-73-13 a unit already off inside the branch is not counted, and its people are not given', () => {
     const tree = TREE.map((unit) => (unit.path === OFICINA_NORTE ? u(OFICINA_NORTE, false) : unit))
-    const active = NORTHWIND.filter((assignment) => assignment.unitPath !== OFICINA_NORTE)
+    const active = NORTHWIND.filter((access) => access.unitPath !== OFICINA_NORTE)
 
     expect(deactivationCounts(SEDE_NORTE, tree, active)).toEqual({ units: 2, people: 2 })
   })

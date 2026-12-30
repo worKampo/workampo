@@ -9,7 +9,7 @@ import {
   type MemberState,
   NO_ROLE,
 } from '#domain/companies/members-list'
-import { assignments, members, units } from '#server/db/schema/shard.d1'
+import { memberAccesses, members, units } from '#server/db/schema/shard.d1'
 import { invitationAccesses, invitations } from '#server/db/schema/shard-invitations.d1'
 import { shardClient } from '../../../_shared/_repo/shard.d1.repo'
 import { insideAny, listOf } from './inside-any.d1.repo'
@@ -72,12 +72,12 @@ export async function membersListRepo(env: { DB_GLOBAL: D1Database }, shardId: s
         unionAll(
           db
             .select({
-              holderId: sql<string>`${assignments.memberId}`.as('given_to'),
-              roleKey: sql<string>`${assignments.roleKey}`.as('given_role'),
-              unitId: sql<string>`${assignments.unitId}`.as('given_unit_id'),
+              holderId: sql<string>`${memberAccesses.memberId}`.as('given_to'),
+              roleKey: sql<string>`${memberAccesses.roleKey}`.as('given_role'),
+              unitId: sql<string>`${memberAccesses.unitId}`.as('given_unit_id'),
             })
-            .from(assignments)
-            .where(eq(assignments.tenantId, tenantId)),
+            .from(memberAccesses)
+            .where(eq(memberAccesses.tenantId, tenantId)),
           db
             .select({
               holderId: sql<string>`${invitationAccesses.invitationId}`,

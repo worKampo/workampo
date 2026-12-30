@@ -1,5 +1,5 @@
 import { and, eq, inArray, ne, sql } from 'drizzle-orm'
-import { assignments, members, units } from '#server/db/schema/shard.d1'
+import { memberAccesses, members, units } from '#server/db/schema/shard.d1'
 import { invitationAccesses, invitations } from '#server/db/schema/shard-invitations.d1'
 import { shardClient } from '../../../_shared/_repo/shard.d1.repo'
 
@@ -76,14 +76,14 @@ export async function invitationLinkRepo(env: { DB_GLOBAL: D1Database }, shardId
           )
           .where(and(asked, ne(members.status, 'leaving'))),
         db
-          .select({ id: members.id, status: members.status, mainRole: assignments.roleKey })
+          .select({ id: members.id, status: members.status, mainRole: memberAccesses.roleKey })
           .from(members)
           .leftJoin(
-            assignments,
+            memberAccesses,
             and(
-              eq(assignments.memberId, members.id),
-              eq(assignments.tenantId, tenantId),
-              eq(assignments.unitId, tenantId),
+              eq(memberAccesses.memberId, members.id),
+              eq(memberAccesses.tenantId, tenantId),
+              eq(memberAccesses.unitId, tenantId),
             ),
           )
           .where(and(eq(members.tenantId, tenantId), eq(members.userId, userId ?? ''))),

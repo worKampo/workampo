@@ -80,11 +80,11 @@ async function counts(tenantId: string) {
     legacy: await one(env.DB_GLOBAL, 'core_members'),
     members: await one(env.DB_SHARD_1, 'core_member'),
     units: await one(env.DB_SHARD_1, 'core_unit'),
-    assignments: await one(env.DB_SHARD_1, 'core_member_access'),
+    accesses: await one(env.DB_SHARD_1, 'core_member_access'),
   }
 }
 
-const ONE_OF_EACH = { index: 1, legacy: 1, members: 1, units: 1, assignments: 1 }
+const ONE_OF_EACH = { index: 1, legacy: 1, members: 1, units: 1, accesses: 1 }
 
 describe('POST /api/companies writes the index in DB_GLOBAL and the member in its shard', () => {
   it('@id:companies-455-2 my index row is active with the main role owner, and the legacy row is still written with the same id', async () => {
