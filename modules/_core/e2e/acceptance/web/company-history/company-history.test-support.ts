@@ -157,8 +157,8 @@ export async function leaveCompany(company: Company, userId: string) {
   const ofThem = `tenant_id = '${company.id}' AND user_id = '${userId}'`
   await sql(
     [
-      `DELETE FROM core_assignments WHERE member_id IN (SELECT id FROM core_members WHERE ${ofThem})`,
-      `DELETE FROM core_members WHERE ${ofThem}`,
+      `DELETE FROM core_assignments WHERE member_id IN (SELECT id FROM core_member WHERE ${ofThem})`,
+      `DELETE FROM core_member WHERE ${ofThem}`,
     ].join('; '),
   )
   await sql(`DELETE FROM core_user_membership WHERE ${ofThem}`, 'global-local')

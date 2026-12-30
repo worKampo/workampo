@@ -67,7 +67,7 @@ export async function historyRepo(env: { DB_GLOBAL: D1Database }, shardId: strin
           ),
         db
           .select(memberColumns)
-          .from(sql`core_members m`)
+          .from(sql`core_member m`)
           .where(sql`m.tenant_id = ${read.tenantId} AND m.user_id IN (${userIdsIn(page)})`),
       ])
 
@@ -95,7 +95,7 @@ export async function historyRepo(env: { DB_GLOBAL: D1Database }, shardId: strin
           ),
         db
           .select(memberColumns)
-          .from(sql`core_members m`)
+          .from(sql`core_member m`)
           .where(sql`m.tenant_id = ${tenantId} AND m.user_id IN (${userIdsIn(page)})`),
         db
           .select({ id: units.id, path: units.path })
@@ -139,7 +139,7 @@ export async function historyRepo(env: { DB_GLOBAL: D1Database }, shardId: strin
     members: ({ tenantId, userIds }: { tenantId: string; userIds: readonly string[] }) =>
       db
         .select(memberColumns)
-        .from(sql`core_members m`)
+        .from(sql`core_member m`)
         .where(sql`m.tenant_id = ${tenantId} AND ${oneOf(sql`m.user_id`, userIds)}`),
 
     // Who was invited, by the id of their invitation, whatever became of it.

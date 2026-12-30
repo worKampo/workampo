@@ -2,16 +2,16 @@ import { and, asc, eq, gt, gte, lt, sql } from 'drizzle-orm'
 import { members } from '#server/db/schema/shard.d1'
 import { shardClient } from '../../_shared/_repo/shard.d1.repo'
 
-// The role keys of the outer core_members row on its company's root unit, comma-separated. Written out
+// The role keys of the outer core_member row on its company's root unit, comma-separated. Written out
 // in full: Drizzle leaves the columns of a one-table select unqualified, which a subquery would read as
 // its own.
 const roles = sql<
   string | null
->`(SELECT group_concat(a.role_key) FROM core_assignments a WHERE a.member_id = core_members.id AND a.tenant_id = core_members.tenant_id AND a.unit_id = core_members.tenant_id)`
+>`(SELECT group_concat(a.role_key) FROM core_assignments a WHERE a.member_id = core_member.id AND a.tenant_id = core_member.tenant_id AND a.unit_id = core_member.tenant_id)`
 
 // The id of the member at floor(start × members), start being a fraction below 1; written out as above.
 const memberAt = (start: number) =>
-  sql`(SELECT id FROM core_members ORDER BY id LIMIT 1 OFFSET (SELECT CAST(count(*) * ${start} AS INTEGER) FROM core_members))`
+  sql`(SELECT id FROM core_member ORDER BY id LIMIT 1 OFFSET (SELECT CAST(count(*) * ${start} AS INTEGER) FROM core_member))`
 
 // The person inside the company, in its shard; its status is the source of truth (ADR-0095 point 4).
 export async function shardMemberRepo(env: { DB_GLOBAL: D1Database }, shardId: string) {

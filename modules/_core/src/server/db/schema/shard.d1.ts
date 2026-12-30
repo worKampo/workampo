@@ -64,7 +64,7 @@ export const units = sqliteTable(
 // The person inside the company. Status is the source; name, email, avatar and code copy
 // DB_GLOBAL's `core_user` as of `copied_at` (its `updated_at` then).
 export const members = sqliteTable(
-  'core_members',
+  'core_member',
   {
     // The same id as the global `core_user_membership` row.
     id: text().primaryKey(),
@@ -81,9 +81,9 @@ export const members = sqliteTable(
     updatedBy: text().notNull(),
   },
   (table) => [
-    uniqueIndex('uq_core_members__tenant_id_user_id').on(table.tenantId, table.userId),
-    uniqueIndex('uq_core_members__tenant_id_alt_key').on(table.tenantId, table.altKey),
-    index('idx_core_members__user_id').on(table.userId),
+    uniqueIndex('uq_core_member__tenant_id_user_id').on(table.tenantId, table.userId),
+    uniqueIndex('uq_core_member__tenant_id_alt_key').on(table.tenantId, table.altKey),
+    index('idx_core_member__user_id').on(table.userId),
     check('members_status', sql`${table.status} IN ('active', 'suspended', 'leaving')`),
   ],
 )

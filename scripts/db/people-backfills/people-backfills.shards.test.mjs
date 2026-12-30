@@ -18,7 +18,7 @@ function withRoots(dbs, tenantIds) {
 }
 
 const shardMembers = (dbs) =>
-  rows(dbs['shard-1-local'], 'SELECT id, tenant_id FROM core_members ORDER BY id')
+  rows(dbs['shard-1-local'], 'SELECT id, tenant_id FROM core_member ORDER BY id')
 
 test('E6 a company without its root unit in the shard gets no member there, and a later run copies it once the root is there', async () => {
   const dbs = withRoots(databases(), ['c1'])
@@ -72,7 +72,7 @@ test('E6 the members of a shard reach it with the copy of the person, once', asy
   await run(dbs, MEMBERS)
   const copied = rows(
     shard,
-    'SELECT id, tenant_id, user_id, status, name, email, avatar_key, alt_key, copied_at FROM core_members ORDER BY id',
+    'SELECT id, tenant_id, user_id, status, name, email, avatar_key, alt_key, copied_at FROM core_member ORDER BY id',
   )
   await run(dbs, MEMBERS)
 
@@ -111,7 +111,7 @@ test('E6 the members of a shard reach it with the copy of the person, once', asy
       copied_at: users.u2.updated_at,
     },
   ])
-  assert.deepEqual(rows(shard, 'SELECT COUNT(*) AS n FROM core_members'), [{ n: 3 }])
+  assert.deepEqual(rows(shard, 'SELECT COUNT(*) AS n FROM core_member'), [{ n: 3 }])
 })
 
 test('E6 the members backfill reads DB_GLOBAL and writes each shard', async () => {

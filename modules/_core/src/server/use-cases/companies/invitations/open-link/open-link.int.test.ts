@@ -120,7 +120,7 @@ describe('opening the link of an invitation', () => {
 
   it('@id:companies-412-12 who invited without a name is not named by their email', async () => {
     const { company, link, owner } = await invitedToNorthwind()
-    await env.DB_SHARD_1.prepare('UPDATE core_members SET name = NULL WHERE id = ?')
+    await env.DB_SHARD_1.prepare('UPDATE core_member SET name = NULL WHERE id = ?')
       .bind(owner.memberId)
       .run()
 
@@ -129,7 +129,7 @@ describe('opening the link of an invitation', () => {
 
   it('@id:companies-412-13 who invited and left the company is not named, and the link still works', async () => {
     const { link, owner } = await invitedToNorthwind()
-    await env.DB_SHARD_1.prepare("UPDATE core_members SET status = 'leaving' WHERE id = ?")
+    await env.DB_SHARD_1.prepare("UPDATE core_member SET status = 'leaving' WHERE id = ?")
       .bind(owner.memberId)
       .run()
 

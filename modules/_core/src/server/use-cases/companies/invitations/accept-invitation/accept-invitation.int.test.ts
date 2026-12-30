@@ -195,7 +195,7 @@ describe('accepting an invitation', () => {
 
   it('@id:companies-412-13 it still works when who invited is on their way out', async () => {
     const { owner, link, ana } = await invited()
-    await env.DB_SHARD_1.prepare("UPDATE core_members SET status = 'leaving' WHERE id = ?")
+    await env.DB_SHARD_1.prepare("UPDATE core_member SET status = 'leaving' WHERE id = ?")
       .bind(owner.memberId)
       .run()
 

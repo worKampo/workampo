@@ -17,7 +17,7 @@ import {
 // Everything that identifies the people of the company, except their user id, in the shard and in their accounts.
 async function personalData(company: Company) {
   const { results: members } = await env.DB_SHARD_1.prepare(
-    'SELECT id, user_id, name, email FROM core_members WHERE tenant_id = ?',
+    'SELECT id, user_id, name, email FROM core_member WHERE tenant_id = ?',
   )
     .bind(company.id)
     .all<{ id: string; user_id: string; name: string; email: string }>()

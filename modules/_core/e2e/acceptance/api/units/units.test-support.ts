@@ -132,7 +132,7 @@ export async function addNamedMember(
   await sql(
     'shard-1-local',
     [
-      `INSERT INTO core_members (id, tenant_id, user_id, status, name, email, avatar_key, alt_key, copied_at, created_at, updated_at, updated_by) VALUES ('${memberId}', '${company.id}', '${userId}', 'active', '${name}', '${email}', NULL, NULL, '${AT}', '${AT}', '${AT}', '${userId}')`,
+      `INSERT INTO core_member (id, tenant_id, user_id, status, name, email, avatar_key, alt_key, copied_at, created_at, updated_at, updated_by) VALUES ('${memberId}', '${company.id}', '${userId}', 'active', '${name}', '${email}', NULL, NULL, '${AT}', '${AT}', '${AT}', '${userId}')`,
       ...roles.map(
         ({ role, unitId }) =>
           `INSERT INTO core_assignments (id, tenant_id, member_id, role_key, unit_id, created_at) VALUES ('${crypto.randomUUID()}', '${company.id}', '${memberId}', '${role}', '${unitId}', '${AT}')`,

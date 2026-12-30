@@ -225,7 +225,7 @@ describe('readMemberAccess', () => {
   it('a member leaving in the shard reads leaving, though the membership in DB_GLOBAL still reads active', async () => {
     const { company, bea } = await northwind()
     await env.DB_SHARD_1.prepare(
-      "UPDATE core_members SET status = 'leaving' WHERE tenant_id = ? AND id = ?",
+      "UPDATE core_member SET status = 'leaving' WHERE tenant_id = ? AND id = ?",
     )
       .bind(company.id, bea.memberId)
       .run()

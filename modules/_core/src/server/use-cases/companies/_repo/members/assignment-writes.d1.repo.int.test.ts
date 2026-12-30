@@ -241,9 +241,7 @@ describe('what no write of an access touches', () => {
   it.each(['leaving', 'suspended'])('gives and changes nothing of a %s member', async (status) => {
     const { company, tree, ana, refused } = await northwind()
     const from = await held(company, { person: ana, unit: tree.sedeNorte })
-    await env.DB_SHARD_1.prepare(
-      'UPDATE core_members SET status = ? WHERE tenant_id = ? AND id = ?',
-    )
+    await env.DB_SHARD_1.prepare('UPDATE core_member SET status = ? WHERE tenant_id = ? AND id = ?')
       .bind(status, company.id, ana.memberId)
       .run()
 

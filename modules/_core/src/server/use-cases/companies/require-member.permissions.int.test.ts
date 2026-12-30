@@ -126,7 +126,7 @@ describe('the access, read on every request', () => {
   it('a member leaving in the shard can nothing either, though the membership still reads active', async () => {
     const { company, tree, admin } = await northwindWithBranchAdmin()
 
-    await env.DB_SHARD_1.prepare("UPDATE core_members SET status = 'leaving' WHERE id = ?")
+    await env.DB_SHARD_1.prepare("UPDATE core_member SET status = 'leaving' WHERE id = ?")
       .bind(admin.memberId)
       .run()
 

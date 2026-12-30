@@ -80,7 +80,7 @@ async function addMember(tenantId: string, userId: string) {
     .bind(id, tenantId, userId, at, at, userId)
     .run()
   await env.DB_SHARD_1.prepare(
-    "INSERT INTO core_members (id, tenant_id, user_id, status, name, email, avatar_key, alt_key, copied_at, created_at, updated_at, updated_by) VALUES (?, ?, ?, 'active', NULL, ?, NULL, NULL, ?, ?, ?, ?)",
+    "INSERT INTO core_member (id, tenant_id, user_id, status, name, email, avatar_key, alt_key, copied_at, created_at, updated_at, updated_by) VALUES (?, ?, ?, 'active', NULL, ?, NULL, NULL, ?, ?, ?, ?)",
   )
     .bind(id, tenantId, userId, newEmail(), at, at, at, userId)
     .run()

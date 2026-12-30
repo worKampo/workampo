@@ -48,7 +48,7 @@ async function insertAccess(
 // The member's row in the shard, in any company.
 async function shardMemberRow(memberId: string) {
   return env.DB_SHARD_1.prepare(
-    'SELECT tenant_id, status, updated_at, updated_by FROM core_members WHERE id = ?',
+    'SELECT tenant_id, status, updated_at, updated_by FROM core_member WHERE id = ?',
   )
     .bind(memberId)
     .first<{ tenant_id: string; status: string; updated_at: string; updated_by: string }>()

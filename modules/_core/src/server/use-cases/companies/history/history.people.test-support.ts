@@ -36,7 +36,7 @@ export async function leave(company: Company, { memberId }: Person) {
     values,
   })
   for (const { db, table } of [
-    { db: env.DB_SHARD_1, table: 'core_members' },
+    { db: env.DB_SHARD_1, table: 'core_member' },
     { db: env.DB_GLOBAL, table: 'core_user_membership' },
   ])
     expect(

@@ -129,7 +129,7 @@ export async function leaveAndDeleteAccount({
 }) {
   await sql(
     'shard-1-local',
-    `DELETE FROM core_assignments WHERE member_id = '${memberId}'; DELETE FROM core_members WHERE id = '${memberId}'`,
+    `DELETE FROM core_assignments WHERE member_id = '${memberId}'; DELETE FROM core_member WHERE id = '${memberId}'`,
   )
   await sql(
     'global-local',
@@ -156,7 +156,7 @@ export const askPerson = (
 export async function leaveCompany({ memberId }: { memberId: string }) {
   await sql(
     'shard-1-local',
-    `DELETE FROM core_assignments WHERE member_id = '${memberId}'; DELETE FROM core_members WHERE id = '${memberId}'`,
+    `DELETE FROM core_assignments WHERE member_id = '${memberId}'; DELETE FROM core_member WHERE id = '${memberId}'`,
   )
   await sql('global-local', `DELETE FROM core_user_membership WHERE id = '${memberId}'`)
 }

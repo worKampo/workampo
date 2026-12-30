@@ -8,7 +8,7 @@ INSERT INTO core_unit (id, tenant_id, parent_id, name, kind, path, attributes, i
 ON CONFLICT (id) DO UPDATE SET name = excluded.name WHERE core_unit.name IS NULL;
 
 -- The members of global/0002-companies.sql (same ids), with the copy of the person of global/0001-access.sql.
-INSERT INTO core_members (id, tenant_id, user_id, status, name, email, avatar_key, alt_key, copied_at, created_at, updated_at, updated_by) VALUES
+INSERT INTO core_member (id, tenant_id, user_id, status, name, email, avatar_key, alt_key, copied_at, created_at, updated_at, updated_by) VALUES
   ('01940000-0000-7000-8000-000000000301', '01940000-0000-7000-8000-000000000201', '01940000-0000-7000-8000-000000000001', 'active', 'Linked Tester', 'linked@example.com', NULL, 'BKR-4827', '2026-01-01T00:00:00.000Z', '2026-01-02T00:00:00.000Z', '2026-01-02T00:00:00.000Z', '01940000-0000-7000-8000-000000000001'),
   ('01940000-0000-7000-8000-000000000302', '01940000-0000-7000-8000-000000000202', '01940000-0000-7000-8000-000000000001', 'active', 'Linked Tester', 'linked@example.com', NULL, 'BKR-4827', '2026-01-01T00:00:00.000Z', '2026-01-02T00:00:00.000Z', '2026-01-02T00:00:00.000Z', '01940000-0000-7000-8000-000000000001'),
   ('01940000-0000-7000-8000-000000000303', '01940000-0000-7000-8000-000000000202', '01940000-0000-7000-8000-000000000002', 'active', 'Taken Tester', 'taken@example.com', NULL, 'TNS-2051', '2026-01-01T00:00:00.000Z', '2026-01-02T00:00:00.000Z', '2026-01-02T00:00:00.000Z', '01940000-0000-7000-8000-000000000001'),

@@ -29,7 +29,7 @@ export const legacyMembers = sqliteTable(
 )
 
 // The index of which companies a person can enter, and as what. The id is the shard member's id.
-// Status and main role are copies; the shard's `core_members` and `core_assignments` are the source.
+// Status and main role are copies; the shard's `core_member` and `core_assignments` are the source.
 export const memberships = sqliteTable(
   'core_user_membership',
   {

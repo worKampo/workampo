@@ -60,7 +60,7 @@ export async function setMember(
 ) {
   const names = Object.keys(columns)
   const { meta } = await env.DB_SHARD_1.prepare(
-    `UPDATE core_members SET ${names.map((name) => `${name} = ?`).join(', ')} WHERE tenant_id = ? AND id = ?`,
+    `UPDATE core_member SET ${names.map((name) => `${name} = ?`).join(', ')} WHERE tenant_id = ? AND id = ?`,
   )
     .bind(...Object.values(columns), company.id, memberId)
     .run()

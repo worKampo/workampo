@@ -69,7 +69,7 @@ export const switchUnitOff = (unitId: string) =>
 
 export async function membersOf(company: Company, userId: string) {
   const [members, memberships] = await Promise.all([
-    env.DB_SHARD_1.prepare('SELECT * FROM core_members WHERE tenant_id = ? AND user_id = ?')
+    env.DB_SHARD_1.prepare('SELECT * FROM core_member WHERE tenant_id = ? AND user_id = ?')
       .bind(company.id, userId)
       .all<Record<string, unknown>>(),
     env.DB_GLOBAL.prepare('SELECT * FROM core_user_membership WHERE tenant_id = ? AND user_id = ?')

@@ -58,7 +58,7 @@ const ALL = { saved: TABLES.length, last: TABLES.length }
 const NONE = { saved: 0, last: 0 }
 
 const statusOf = (memberId: string) =>
-  env.DB_SHARD_1.prepare('SELECT status FROM core_members WHERE id = ?')
+  env.DB_SHARD_1.prepare('SELECT status FROM core_member WHERE id = ?')
     .bind(memberId)
     .first<string>('status')
 

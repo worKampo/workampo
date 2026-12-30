@@ -61,7 +61,7 @@ async function join(company: Company, { userId }: { userId: string }) {
     .bind(memberId, company.id, userId, at, at, userId)
     .run()
   await env.DB_SHARD_1.prepare(
-    "INSERT INTO core_members (id, tenant_id, user_id, status, name, email, copied_at, created_at, updated_at, updated_by) VALUES (?, ?, ?, 'active', 'Ana', ?, ?, ?, ?, ?)",
+    "INSERT INTO core_member (id, tenant_id, user_id, status, name, email, copied_at, created_at, updated_at, updated_by) VALUES (?, ?, ?, 'active', 'Ana', ?, ?, ?, ?, ?)",
   )
     .bind(memberId, company.id, userId, emailFor('ana'), at, at, at, userId)
     .run()

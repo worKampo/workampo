@@ -2,8 +2,8 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { AT, emptyDatabase, migrate, rows } from './people-backfills.test-support.mjs'
 
-// Tickets #765, #655, #762 and #766, E1: the plural tables take a singular name and keep their rows, their
-// indexes and their foreign keys. `lastBefore` is the last migration before the renames of each case.
+// Tickets #765, #655, #762, #766 and #764, E1: the plural tables take a singular name and keep their rows,
+// their indexes and their foreign keys. `lastBefore` is the last migration before the renames of each case.
 
 const CASES = [
   {
@@ -107,6 +107,16 @@ const CASES = [
       INSERT INTO core_audit_event_units (event_id, tenant_id, unit_id, unit_name, is_direct, created_at, unit_path) VALUES
         ('e2', 'c1', 'n1', 'Norte', 1, '${AT}', 'c1/n1/'),
         ('e2', 'c1', 'c1', NULL, 0, '${AT}', NULL);`,
+  },
+  {
+    title: 'the members of each company in its shard (#764)',
+    folder: 'shard.d1',
+    lastBefore: 22,
+    renames: { core_members: 'core_member' },
+    fill: `
+      INSERT INTO core_members (id, tenant_id, user_id, status, name, email, avatar_key, alt_key, copied_at, created_at, updated_at, updated_by) VALUES
+        ('m2', 'c1', 'u2', 'leaving', NULL, 'bea@example.com', NULL, NULL, '${AT}', '${AT}', '${AT}', 'u1'),
+        ('m1', 'c1', 'u1', 'active', 'Ana', 'ana@example.com', 'a.webp', 'BKR-4827', '${AT}', '${AT}', '${AT}', 'u1');`,
   },
 ]
 

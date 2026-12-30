@@ -44,7 +44,7 @@ export async function addMember(tenantId: string, userId: string) {
     .bind(id, tenantId, userId, at, at, userId)
     .run()
   await env.DB_SHARD_1.prepare(
-    "INSERT INTO core_members (id, tenant_id, user_id, status, name, email, avatar_key, alt_key, copied_at, created_at, updated_at, updated_by) VALUES (?, ?, ?, 'active', NULL, ?, NULL, NULL, ?, ?, ?, ?)",
+    "INSERT INTO core_member (id, tenant_id, user_id, status, name, email, avatar_key, alt_key, copied_at, created_at, updated_at, updated_by) VALUES (?, ?, ?, 'active', NULL, ?, NULL, NULL, ?, ?, ?, ?)",
   )
     .bind(id, tenantId, userId, newEmail(), at, at, at, userId)
     .run()
@@ -90,7 +90,7 @@ type MemberCopy = {
 
 export const memberCopy = (tenantId: string, userId: string) =>
   env.DB_SHARD_1.prepare(
-    'SELECT name, email, avatar_key, alt_key, copied_at FROM core_members WHERE tenant_id = ? AND user_id = ?',
+    'SELECT name, email, avatar_key, alt_key, copied_at FROM core_member WHERE tenant_id = ? AND user_id = ?',
   )
     .bind(tenantId, userId)
     .first<MemberCopy>()
@@ -126,9 +126,7 @@ export const setCopiedAt = (
   { tenantId, userId }: { tenantId: string; userId: string },
   copiedAt: string,
 ) =>
-  env.DB_SHARD_1.prepare(
-    'UPDATE core_members SET copied_at = ? WHERE tenant_id = ? AND user_id = ?',
-  )
+  env.DB_SHARD_1.prepare('UPDATE core_member SET copied_at = ? WHERE tenant_id = ? AND user_id = ?')
     .bind(copiedAt, tenantId, userId)
     .run()
 

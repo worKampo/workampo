@@ -55,7 +55,7 @@ describe('who invited a member', () => {
   it('@id:companies-411-15 who came without an invitation, or has one not accepted, has nobody', async () => {
     const { asOwnerToken, company, marta } = await world()
     const pending = await inviteOne(asOwnerToken, itemFor(company.id))
-    await env.DB_SHARD_1.prepare('UPDATE core_members SET email = ? WHERE id = ? AND tenant_id = ?')
+    await env.DB_SHARD_1.prepare('UPDATE core_member SET email = ? WHERE id = ? AND tenant_id = ?')
       .bind(pending.email, marta.memberId, company.id)
       .run()
     const cancelled = await inviteOne(asOwnerToken, itemFor(company.id, { name: 'eva' }))

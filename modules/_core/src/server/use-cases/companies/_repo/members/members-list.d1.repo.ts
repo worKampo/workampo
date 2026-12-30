@@ -133,7 +133,7 @@ export async function membersListRepo(env: { DB_GLOBAL: D1Database }, shardId: s
       // Who invited, only when the caller sees that person: null when they do not, or when they left.
       const inviterName = sql<
         string | null
-      >`(SELECT coalesce(nullif(m.name, ''), m.email) FROM core_members m WHERE m.tenant_id = ${tenantId} AND m.user_id = ${people.invitedBy}
+      >`(SELECT coalesce(nullif(m.name, ''), m.email) FROM core_member m WHERE m.tenant_id = ${tenantId} AND m.user_id = ${people.invitedBy}
         AND m.status <> 'leaving' AND ${everyone ? sql`1` : sql`m.id IN (SELECT holder_id FROM seen)`})`
       const hasOutside = everyone
         ? sql<number>`0`

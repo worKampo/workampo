@@ -45,7 +45,7 @@ export async function membershipOf(memberId: string) {
 
 // The member's row in the shard.
 export async function shardMemberOf(company: Company, memberId: string) {
-  return env.DB_SHARD_1.prepare('SELECT status FROM core_members WHERE tenant_id = ? AND id = ?')
+  return env.DB_SHARD_1.prepare('SELECT status FROM core_member WHERE tenant_id = ? AND id = ?')
     .bind(company.id, memberId)
     .first<{ status: string }>()
 }
@@ -76,7 +76,7 @@ export async function setLeaving(company: Company, memberId: string) {
     .bind(at, company.id, memberId)
     .run()
   await env.DB_SHARD_1.prepare(
-    "UPDATE core_members SET status = 'leaving', updated_at = ? WHERE tenant_id = ? AND id = ?",
+    "UPDATE core_member SET status = 'leaving', updated_at = ? WHERE tenant_id = ? AND id = ?",
   )
     .bind(at, company.id, memberId)
     .run()
@@ -85,7 +85,7 @@ export async function setLeaving(company: Company, memberId: string) {
 // `env` whose shard refuses to write the member, as a failure between the two databases would: to update them or, with
 // `delete`, to end their cleanup. Only the first `times`.
 export function shardMemberWriteFails(write: 'update' | 'delete' = 'update', times = Infinity) {
-  const refused = write === 'update' ? /^update\s+"core_members"/i : /^delete from "core_members"/i
+  const refused = write === 'update' ? /^update\s+"core_member"/i : /^delete from "core_member"/i
   let left = times
   // What is set on it stays here: Sentry replaces `prepare`, and in the real shard it would call itself for ever.
   const own: Record<PropertyKey, unknown> = {
