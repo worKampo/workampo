@@ -53,7 +53,7 @@ export function watchAccount({
     try {
       await Promise.race([answer, noAnswer])
     } finally {
-      clearTimeout(limit)
+      if (limit !== undefined) clearTimeout(limit)
     }
   }
 
