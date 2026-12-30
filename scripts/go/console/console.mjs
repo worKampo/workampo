@@ -151,11 +151,11 @@ export function createConsole({ out = process.stdout, now = Date.now } = {}) {
       timed(`✓ ${which}${time}`)
       gap()
     },
-    /** The agent has finished its steps. `since`: when the ticket began. */
-    codeDone(since) {
-      const [time, long] = [timeOf(new Date(now())), duration(now() - since)]
+    /** The agent has finished its steps. `ms`: what the ticket has taken until now. */
+    codeDone(ms) {
+      const time = timeOf(new Date(now()))
       gap()
-      this.entry(`${time} ✓ Código terminado (${long}) · empieza la entrega`)
+      this.entry(`${time} ✓ Código terminado (${duration(ms)}) · empieza la entrega`)
       gap()
     },
     /** Begins a phase, or ends the last with null, and gives the name of the one before. */

@@ -1,6 +1,7 @@
 // One ticket, from its text to staging. Every step first looks at what is already there (the
 // branch, the PR, CI, the merge), so starting and resuming are the same road.
 import { fixBody, fixTitle, forceTitle, isGoodTitle } from '../../git/message/message.mjs'
+import { duration } from '../console/console.line.mjs'
 import { slug } from '../folder/folder.mjs'
 import { openDiary, withMark } from '../go.diary.mjs'
 import { counted, INTERVENTIONS } from '../go.summary.mjs'
@@ -10,7 +11,7 @@ import { planSteps } from '../steps/steps.mjs'
 import { Stop } from './ticket.errors.mjs'
 import { attendPr, isDeployed, repair, update } from './ticket.merge.mjs'
 import { buildPrompt, titlePrompt } from './ticket.prompts.mjs'
-import { fix, MINUTE, say, stopIfBlocked, TRIES, work } from './ticket.work.mjs'
+import { fix, say, stopIfBlocked, TRIES, work } from './ticket.work.mjs'
 
 const nameOf = ({ number, title }) => `#${number} ${title}`
 
@@ -95,11 +96,8 @@ async function resume({ gh, state, folder, ticket }) {
   if (!state.merged) folder.checkout(state.branch, ticket.number)
 }
 
-function total({ state, diary, now, ticket }) {
-  // One that the deploy closed ended then, however late it is told.
-  const end = ticket.closedAt ? new Date(ticket.closedAt) : now()
-  const minutes = Math.round((end - new Date(state.since)) / MINUTE)
-  const time = `${Math.floor(minutes / 60)} h ${minutes % 60} min`
+function total({ state, diary }) {
+  const time = duration(diary.clock.worked())
   const decisions = counted(withMark(diary.entries, '◆').length, ['decisión', 'decisiones'])
   const interventions = counted(state.interventions, INTERVENTIONS)
   return `Total: ${time} · ${decisions} para revisar · ${interventions}`
@@ -165,6 +163,7 @@ export async function doTicket(context) {
   }
   await diary.begin()
   const job = { ...context, files, diary, state }
+  diary.clock.start()
   try {
     await drive(job)
     const result = end('done')
@@ -183,5 +182,7 @@ export async function doTicket(context) {
     await diary.sync()
     await noticeStopped(job, error)
     return end(error.isQueue ? 'broken' : 'skipped', error.message)
+  } finally {
+    diary.clock.stop()
   }
 }

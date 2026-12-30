@@ -22,7 +22,7 @@ test('a ticket goes from its text to staging, and only then is it closed', async
   ])
   assert.match(
     comment(),
-    /### Plan\n\nIt is simple[\s\S]*10:02 ▶ Empieza[\s\S]*✓ Funciona en staging. Total: 0 h 0 min/,
+    /### Plan\n\nIt is simple[\s\S]*10:02 ▶ Empieza[\s\S]*✓ Funciona en staging. Total: 0 s ·/,
   )
 })
 
@@ -213,11 +213,12 @@ test('a ticket cut after its merge only waits for staging', async () => {
   assert.deepEqual(did('branch', 'build', 'open', 'merge', 'close'), ['close 412'])
 })
 
-test('a ticket the deploy already closed ends as the others, with the time until it closed', async () => {
+test('a ticket the deploy already closed ends as the others, with the time until it was cut', async () => {
   const since = new Date(2026, 11, 26, 7, 2)
-  const state = { status: 'en CI', branch: 'b', interventions: 0, pr: 50, merged: 'merged', since }
+  const at = { pr: 50, merged: 'merged', since, worked: 90 * 60_000 }
+  const state = { status: 'en CI', branch: 'b', interventions: 0, ...at }
   const own = `<!-- pnpm-go ${JSON.stringify(state)} -->\n### Plan\n\n${plan}\n### Diario\n\n07:02 ▶ Empieza`
-  const ticket = { state: 'closed', closedAt: new Date(2026, 11, 26, 8, 32).toISOString() }
+  const ticket = { state: 'closed' }
   // Its own deploy, then a newer one that fails; and one too old to be in the list.
   const newer = async () => [deploy('failure', { head_sha: 'x' }), deploy('success', { head_sha })]
   const head_sha = 'merged'
@@ -243,7 +244,7 @@ test('a ticket that a person closed before its deploy started still waits for it
     pr: async () => ({ merged_at: '2026-12-26T07:00:00Z' }),
     deploys: async () => lists.shift(),
   }
-  const ticket = { state: 'closed', closedAt: '2026-12-26T07:01:00Z' }
+  const ticket = { state: 'closed' }
   const { run, notices } = world({ own, ticket, github })
   assert.equal((await run()).outcome, 'done')
   assert.equal(lists.length, 0)

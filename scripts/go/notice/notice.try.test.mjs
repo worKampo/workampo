@@ -30,6 +30,7 @@ Ya se puede aceptar.
   assert.equal(
     last,
     `
+#412 Aceptar una invitación
 Para probarlo: https://stg.example/companies
 Ya se puede aceptar.
 - Mira el equipo
@@ -42,7 +43,8 @@ Ya se puede aceptar.
 test('E2: a ticket without a screen says so in one line', async () => {
   const text = 'Sin pantalla que probar: solo cambia\nla consola\n- Lanza una cola\n◆ Va en gris'
   const { last, notice } = await finish(text)
-  assert.equal(last, '\nSin pantalla que probar: solo cambia la consola\n')
+  const why = 'Sin pantalla que probar: solo cambia la consola'
+  assert.equal(last, `\n#412 Aceptar una invitación\n${why}\n`)
   assert.match(notice, /- Lanza una cola/)
 })
 
