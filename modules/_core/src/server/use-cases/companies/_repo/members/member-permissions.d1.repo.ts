@@ -2,9 +2,9 @@ import { and, eq } from 'drizzle-orm'
 import { assignments, members, units } from '#server/db/schema/shard.d1'
 import { shardClient } from '../../../_shared/_repo/shard.d1.repo'
 
-// The shard's half of the single read point of a member's access (#591, decision 5 of #74), read on every
+// The shard's half of the single read point of a member's permissions (#591, decision 5 of #74), read on every
 // request and never kept between them.
-export async function memberAccessRepo(env: { DB_GLOBAL: D1Database }, shardId: string) {
+export async function memberPermissionsRepo(env: { DB_GLOBAL: D1Database }, shardId: string) {
   const db = await shardClient(env, shardId)
 
   return {

@@ -37,7 +37,7 @@ type Read = Awaited<ReturnType<Awaited<ReturnType<typeof invitationAccessWritesR
 export async function changeInvitationAccess(env: GlobalDbEnv, input: InvitationAccessRequest) {
   const { company: caller, invitationId, unitId, undoes } = input
   // Whoever manages people nowhere gets the same 403 whatever they ask (#103).
-  if (!holdsAnywhere(caller.access, INVITE)) throw new CompaniesError('companies.forbidden')
+  if (!holdsAnywhere(caller.permissions, INVITE)) throw new CompaniesError('companies.forbidden')
   const { tenantId, shardId } = caller.company
   const repo = await invitationAccessWritesRepo(env, shardId)
 
@@ -73,7 +73,7 @@ function decide(
   { company, unitId, change, undoes }: InvitationAccessRequest,
   { invitation, accesses, unit, at }: Read & { at: Date },
 ) {
-  if (!invitation || !unit || !(undoes || seesPerson(company.access, accesses)))
+  if (!invitation || !unit || !(undoes || seesPerson(company.permissions, accesses)))
     throw new CompaniesError('companies.not_found')
   const to = roleLeft(company, { change, unitPath: unit.path })
   // An undo has one answer for whatever happened later.
@@ -91,14 +91,15 @@ function decide(
 
 // The role the change leaves on the unit, null for none, if the caller may do it there.
 function roleLeft(
-  { access }: Caller,
+  { permissions }: Caller,
   { change, unitPath }: { change: Change; unitPath: string },
 ): InvitationRole | null {
   if (change.kind === 'remove') {
-    if (!can(access, { action: INVITE, unitPath })) throw new CompaniesError('companies.not_found')
+    if (!can(permissions, { action: INVITE, unitPath }))
+      throw new CompaniesError('companies.not_found')
     return null
   }
-  const verdict = checkInvitationAccess(access, { roleKey: change.roleKey, unitPath })
+  const verdict = checkInvitationAccess(permissions, { roleKey: change.roleKey, unitPath })
   if (!verdict.ok) throw new CompaniesError(verdict.code)
 
   return verdict.roleKey

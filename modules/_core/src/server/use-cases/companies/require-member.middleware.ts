@@ -1,7 +1,7 @@
 import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
 import { requestIdOf } from '@workampo/server/http/request-id'
 import { createMiddleware } from 'hono/factory'
-import type { MemberAccess } from '#domain/companies/permissions/can/can'
+import type { MemberPermissions } from '#domain/companies/permissions/can/can'
 import { hasAccess } from '#domain/companies/units/has-access/has-access'
 import { resolveTenant } from '../_shared/tenancy/resolve-tenant/resolve-tenant'
 import type { SessionVariables } from '../access/require-session.middleware'
@@ -10,7 +10,7 @@ import { memberRepo } from './_repo/member.d1.repo'
 import { unitRepo } from './_repo/unit.d1.repo'
 import { completeForCreator } from './creation/create-company/create-company.complete-in-shard.logic'
 import { CompaniesError } from './errors'
-import { readMemberAccess } from './member-access'
+import { readMemberPermissions } from './member-permissions'
 
 export type CompanyVariables = {
   company: {
@@ -21,8 +21,8 @@ export type CompanyVariables = {
     shardId: string
     memberId: string
   }
-  // The caller's access to the company, read on every request: what can() receives (#591).
-  access: MemberAccess
+  // The caller's permissions in the company, read on every request: what can() receives (#591).
+  permissions: MemberPermissions
 }
 
 type Company = CompanyVariables['company']
@@ -44,37 +44,43 @@ export const requireMember = createMiddleware<{
   const company = slug ? await memberRepo(c.env).findActiveMembership({ slug, userId }) : undefined
   if (!company) throw new CompaniesError('companies.not_found')
 
-  c.set('access', await requireAccess(c.env, { company, userId, requestId: requestIdOf(c) }))
+  c.set(
+    'permissions',
+    await requirePermissions(c.env, { company, userId, requestId: requestIdOf(c) }),
+  )
   c.set('company', company)
   await next()
 })
 
-// The access of the active member the index pointed at, or undefined.
-async function activeAccess(
+// The permissions of the active member the index pointed at, or undefined.
+async function activePermissions(
   env: GlobalDbEnv,
   { company, userId }: { company: Company; userId: string },
 ) {
   const { tenantId, shardId, memberId } = company
-  const read = await readMemberAccess(env, { tenantId, shardId, userId })
+  const read = await readMemberPermissions(env, { tenantId, shardId, userId })
 
-  return read?.memberId === memberId && read.access.status === 'active' ? read.access : undefined
+  return read?.memberId === memberId && read.permissions.status === 'active'
+    ? read.permissions
+    : undefined
 }
 
-// The caller's access, read once. The root and the member land in one batch, so only a member that is not there
+// The caller's permissions, read once. The root and the member land in one batch, so only a member that is not there
 // or not active may be a half-created company (its shard batch never landed): only then is the root checked, and
 // without it the creator completes it here and enters (#161); anyone else gets the 404 and completes nothing. A
 // member left behind by a lost batch is admitted, and readContext completes that company for its creator.
 // A member is let in while one of their assignments is on a unit that is on. With none, 403 with the company's
 // name, so the page can say they no longer have access there. A company with no root is half created: it keeps
 // its own path.
-async function requireAccess(env: GlobalDbEnv, caller: Caller) {
+async function requirePermissions(env: GlobalDbEnv, caller: Caller) {
   const { company } = caller
   const hasRoot = async () => (await unitRepo(env, company.shardId)).hasRoot(company.tenantId)
-  const access = (await activeAccess(env, caller)) ?? (await completed(env, { ...caller, hasRoot }))
-  if (hasAccess(access.assignments) || !(await hasRoot())) return access
+  const permissions =
+    (await activePermissions(env, caller)) ?? (await completed(env, { ...caller, hasRoot }))
+  if (hasAccess(permissions.assignments) || !(await hasRoot())) return permissions
   // The root, the creator's member and assignment are written in one batch: a root seen now that was not there
   // at the first read brings the assignment with it, so the refusal reads once more.
-  const again = await activeAccess(env, caller)
+  const again = await activePermissions(env, caller)
   if (again && hasAccess(again.assignments)) return again
 
   throw new CompaniesError('companies.no_access', { fields: { company: company.name } })
@@ -86,11 +92,11 @@ async function completed(
   env: GlobalDbEnv,
   { hasRoot, ...caller }: Caller & { hasRoot: () => Promise<boolean> },
 ) {
-  const access =
+  const permissions =
     !(await hasRoot()) && (await completeForCreator(env, caller))
-      ? await activeAccess(env, caller)
+      ? await activePermissions(env, caller)
       : undefined
-  if (!access) throw new CompaniesError('companies.not_found')
+  if (!permissions) throw new CompaniesError('companies.not_found')
 
-  return access
+  return permissions
 }

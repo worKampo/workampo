@@ -13,7 +13,7 @@ export type AccessEnv = AppEnv & {
 // Who asks for a change of an access, from the request.
 export const callerOf = (c: Context<AccessEnv>): Caller => ({
   company: c.var.company,
-  access: c.var.access,
+  permissions: c.var.permissions,
   userId: c.var.session.userId,
   requestId: requestIdOf(c),
   limit: changeLimit(c.var.env),

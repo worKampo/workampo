@@ -1,5 +1,5 @@
 import type { ParsedText } from '#domain/_shared/person-text/person-text'
-import type { MemberAccess } from '#domain/companies/permissions/can/can'
+import type { MemberPermissions } from '#domain/companies/permissions/can/can'
 import {
   type UnitRequest,
   unitVerdict,
@@ -51,11 +51,11 @@ const REFUSALS = {
   not_found: 'companies.not_found',
 } as const
 
-export function callerScope(access: MemberAccess): Scope {
+export function callerScope(permissions: MemberPermissions): Scope {
   return {
-    allows: (request) => unitVerdict(access, request) === 'allowed',
+    allows: (request) => unitVerdict(permissions, request) === 'allowed',
     require: (request) => {
-      const verdict = unitVerdict(access, request)
+      const verdict = unitVerdict(permissions, request)
       if (verdict !== 'allowed') throw new CompaniesError(REFUSALS[verdict])
     },
   }

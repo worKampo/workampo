@@ -7,7 +7,7 @@ import { readInvitationLimit } from './read-invitation-limit.logic'
 export const readInvitationLimitRoute = new Hono<
   AppEnv & { Variables: AppEnv['Variables'] & CompanyVariables }
 >().get('/invitations/limit', async (c) => {
-  const { company, access, env } = c.var
+  const { company, permissions, env } = c.var
 
-  return c.json(await readInvitationLimit(c.env, { company, access, limit: changeLimit(env) }))
+  return c.json(await readInvitationLimit(c.env, { company, permissions, limit: changeLimit(env) }))
 })

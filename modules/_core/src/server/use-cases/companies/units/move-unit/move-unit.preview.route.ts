@@ -20,7 +20,7 @@ export const moveUnitPreviewRoute = new Hono<
     c.json(
       await previewMove(c.env, {
         company: c.var.company,
-        access: c.var.access,
+        permissions: c.var.permissions,
         id: c.req.param('id'),
         parentId: c.req.valid('query').parentId,
       }),

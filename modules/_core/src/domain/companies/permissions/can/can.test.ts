@@ -4,11 +4,11 @@ import {
   ALL_ACTIONS,
   ALMACEN_NORTE,
   ALMACEN_SUR,
-  accessOf,
   FINANZAS,
   OFICINA_NORTE,
   off,
   on,
+  permissionsOf,
   ROOT,
   S,
   SEDE_NORTE,
@@ -17,7 +17,7 @@ import {
 } from '../_shared/permissions.test-support'
 import { branchesOf, can, canInside, holdsAnywhere } from './can'
 
-// Ticket #74: can(access, { action, unitPath }), whether a member may do an action on a unit, from their
+// Ticket #74: can(permissions, { action, unitPath }), whether a member may do an action on a unit, from their
 // assignments already loaded. The union of what each assignment's role grants on the unit or above it, only on
 // active units, only with an active membership; `company` actions need an assignment on the root,
 // `unit-and-inside` ones an assignment on the unit or above, `inside-only` ones an assignment strictly above.
@@ -85,7 +85,7 @@ describe('can(): the approved matrix', () => {
   it('@id:companies-74-1 each role, on the root, Sede Norte and Almacén Norte, allows what the matrix says and nothing more', () => {
     const wrong = cells().filter(
       ({ roleKey, assignedOn, action, unit, allowed }) =>
-        can(accessOf([on(roleKey, assignedOn)]), {
+        can(permissionsOf([on(roleKey, assignedOn)]), {
           action: actionByKey(action),
           unitPath: unit,
         }) !== allowed,
@@ -95,7 +95,7 @@ describe('can(): the approved matrix', () => {
   })
 
   it('the owner holds every action by rule, though no system role row names it', () => {
-    const owner = accessOf([on('owner', ROOT)], { roles: new Map() })
+    const owner = permissionsOf([on('owner', ROOT)], { roles: new Map() })
 
     for (const action of ALL_ACTIONS)
       expect(can(owner, { action, unitPath: ROOT })).toBe(action.scope !== 'inside-only')
@@ -104,15 +104,17 @@ describe('can(): the approved matrix', () => {
 
   it('a role key that is no system role grants nothing, and no assignment is no access', () => {
     for (const action of ALL_ACTIONS) {
-      expect(can(accessOf([on('auditor', ROOT)]), { action, unitPath: SEDE_NORTE })).toBe(false)
-      expect(can(accessOf([]), { action, unitPath: SEDE_NORTE })).toBe(false)
+      expect(can(permissionsOf([on('auditor', ROOT)]), { action, unitPath: SEDE_NORTE })).toBe(
+        false,
+      )
+      expect(can(permissionsOf([]), { action, unitPath: SEDE_NORTE })).toBe(false)
     }
   })
 })
 
 describe('can(): the scope of each action', () => {
   it('a viewer of the root can no core action on any unit', () => {
-    const viewer = accessOf([on('viewer', ROOT)])
+    const viewer = permissionsOf([on('viewer', ROOT)])
 
     for (const action of ALL_ACTIONS)
       for (const unitPath of [ROOT, SEDE_NORTE, ALMACEN_NORTE, SEDE_SUR, ALMACEN_SUR, FINANZAS])
@@ -120,7 +122,7 @@ describe('can(): the scope of each action', () => {
   })
 
   it('an admin of Sede Norte manages people in its branch, units only inside it, never the company nor its history', () => {
-    const admin = accessOf([on('admin', SEDE_NORTE)])
+    const admin = permissionsOf([on('admin', SEDE_NORTE)])
     const people = [ACTIONS.membersView, ACTIONS.membersInvite, ACTIONS.membersRemove]
 
     for (const action of people) {
@@ -139,7 +141,7 @@ describe('can(): the scope of each action', () => {
   })
 
   it('@id:companies-74-4 an admin of the root edits the company and manages every unit but the root, never transfers nor deletes', () => {
-    const admin = accessOf([on('admin', ROOT)])
+    const admin = permissionsOf([on('admin', ROOT)])
 
     expect(can(admin, { action: ACTIONS.companyEdit, unitPath: ROOT })).toBe(true)
     for (const unitPath of [SEDE_NORTE, ALMACEN_NORTE, SEDE_SUR, ALMACEN_SUR, FINANZAS])
@@ -154,10 +156,10 @@ describe('can(): the scope of each action', () => {
 
   it('inside-only never reaches the assignment’s own unit, even for the owner of the root', () => {
     expect(
-      can(accessOf([on('owner', ROOT)]), { action: ACTIONS.unitsManage, unitPath: ROOT }),
+      can(permissionsOf([on('owner', ROOT)]), { action: ACTIONS.unitsManage, unitPath: ROOT }),
     ).toBe(false)
     expect(
-      can(accessOf([on('admin', ALMACEN_NORTE)]), {
+      can(permissionsOf([on('admin', ALMACEN_NORTE)]), {
         action: ACTIONS.unitsManage,
         unitPath: ALMACEN_NORTE,
       }),
@@ -165,7 +167,7 @@ describe('can(): the scope of each action', () => {
   })
 
   it('a company action needs an assignment on the root, whatever the role holds below', () => {
-    const belowEverywhere = accessOf([
+    const belowEverywhere = permissionsOf([
       on('owner', SEDE_NORTE),
       on('admin', SEDE_SUR),
       on('admin', FINANZAS),
@@ -182,17 +184,20 @@ describe('can(): the scope of each action', () => {
 
   it('a sibling whose id is a prefix of the assignment’s is not inside it', () => {
     expect(
-      can(accessOf([on('admin', S)]), { action: ACTIONS.membersView, unitPath: SEDE_NORTE }),
+      can(permissionsOf([on('admin', S)]), { action: ACTIONS.membersView, unitPath: SEDE_NORTE }),
     ).toBe(false)
     expect(
-      can(accessOf([on('admin', S)]), { action: ACTIONS.unitsManage, unitPath: ALMACEN_NORTE }),
+      can(permissionsOf([on('admin', S)]), {
+        action: ACTIONS.unitsManage,
+        unitPath: ALMACEN_NORTE,
+      }),
     ).toBe(false)
   })
 })
 
 describe('can(): union, inactive units and the membership', () => {
   it('@id:companies-74-5 a viewer of the root and admin of Sede Sur is admin in Sede Sur and Almacén Sur, only sees elsewhere', () => {
-    const both = accessOf([on('viewer', ROOT), on('admin', SEDE_SUR)])
+    const both = permissionsOf([on('viewer', ROOT), on('admin', SEDE_SUR)])
 
     expect(can(both, { action: ACTIONS.membersInvite, unitPath: SEDE_SUR })).toBe(true)
     expect(can(both, { action: ACTIONS.membersInvite, unitPath: ALMACEN_SUR })).toBe(true)
@@ -204,8 +209,8 @@ describe('can(): union, inactive units and the membership', () => {
   })
 
   it('the order of the assignments changes nothing', () => {
-    const one = accessOf([on('viewer', ROOT), on('admin', SEDE_SUR)])
-    const other = accessOf([on('admin', SEDE_SUR), on('viewer', ROOT)])
+    const one = permissionsOf([on('viewer', ROOT), on('admin', SEDE_SUR)])
+    const other = permissionsOf([on('admin', SEDE_SUR), on('viewer', ROOT)])
 
     for (const action of ALL_ACTIONS)
       for (const unitPath of [ROOT, SEDE_SUR, ALMACEN_SUR])
@@ -213,7 +218,7 @@ describe('can(): union, inactive units and the membership', () => {
   })
 
   it('@id:companies-74-6 an admin of an inactive Sede Norte has no permission, not even in Almacén Norte', () => {
-    const admin = accessOf([off('admin', SEDE_NORTE)])
+    const admin = permissionsOf([off('admin', SEDE_NORTE)])
 
     for (const action of ALL_ACTIONS)
       for (const unitPath of [SEDE_NORTE, ALMACEN_NORTE, OFICINA_NORTE])
@@ -221,24 +226,24 @@ describe('can(): union, inactive units and the membership', () => {
   })
 
   it('an inactive assignment takes nothing from an active one', () => {
-    const access = accessOf([off('admin', SEDE_NORTE), on('admin', ROOT)])
+    const permissions = permissionsOf([off('admin', SEDE_NORTE), on('admin', ROOT)])
 
-    expect(can(access, { action: ACTIONS.membersView, unitPath: ALMACEN_NORTE })).toBe(true)
+    expect(can(permissions, { action: ACTIONS.membersView, unitPath: ALMACEN_NORTE })).toBe(true)
   })
 
   for (const status of ['suspended', 'leaving'] as const)
     it(`@id:companies-74-7 a ${status} membership can no action anywhere, even as owner of the root`, () => {
-      const access = accessOf([on('owner', ROOT), on('admin', SEDE_NORTE)], { status })
+      const permissions = permissionsOf([on('owner', ROOT), on('admin', SEDE_NORTE)], { status })
 
       for (const action of ALL_ACTIONS)
         for (const unitPath of [ROOT, SEDE_NORTE, ALMACEN_NORTE, SEDE_SUR])
-          expect(can(access, { action, unitPath })).toBe(false)
+          expect(can(permissions, { action, unitPath })).toBe(false)
     })
 })
 
 describe('canInside, holdsAnywhere and branchesOf', () => {
   it('canInside: an admin of Sede Norte creates inside Sede Norte and below, not inside the root nor Sede Sur', () => {
-    const admin = accessOf([on('admin', SEDE_NORTE)])
+    const admin = permissionsOf([on('admin', SEDE_NORTE)])
 
     for (const unitPath of [SEDE_NORTE, ALMACEN_NORTE, OFICINA_NORTE])
       expect(canInside(admin, { action: ACTIONS.unitsManage, unitPath })).toBe(true)
@@ -248,19 +253,22 @@ describe('canInside, holdsAnywhere and branchesOf', () => {
 
   it('canInside: an admin of the root creates inside the root', () => {
     expect(
-      canInside(accessOf([on('admin', ROOT)]), { action: ACTIONS.unitsManage, unitPath: ROOT }),
+      canInside(permissionsOf([on('admin', ROOT)]), {
+        action: ACTIONS.unitsManage,
+        unitPath: ROOT,
+      }),
     ).toBe(true)
   })
 
   it('canInside: nothing from an inactive unit nor without an active membership', () => {
     expect(
-      canInside(accessOf([off('admin', SEDE_NORTE)]), {
+      canInside(permissionsOf([off('admin', SEDE_NORTE)]), {
         action: ACTIONS.unitsManage,
         unitPath: SEDE_NORTE,
       }),
     ).toBe(false)
     expect(
-      canInside(accessOf([on('admin', SEDE_NORTE)], { status: 'leaving' }), {
+      canInside(permissionsOf([on('admin', SEDE_NORTE)], { status: 'leaving' }), {
         action: ACTIONS.unitsManage,
         unitPath: SEDE_NORTE,
       }),
@@ -268,42 +276,57 @@ describe('canInside, holdsAnywhere and branchesOf', () => {
   })
 
   it('holdsAnywhere: an admin of a branch holds the people actions, a member or a viewer none', () => {
-    expect(holdsAnywhere(accessOf([on('admin', SEDE_NORTE)]), ACTIONS.membersView)).toBe(true)
-    expect(holdsAnywhere(accessOf([on('admin', ALMACEN_NORTE)]), ACTIONS.membersView)).toBe(true)
+    expect(holdsAnywhere(permissionsOf([on('admin', SEDE_NORTE)]), ACTIONS.membersView)).toBe(true)
+    expect(holdsAnywhere(permissionsOf([on('admin', ALMACEN_NORTE)]), ACTIONS.membersView)).toBe(
+      true,
+    )
     for (const roleKey of ['member', 'viewer'])
       for (const action of ALL_ACTIONS)
-        expect(holdsAnywhere(accessOf([on(roleKey, ROOT)]), action)).toBe(false)
-    expect(holdsAnywhere(accessOf([on('admin', SEDE_NORTE)]), ACTIONS.companyTransfer)).toBe(false)
+        expect(holdsAnywhere(permissionsOf([on(roleKey, ROOT)]), action)).toBe(false)
+    expect(holdsAnywhere(permissionsOf([on('admin', SEDE_NORTE)]), ACTIONS.companyTransfer)).toBe(
+      false,
+    )
   })
 
   it('holdsAnywhere: an assignment on an inactive unit holds nothing', () => {
-    expect(holdsAnywhere(accessOf([off('admin', SEDE_NORTE)]), ACTIONS.membersView)).toBe(false)
+    expect(holdsAnywhere(permissionsOf([off('admin', SEDE_NORTE)]), ACTIONS.membersView)).toBe(
+      false,
+    )
   })
 
   it('branchesOf: the paths where the caller sees people, only on active units', () => {
-    expect(branchesOf(accessOf([on('admin', SEDE_NORTE)]), ACTIONS.membersView)).toEqual([
+    expect(branchesOf(permissionsOf([on('admin', SEDE_NORTE)]), ACTIONS.membersView)).toEqual([
       SEDE_NORTE,
     ])
     expect(
       [
         ...branchesOf(
-          accessOf([on('viewer', ROOT), on('admin', SEDE_NORTE), on('admin', SEDE_SUR)]),
+          permissionsOf([on('viewer', ROOT), on('admin', SEDE_NORTE), on('admin', SEDE_SUR)]),
           ACTIONS.membersView,
         ),
       ].sort(),
     ).toEqual([SEDE_NORTE, SEDE_SUR])
     expect(
-      branchesOf(accessOf([off('admin', SEDE_NORTE), on('admin', FINANZAS)]), ACTIONS.membersView),
+      branchesOf(
+        permissionsOf([off('admin', SEDE_NORTE), on('admin', FINANZAS)]),
+        ACTIONS.membersView,
+      ),
     ).toEqual([FINANZAS])
-    expect(branchesOf(accessOf([on('owner', ROOT)]), ACTIONS.membersView)).toEqual([ROOT])
+    expect(branchesOf(permissionsOf([on('owner', ROOT)]), ACTIONS.membersView)).toEqual([ROOT])
   })
 
   it('branchesOf: none for a member, a viewer, or a membership that is not active', () => {
     expect(
-      branchesOf(accessOf([on('member', ROOT), on('viewer', SEDE_NORTE)]), ACTIONS.membersView),
+      branchesOf(
+        permissionsOf([on('member', ROOT), on('viewer', SEDE_NORTE)]),
+        ACTIONS.membersView,
+      ),
     ).toEqual([])
     expect(
-      branchesOf(accessOf([on('admin', SEDE_NORTE)], { status: 'suspended' }), ACTIONS.membersView),
+      branchesOf(
+        permissionsOf([on('admin', SEDE_NORTE)], { status: 'suspended' }),
+        ACTIONS.membersView,
+      ),
     ).toEqual([])
   })
 })

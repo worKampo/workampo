@@ -1,5 +1,5 @@
 import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
-import type { MemberAccess } from '#domain/companies/permissions/can/can'
+import type { MemberPermissions } from '#domain/companies/permissions/can/can'
 import { previewMark } from '../units.unit-preview-mark.logic'
 import { type Company, seePeople } from '../units.unit-scope.logic'
 import { activationPlace, deactivationOf } from './deactivate-unit.logic'
@@ -9,7 +9,7 @@ import { activationPlace, deactivationOf } from './deactivate-unit.logic'
 // back. Nothing is written.
 export async function previewDeactivation(
   env: GlobalDbEnv,
-  place: { company: Company; access: MemberAccess; id: string },
+  place: { company: Company; permissions: MemberPermissions; id: string },
 ) {
   const found = await activationPlace(env, place)
   found.scope.require(seePeople(found.unit.path))

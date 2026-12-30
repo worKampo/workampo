@@ -1,6 +1,6 @@
 import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
 import type { AuditConsequence } from '#domain/_shared/audit-entry/audit-entry'
-import type { MemberAccess } from '#domain/companies/permissions/can/can'
+import type { MemberPermissions } from '#domain/companies/permissions/can/can'
 import { deactivationEffect } from '#domain/companies/units/unit-access/unit-access'
 import type { AuditActor } from '../../../_shared/_repo/audit-event.d1.repo'
 import {
@@ -27,9 +27,9 @@ import {
 // company, or none, is the same 404.
 export async function activationPlace(
   env: GlobalDbEnv,
-  { company, access, id }: { company: Company; access: MemberAccess; id: string },
+  { company, permissions, id }: { company: Company; permissions: MemberPermissions; id: string },
 ) {
-  const scope = callerScope(access)
+  const scope = callerScope(permissions)
   const tree = await readTree(env, company)
   const unit = unitIn(tree.units, id)
   scope.require(manageUnit(unit.path))
@@ -73,21 +73,21 @@ export async function deactivateUnit(
   env: GlobalDbEnv,
   {
     company,
-    access,
+    permissions,
     by,
     limit,
     id,
     previewMark,
   }: {
     company: Company
-    access: MemberAccess
+    permissions: MemberPermissions
     by: AuditActor
     limit: ChangeLimit
     id: string
     previewMark: string
   },
 ) {
-  const place = await activationPlace(env, { company, access, id })
+  const place = await activationPlace(env, { company, permissions, id })
   const { scope, unit } = place
   if (!unit.isActive) return rowIn(env, { company, scope, id })
   const effect = deactivationOf(place)
@@ -130,19 +130,19 @@ export async function reactivateUnit(
   env: GlobalDbEnv,
   {
     company,
-    access,
+    permissions,
     by,
     limit,
     id,
   }: {
     company: Company
-    access: MemberAccess
+    permissions: MemberPermissions
     by: AuditActor
     limit: ChangeLimit
     id: string
   },
 ) {
-  const place = await activationPlace(env, { company, access, id })
+  const place = await activationPlace(env, { company, permissions, id })
   const { scope, tree, unit } = place
   if (!unit.isActive) {
     const parent = tree.units.find((row) => row.id === unit.parentId)

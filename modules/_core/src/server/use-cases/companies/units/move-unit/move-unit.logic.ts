@@ -1,6 +1,6 @@
 import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
 import type { AuditConsequence } from '#domain/_shared/audit-entry/audit-entry'
-import type { MemberAccess } from '#domain/companies/permissions/can/can'
+import type { MemberPermissions } from '#domain/companies/permissions/can/can'
 import { moveDiff } from '#domain/companies/units/unit-access/unit-access'
 import { isNameTaken } from '#domain/companies/units/unit-name/unit-name'
 import {
@@ -52,12 +52,12 @@ export async function movePlace(
   env: GlobalDbEnv,
   {
     company,
-    access,
+    permissions,
     id,
     parentId,
-  }: { company: Company; access: MemberAccess; id: string; parentId: string },
+  }: { company: Company; permissions: MemberPermissions; id: string; parentId: string },
 ) {
-  const scope = callerScope(access)
+  const scope = callerScope(permissions)
   const units = await (await unitTreeRepo(env, company.shardId)).list(company.tenantId)
   const unit = unitIn(units, id)
   const target = unitIn(units, parentId)
@@ -145,7 +145,7 @@ export async function moveUnit(
   env: GlobalDbEnv,
   {
     company,
-    access,
+    permissions,
     by,
     limit,
     id,
@@ -153,7 +153,7 @@ export async function moveUnit(
     previewMark,
   }: {
     company: Company
-    access: MemberAccess
+    permissions: MemberPermissions
     by: AuditActor
     limit: ChangeLimit
     id: string
@@ -163,7 +163,7 @@ export async function moveUnit(
 ) {
   const { scope, units, unit, target, check } = await movePlace(env, {
     company,
-    access,
+    permissions,
     id,
     parentId,
   })

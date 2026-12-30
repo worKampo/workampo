@@ -11,7 +11,7 @@ export const requireHistory = createMiddleware<{
   Bindings: AppEnv['Bindings']
   Variables: AppEnv['Variables'] & CompanyVariables
 }>(async (c, next) => {
-  if (!holdsAnywhere(c.var.access, coreModule.actions['core.history.view']))
+  if (!holdsAnywhere(c.var.permissions, coreModule.actions['core.history.view']))
     throw new CompaniesError('companies.forbidden')
   await next()
 })

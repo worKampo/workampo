@@ -1,5 +1,5 @@
 import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
-import type { MemberAccess } from '#domain/companies/permissions/can/can'
+import type { MemberPermissions } from '#domain/companies/permissions/can/can'
 import { kindsInOrder } from '#domain/companies/units/unit-kind/unit-kind'
 import { unitTreeRepo } from '../../_repo/units/unit-tree.d1.repo'
 import { readTree, rowsOf } from '../units.unit-rows.logic'
@@ -9,9 +9,9 @@ import { type Company, callerScope } from '../units.unit-scope.logic'
 // browser. `scope` says where the caller manages: the whole company, or the top unit of their branch.
 export async function listUnits(
   env: GlobalDbEnv,
-  { company, access }: { company: Company; access: MemberAccess },
+  { company, permissions }: { company: Company; permissions: MemberPermissions },
 ) {
-  const scope = callerScope(access)
+  const scope = callerScope(permissions)
   const [tree, kinds] = await Promise.all([
     readTree(env, company),
     (await unitTreeRepo(env, company.shardId)).kindsInUse(company.tenantId),

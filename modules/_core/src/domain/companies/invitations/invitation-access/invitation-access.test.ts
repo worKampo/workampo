@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
-  accessOf,
   OFICINA_NORTE,
   on,
+  permissionsOf,
   ROOT,
   SEDE_NORTE,
   SEDE_SUR,
@@ -16,9 +16,9 @@ const ROLES = new Map([
   ['recruiter', ['core.members.view', 'core.members.invite']],
 ])
 
-const owner = accessOf([on('owner', ROOT)])
-const northAdmin = accessOf([on('admin', SEDE_NORTE)])
-const recruiter = accessOf([on('recruiter', ROOT)], { roles: ROLES })
+const owner = permissionsOf([on('owner', ROOT)])
+const northAdmin = permissionsOf([on('admin', SEDE_NORTE)])
+const recruiter = permissionsOf([on('recruiter', ROOT)], { roles: ROLES })
 const outside = { ok: false, code: 'companies.not_found' }
 const notHeld = { ok: false, code: 'companies.role_not_held' }
 
@@ -51,7 +51,10 @@ describe('checkInvitationAccess', () => {
   it('a member or a viewer invites nobody', () => {
     for (const role of ['member', 'viewer'])
       expect(
-        checkInvitationAccess(accessOf([on(role, ROOT)]), { roleKey: 'viewer', unitPath: ROOT }),
+        checkInvitationAccess(permissionsOf([on(role, ROOT)]), {
+          roleKey: 'viewer',
+          unitPath: ROOT,
+        }),
       ).toEqual(outside)
   })
 })

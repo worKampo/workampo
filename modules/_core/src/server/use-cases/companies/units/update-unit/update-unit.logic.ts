@@ -1,5 +1,5 @@
 import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
-import type { MemberAccess } from '#domain/companies/permissions/can/can'
+import type { MemberPermissions } from '#domain/companies/permissions/can/can'
 import { kindFits, kindOf } from '#domain/companies/units/unit-kind/unit-kind'
 import {
   isNameTaken,
@@ -46,7 +46,7 @@ export async function updateUnit(env: GlobalDbEnv, asked: UpdateUnit) {
   const changes = await writeUnit(env, asked)
   const row = await rowIn(env, {
     company: asked.company,
-    scope: callerScope(asked.access),
+    scope: callerScope(asked.permissions),
     id: asked.id,
   })
 
@@ -55,7 +55,7 @@ export async function updateUnit(env: GlobalDbEnv, asked: UpdateUnit) {
 
 export type UpdateUnit = {
   company: Company
-  access: MemberAccess
+  permissions: MemberPermissions
   by: AuditActor
   limit: ChangeLimit
   id: string
@@ -74,7 +74,7 @@ export async function writeUnit(
   env: GlobalDbEnv,
   {
     company,
-    access,
+    permissions,
     by,
     limit,
     id,
@@ -120,7 +120,7 @@ export async function writeUnit(
 
     return []
   }
-  const scope = callerScope(access)
+  const scope = callerScope(permissions)
 
   let unit: Read = await read()
   for (let attempt = 1; ; attempt++) {

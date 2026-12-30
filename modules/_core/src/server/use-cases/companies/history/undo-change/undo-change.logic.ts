@@ -1,7 +1,7 @@
 import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
 import type { AuditChange } from '#domain/_shared/audit-entry/audit-entry'
 import type { UndoableKey } from '#domain/_shared/audit-event/audit-event'
-import { holdsAnywhere, type MemberAccess } from '#domain/companies/permissions/can/can'
+import { holdsAnywhere, type MemberPermissions } from '#domain/companies/permissions/can/can'
 import { type coreAuditEvents, coreModule } from '#module'
 import type { PastChange } from '../../../_shared/_repo/audit-event.d1.repo'
 import { pastChangeRepo } from '../../_repo/history/past-change.d1.repo'
@@ -24,7 +24,7 @@ const unitField =
     const { before = null, after = null } =
       change.changes.find((value) => value.field === field) ?? {}
     // An entry with nothing before it has nothing to go back to.
-    if (before === null) throw notUndoable(by.access)
+    if (before === null) throw notUndoable(by.permissions)
 
     return writeUnit(env, {
       ...by,
@@ -61,7 +61,7 @@ export async function undoChange(env: GlobalDbEnv, { id, ...by }: Asked) {
   const change = await (await pastChangeRepo(env, shardId)).find({ tenantId, id })
   if (!change) throw new CompaniesError('companies.not_found')
   const undo = Object.hasOwn(UNDO, change.action) && UNDO[change.action as keyof typeof UNDO]
-  if (!undo) throw notUndoable(by.access)
+  if (!undo) throw notUndoable(by.permissions)
   const [entry] = await undo(env, { by, change })
   if (!entry) throw new CompaniesError('companies.change_superseded')
 
@@ -69,9 +69,9 @@ export async function undoChange(env: GlobalDbEnv, { id, ...by }: Asked) {
 }
 
 // Only whoever sees the history is told that the change is there and cannot be undone; for the rest it is not there.
-const notUndoable = (access: MemberAccess) =>
+const notUndoable = (permissions: MemberPermissions) =>
   new CompaniesError(
-    holdsAnywhere(access, coreModule.actions['core.history.view'])
+    holdsAnywhere(permissions, coreModule.actions['core.history.view'])
       ? 'companies.change_not_undoable'
       : 'companies.not_found',
   )

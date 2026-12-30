@@ -12,7 +12,7 @@ export const cancelInvitationRoute = new Hono<
   await cancelInvitation(c.env, {
     reader: {
       company: c.var.company,
-      access: c.var.access,
+      permissions: c.var.permissions,
       publicBaseUrl: c.var.env.PUBLIC_BASE_URL,
     },
     by: { userId: c.var.session.userId, requestId: requestIdOf(c) },

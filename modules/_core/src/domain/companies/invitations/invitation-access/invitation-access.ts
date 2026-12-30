@@ -1,6 +1,6 @@
 import { coreModule } from '#module'
 import type { COMPANIES_ERROR_CODES } from '../../errors'
-import { can, type MemberAccess } from '../../permissions/can/can'
+import { can, type MemberPermissions } from '../../permissions/can/can'
 import { holdsRole } from '../../permissions/holds-role/holds-role'
 
 // The roles an invitation can give: never the owner's.
@@ -22,11 +22,12 @@ const isInvitationRole = (roleKey: string): roleKey is InvitationRole =>
 // where they do not manage people is outside their branch, as if it did not exist (#103), and the role must hold
 // nothing they lack there.
 export function checkInvitationAccess(
-  access: MemberAccess,
+  permissions: MemberPermissions,
   { roleKey, unitPath }: { roleKey: string; unitPath: string },
 ): { ok: true; roleKey: InvitationRole } | { ok: false; code: InvitationAccessRefusal } {
-  if (!can(access, { action: INVITE, unitPath })) return { ok: false, code: 'companies.not_found' }
-  if (!isInvitationRole(roleKey) || !holdsRole(access, { roleKey, unitPath }))
+  if (!can(permissions, { action: INVITE, unitPath }))
+    return { ok: false, code: 'companies.not_found' }
+  if (!isInvitationRole(roleKey) || !holdsRole(permissions, { roleKey, unitPath }))
     return { ok: false, code: 'companies.role_not_held' }
 
   return { ok: true, roleKey }

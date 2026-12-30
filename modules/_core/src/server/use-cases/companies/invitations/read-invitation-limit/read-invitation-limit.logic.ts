@@ -14,11 +14,11 @@ export async function readInvitationLimit(
   env: GlobalDbEnv,
   {
     company: { tenantId, shardId },
-    access,
+    permissions,
     limit: { perCompany, windowSeconds },
   }: CompanyVariables & { limit: ChangeLimit },
 ) {
-  if (branchesOf(access, coreModule.actions['core.members.invite']).length === 0)
+  if (branchesOf(permissions, coreModule.actions['core.members.invite']).length === 0)
     throw new CompaniesError('companies.forbidden')
   const { countSince } = await invitationCreationRepo(env, shardId)
   const invited = await countSince({

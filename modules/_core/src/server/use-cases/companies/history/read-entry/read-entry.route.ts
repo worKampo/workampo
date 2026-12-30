@@ -11,7 +11,7 @@ export const readEntryRoute = new Hono<
   c.json(
     await readEntry(c.env, {
       company: c.var.company,
-      access: c.var.access,
+      permissions: c.var.permissions,
       id: c.req.param('id'),
     }),
   ),

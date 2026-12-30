@@ -3,18 +3,18 @@ import {
   ACTIONS,
   ALMACEN_NORTE,
   ALMACEN_SUR,
-  accessOf,
   FINANZAS,
   OFICINA_NORTE,
   off,
   on,
+  permissionsOf,
   ROOT,
   SEDE_NORTE,
   SEDE_SUR,
 } from '../_shared/permissions.test-support'
 import { type UnitRequest, unitVerdict } from './unit-verdict'
 
-// Ticket #592: unitVerdict(access, { action, unitPath, on, seenBy }), what a units route answers the caller
+// Ticket #592: unitVerdict(permissions, { action, unitPath, on, seenBy }), what a units route answers the caller
 // (decision 3 of #74). `on: 'unit'` asks the action on the unit itself, as can(); `on: 'inside'` on something
 // inside it, as canInside(). What every member sees (the unit, in the tree) is refused with 403; people and
 // accesses are refused with 404 outside the branches where the caller holds the action, and with 403 when the
@@ -36,7 +36,7 @@ const seePeople = (unitPath: string): UnitRequest => ({
   seenBy: 'holders',
 })
 
-const adminOfSedeNorte = accessOf([on('admin', SEDE_NORTE)])
+const adminOfSedeNorte = permissionsOf([on('admin', SEDE_NORTE)])
 
 describe('unitVerdict', () => {
   describe("on: 'unit' follows can(), on: 'inside' follows canInside()", () => {
@@ -74,7 +74,7 @@ describe('unitVerdict', () => {
     })
 
     it('@id:companies-74-2 a viewer of the root is refused with 403 to manage any unit', () => {
-      const viewer = accessOf([on('viewer', ROOT)])
+      const viewer = permissionsOf([on('viewer', ROOT)])
       for (const unitPath of EVERY_UNIT) {
         expect(unitVerdict(viewer, manage(unitPath))).toBe('forbidden')
         expect(unitVerdict(viewer, manage(unitPath, 'inside'))).toBe('forbidden')
@@ -94,33 +94,33 @@ describe('unitVerdict', () => {
     })
 
     it('@id:companies-74-9 a member of the root is refused with 403 for the accesses of every unit', () => {
-      const member = accessOf([on('member', ROOT)])
+      const member = permissionsOf([on('member', ROOT)])
       for (const unitPath of EVERY_UNIT)
         expect(unitVerdict(member, seePeople(unitPath))).toBe('forbidden')
     })
 
     it('@id:companies-74-2 a viewer of the root is refused with 403 for the accesses of every unit', () => {
-      const viewer = accessOf([on('viewer', ROOT)])
+      const viewer = permissionsOf([on('viewer', ROOT)])
       for (const unitPath of EVERY_UNIT)
         expect(unitVerdict(viewer, seePeople(unitPath))).toBe('forbidden')
     })
 
     it('a viewer of the root who is also admin of Sede Sur gets not_found for Sede Norte, and sees Sede Sur', () => {
-      const both = accessOf([on('viewer', ROOT), on('admin', SEDE_SUR)])
+      const both = permissionsOf([on('viewer', ROOT), on('admin', SEDE_SUR)])
       expect(unitVerdict(both, seePeople(SEDE_NORTE))).toBe('not_found')
       expect(unitVerdict(both, seePeople(ALMACEN_NORTE))).toBe('not_found')
       expect(unitVerdict(both, seePeople(ALMACEN_SUR))).toBe('allowed')
     })
 
     it('an admin of an inactive Sede Norte holds the action nowhere: 403, also in Almacén Norte', () => {
-      const inactive = accessOf([off('admin', SEDE_NORTE)])
+      const inactive = permissionsOf([off('admin', SEDE_NORTE)])
       for (const unitPath of [SEDE_NORTE, ALMACEN_NORTE, SEDE_SUR, ROOT])
         expect(unitVerdict(inactive, seePeople(unitPath))).toBe('forbidden')
     })
 
     for (const status of ['suspended', 'leaving'] as const)
       it(`a ${status} admin of Sede Norte holds the action nowhere: 403 everywhere`, () => {
-        const notActive = accessOf([on('admin', SEDE_NORTE)], { status })
+        const notActive = permissionsOf([on('admin', SEDE_NORTE)], { status })
         for (const unitPath of EVERY_UNIT) {
           expect(unitVerdict(notActive, seePeople(unitPath))).toBe('forbidden')
           expect(unitVerdict(notActive, manage(unitPath))).toBe('forbidden')
@@ -129,7 +129,7 @@ describe('unitVerdict', () => {
   })
 
   describe('the owner of the root', () => {
-    const owner = accessOf([on('owner', ROOT)])
+    const owner = permissionsOf([on('owner', ROOT)])
 
     it('sees the people of every unit', () => {
       for (const unitPath of EVERY_UNIT)

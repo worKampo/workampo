@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { accessOf, on, ROOT, SEDE_NORTE, SEDE_SUR } from '../_shared/permissions.test-support'
+import { on, permissionsOf, ROOT, SEDE_NORTE, SEDE_SUR } from '../_shared/permissions.test-support'
 import { holdsRole } from './holds-role'
 
-const northAdmin = accessOf([on('admin', SEDE_NORTE)])
+const northAdmin = permissionsOf([on('admin', SEDE_NORTE)])
 
 describe('holdsRole', () => {
   it('holds on its unit what it could do there itself, and nowhere else', () => {
@@ -15,7 +15,7 @@ describe('holdsRole', () => {
   })
 
   it('never holds the owner role nor one that does not exist', () => {
-    const owner = accessOf([on('owner', ROOT)])
+    const owner = permissionsOf([on('owner', ROOT)])
 
     expect(holdsRole(owner, { roleKey: 'owner', unitPath: ROOT })).toBe(false)
     expect(holdsRole(owner, { roleKey: 'nobody', unitPath: ROOT })).toBe(false)

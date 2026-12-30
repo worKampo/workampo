@@ -1,5 +1,5 @@
 import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
-import { holdsAnywhere, type MemberAccess } from '#domain/companies/permissions/can/can'
+import { holdsAnywhere, type MemberPermissions } from '#domain/companies/permissions/can/can'
 import { strongestRole } from '#domain/companies/roles/strongest-role/strongest-role'
 import { coreModule } from '#module'
 import { assignmentRepo } from '../../_repo/assignment.d1.repo'
@@ -18,12 +18,12 @@ export async function readContext(
   env: GlobalDbEnv,
   {
     company,
-    access,
+    permissions,
     userId,
     requestId,
-  }: { company: Company; access: MemberAccess; userId: string; requestId: string },
+  }: { company: Company; permissions: MemberPermissions; userId: string; requestId: string },
 ) {
-  const context = await contextOf(env, { company, access })
+  const context = await contextOf(env, { company, permissions })
   if (context) return context
 
   const { tenantId, shardId } = company
@@ -32,7 +32,7 @@ export async function readContext(
   if (!(await completeForCreator(env, { company, userId, requestId })))
     throw new CompaniesError('companies.not_found')
 
-  const completed = await contextOf(env, { company, access })
+  const completed = await contextOf(env, { company, permissions })
   if (!completed) throw new CompaniesError('companies.not_found')
 
   return completed
@@ -40,7 +40,7 @@ export async function readContext(
 
 async function contextOf(
   env: GlobalDbEnv,
-  { company, access }: { company: Company; access: MemberAccess },
+  { company, permissions }: { company: Company; permissions: MemberPermissions },
 ) {
   const { tenantId, slug, name, altKey, shardId, memberId } = company
   const role = await roleOf(env, { tenantId, shardId, memberId })
@@ -53,7 +53,7 @@ async function contextOf(
 
   // Whether Equipo opens for them. The creator completed right now had no access yet when the request read it.
   const seesPeople =
-    role === 'owner' || holdsAnywhere(access, coreModule.actions['core.members.view'])
+    role === 'owner' || holdsAnywhere(permissions, coreModule.actions['core.members.view'])
 
   return { name, slug, altKey, role, defaultLanguage, seesPeople }
 }

@@ -2,11 +2,11 @@ import { describe, expect, it } from 'vitest'
 import {
   ALMACEN_NORTE,
   ALMACEN_SUR,
-  accessOf,
   FINANZAS,
   OFICINA_NORTE,
   off,
   on,
+  permissionsOf,
   ROOT,
   SEDE_NORTE,
   SEDE_SUR,
@@ -30,7 +30,7 @@ const ROLES = new Map([
 
 const actorOn = (memberId: string, assignments: readonly Assignment[]): Actor => ({
   memberId,
-  access: accessOf(assignments, { roles: ROLES }),
+  permissions: permissionsOf(assignments, { roles: ROLES }),
 })
 
 const ME = 'me'

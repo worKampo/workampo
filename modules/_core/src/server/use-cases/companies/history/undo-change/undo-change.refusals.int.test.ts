@@ -4,8 +4,8 @@ import { expectProblem, newIp } from '@workampo/server/testing/api-requests'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   ALMACEN_NORTE,
-  accessOf,
   on,
+  permissionsOf,
   ROOT,
   SEDE_NORTE,
 } from '#domain/companies/permissions/_shared/permissions.test-support'
@@ -220,7 +220,7 @@ describe('the limit of changes and undoing', () => {
 
 const renamed = {
   action: 'core.units.renamed',
-  access: accessOf([on('admin', ROOT)]),
+  permissions: permissionsOf([on('admin', ROOT)]),
   changes: [{ field: 'name', before: 'Almacén', after: 'Almacén Norte' }],
   isLast: true,
   unit: { path: ALMACEN_NORTE, name: 'Almacén Norte', kind: 'area' },
@@ -230,16 +230,18 @@ const renamed = {
 describe('canUndo', () => {
   it('the last change of a datum, for whoever can edit it now', () => {
     expect(canUndo(renamed)).toBe(true)
-    expect(canUndo({ ...renamed, access: accessOf([on('admin', SEDE_NORTE)]) })).toBe(true)
+    expect(canUndo({ ...renamed, permissions: permissionsOf([on('admin', SEDE_NORTE)]) })).toBe(
+      true,
+    )
   })
 
   it('@id:companies-662-6 not for whoever cannot edit it', () => {
-    for (const access of [
-      accessOf([on('viewer', ROOT)]),
-      accessOf([on('admin', ALMACEN_NORTE)]),
-      accessOf([]),
+    for (const permissions of [
+      permissionsOf([on('viewer', ROOT)]),
+      permissionsOf([on('admin', ALMACEN_NORTE)]),
+      permissionsOf([]),
     ])
-      expect(canUndo({ ...renamed, access })).toBe(false)
+      expect(canUndo({ ...renamed, permissions })).toBe(false)
   })
 
   it('not an older change, one that is not undone, nor one about something else', () => {
