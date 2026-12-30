@@ -293,7 +293,7 @@ describe('systemRoles', () => {
     expect(prepared).toBeGreaterThan(0)
 
     await env.DB_GLOBAL.prepare(
-      "INSERT INTO core_role_permissions (role_key, action_key, created_at) VALUES ('viewer', 'core.history.view', '2026-12-21T00:00:00.000Z')",
+      "INSERT INTO core_role_permission (role_key, action_key, created_at) VALUES ('viewer', 'core.history.view', '2026-12-21T00:00:00.000Z')",
     ).run()
     try {
       const again = await systemRoles(first.dbs)
@@ -304,7 +304,7 @@ describe('systemRoles', () => {
       expect(fresh.get('viewer')).toEqual(['core.history.view'])
     } finally {
       await env.DB_GLOBAL.prepare(
-        "DELETE FROM core_role_permissions WHERE role_key = 'viewer' AND action_key = 'core.history.view'",
+        "DELETE FROM core_role_permission WHERE role_key = 'viewer' AND action_key = 'core.history.view'",
       ).run()
     }
   })

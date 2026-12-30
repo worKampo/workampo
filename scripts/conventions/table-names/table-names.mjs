@@ -11,8 +11,6 @@ const PLURAL_WITHOUT_S = /^(?:people|children)$/
 // a new table is named in the singular, never added here.
 export const PLURAL_TABLES = [
   'core_rate_limit_counters',
-  'core_roles',
-  'core_role_permissions',
   'core_dead_letters',
   'core_audit_events',
   'core_members',

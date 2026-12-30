@@ -101,9 +101,9 @@ test('a listed table may stay plural until it is renamed; then it leaves the lis
 
   assert.deepEqual(check(texts, ['core_things']), [])
 
-  const errors = check(texts, ['core_things', 'core_roles'])
+  const errors = check(texts, ['core_things', 'core_widgets'])
   assert.equal(errors.length, 1)
-  assert.match(errors[0], /"core_roles".*remove it from PLURAL_TABLES/)
+  assert.match(errors[0], /"core_widgets".*remove it from PLURAL_TABLES/)
 })
 
 test('the repo passes today with its list, which never grows, and fails with a new plural table', () => {
@@ -134,5 +134,5 @@ test('the conventions check runs the rule and takes the list', () => {
 
   assert.equal(run([]).length, 1)
   assert.deepEqual(run(['core_things']), [])
-  assert.equal(run(['core_things', 'core_roles']).length, 1)
+  assert.equal(run(['core_things', 'core_widgets']).length, 1)
 })

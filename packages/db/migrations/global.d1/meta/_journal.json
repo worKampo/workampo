@@ -281,6 +281,20 @@
       "when": 1798643898522,
       "tag": "0039_rename_core_company_creation_requests_to_core_company_creation_request",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "6",
+      "when": 1798644950816,
+      "tag": "0040_rename_core_roles_to_core_role",
+      "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "6",
+      "when": 1798644950899,
+      "tag": "0041_rename_core_role_permissions_to_core_role_permission",
+      "breakpoints": true
     }
   ]
 }
