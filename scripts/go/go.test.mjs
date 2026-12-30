@@ -39,6 +39,19 @@ test('the next ticket is the first that can be done, and the others say why not'
   assert.equal(skips.map((s) => s.number).join(), '2,3,4')
 })
 
+test('a ticket being refined is skipped by its text, not by its label', () => {
+  const labels = ['refine:contrast']
+  const { next, skips } = nextTicket([
+    ticket(1, { labels, body: 'Pendiente de refinar: el diseño.' }),
+    ticket(2, { labels }),
+  ])
+  assert.deepEqual(
+    skips.map((s) => s.number),
+    [1],
+  )
+  assert.equal(next.number, 2)
+})
+
 test('the rest of a split ticket goes right behind it', () => {
   const after = (request) => insertAfter(request, { ticket: 1, rest: 9 })
   assert.deepEqual(after({ tickets: [1, 2] }), { tickets: [1, 9, 2] })
