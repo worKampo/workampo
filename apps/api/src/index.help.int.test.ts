@@ -25,6 +25,11 @@ const varies = (response: Response) =>
 const TITLES = {
   '/docs': { es: 'Ayuda', en: 'Help', ca: 'Ajuda' },
   '/docs/bo': { es: 'Ayuda del backoffice', en: 'Backoffice help', ca: 'Ajuda del backoffice' },
+  '/docs/invitation': {
+    es: 'Entrar con una invitación',
+    en: 'Join with an invitation',
+    ca: 'Entrar amb una invitació',
+  },
   '/docs/structure': {
     es: 'Unidades: la estructura de tu empresa',
     en: 'Units: the structure of your company',
@@ -37,7 +42,13 @@ const TITLES = {
   },
 } as const
 
-const PAGES = ['/docs', '/docs/bo', '/docs/structure', '/docs/changelog'] as const
+const PAGES = [
+  '/docs',
+  '/docs/bo',
+  '/docs/invitation',
+  '/docs/structure',
+  '/docs/changelog',
+] as const
 
 // The languages: [Accept-Language, cookie, the language shown].
 const CASES = [

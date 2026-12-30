@@ -108,6 +108,8 @@ export function appHelpKeys(routeTree: AnyRoute, options: { prefix?: string } = 
 }
 
 const BACKOFFICE = 'bo/'
+// Found only from the help: whoever is invited reads it, and the invitation's page has no «?» (ticket 779).
+const WITH_NO_PAGE = ['invitation']
 
 export function helpCoverage(
   appKeys: readonly string[],
@@ -116,6 +118,7 @@ export function helpCoverage(
   const articles = new Set(articleKeys)
   const missing = appKeys.filter((key) => !key.startsWith(BACKOFFICE) && !articles.has(key)).sort()
   const orphans = articleKeys
+    .filter((article) => !WITH_NO_PAGE.includes(article))
     .filter((article) => !appKeys.some((key) => key === article || key.startsWith(`${article}/`)))
     .sort()
   return { missing, orphans }

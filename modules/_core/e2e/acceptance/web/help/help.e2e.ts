@@ -15,6 +15,8 @@ const GUIDE = {
   es: 'Unidades: la estructura de tu empresa',
   ca: 'Unitats: l’estructura de la teva empresa',
 } as const
+// Every published guide, in the order they are read.
+const GUIDES = ['Entrar con una invitación', GUIDE.es]
 const TOPICS = ['Empezar', 'Equipo y roles', 'Tu empresa', 'Tu cuenta y tus datos']
 const LANGUAGES = ['es', 'en', 'ca'] as const
 
@@ -120,17 +122,18 @@ test('@id:public-site-673-4 the home and the index of a guide link only to publi
   await page.goto('/docs')
   await expectPublishedLinks(page)
   const guides = page.locator('main section').getByRole('listitem').getByRole('link')
-  await expect(guides).toHaveText([GUIDE.es])
+  await expect(guides).toHaveText(GUIDES)
 
-  await guides.click()
+  await guides.filter({ hasText: GUIDE.es }).click()
 
   await expect(page).toHaveURL((url) => url.pathname === '/es/docs/structure/')
   await expect(title(page, GUIDE.es)).toBeVisible()
   // The whole index: a link to a guide that does not exist is sent to the home, which answers 200.
   const index = page.getByRole('navigation', { name: 'Guías' }).getByRole('link')
-  await expect(index).toHaveText([GUIDE.es])
-  await expect(index).toHaveAttribute('href', '/es/docs/structure/')
-  await expect(index).toHaveAttribute('aria-current', 'page')
+  await expect(index).toHaveText(GUIDES)
+  const current = index.filter({ hasText: GUIDE.es })
+  await expect(current).toHaveAttribute('href', '/es/docs/structure/')
+  await expect(current).toHaveAttribute('aria-current', 'page')
   await expectPublishedLinks(page)
 })
 

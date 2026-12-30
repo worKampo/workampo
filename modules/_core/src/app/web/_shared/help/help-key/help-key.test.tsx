@@ -166,6 +166,12 @@ describe('helpCoverage', () => {
     expect(helpCoverage(['teams/x'], ['team']).orphans).toEqual(['team'])
   })
 
+  it('the guide of an invitation is admitted by its name with no page, and only that one', () => {
+    const { orphans } = helpCoverage(['home'], ['invitation', 'invitation/old', 'invitations'])
+
+    expect(orphans).toEqual(['invitation/old', 'invitations'])
+  })
+
   it('@id:companies-359-8 E8 the keys of the backoffice are not reported while it has one page', () => {
     expect(helpCoverage(['bo/team', 'bo/audit', 'home'], ['home', 'bo']).missing).toEqual([])
     expect(helpCoverage(['bo/team', 'home'], ['home', 'bo']).orphans).toEqual([])
