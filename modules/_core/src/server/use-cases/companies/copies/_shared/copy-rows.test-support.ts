@@ -134,7 +134,7 @@ export const setCopiedAt = (
 
 // The dead letters whose stored body names `id` (a user or a company).
 export const deadLetters = (id: string) =>
-  env.DB_GLOBAL.prepare('SELECT body, created_at FROM core_dead_letters WHERE body LIKE ?')
+  env.DB_GLOBAL.prepare('SELECT body, created_at FROM core_dead_letter WHERE body LIKE ?')
     .bind(`%${id}%`)
     .all<{ body: string; created_at: string }>()
 

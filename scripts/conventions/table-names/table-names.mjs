@@ -10,8 +10,6 @@ const PLURAL_WITHOUT_S = /^(?:people|children)$/
 // The tables that were plural before the rule, until they are renamed (ADR-0098). The list only shrinks:
 // a new table is named in the singular, never added here.
 export const PLURAL_TABLES = [
-  'core_rate_limit_counters',
-  'core_dead_letters',
   'core_audit_events',
   'core_members',
   'core_units',

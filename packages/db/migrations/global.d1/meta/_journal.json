@@ -295,6 +295,20 @@
       "when": 1798644950899,
       "tag": "0041_rename_core_role_permissions_to_core_role_permission",
       "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "6",
+      "when": 1798645438336,
+      "tag": "0042_rename_core_rate_limit_counters_to_core_rate_limit_counter",
+      "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "6",
+      "when": 1798645438429,
+      "tag": "0043_rename_core_dead_letters_to_core_dead_letter",
+      "breakpoints": true
     }
   ]
 }

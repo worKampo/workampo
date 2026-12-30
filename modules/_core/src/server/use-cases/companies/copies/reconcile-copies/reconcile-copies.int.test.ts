@@ -26,7 +26,7 @@ import {
 } from '../_shared/copy-rows.test-support'
 
 // Ticket #455, E13, E14 and E15 (ADR-0095 point 5, ADR-0096): the daily reconcile, from scheduled().
-// (1) Replays the dead letters kept in DB_GLOBAL `core_dead_letters` and deletes each one applied; deletes
+// (1) Replays the dead letters kept in DB_GLOBAL `core_dead_letter` and deletes each one applied; deletes
 // those older than 7 days, reporting their count, never their body. (2) Brings up to date every shard copy
 // older than its source in DB_GLOBAL, whether or not a message was ever sent. (3) The index row
 // (`core_user_membership`) takes the shard member's status and strongest role on the company (its root unit) where
@@ -50,7 +50,7 @@ const setCompany = (
     .run()
 
 const ageDeadLetters = (id: string, createdAt: Date) =>
-  env.DB_GLOBAL.prepare('UPDATE core_dead_letters SET created_at = ? WHERE body LIKE ?')
+  env.DB_GLOBAL.prepare('UPDATE core_dead_letter SET created_at = ? WHERE body LIKE ?')
     .bind(createdAt.toISOString(), `%${id}%`)
     .run()
 

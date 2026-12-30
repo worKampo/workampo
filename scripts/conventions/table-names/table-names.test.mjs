@@ -111,7 +111,7 @@ test('the repo passes today with its list, which never grows, and fails with a n
   const read = (path) => readFileSync(`${ROOT}${path}`, 'utf8')
   const added = `${SCHEMA}/new.d1.ts`
 
-  assert.ok(PLURAL_TABLES.length <= 14)
+  assert.ok(PLURAL_TABLES.length <= 5)
   assert.deepEqual(tableNameErrors({ files, read, exceptions: PLURAL_TABLES }), [])
   assert.equal(
     tableNameErrors({

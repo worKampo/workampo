@@ -2,42 +2,74 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { AT, emptyDatabase, migrate, rows } from './people-backfills.test-support.mjs'
 
-// Ticket #765, E1: the four global tables of the people take a singular name and keep their rows, their
-// indexes and their foreign keys. The last migration before the renames is 0031.
+// Tickets #765 and #655, E1: the plural tables take a singular name and keep their rows, their indexes and
+// their foreign keys. `lastBefore` is the last migration before the renames of each case.
 
-const LAST_BEFORE = 31
-const RENAMED = {
-  core_users: 'core_user',
-  core_identities: 'core_user_identity',
-  core_sessions: 'core_user_session',
-  core_memberships: 'core_user_membership',
-}
-const OLD = Object.keys(RENAMED)
-const NEW = Object.values(RENAMED)
-
-const renamed = (text) => text.replace(new RegExp(OLD.join('|'), 'g'), (name) => RENAMED[name])
-
-function databaseBefore() {
-  const db = emptyDatabase()
-  migrate(db, { folder: 'global.d1', upTo: LAST_BEFORE })
-  db.exec(`
-    INSERT INTO core_users (id, email, name, alt_key, created_at, updated_at) VALUES
-      ('u1', 'ana@example.com', 'Ana', 'BKR-4827', '${AT}', '${AT}'),
-      ('u2', 'bea@example.com', NULL, NULL, '${AT}', '${AT}');
-    INSERT INTO core_identities (provider, subject, user_id, created_at) VALUES ('workos', 's1', 'u1', '${AT}');
-    INSERT INTO core_sessions (id, user_id, token_hash, created_at, expires_at) VALUES ('t1', 'u1', 'hash', '${AT}', '${AT}');
-    INSERT INTO core_companies (id, slug, name, shard_id, status, created_at, updated_at, updated_by) VALUES
-      ('c1', 'northwind', 'Northwind', 'shard-1', 'active', '${AT}', '${AT}', 'u1');
-    INSERT INTO core_company_contacts (tenant_id, topic, user_id, created_at) VALUES ('c1', 'main', 'u1', '${AT}');
-    INSERT INTO core_memberships (id, tenant_id, user_id, status, main_role, created_at, updated_at, updated_by) VALUES
-      ('m1', 'c1', 'u1', 'active', 'owner', '${AT}', '${AT}', 'u1');
-  `)
-
-  return db
-}
+const CASES = [
+  {
+    title: 'the people in DB_GLOBAL (#765)',
+    folder: 'global.d1',
+    lastBefore: 31,
+    renames: {
+      core_users: 'core_user',
+      core_identities: 'core_user_identity',
+      core_sessions: 'core_user_session',
+      core_memberships: 'core_user_membership',
+    },
+    fill: `
+      INSERT INTO core_users (id, email, name, alt_key, created_at, updated_at) VALUES
+        ('u1', 'ana@example.com', 'Ana', 'BKR-4827', '${AT}', '${AT}'),
+        ('u2', 'bea@example.com', NULL, NULL, '${AT}', '${AT}');
+      INSERT INTO core_identities (provider, subject, user_id, created_at) VALUES ('workos', 's1', 'u1', '${AT}');
+      INSERT INTO core_sessions (id, user_id, token_hash, created_at, expires_at) VALUES ('t1', 'u1', 'hash', '${AT}', '${AT}');
+      INSERT INTO core_companies (id, slug, name, shard_id, status, created_at, updated_at, updated_by) VALUES
+        ('c1', 'northwind', 'Northwind', 'shard-1', 'active', '${AT}', '${AT}', 'u1');
+      INSERT INTO core_company_contacts (tenant_id, topic, user_id, created_at) VALUES ('c1', 'main', 'u1', '${AT}');
+      INSERT INTO core_memberships (id, tenant_id, user_id, status, main_role, created_at, updated_at, updated_by) VALUES
+        ('m1', 'c1', 'u1', 'active', 'owner', '${AT}', '${AT}', 'u1');`,
+  },
+  {
+    // The roles, their permissions and shard 1 already have rows: their data migrations wrote them.
+    title: 'the companies and the loose tables in DB_GLOBAL (#655)',
+    folder: 'global.d1',
+    lastBefore: 35,
+    renames: {
+      core_shards: 'core_shard',
+      core_companies: 'core_company',
+      core_company_contacts: 'core_company_contact',
+      core_company_creation_requests: 'core_company_creation_request',
+      core_roles: 'core_role',
+      core_role_permissions: 'core_role_permission',
+      core_rate_limit_counters: 'core_rate_limit_counter',
+      core_dead_letters: 'core_dead_letter',
+    },
+    fill: `
+      INSERT INTO core_user (id, email, name, created_at, updated_at) VALUES ('u1', 'ana@example.com', 'Ana', '${AT}', '${AT}');
+      INSERT INTO core_companies (id, slug, name, shard_id, status, alt_key, created_at, updated_at, updated_by) VALUES
+        ('c1', 'northwind', 'Northwind', 'shard-1', 'active', 'BKR-4827', '${AT}', '${AT}', 'u1'),
+        ('c2', 'sol-bakery', 'Sol Bakery', 'shard-1', 'trialing', NULL, '${AT}', '${AT}', 'u1');
+      INSERT INTO core_company_contacts (tenant_id, topic, user_id, created_at) VALUES ('c1', 'main', 'u1', '${AT}');
+      INSERT INTO core_company_creation_requests (user_id, idempotency_key, body_hash, default_language, tenant_id, created_at) VALUES
+        ('u1', 'k1', 'hash', 'es', 'c1', '${AT}');
+      INSERT INTO core_user_membership (id, tenant_id, user_id, status, main_role, created_at, updated_at, updated_by) VALUES
+        ('m1', 'c1', 'u1', 'active', 'owner', '${AT}', '${AT}', 'u1');
+      INSERT INTO core_rate_limit_counters (key, window_started_at, count, expires_at) VALUES ('k', '${AT}', 3, '${AT}');
+      INSERT INTO core_dead_letters (id, queue, body, attempts, created_at) VALUES ('d1', 'copies', '{}', 4, '${AT}');`,
+  },
+  {
+    title: 'the configuration of each company in its shard (#655)',
+    folder: 'shard.d1',
+    lastBefore: 18,
+    renames: { core_company_profiles: 'core_company_config' },
+    fill: `
+      INSERT INTO core_company_profiles (tenant_id, default_language, created_at, updated_at, updated_by) VALUES
+        ('c1', 'es', '${AT}', '${AT}', 'u1'),
+        ('c2', 'ca', '${AT}', '${AT}', 'u1');`,
+  },
+]
 
 const contents = (db, tables) =>
-  tables.map((table) => rows(db, `SELECT * FROM ${table} ORDER BY created_at, rowid`))
+  tables.map((table) => rows(db, `SELECT * FROM ${table} ORDER BY rowid`))
 
 // The indexes written by hand, with their whole SQL: name, table, columns and uniqueness.
 const indexes = (db) =>
@@ -54,16 +86,22 @@ const foreignKeys = (db) =>
     .map(({ source, column, target }) => `${source}.${column} -> ${target}`)
     .sort()
 
-test('E1 the renamed tables keep their rows, their indexes and their foreign keys', () => {
-  const db = databaseBefore()
-  const before = { rows: contents(db, OLD), indexes: indexes(db), keys: foreignKeys(db) }
+for (const { title, folder, lastBefore, renames, fill } of CASES)
+  test(`E1 the renamed tables keep their rows, their indexes and their foreign keys: ${title}`, () => {
+    const old = Object.keys(renames)
+    const renamed = (text) => text.replace(new RegExp(old.join('|'), 'g'), (name) => renames[name])
+    const db = emptyDatabase()
+    migrate(db, { folder, upTo: lastBefore })
+    db.exec(fill)
+    const before = { rows: contents(db, old), indexes: indexes(db), keys: foreignKeys(db) }
+    for (const [n, table] of before.rows.entries()) assert.ok(table.length > 0, old[n])
 
-  migrate(db, { folder: 'global.d1', after: LAST_BEFORE, upTo: LAST_BEFORE + OLD.length })
+    migrate(db, { folder, after: lastBefore, upTo: lastBefore + old.length })
 
-  assert.deepEqual(contents(db, NEW), before.rows)
-  assert.deepEqual(indexes(db), before.indexes.map(renamed).sort())
-  assert.deepEqual(foreignKeys(db), before.keys.map(renamed).sort())
-  assert.deepEqual(rows(db, 'PRAGMA foreign_key_check'), [])
-  const tables = rows(db, "SELECT name FROM sqlite_master WHERE type = 'table'")
-  assert.ok(!tables.some(({ name }) => OLD.includes(name)))
-})
+    assert.deepEqual(contents(db, Object.values(renames)), before.rows)
+    assert.deepEqual(indexes(db), before.indexes.map(renamed).sort())
+    assert.deepEqual(foreignKeys(db), before.keys.map(renamed).sort())
+    assert.deepEqual(rows(db, 'PRAGMA foreign_key_check'), [])
+    const tables = rows(db, "SELECT name FROM sqlite_master WHERE type = 'table'")
+    assert.ok(!tables.some(({ name }) => old.includes(name)))
+  })

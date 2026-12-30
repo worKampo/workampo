@@ -70,7 +70,7 @@ export const sessions = sqliteTable(
 )
 
 export const rateLimitCounters = sqliteTable(
-  'core_rate_limit_counters',
+  'core_rate_limit_counter',
   {
     // '<purpose>:<subject kind>:<sha256 hex>'
     key: text().notNull(),
@@ -80,7 +80,7 @@ export const rateLimitCounters = sqliteTable(
   },
   (table) => [
     primaryKey({ columns: [table.key, table.windowStartedAt] }),
-    index('idx_core_rate_limit_counters__expires_at').on(table.expiresAt),
+    index('idx_core_rate_limit_counter__expires_at').on(table.expiresAt),
   ],
 )
 
@@ -172,7 +172,7 @@ export const companyCreationRequests = sqliteTable(
 // The messages a queue gave up on, kept for the daily reconcile: Free retains a dead-letter queue's
 // messages one day (ADR-0096). The body is the message's JSON, never logged.
 export const deadLetters = sqliteTable(
-  'core_dead_letters',
+  'core_dead_letter',
   {
     id: text().primaryKey(),
     queue: text().notNull(),
@@ -180,5 +180,5 @@ export const deadLetters = sqliteTable(
     attempts: integer().notNull(),
     createdAt: text().notNull(),
   },
-  (table) => [index('idx_core_dead_letters__created_at').on(table.createdAt)],
+  (table) => [index('idx_core_dead_letter__created_at').on(table.createdAt)],
 )

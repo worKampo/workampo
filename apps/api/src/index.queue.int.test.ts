@@ -83,7 +83,7 @@ describe('the Worker queue() handler', () => {
     expect(result.explicitAcks).toEqual([id])
     expect(await shardName(tenantId, userId)).toBe('Ana')
     const stored = await env.DB_GLOBAL.prepare(
-      'SELECT COUNT(*) AS n FROM core_dead_letters WHERE body LIKE ?',
+      'SELECT COUNT(*) AS n FROM core_dead_letter WHERE body LIKE ?',
     )
       .bind(`%${userId}%`)
       .first<{ n: number }>()

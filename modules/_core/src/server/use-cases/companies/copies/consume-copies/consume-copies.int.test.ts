@@ -22,7 +22,7 @@ import {
 
 // Ticket #455, E12, E13 and E15 (ADR-0095 point 5, ADR-0096): the consumer of `copies-<env>` writes each
 // message in its shard only when its date is newer than the copy's, touching only the rows of the
-// message's person or company; `copies-dlq-<env>` stores each body in DB_GLOBAL `core_dead_letters`.
+// message's person or company; `copies-dlq-<env>` stores each body in DB_GLOBAL `core_dead_letter`.
 
 describe('consumeCopies, a person message', () => {
   it('@id:companies-455-6 writes the new name, email, avatar and code in every member of mine in its shard', async () => {
@@ -191,7 +191,7 @@ describe('consumeCopies, a company message', () => {
 })
 
 describe('consumeCopies, the dead-letter queue', () => {
-  it('@id:companies-455-7 stores each message in core_dead_letters and acks it, without applying it', async () => {
+  it('@id:companies-455-7 stores each message in core_dead_letter and acks it, without applying it', async () => {
     const ana = await personWithCompanies(1)
     const [company] = ana.companies
     const before = await memberCopy(company?.id ?? '', ana.userId)
