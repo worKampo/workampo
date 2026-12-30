@@ -1,7 +1,7 @@
-// Only the paths matter, so the files are never loaded: the keys of import.meta.glob are enough, and
-// no Node types are needed. Nothing matches while apps/marketing has no help articles yet.
-const files = import.meta.glob(
+// The text of each article by its path. With import.meta.glob no Node types are needed.
+const files = import.meta.glob<string>(
   '../../../../../../../../apps/marketing/src/content/docs/*/**/*.{md,mdx}',
+  { query: '?raw', import: 'default', eager: true },
 )
 
 const DOCS = '/content/docs/'
@@ -17,4 +17,11 @@ export function articleKeys(): string[] {
     keys.add(key)
   }
   return [...keys].sort()
+}
+
+// The ids of the sections of an article in one language: none if it is not written.
+export function articleSections(language: string, key: string): string[] {
+  const path = Object.keys(files).find((file) => file.endsWith(`${DOCS}${language}/${key}.md`))
+  const text = path === undefined ? '' : (files[path] ?? '')
+  return [...text.matchAll(/<h2 id="([^"]+)">/g)].map(([, id = '']) => id)
 }
