@@ -40,16 +40,19 @@ test('the next ticket is the first that can be done, and the others say why not'
 })
 
 test('a ticket being refined is skipped by its text, not by its label', () => {
-  const labels = ['refine:contrast']
-  const { next, skips } = nextTicket([
-    ticket(1, { labels, body: 'Pendiente de refinar: el diseño.' }),
-    ticket(2, { labels }),
-  ])
-  assert.deepEqual(
-    skips.map((s) => s.number),
-    [1],
-  )
-  assert.equal(next.number, 2)
+  for (const label of ['refine:agree', 'refine:contrast', 'refine:clarify']) {
+    const labels = [label]
+    const { next, skips } = nextTicket([
+      ticket(1, { labels, body: 'Pendiente de refinar: el diseño.' }),
+      ticket(2, { labels }),
+    ])
+    assert.deepEqual(
+      skips.map((s) => s.number),
+      [1],
+      label,
+    )
+    assert.equal(next?.number, 2, label)
+  }
 })
 
 test('the rest of a split ticket goes right behind it', () => {
