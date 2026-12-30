@@ -8,7 +8,7 @@ related: [10, 27, 48, 50, 54, 56, 65, 72, 77, 88, 98, 100]
 
 ## Context
 
-[ADR-0010](0010-shard-1-from-v1.md) puts each company's own data in a shard and allows no join or foreign key across databases. Today `DB_GLOBAL` holds `core_user`, `core_user_identity`, `core_user_session`, `core_shard`, `core_company`, `core_members`, `core_company_contact` and `core_company_creation_request`; shard 1 holds `core_units`, `core_assignments` and `core_company_config`.
+[ADR-0010](0010-shard-1-from-v1.md) puts each company's own data in a shard and allows no join or foreign key across databases. Today `DB_GLOBAL` holds `core_user`, `core_user_identity`, `core_user_session`, `core_shard`, `core_company`, `core_members`, `core_company_contact` and `core_company_creation_request`; shard 1 holds `core_unit`, `core_assignments` and `core_company_config`.
 
 The Team list (ticket 410) searches and sorts by name and email (`DB_GLOBAL`) and filters by unit (the shard). Across two databases that is two queries joined in code, which breaks pagination: a page of 50 sorted on one side and filtered on the other cannot be asked of either database. The same happens in the access log (75), invitations (411) and any list that shows people with their accesses. The API list contract (394) does not cover it.
 
@@ -39,7 +39,7 @@ Decided by the person on 2026-12-13 («me gusta lo que planteas de opción C …
     - deleting an account or erasing a person ([ADR-0027](0027-legal-and-data-protection.md)): walk the index, erase the member and its copy in each shard, then the global rows.
 11. **The backoffice** ([ADR-0048](0048-separate-backoffice-worker-and-account-limits.md)): platform lists (users, companies, staff) read `DB_GLOBAL`, with the number of people from the index; one company's people, invitations and history read that company's shard. Staff are not members and stay in `DB_GLOBAL`; a staff person who is also a member of a company uses the same `core_user` row, with separate sessions per host. No backoffice list joins people across shards.
 12. **When.** Before the first ticket that lists people (410), in a ticket of its own that also builds the short id. With no real users yet, the data move is a migration of development and staging data, without a production runbook.
-13. **The company's name and logo** are owned by `core_company` in `DB_GLOBAL` (the company switcher, the backoffice and emails read them before any shard) and copied to the company's root unit in its shard (`core_units`, whose `name` is empty today on purpose), through the same queue as point 5. Inside the company, the structure tree, the unit picker (ticket 407) and any path of units read the root unit, in the same query. Only an owner or an administrator changes them, in Company settings (ticket 303). The slug and the status are not copied: the request already carries the slug, and the status is checked on entering.
+13. **The company's name and logo** are owned by `core_company` in `DB_GLOBAL` (the company switcher, the backoffice and emails read them before any shard) and copied to the company's root unit in its shard (`core_unit`, whose `name` is empty today on purpose), through the same queue as point 5. Inside the company, the structure tree, the unit picker (ticket 407) and any path of units read the root unit, in the same query. Only an owner or an administrator changes them, in Company settings (ticket 303). The slug and the status are not copied: the request already carries the slug, and the status is checked on entering.
 
 ## Consequences
 

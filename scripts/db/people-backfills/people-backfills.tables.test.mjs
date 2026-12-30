@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { AT, emptyDatabase, migrate, rows } from './people-backfills.test-support.mjs'
 
-// Tickets #765 and #655, E1: the plural tables take a singular name and keep their rows, their indexes and
+// Tickets #765, #655 and #762, E1: the plural tables take a singular name and keep their rows, their indexes and
 // their foreign keys. `lastBefore` is the last migration before the renames of each case.
 
 const CASES = [
@@ -65,6 +65,21 @@ const CASES = [
       INSERT INTO core_company_profiles (tenant_id, default_language, created_at, updated_at, updated_by) VALUES
         ('c1', 'es', '${AT}', '${AT}', 'u1'),
         ('c2', 'ca', '${AT}', '${AT}', 'u1');`,
+  },
+  {
+    // An access and an invitation point to a unit, and a unit to the one above it.
+    title: 'the units of each company in its shard (#762)',
+    folder: 'shard.d1',
+    lastBefore: 19,
+    renames: { core_units: 'core_unit' },
+    fill: `
+      INSERT INTO core_units (id, tenant_id, parent_id, name, name_key, kind, path, alt_key, is_active, created_at, updated_at, updated_by) VALUES
+        ('c1', 'c1', NULL, 'Northwind', NULL, 'company', 'c1/', NULL, 1, '${AT}', '${AT}', 'u1'),
+        ('n1', 'c1', 'c1', 'Norte', 'norte', 'site', 'c1/n1/', 'BKR-4827', 0, '${AT}', '${AT}', 'u1');
+      INSERT INTO core_assignments (id, tenant_id, member_id, role_key, unit_id, created_at) VALUES ('a1', 'c1', 'm1', 'admin', 'n1', '${AT}');
+      INSERT INTO core_invitation (id, tenant_id, alt_key, email, status, invited_by_user_id, expires_at, idempotency_key, body_hash, created_at, updated_at, updated_by) VALUES
+        ('i1', 'c1', 'BKR-4828', 'bea@example.com', 'pending', 'u1', '${AT}', 'k1', 'hash', '${AT}', '${AT}', 'u1');
+      INSERT INTO core_invitation_access (id, tenant_id, invitation_id, role_key, unit_id, created_at) VALUES ('x1', 'c1', 'i1', 'viewer', 'n1', '${AT}');`,
   },
 ]
 
