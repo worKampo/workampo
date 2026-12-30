@@ -137,7 +137,7 @@ test("E6 each select gets its target's binding name as the third argument", asyn
   const [first, second] = selects(calls).map((args) => args.at(-1))
   assert.match(first, /binding_name = 'DB_SHARD_1'/)
   assert.match(second, /binding_name = 'DB_SHARD_2'/)
-  assert.match(updates(calls)[0].at(-1), /INSERT INTO core_members/)
+  assert.match(updates(calls)[0].at(-1), /INSERT INTO core_member\b/)
 })
 
 test('E6 a cross-database backfill keeps its cursor per target and runs in batches', async () => {
@@ -225,7 +225,7 @@ test('a backfill with source shard selects on each shard and applies on DB_GLOBA
     // biome-ignore lint/complexity/useMaxParams: the backfill contract calls select(limit, after, binding).
     select: (limit, after, binding) => {
       bindings.push(binding)
-      return `SELECT id FROM core_assignments WHERE (${after} IS NULL OR id > ${after}) ORDER BY id LIMIT ${limit}`
+      return `SELECT id FROM core_member_access WHERE (${after} IS NULL OR id > ${after}) ORDER BY id LIMIT ${limit}`
     },
     apply: (rows) =>
       rows.map(

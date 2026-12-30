@@ -10,7 +10,7 @@ import { type Bindings, type ParsedEnv, parseCoreEnv } from '../env'
 import { requireMember } from './require-member.middleware'
 
 // Ticket #455, E8 (ADR-0095 point 9): entering a company reads the index (`core_user_membership`, DB_GLOBAL)
-// to find it, then the member in its shard (`core_members`), whose status is the source of truth. Any
+// to find it, then the member in its shard (`core_member`), whose status is the source of truth. Any
 // miss is the one 404 of a company that does not exist. The legacy global `core_members` is read by
 // nothing.
 
@@ -70,7 +70,7 @@ async function createCompany(token: string) {
 type Where = { company: Company; userId: string }
 
 const setShardStatus = ({ company, userId }: Where, status: string) =>
-  env.DB_SHARD_1.prepare('UPDATE core_members SET status = ? WHERE tenant_id = ? AND user_id = ?')
+  env.DB_SHARD_1.prepare('UPDATE core_member SET status = ? WHERE tenant_id = ? AND user_id = ?')
     .bind(status, company.id, userId)
     .run()
 
@@ -92,21 +92,21 @@ const deleteIndexRow = ({ company, userId }: Where) =>
     .run()
 
 const deleteShardMember = ({ company, userId }: Where) =>
-  env.DB_SHARD_1.prepare('DELETE FROM core_members WHERE tenant_id = ? AND user_id = ?')
+  env.DB_SHARD_1.prepare('DELETE FROM core_member WHERE tenant_id = ? AND user_id = ?')
     .bind(company.id, userId)
     .run()
 
 // The shard batch never landed: the root, the member, the access and the profile are all lost.
 const loseShardPart = (company: Company) =>
   env.DB_SHARD_1.batch(
-    ['core_assignments', 'core_company_config', 'core_members', 'core_unit'].map((table) =>
+    ['core_member_access', 'core_company_config', 'core_member', 'core_unit'].map((table) =>
       env.DB_SHARD_1.prepare(`DELETE FROM ${table} WHERE tenant_id = ?`).bind(company.id),
     ),
   )
 
 const shardRows = (company: Company) =>
   env.DB_SHARD_1.prepare(
-    'SELECT (SELECT COUNT(*) FROM core_unit WHERE tenant_id = ?1) AS units, (SELECT COUNT(*) FROM core_members WHERE tenant_id = ?1) AS members, (SELECT COUNT(*) FROM core_assignments WHERE tenant_id = ?1) AS assignments, (SELECT COUNT(*) FROM core_company_config WHERE tenant_id = ?1) AS profiles',
+    'SELECT (SELECT COUNT(*) FROM core_unit WHERE tenant_id = ?1) AS units, (SELECT COUNT(*) FROM core_member WHERE tenant_id = ?1) AS members, (SELECT COUNT(*) FROM core_member_access WHERE tenant_id = ?1) AS assignments, (SELECT COUNT(*) FROM core_company_config WHERE tenant_id = ?1) AS profiles',
   )
     .bind(company.id)
     .first()
@@ -239,8 +239,8 @@ describe('requireMember on the index and the shard member', () => {
 
     expect(response.status).toBe(200)
     expect(read).toHaveLength(2)
-    expect(read[0]).toMatch(/core_members/)
-    expect(read[1]).toMatch(/core_assignments/)
+    expect(read[0]).toMatch(/core_member\b/)
+    expect(read[1]).toMatch(/core_member_access/)
   })
 
   it('@id:companies-455-3 a shard member of mine in another company does not open it without my index row there', async () => {
@@ -252,7 +252,7 @@ describe('requireMember on the index and the shard member', () => {
     const at = '2026-12-19T00:00:00.000Z'
     // Ana's member written straight into Bea's company in the shard, with no index row.
     await env.DB_SHARD_1.prepare(
-      "INSERT INTO core_members (id, tenant_id, user_id, status, name, email, avatar_key, alt_key, copied_at, created_at, updated_at, updated_by) VALUES (?, ?, ?, 'active', 'Ana', ?, NULL, NULL, ?, ?, ?, ?)",
+      "INSERT INTO core_member (id, tenant_id, user_id, status, name, email, avatar_key, alt_key, copied_at, created_at, updated_at, updated_by) VALUES (?, ?, ?, 'active', 'Ana', ?, NULL, NULL, ?, ?, ?, ?)",
     )
       .bind(memberId, foreign.id, ana.userId, newEmail(), at, at, at, ana.userId)
       .run()

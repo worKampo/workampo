@@ -122,13 +122,13 @@ export async function addMember(
     .bind(memberId, company.id, person.userId, AT, AT, person.userId)
     .run()
   await env.DB_SHARD_1.prepare(
-    "INSERT INTO core_members (id, tenant_id, user_id, status, name, email, avatar_key, alt_key, copied_at, created_at, updated_at, updated_by) VALUES (?, ?, ?, 'active', ?, ?, NULL, NULL, ?, ?, ?, ?)",
+    "INSERT INTO core_member (id, tenant_id, user_id, status, name, email, avatar_key, alt_key, copied_at, created_at, updated_at, updated_by) VALUES (?, ?, ?, 'active', ?, ?, NULL, NULL, ?, ?, ?, ?)",
   )
     .bind(memberId, company.id, person.userId, name, newEmail(), AT, AT, AT, person.userId)
     .run()
   for (const { role, unitId = company.id } of roles)
     await env.DB_SHARD_1.prepare(
-      'INSERT INTO core_assignments (id, tenant_id, member_id, role_key, unit_id, created_at) VALUES (?, ?, ?, ?, ?, ?)',
+      'INSERT INTO core_member_access (id, tenant_id, member_id, role_key, unit_id, created_at) VALUES (?, ?, ?, ?, ?, ?)',
     )
       .bind(crypto.randomUUID(), company.id, memberId, role, unitId, AT)
       .run()

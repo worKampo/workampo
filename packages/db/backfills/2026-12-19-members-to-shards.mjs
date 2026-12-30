@@ -1,6 +1,6 @@
 // ticket: #455
 // Copies each company's members from DB_GLOBAL to the company's shard, with the person's copy (ADR-0095
-// points 4 and 5): one shard core_members row per legacy global core_members row, with the same id. Run
+// points 4 and 5): one shard core_member row per legacy global core_members row, with the same id. Run
 // it after 2026-12-19-users-alt-key, so the copy takes the person's code; run earlier, a later rerun
 // fills the code the copy still lacks.
 // Run order of these five: users-alt-key, companies-alt-key, members-to-memberships, members-to-shards,
@@ -46,6 +46,6 @@ export function apply(rows) {
   const picked = COLUMNS.map((_, index) => `column${index + 1}`).join(', ')
   const tenantId = `column${COLUMNS.indexOf('tenant_id') + 1}`
   return [
-    `INSERT INTO core_members (${COLUMNS.join(', ')}) SELECT ${picked} FROM (VALUES ${values.join(', ')}) WHERE EXISTS (SELECT 1 FROM core_unit u WHERE u.tenant_id = ${tenantId} AND u.parent_id IS NULL) ON CONFLICT (id) DO UPDATE SET alt_key = excluded.alt_key WHERE core_members.alt_key IS NULL ON CONFLICT DO NOTHING`,
+    `INSERT INTO core_member (${COLUMNS.join(', ')}) SELECT ${picked} FROM (VALUES ${values.join(', ')}) WHERE EXISTS (SELECT 1 FROM core_unit u WHERE u.tenant_id = ${tenantId} AND u.parent_id IS NULL) ON CONFLICT (id) DO UPDATE SET alt_key = excluded.alt_key WHERE core_member.alt_key IS NULL ON CONFLICT DO NOTHING`,
   ]
 }

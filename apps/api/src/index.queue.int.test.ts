@@ -37,9 +37,7 @@ async function personInACompany() {
 
 const shardName = async (tenantId: string, userId: string) =>
   (
-    await env.DB_SHARD_1.prepare(
-      'SELECT name FROM core_members WHERE tenant_id = ? AND user_id = ?',
-    )
+    await env.DB_SHARD_1.prepare('SELECT name FROM core_member WHERE tenant_id = ? AND user_id = ?')
       .bind(tenantId, userId)
       .first<{ name: string | null }>()
   )?.name

@@ -64,7 +64,7 @@ export const units = sqliteTable(
 // The person inside the company. Status is the source; name, email, avatar and code copy
 // DB_GLOBAL's `core_user` as of `copied_at` (its `updated_at` then).
 export const members = sqliteTable(
-  'core_members',
+  'core_member',
   {
     // The same id as the global `core_user_membership` row.
     id: text().primaryKey(),
@@ -81,16 +81,16 @@ export const members = sqliteTable(
     updatedBy: text().notNull(),
   },
   (table) => [
-    uniqueIndex('uq_core_members__tenant_id_user_id').on(table.tenantId, table.userId),
-    uniqueIndex('uq_core_members__tenant_id_alt_key').on(table.tenantId, table.altKey),
-    index('idx_core_members__user_id').on(table.userId),
+    uniqueIndex('uq_core_member__tenant_id_user_id').on(table.tenantId, table.userId),
+    uniqueIndex('uq_core_member__tenant_id_alt_key').on(table.tenantId, table.altKey),
+    index('idx_core_member__user_id').on(table.userId),
     check('members_status', sql`${table.status} IN ('active', 'suspended', 'leaving')`),
   ],
 )
 
 // By member, not by user: a re-invited member is a new member and inherits no role.
 export const assignments = sqliteTable(
-  'core_assignments',
+  'core_member_access',
   {
     id: text().primaryKey(),
     tenantId: text().notNull(),
@@ -103,12 +103,12 @@ export const assignments = sqliteTable(
   },
   (table) => [
     // One access per person and unit (decision 2 of #74); also the index of a member's accesses.
-    uniqueIndex('uq_core_assignments__tenant_id_member_id_unit_id').on(
+    uniqueIndex('uq_core_member_access__tenant_id_member_id_unit_id').on(
       table.tenantId,
       table.memberId,
       table.unitId,
     ),
-    index('idx_core_assignments__tenant_id_unit_id').on(table.tenantId, table.unitId),
+    index('idx_core_member_access__tenant_id_unit_id').on(table.tenantId, table.unitId),
     check('assignments_role_key', sql`${table.roleKey} IN ('owner', 'admin', 'member', 'viewer')`),
   ],
 )

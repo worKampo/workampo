@@ -46,7 +46,7 @@ describe('POST /api/companies when the same slug or request arrives twice', () =
     const first = await (await post(token, { body: body, key })).json<Company>()
     // The shard batch never landed: only the global rows stay.
     await env.DB_SHARD_1.batch([
-      env.DB_SHARD_1.prepare('DELETE FROM core_assignments WHERE tenant_id = ?').bind(first.id),
+      env.DB_SHARD_1.prepare('DELETE FROM core_member_access WHERE tenant_id = ?').bind(first.id),
       env.DB_SHARD_1.prepare('DELETE FROM core_company_config WHERE tenant_id = ?').bind(first.id),
       env.DB_SHARD_1.prepare('DELETE FROM core_unit WHERE tenant_id = ?').bind(first.id),
     ])
@@ -80,7 +80,7 @@ describe('POST /api/companies when the same slug or request arrives twice', () =
     const key = crypto.randomUUID()
     const body = { ...valid, slug: newSlug() }
     const first = await (await post(token, { body: body, key })).json<Company>()
-    await env.DB_SHARD_1.prepare('DELETE FROM core_assignments WHERE tenant_id = ?')
+    await env.DB_SHARD_1.prepare('DELETE FROM core_member_access WHERE tenant_id = ?')
       .bind(first.id)
       .run()
 

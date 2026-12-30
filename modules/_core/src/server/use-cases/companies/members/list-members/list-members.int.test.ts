@@ -271,7 +271,7 @@ describe('isolation between companies', () => {
     const eva = await addMember(company, { name: 'Eva', roles: [{ role: 'viewer' }] })
     const memberId = crypto.randomUUID()
     await env.DB_SHARD_1.prepare(
-      "INSERT INTO core_members (id, tenant_id, user_id, status, name, email, avatar_key, alt_key, copied_at, created_at, updated_at, updated_by) VALUES (?, ?, ?, 'active', 'Eva', 'eva@example.com', NULL, NULL, ?, ?, ?, ?)",
+      "INSERT INTO core_member (id, tenant_id, user_id, status, name, email, avatar_key, alt_key, copied_at, created_at, updated_at, updated_by) VALUES (?, ?, ?, 'active', 'Eva', 'eva@example.com', NULL, NULL, ?, ?, ?, ?)",
     )
       .bind(memberId, contoso.company.id, eva.userId, AT, AT, AT, eva.userId)
       .run()

@@ -46,7 +46,7 @@ async function snapshot(company: Company) {
     .bind(company.id)
     .all()
   const members = await env.DB_SHARD_1.prepare(
-    'SELECT id, status, updated_at FROM core_members WHERE tenant_id = ? ORDER BY id',
+    'SELECT id, status, updated_at FROM core_member WHERE tenant_id = ? ORDER BY id',
   )
     .bind(company.id)
     .all()
@@ -116,7 +116,9 @@ describe('removeMember and finishRemoval', () => {
     const others = (await allAccesses(company)).filter((row) => row.member_id !== ana.memberId)
     await removeMember(env, { company: asOwner, memberId: ana.memberId })
     // Half of the cleanup done: one of her accesses gone, the rest still there.
-    await env.DB_SHARD_1.prepare('DELETE FROM core_assignments WHERE member_id = ? AND unit_id = ?')
+    await env.DB_SHARD_1.prepare(
+      'DELETE FROM core_member_access WHERE member_id = ? AND unit_id = ?',
+    )
       .bind(ana.memberId, tree.sedeNorte.id)
       .run()
     await expectProblem(await unitsApi(ana.token, company.slug).list(), NOT_FOUND)
@@ -289,7 +291,7 @@ describe('removeMember and finishRemoval', () => {
     await removeMember(env, { company: asOwner, memberId: ana.memberId })
     // The ownership passed to her after the rules read: her access on the whole company is now the owner's.
     await env.DB_SHARD_1.prepare(
-      "UPDATE core_assignments SET role_key = 'owner' WHERE tenant_id = ? AND member_id = ? AND unit_id = ?",
+      "UPDATE core_member_access SET role_key = 'owner' WHERE tenant_id = ? AND member_id = ? AND unit_id = ?",
     )
       .bind(company.id, ana.memberId, company.id)
       .run()
@@ -365,7 +367,7 @@ describe('removeMember and finishRemoval', () => {
     expect(recorded.calls).toEqual(['shard', 'global', 'global', 'global', 'shard'])
     expect(
       await env.DB_SHARD_1.prepare(
-        'SELECT status, updated_at, updated_by FROM core_members WHERE id = ?',
+        'SELECT status, updated_at, updated_by FROM core_member WHERE id = ?',
       )
         .bind(ana.memberId)
         .first(),

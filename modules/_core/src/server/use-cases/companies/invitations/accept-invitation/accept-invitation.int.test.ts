@@ -38,7 +38,7 @@ async function invited(options?: Parameters<typeof invitedToNorthwind>[0]) {
 const accessesOf = async (tenantId: string, memberId: unknown) =>
   (
     await env.DB_SHARD_1.prepare(
-      'SELECT role_key, unit_id FROM core_assignments WHERE tenant_id = ? AND member_id = ?',
+      'SELECT role_key, unit_id FROM core_member_access WHERE tenant_id = ? AND member_id = ?',
     )
       .bind(tenantId, memberId)
       .all()
@@ -195,7 +195,7 @@ describe('accepting an invitation', () => {
 
   it('@id:companies-412-13 it still works when who invited is on their way out', async () => {
     const { owner, link, ana } = await invited()
-    await env.DB_SHARD_1.prepare("UPDATE core_members SET status = 'leaving' WHERE id = ?")
+    await env.DB_SHARD_1.prepare("UPDATE core_member SET status = 'leaving' WHERE id = ?")
       .bind(owner.memberId)
       .run()
 

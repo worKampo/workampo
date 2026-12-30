@@ -58,7 +58,7 @@ const ALL = { saved: TABLES.length, last: TABLES.length }
 const NONE = { saved: 0, last: 0 }
 
 const statusOf = (memberId: string) =>
-  env.DB_SHARD_1.prepare('SELECT status FROM core_members WHERE id = ?')
+  env.DB_SHARD_1.prepare('SELECT status FROM core_member WHERE id = ?')
     .bind(memberId)
     .first<string>('status')
 
@@ -107,7 +107,7 @@ describe('shardMemberRepo.finishRemoval, the views', () => {
   it('@id:companies-356-9 who stays because they hold the owner’s access keeps them', async () => {
     const { company, ana, repo, cleanup } = await northwindWithAna()
     await env.DB_SHARD_1.prepare(
-      "INSERT INTO core_assignments (id, tenant_id, member_id, role_key, unit_id, created_at) VALUES (?, ?, ?, 'owner', ?, ?)",
+      "INSERT INTO core_member_access (id, tenant_id, member_id, role_key, unit_id, created_at) VALUES (?, ?, ?, 'owner', ?, ?)",
     )
       .bind(crypto.randomUUID(), company.id, ana.memberId, company.id, EARLIER)
       .run()

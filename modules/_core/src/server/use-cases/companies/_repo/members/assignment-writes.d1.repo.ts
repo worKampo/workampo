@@ -104,10 +104,10 @@ const holds = ({ tenantId, unit, to }: AccessWrite, from: { id: string; roleKey:
       ne(assignments.roleKey, OWNER),
       sql`EXISTS (SELECT 1 FROM core_unit u WHERE u.tenant_id = ${tenantId} AND u.id = ${assignments.unitId} AND u.path = ${unit.path})`,
       to === null
-        ? sql`EXISTS (SELECT 1 FROM core_assignments other
+        ? sql`EXISTS (SELECT 1 FROM core_member_access other
             JOIN core_unit u ON u.id = other.unit_id AND u.tenant_id = other.tenant_id AND u.is_active = 1
             WHERE other.tenant_id = ${tenantId} AND other.member_id = ${assignments.memberId} AND other.id <> ${assignments.id})`
-        : sql`EXISTS (SELECT 1 FROM core_members m WHERE m.tenant_id = ${tenantId} AND m.id = ${assignments.memberId} AND m.status = 'active')`,
+        : sql`EXISTS (SELECT 1 FROM core_member m WHERE m.tenant_id = ${tenantId} AND m.id = ${assignments.memberId} AND m.status = 'active')`,
     ),
   )
 

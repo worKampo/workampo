@@ -13,6 +13,6 @@ export function select(limit, after, binding) {
 export function apply(rows) {
   return rows.map(
     (row) =>
-      `INSERT INTO core_members (id, user_id) VALUES (${sqlLiteral(row.id)}, ${sqlLiteral(row.user_id)}) ON CONFLICT DO NOTHING`,
+      `INSERT INTO core_member (id, user_id) VALUES (${sqlLiteral(row.id)}, ${sqlLiteral(row.user_id)}) ON CONFLICT DO NOTHING`,
   )
 }

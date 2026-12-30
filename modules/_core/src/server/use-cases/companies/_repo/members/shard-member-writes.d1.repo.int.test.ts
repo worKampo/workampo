@@ -25,7 +25,7 @@ type Situation = {
 // The member's accesses in the shard, by unit, each with its role and when it was created.
 async function accessRows(company: Company, memberId: string) {
   const { results } = await env.DB_SHARD_1.prepare(
-    'SELECT unit_id, role_key, created_at FROM core_assignments WHERE tenant_id = ? AND member_id = ? ORDER BY unit_id, role_key',
+    'SELECT unit_id, role_key, created_at FROM core_member_access WHERE tenant_id = ? AND member_id = ? ORDER BY unit_id, role_key',
   )
     .bind(company.id, memberId)
     .all<{ unit_id: string; role_key: string; created_at: string }>()
@@ -39,7 +39,7 @@ async function insertAccess(
   { memberId, unitId, createdAt }: { memberId: string; unitId: string; createdAt: string },
 ) {
   await env.DB_SHARD_1.prepare(
-    "INSERT INTO core_assignments (id, tenant_id, member_id, role_key, unit_id, created_at) VALUES (?, ?, ?, 'viewer', ?, ?)",
+    "INSERT INTO core_member_access (id, tenant_id, member_id, role_key, unit_id, created_at) VALUES (?, ?, ?, 'viewer', ?, ?)",
   )
     .bind(crypto.randomUUID(), company.id, memberId, unitId, createdAt)
     .run()
@@ -48,7 +48,7 @@ async function insertAccess(
 // The member's row in the shard, in any company.
 async function shardMemberRow(memberId: string) {
   return env.DB_SHARD_1.prepare(
-    'SELECT tenant_id, status, updated_at, updated_by FROM core_members WHERE id = ?',
+    'SELECT tenant_id, status, updated_at, updated_by FROM core_member WHERE id = ?',
   )
     .bind(memberId)
     .first<{ tenant_id: string; status: string; updated_at: string; updated_by: string }>()
@@ -145,7 +145,7 @@ describe('shardMemberRepo.setLeaving', () => {
       insertAccess(company, { memberId: ana.memberId, unitId: tree.finanzas.id, createdAt: LATER }),
     'her access changed': async ({ company, ana }: Situation) =>
       env.DB_SHARD_1.prepare(
-        'UPDATE core_assignments SET created_at = ? WHERE tenant_id = ? AND member_id = ?',
+        'UPDATE core_member_access SET created_at = ? WHERE tenant_id = ? AND member_id = ?',
       )
         .bind(LATER, company.id, ana.memberId)
         .run(),
@@ -249,7 +249,9 @@ describe('shardMemberRepo.finishRemoval', () => {
   it('@id:companies-74-18 a cleanup that stopped half way is retried: it finishes and deletes nothing newer', async () => {
     const { company, tree, ana, repo, cleanup } = await northwindWithAna()
     // Half of the cleanup done: one of her accesses gone, the rest and the member still there.
-    await env.DB_SHARD_1.prepare('DELETE FROM core_assignments WHERE member_id = ? AND unit_id = ?')
+    await env.DB_SHARD_1.prepare(
+      'DELETE FROM core_member_access WHERE member_id = ? AND unit_id = ?',
+    )
       .bind(ana.memberId, tree.sedeNorte.id)
       .run()
 
@@ -286,7 +288,7 @@ describe('shardMemberRepo.finishRemoval', () => {
   it('never deletes an owner’s access nor its member, even if the ownership passed after the rules read', async () => {
     const { company, ana, repo, cleanup } = await northwindWithAna()
     await env.DB_SHARD_1.prepare(
-      "INSERT INTO core_assignments (id, tenant_id, member_id, role_key, unit_id, created_at) VALUES (?, ?, ?, 'owner', ?, ?)",
+      "INSERT INTO core_member_access (id, tenant_id, member_id, role_key, unit_id, created_at) VALUES (?, ?, ?, 'owner', ?, ?)",
     )
       .bind(crypto.randomUUID(), company.id, ana.memberId, company.id, '2026-01-01T00:00:00.000Z')
       .run()

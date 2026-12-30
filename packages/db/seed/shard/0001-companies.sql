@@ -8,7 +8,7 @@ INSERT INTO core_unit (id, tenant_id, parent_id, name, kind, path, attributes, i
 ON CONFLICT (id) DO UPDATE SET name = excluded.name WHERE core_unit.name IS NULL;
 
 -- The members of global/0002-companies.sql (same ids), with the copy of the person of global/0001-access.sql.
-INSERT INTO core_members (id, tenant_id, user_id, status, name, email, avatar_key, alt_key, copied_at, created_at, updated_at, updated_by) VALUES
+INSERT INTO core_member (id, tenant_id, user_id, status, name, email, avatar_key, alt_key, copied_at, created_at, updated_at, updated_by) VALUES
   ('01940000-0000-7000-8000-000000000301', '01940000-0000-7000-8000-000000000201', '01940000-0000-7000-8000-000000000001', 'active', 'Linked Tester', 'linked@example.com', NULL, 'BKR-4827', '2026-01-01T00:00:00.000Z', '2026-01-02T00:00:00.000Z', '2026-01-02T00:00:00.000Z', '01940000-0000-7000-8000-000000000001'),
   ('01940000-0000-7000-8000-000000000302', '01940000-0000-7000-8000-000000000202', '01940000-0000-7000-8000-000000000001', 'active', 'Linked Tester', 'linked@example.com', NULL, 'BKR-4827', '2026-01-01T00:00:00.000Z', '2026-01-02T00:00:00.000Z', '2026-01-02T00:00:00.000Z', '01940000-0000-7000-8000-000000000001'),
   ('01940000-0000-7000-8000-000000000303', '01940000-0000-7000-8000-000000000202', '01940000-0000-7000-8000-000000000002', 'active', 'Taken Tester', 'taken@example.com', NULL, 'TNS-2051', '2026-01-01T00:00:00.000Z', '2026-01-02T00:00:00.000Z', '2026-01-02T00:00:00.000Z', '01940000-0000-7000-8000-000000000001'),
@@ -17,7 +17,7 @@ INSERT INTO core_members (id, tenant_id, user_id, status, name, email, avatar_ke
   ('01940000-0000-7000-8000-000000000306', '01940000-0000-7000-8000-000000000202', '01940000-0000-7000-8000-000000000003', 'suspended', 'Renamed Tester', 'renamed.old@example.com', NULL, 'RMD-7340', '2026-01-01T00:00:00.000Z', '2026-01-02T00:00:00.000Z', '2026-01-02T00:00:00.000Z', '01940000-0000-7000-8000-000000000001')
 ON CONFLICT DO NOTHING;
 
-INSERT INTO core_assignments (id, tenant_id, member_id, role_key, unit_id, created_at) VALUES
+INSERT INTO core_member_access (id, tenant_id, member_id, role_key, unit_id, created_at) VALUES
   ('01940000-0000-7000-8000-000000000401', '01940000-0000-7000-8000-000000000201', '01940000-0000-7000-8000-000000000301', 'owner', '01940000-0000-7000-8000-000000000201', '2026-01-02T00:00:00.000Z'),
   ('01940000-0000-7000-8000-000000000402', '01940000-0000-7000-8000-000000000202', '01940000-0000-7000-8000-000000000302', 'owner', '01940000-0000-7000-8000-000000000202', '2026-01-02T00:00:00.000Z'),
   ('01940000-0000-7000-8000-000000000403', '01940000-0000-7000-8000-000000000203', '01940000-0000-7000-8000-000000000304', 'owner', '01940000-0000-7000-8000-000000000203', '2026-01-02T00:00:00.000Z'),

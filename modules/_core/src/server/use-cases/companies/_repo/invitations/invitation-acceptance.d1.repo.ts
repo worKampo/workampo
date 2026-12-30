@@ -55,7 +55,7 @@ export async function invitationAcceptanceRepo(env: { DB_GLOBAL: D1Database }, s
       const asRead = sql`JOIN json_each(${given}) g ON json_extract(g.value, '$.unitId') = a.unit_id
         AND json_extract(g.value, '$.unitPath') = u.path AND json_extract(g.value, '$.roleKey') = a.role_key`
       const ofInvitation = sql`a.tenant_id = ${tenantId} AND a.invitation_id = ${invitationId}`
-      const isOut = sql`NOT EXISTS (SELECT 1 FROM core_members m WHERE m.tenant_id = ${tenantId} AND m.user_id = ${userId})`
+      const isOut = sql`NOT EXISTS (SELECT 1 FROM core_member m WHERE m.tenant_id = ${tenantId} AND m.user_id = ${userId})`
       const open = and(
         eq(invitations.tenantId, tenantId),
         eq(invitations.id, invitationId),
@@ -104,7 +104,7 @@ export async function invitationAcceptanceRepo(env: { DB_GLOBAL: D1Database }, s
           ),
           db.insert(assignments).select(
             sql`${assignment} ${onNow} ${asRead} WHERE ${ofInvitation}
-                AND EXISTS (SELECT 1 FROM core_members m WHERE m.tenant_id = ${tenantId} AND m.id = ${memberId})`,
+                AND EXISTS (SELECT 1 FROM core_member m WHERE m.tenant_id = ${tenantId} AND m.id = ${memberId})`,
           ),
         ],
         entries: [

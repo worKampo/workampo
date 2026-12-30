@@ -11,7 +11,7 @@ import {
 
 // Ticket #455 (ADR-0095): creating a company writes the company, its code and my index row
 // (`core_user_membership`) in DB_GLOBAL, still the legacy global `core_members` row (ADR-0033 Expand), and in
-// its shard my member (`core_members`, with the copy of my data), the root unit named as the company, my
+// its shard my member (`core_member`, with the copy of my data), the root unit named as the company, my
 // owner access and the profile. The index row, the shard member, the legacy row and my access share one id.
 
 const ALT_KEY = /^[BCDFGHJKLMNPRSTVWXYZ]{3}-[0-9]{4}$/
@@ -40,7 +40,7 @@ const legacyRows = (tenantId: string) =>
 
 const shardMembers = (tenantId: string) =>
   env.DB_SHARD_1.prepare(
-    'SELECT id, user_id, status, name, email, avatar_key, alt_key, copied_at FROM core_members WHERE tenant_id = ?',
+    'SELECT id, user_id, status, name, email, avatar_key, alt_key, copied_at FROM core_member WHERE tenant_id = ?',
   )
     .bind(tenantId)
     .all()
@@ -78,9 +78,9 @@ async function counts(tenantId: string) {
   return {
     index: await one(env.DB_GLOBAL, 'core_user_membership'),
     legacy: await one(env.DB_GLOBAL, 'core_members'),
-    members: await one(env.DB_SHARD_1, 'core_members'),
+    members: await one(env.DB_SHARD_1, 'core_member'),
     units: await one(env.DB_SHARD_1, 'core_unit'),
-    assignments: await one(env.DB_SHARD_1, 'core_assignments'),
+    assignments: await one(env.DB_SHARD_1, 'core_member_access'),
   }
 }
 
@@ -123,7 +123,7 @@ describe('POST /api/companies writes the index in DB_GLOBAL and the member in it
     expect(user?.alt_key).toMatch(ALT_KEY)
     expect(
       await env.DB_SHARD_1.prepare(
-        'SELECT member_id, role_key, unit_id FROM core_assignments WHERE tenant_id = ?',
+        'SELECT member_id, role_key, unit_id FROM core_member_access WHERE tenant_id = ?',
       )
         .bind(company.id)
         .all(),
@@ -186,7 +186,7 @@ describe('POST /api/companies writes the index in DB_GLOBAL and the member in it
     const company = await create(token, { body, key })
     const [index] = (await indexRows(company.id)).results
     await env.DB_SHARD_1.batch(
-      ['core_assignments', 'core_company_config', 'core_members', 'core_unit'].map((table) =>
+      ['core_member_access', 'core_company_config', 'core_member', 'core_unit'].map((table) =>
         env.DB_SHARD_1.prepare(`DELETE FROM ${table} WHERE tenant_id = ?`).bind(company.id),
       ),
     )
@@ -290,7 +290,7 @@ describe('POST /api/companies gives the company its code', () => {
     const body = { slug: newSlug() }
     const company = await createWithCode(token, { body, key })
     await env.DB_SHARD_1.batch(
-      ['core_assignments', 'core_company_config', 'core_members', 'core_unit'].map((table) =>
+      ['core_member_access', 'core_company_config', 'core_member', 'core_unit'].map((table) =>
         env.DB_SHARD_1.prepare(`DELETE FROM ${table} WHERE tenant_id = ?`).bind(company.id),
       ),
     )

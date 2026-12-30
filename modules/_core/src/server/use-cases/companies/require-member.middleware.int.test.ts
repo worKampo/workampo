@@ -85,7 +85,7 @@ async function setMemberStatus(
   { userId, status }: { userId: string; status: string },
 ) {
   await env.DB_SHARD_1.prepare(
-    'UPDATE core_members SET status = ? WHERE tenant_id = ? AND user_id = ?',
+    'UPDATE core_member SET status = ? WHERE tenant_id = ? AND user_id = ?',
   )
     .bind(status, company.id, userId)
     .run()

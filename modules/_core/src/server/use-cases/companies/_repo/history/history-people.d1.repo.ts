@@ -16,7 +16,7 @@ export async function historyPeopleRepo(env: { DB_GLOBAL: D1Database }, shardId:
         db.select({ userId: sql<string>`id`.as('id') }).from(sql`(${targetsOf(tenantId)})`),
         db
           .select(memberColumns)
-          .from(sql`core_members m`)
+          .from(sql`core_member m`)
           .where(
             sql`m.tenant_id = ${tenantId} AND m.user_id IN (${actorsOf(tenantId)} UNION ${targetsOf(tenantId)})`,
           ),

@@ -14,13 +14,13 @@ const ask = ({ token, company }: { token: string; company: Company }, userId: st
   })
 
 const setStatus = (company: Company, { userId, status }: { userId: string; status: string }) =>
-  env.DB_SHARD_1.prepare('UPDATE core_members SET status = ? WHERE user_id = ? AND tenant_id = ?')
+  env.DB_SHARD_1.prepare('UPDATE core_member SET status = ? WHERE user_id = ? AND tenant_id = ?')
     .bind(status, userId, company.id)
     .run()
 
 async function memberEmail(company: Company, userId: string) {
   const row = await env.DB_SHARD_1.prepare(
-    'SELECT email FROM core_members WHERE user_id = ? AND tenant_id = ?',
+    'SELECT email FROM core_member WHERE user_id = ? AND tenant_id = ?',
   )
     .bind(userId, company.id)
     .first<{ email: string }>()

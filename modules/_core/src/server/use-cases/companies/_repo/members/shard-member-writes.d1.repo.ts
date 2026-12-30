@@ -18,7 +18,7 @@ type Seen = { id: string; createdAt: string; roleKey: string; unitId: string; un
 type Leaving = MemberKey & { userId: string; at: string; by: AuditActor; seen: readonly Seen[] }
 
 const statusOf = ({ tenantId, memberId }: MemberKey) =>
-  sql`(SELECT m.status FROM core_members m WHERE m.tenant_id = ${tenantId} AND m.id = ${memberId})`
+  sql`(SELECT m.status FROM core_member m WHERE m.tenant_id = ${tenantId} AND m.id = ${memberId})`
 
 const OWNER: typeof assignments.$inferSelect.roleKey = 'owner'
 

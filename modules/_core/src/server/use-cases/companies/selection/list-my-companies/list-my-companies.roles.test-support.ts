@@ -34,7 +34,7 @@ export async function assign(
   { role, unitId = tenantId }: { role: Role; unitId?: string },
 ) {
   await env.DB_SHARD_1.prepare(
-    'INSERT INTO core_assignments (id, tenant_id, member_id, role_key, unit_id, created_at) VALUES (?, ?, ?, ?, ?, ?)',
+    'INSERT INTO core_member_access (id, tenant_id, member_id, role_key, unit_id, created_at) VALUES (?, ?, ?, ?, ?, ?)',
   )
     .bind(crypto.randomUUID(), tenantId, memberId, role, unitId, AT)
     .run()
@@ -52,7 +52,7 @@ async function addMembership(
     .bind(memberId, tenantId, userId, memberStatus, AT, AT, userId)
     .run()
   await env.DB_SHARD_1.prepare(
-    "INSERT INTO core_members (id, tenant_id, user_id, status, name, email, avatar_key, alt_key, copied_at, created_at, updated_at, updated_by) VALUES (?, ?, ?, ?, 'Ana', ?, NULL, NULL, ?, ?, ?, ?)",
+    "INSERT INTO core_member (id, tenant_id, user_id, status, name, email, avatar_key, alt_key, copied_at, created_at, updated_at, updated_by) VALUES (?, ?, ?, ?, 'Ana', ?, NULL, NULL, ?, ?, ?, ?)",
   )
     .bind(
       memberId,

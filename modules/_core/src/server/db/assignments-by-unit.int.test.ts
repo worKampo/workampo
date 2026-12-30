@@ -60,7 +60,7 @@ function row(access: string, tenant = TENANT): Row {
 
 async function insertAssignment(r: Row) {
   return env.DB_SHARD_1.prepare(
-    'INSERT INTO core_assignments (id, tenant_id, member_id, role_key, unit_id, created_at) VALUES (?, ?, ?, ?, ?, ?)',
+    'INSERT INTO core_member_access (id, tenant_id, member_id, role_key, unit_id, created_at) VALUES (?, ?, ?, ?, ?, ?)',
   )
     .bind(crypto.randomUUID(), r.tenant_id, r.member_id, r.role_key, r.unit_id, AT)
     .run()
@@ -136,7 +136,7 @@ describe('one access per person and unit', () => {
 
     await expect(insertAssignment(row(`ana admin ${unit}`, tenant))).rejects.toThrow()
     const { results } = await env.DB_SHARD_1.prepare(
-      'SELECT role_key FROM core_assignments WHERE tenant_id = ? AND member_id = ? AND unit_id = ?',
+      'SELECT role_key FROM core_member_access WHERE tenant_id = ? AND member_id = ? AND unit_id = ?',
     )
       .bind(tenant, 'ana', unit)
       .all<{ role_key: string }>()
@@ -154,7 +154,7 @@ describe('one access per person and unit', () => {
 
   it('@id:companies-74-11 the unique index is on company, person and unit', async () => {
     const index = await env.DB_SHARD_1.prepare(
-      "SELECT sql FROM sqlite_master WHERE type = 'index' AND name = 'uq_core_assignments__tenant_id_member_id_unit_id'",
+      "SELECT sql FROM sqlite_master WHERE type = 'index' AND name = 'uq_core_member_access__tenant_id_member_id_unit_id'",
     ).first<{ sql: string }>()
     const old = await env.DB_SHARD_1.prepare(
       "SELECT name FROM sqlite_master WHERE name = 'uq_core_assignments__tenant_id_member_id_role_key_unit_id'",

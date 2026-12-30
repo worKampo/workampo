@@ -75,7 +75,7 @@ function recordingStatement(
 // The role reads each shard got, and the company ids among their parameters.
 function roleReadsOf(shardId: string, tenantIds: string[]) {
   const reads = shardQueries.seen.filter(
-    (query) => query.shardId === shardId && /core_assignments/.test(query.sql),
+    (query) => query.shardId === shardId && /core_member_access/.test(query.sql),
   )
   const tenants = reads.flatMap(({ params }) =>
     params.filter((param): param is string => tenantIds.includes(String(param))),

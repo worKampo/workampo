@@ -4,7 +4,7 @@ export const database = 'shard'
 export const source = 'elsewhere'
 
 export function select(limit, after) {
-  return `SELECT id FROM core_members WHERE (${after} IS NULL OR id > ${after}) ORDER BY id LIMIT ${limit}`
+  return `SELECT id FROM core_member WHERE (${after} IS NULL OR id > ${after}) ORDER BY id LIMIT ${limit}`
 }
 
 export function apply() {

@@ -14,7 +14,7 @@ A person with an account (persona); one user can belong to several companies. Th
 
 ### member
 
-A [user](#user) inside one company (miembro), kept in that company's shard (`core_members`): the membership's status (its source of truth), the company's own data about the person and a read-only copy of the person's data. It carries no role: roles are [assignments](#assignment). [ADR-0095](adr/0095-company-people-live-in-their-shard.md), [ADR-0072](adr/0072-organization-units-and-scoped-roles.md).
+A [user](#user) inside one company (miembro), kept in that company's shard (`core_member`): the membership's status (its source of truth), the company's own data about the person and a read-only copy of the person's data. It carries no role: roles are [assignments](#assignment). The `core_members` of `DB_GLOBAL` is the legacy table, the only one still in the plural, until ticket 558 drops it. [ADR-0095](adr/0095-company-people-live-in-their-shard.md), [ADR-0072](adr/0072-organization-units-and-scoped-roles.md).
 
 ### membership
 
@@ -30,7 +30,7 @@ A node of the company's tree of sites, areas or groups, kept in the shard; the c
 
 ### assignment
 
-A role given to a member on a unit (acceso), kept in the shard; one per member and unit, and the owner holds it on the root unit. [ADR-0072](adr/0072-organization-units-and-scoped-roles.md).
+A role given to a member on a unit (acceso), kept in the shard (`core_member_access`; the code still says `assignment`); one per member and unit, and the owner holds it on the root unit. [ADR-0072](adr/0072-organization-units-and-scoped-roles.md).
 
 ### main role
 

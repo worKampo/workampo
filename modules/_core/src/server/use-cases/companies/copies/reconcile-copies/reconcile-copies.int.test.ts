@@ -167,7 +167,7 @@ describe('reconcileCopies, a copy behind DB_GLOBAL', () => {
       .bind(tenantId, ana.userId)
       .run()
     await env.DB_SHARD_1.prepare(
-      "UPDATE core_members SET status = 'suspended' WHERE tenant_id = ? AND user_id = ?",
+      "UPDATE core_member SET status = 'suspended' WHERE tenant_id = ? AND user_id = ?",
     )
       .bind(tenantId, ana.userId)
       .run()
@@ -208,7 +208,7 @@ describe('reconcileCopies, the index row of a member', () => {
     const [mine, other] = ana.companies.map(({ id }) => id)
     const bea = await newSession()
     const beaMember = await addMember(mine ?? '', bea.userId)
-    await env.DB_SHARD_1.prepare("UPDATE core_members SET status = 'suspended' WHERE id = ?")
+    await env.DB_SHARD_1.prepare("UPDATE core_member SET status = 'suspended' WHERE id = ?")
       .bind(beaMember)
       .run()
     // The index row with that id points at another company of the same person, then at another person.

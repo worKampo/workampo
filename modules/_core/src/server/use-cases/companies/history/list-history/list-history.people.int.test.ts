@@ -90,7 +90,7 @@ describe('the people of an entry', () => {
     const { company, lucia, pablo, caller } = await withLucia()
     await removal(company, { by: lucia, person: pablo })
     for (const { db, table } of [
-      { db: env.DB_SHARD_1, table: 'core_members' },
+      { db: env.DB_SHARD_1, table: 'core_member' },
       { db: env.DB_GLOBAL, table: 'core_user_membership' },
     ]) {
       const { meta } = await db
@@ -110,7 +110,7 @@ describe('the people of an entry', () => {
   it('@id:companies-595-4 someone being removed right now is already out', async () => {
     const { company, lucia, pablo, caller } = await withLucia()
     await removal(company, { by: lucia, person: pablo })
-    await env.DB_SHARD_1.prepare("UPDATE core_members SET status = 'leaving' WHERE id = ?")
+    await env.DB_SHARD_1.prepare("UPDATE core_member SET status = 'leaving' WHERE id = ?")
       .bind(pablo.memberId)
       .run()
     await nameAccount(pablo.userId, 'Pablo Ruiz Gil')
@@ -126,7 +126,7 @@ describe('the people of an entry', () => {
     const { company, lucia, pablo, caller } = await withLucia()
     await removal(company, { by: lucia, person: pablo })
     const { results } = await env.DB_SHARD_1.prepare(
-      'SELECT email FROM core_members WHERE tenant_id = ?',
+      'SELECT email FROM core_member WHERE tenant_id = ?',
     )
       .bind(company.id)
       .all<{ email: string }>()

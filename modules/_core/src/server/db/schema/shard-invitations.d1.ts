@@ -51,7 +51,7 @@ export const invitations = sqliteTable(
   ],
 )
 
-// The accesses the person will have when they accept, as `core_assignments` will hold them.
+// The accesses the person will have when they accept, as `core_member_access` will hold them.
 export const invitationAccesses = sqliteTable(
   'core_invitation_access',
   {
