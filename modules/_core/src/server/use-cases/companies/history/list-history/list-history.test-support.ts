@@ -162,7 +162,7 @@ export async function insertSupportEntry(
 ) {
   const entry = { at, actorId, action, target, ...(requestId && { requestId }) }
   const { meta } = await env.DB_GLOBAL.prepare(
-    `INSERT INTO core_audit_events (${COLUMNS}, reason) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO core_audit_event_support (${COLUMNS}, reason) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
   )
     .bind(...values(company, { id, entry }), reason)
     .run()

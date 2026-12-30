@@ -2,8 +2,8 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { AT, emptyDatabase, migrate, rows } from './people-backfills.test-support.mjs'
 
-// Tickets #765, #655 and #762, E1: the plural tables take a singular name and keep their rows, their indexes and
-// their foreign keys. `lastBefore` is the last migration before the renames of each case.
+// Tickets #765, #655, #762 and #766, E1: the plural tables take a singular name and keep their rows, their
+// indexes and their foreign keys. `lastBefore` is the last migration before the renames of each case.
 
 const CASES = [
   {
@@ -80,6 +80,16 @@ const CASES = [
       INSERT INTO core_invitation (id, tenant_id, alt_key, email, status, invited_by_user_id, expires_at, idempotency_key, body_hash, created_at, updated_at, updated_by) VALUES
         ('i1', 'c1', 'BKR-4828', 'bea@example.com', 'pending', 'u1', '${AT}', 'k1', 'hash', '${AT}', '${AT}', 'u1');
       INSERT INTO core_invitation_access (id, tenant_id, invitation_id, role_key, unit_id, created_at) VALUES ('x1', 'c1', 'i1', 'viewer', 'n1', '${AT}');`,
+  },
+  {
+    title: 'what support does in a company, in DB_GLOBAL (#766)',
+    folder: 'global.d1',
+    lastBefore: 43,
+    renames: { core_audit_events: 'core_audit_event_support' },
+    fill: `
+      INSERT INTO core_audit_events (id, tenant_id, actor_id, action, target_type, target_id, reason, request_id, created_at) VALUES
+        ('e2', 'c1', 'u9', 'core.support.entered', 'company', 'c1', 'BKR-4827', 'r1', '${AT}'),
+        ('e1', 'c1', 'u9', 'core.support.left', 'company', 'c1', NULL, 'r1', '${AT}');`,
   },
 ]
 

@@ -113,7 +113,7 @@ export async function insertSupportEntry(
   })
   await sql(
     'global-local',
-    `INSERT INTO core_audit_events (${EVENT_COLUMNS}, reason) VALUES (${row}, ${quoted([reason])})`,
+    `INSERT INTO core_audit_event_support (${EVENT_COLUMNS}, reason) VALUES (${row}, ${quoted([reason])})`,
   )
 
   return id

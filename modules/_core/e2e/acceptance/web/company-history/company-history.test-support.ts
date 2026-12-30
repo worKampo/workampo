@@ -140,7 +140,7 @@ export async function insertSupportEntry(
   const target = { type: 'company', id: company.id }
   const values = eventValues(company, { id, actorId, action: 'core.support.entered', target })
   await sql(
-    `INSERT INTO core_audit_events (${EVENT_COLUMNS}, reason) VALUES (${values}, '${reason}')`,
+    `INSERT INTO core_audit_event_support (${EVENT_COLUMNS}, reason) VALUES (${values}, '${reason}')`,
     'global-local',
   )
 

@@ -67,6 +67,7 @@ const ofPeriod = (columns: string) => `tenant_id=? AND ${columns}created_at>?`
 const sorts = (plan: string[]) => plan.filter((detail) => /TEMP B-TREE/.test(detail))
 
 const UNITS = 'idx_core_audit_event_units__tenant_id_unit_id_created_at'
+const SUPPORT = 'idx_core_audit_event_support__tenant_id_created_at'
 
 describe('the index each filter reads by', () => {
   it.each([
@@ -191,6 +192,6 @@ describe('what support did', () => {
     })
 
     expect(rows).toEqual([])
-    expect(await plan(0)).toEqual([byIndex(`${EVENTS}_created_at`, ofPeriod(''))])
+    expect(await plan(0)).toEqual([byIndex(SUPPORT, ofPeriod(''))])
   })
 })
