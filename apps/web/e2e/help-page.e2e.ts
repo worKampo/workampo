@@ -39,7 +39,7 @@ const copyStatus = (page: Page) => page.locator('.titled').first().getByRole('st
 // At /docs the page is in the browser's language, English here.
 for (const [path, found] of [
   ['/es/docs/?q=mover', '1 guía encontrada'],
-  ['/docs?q=move', '1 guide found'],
+  ['/docs?q=tree', '1 guide found'],
 ] as const)
   test(`the search at ${path} breaks nothing of the content policy, which stays strict`, async ({
     page,

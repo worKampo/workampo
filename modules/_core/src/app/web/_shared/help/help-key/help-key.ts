@@ -79,8 +79,11 @@ function childrenOf(route: TreeRoute): TreeRoute[] {
 }
 
 // Called on the tree before any router exists, so full paths are built from each route's own `path`.
-export function appHelpKeys(routeTree: AnyRoute, options: { prefix?: string } = {}): string[] {
-  const keys = new Set<string>()
+export function appHelpTargets(
+  routeTree: AnyRoute,
+  options: { prefix?: string } = {},
+): HelpTarget[] {
+  const targets: HelpTarget[] = []
   const visit = (route: TreeRoute, parentPath: string) => {
     const fullPath = joinPath(parentPath, route.options?.path)
     const children = childrenOf(route)
@@ -96,18 +99,24 @@ export function appHelpKeys(routeTree: AnyRoute, options: { prefix?: string } = 
       : [{}]
     for (const search of searches) {
       const page = helpKeyOf({ fullPath, staticData }, search, options)
-      if (page) keys.add(page.key)
+      if (page) targets.push(page)
       for (const drawer of staticData?.drawers ?? []) {
-        const drawerKey = drawerHelpKeyOf({ fullPath, staticData }, drawer, search, options)
-        if (drawerKey) keys.add(drawerKey.key)
+        const ofDrawer = drawerHelpKeyOf({ fullPath, staticData }, drawer, search, options)
+        if (ofDrawer) targets.push(ofDrawer)
       }
     }
   }
   visit(routeTree as TreeRoute, '/')
-  return [...keys].sort()
+  return targets
+}
+
+export function appHelpKeys(routeTree: AnyRoute, options: { prefix?: string } = {}): string[] {
+  return [...new Set(appHelpTargets(routeTree, options).map(({ key }) => key))].sort()
 }
 
 const BACKOFFICE = 'bo/'
+// Found only from the help: whoever is invited reads it, and the invitation's page has no «?» (ticket 779).
+const WITH_NO_PAGE = ['invitation']
 
 export function helpCoverage(
   appKeys: readonly string[],
@@ -116,6 +125,7 @@ export function helpCoverage(
   const articles = new Set(articleKeys)
   const missing = appKeys.filter((key) => !key.startsWith(BACKOFFICE) && !articles.has(key)).sort()
   const orphans = articleKeys
+    .filter((article) => !WITH_NO_PAGE.includes(article))
     .filter((article) => !appKeys.some((key) => key === article || key.startsWith(`${article}/`)))
     .sort()
   return { missing, orphans }

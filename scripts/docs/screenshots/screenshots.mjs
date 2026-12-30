@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { parseArgs } from 'node:util'
 import { SERVERS } from '../../dev/dev.mjs'
 import { signIn } from '../../dev/screens/screens.mjs'
+import { busyCompany, OWNER, PEOPLE, SCENES, TREES } from './screenshots.scenes.mjs'
 
 const GUIDES = join('apps', 'marketing', 'src', 'content', 'docs')
 const THEMES = ['light', 'dark']
@@ -13,43 +14,11 @@ const VIEWPORT = { width: 1120, height: 900 }
 // The menu beside the screen is left out, and so must be its shadow.
 const NO_SHADOWS = 'body * { box-shadow: none !important }'
 
-const TREES = {
-  es: { company: 'Mi empresa', north: 'Sede Norte', south: 'Sede Sur', site: 'Sede' },
-  en: { company: 'My company', north: 'North Site', south: 'South Site', site: 'Site' },
-  ca: { company: 'La meva empresa', north: 'Seu Nord', south: 'Seu Sud', site: 'Seu' },
-}
-const STORES = {
-  es: { north: 'Almacén Norte', south: 'Almacén Sur', kind: 'Almacén' },
-  en: { north: 'North Warehouse', south: 'South Warehouse', kind: 'Warehouse' },
-  ca: { north: 'Magatzem Nord', south: 'Magatzem Sud', kind: 'Magatzem' },
-}
-
-/** What each guide shows: makes its data as the person would, and gives the screen, and how much of it is worth showing. */
-const SCENES = {
-  structure: async ({ post, language }) => {
-    const tree = TREES[language]
-    const stores = STORES[language]
-    const slug = `guide-${crypto.randomUUID().slice(0, 8)}`
-    const company = await post('/api/companies', {
-      name: tree.company,
-      slug,
-      defaultLanguage: language,
-      userName: 'Ana',
-    })
-    const unit = (data) => post(`/api/t/${slug}/units`, data)
-    for (const side of ['north', 'south']) {
-      const site = await unit({ parentId: company.id, name: tree[side], kind: tree.site })
-      await unit({ parentId: site.id, name: stores[side], kind: stores.kind })
-    }
-    return { path: `/c/${slug}/structure`, height: 460 }
-  },
-}
-
 export function chosenGuides(asked) {
   const unknown = asked.filter((guide) => !Object.hasOwn(SCENES, guide))
   if (unknown.length)
     throw new Error(
-      `No sé qué enseñar en ${unknown.join(', ')}: añade su escena en screenshots.mjs. Hay: ${Object.keys(SCENES).join(', ')}.`,
+      `No sé qué enseñar en ${unknown.join(', ')}: añade su escena en screenshots.scenes.mjs. Hay: ${Object.keys(SCENES).join(', ')}.`,
     )
   return asked.length ? asked : Object.keys(SCENES)
 }
@@ -64,7 +33,7 @@ async function send(page, { method, path, data }) {
       const response = await fetch(asked.path, {
         method: asked.method,
         headers: { 'Content-Type': 'application/json', 'Idempotency-Key': crypto.randomUUID() },
-        body: JSON.stringify(asked.data),
+        ...(asked.data && { body: JSON.stringify(asked.data) }),
       })
       return { ok: response.ok, status: response.status, text: await response.text() }
     },
@@ -74,37 +43,71 @@ async function send(page, { method, path, data }) {
   return JSON.parse(text)
 }
 
+const clientOf = (page) => ({
+  get: (path) => send(page, { method: 'GET', path }),
+  post: (path, data) => send(page, { method: 'POST', path, data }),
+  patch: (path, data) => send(page, { method: 'PATCH', path, data }),
+})
+
 async function takeShots({ app, guides }) {
   const { chromium } = await import('@playwright/test')
   const browser = await chromium.launch()
-  try {
-    // Signing in reads the page in Spanish; each capture is then in the language given to the account.
+  // Each person in their own window. Signing in reads the page in Spanish.
+  const open = async (locale = 'es-ES') => {
     const context = await browser.newContext({
       baseURL: app,
-      locale: 'es-ES',
+      locale,
       viewport: VIEWPORT,
       deviceScaleFactor: 2,
       reducedMotion: 'reduce',
       // The app's policy would refuse the style that takes the shadows away.
       bypassCSP: true,
     })
-    const page = await context.newPage()
-    await signIn(page, { app, email: `guide-${crypto.randomUUID()}@example.com` })
-    const post = (path, data) => send(page, { method: 'POST', path, data })
+    return context.newPage()
+  }
+  const enter = async ({ email, name }) => {
+    const page = await open()
+    await signIn(page, { app, email })
+    await clientOf(page).patch('/api/me', { name })
+    return page
+  }
+  try {
+    const page = await enter(OWNER)
+    const owner = clientOf(page)
+    // Only the scenes of a company at work need them, and signing in has its limits.
+    let people
+    const signedInPeople = async () => {
+      const entries = Object.entries(PEOPLE).map(async ([key, person]) => [
+        key,
+        clientOf(await enter(person)),
+      ])
+      return Object.fromEntries(await Promise.all(entries))
+    }
     for (const language of Object.keys(TREES)) {
+      let company
+      const busy = async () => {
+        people ??= await signedInPeople()
+        company ??= await busyCompany({ owner, people, language })
+        return company
+      }
+      // The account's language is the one of its screens; without an account, the browser's.
+      await owner.patch('/api/me', { language })
+      const guest = await open(language)
       for (const guide of guides) {
-        const { path, height } = await SCENES[guide]({ post, language })
-        await send(page, { method: 'PATCH', path: '/api/me', data: { language } })
+        const shot = await SCENES[guide]({ owner, busy, language })
+        const { path, height, top = 0, width: windowWidth = VIEWPORT.width } = shot
+        const screen = shot.guest ? guest : page
+        await screen.setViewportSize({ ...VIEWPORT, width: windowWidth })
         for (const theme of THEMES) {
-          await page.emulateMedia({ colorScheme: theme })
-          await page.goto(path, { waitUntil: 'networkidle' })
+          await screen.emulateMedia({ colorScheme: theme })
+          await screen.goto(path, { waitUntil: 'networkidle' })
           const file = shotFile({ language, guide, theme })
-          const { x, y, width } = await page.locator('main').boundingBox()
-          await page.screenshot({
+          const { x, y, width } = await screen.locator('main').boundingBox()
+          await screen.screenshot({
             path: file,
             animations: 'disabled',
             style: NO_SHADOWS,
-            clip: { x, y, width, height },
+            clip: { x, y: y + top, width, height },
           })
           console.log(file)
         }

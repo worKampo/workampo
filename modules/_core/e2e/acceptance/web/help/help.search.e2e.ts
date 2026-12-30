@@ -21,7 +21,7 @@ test('@id:public-site-753-1 a word of a guide leaves only that guide, and an emp
   await expect(topics(page)).toHaveText(TOPICS)
 
   // With no accent, and not in the title: the text is searched too.
-  await searchField(page).fill('almacen')
+  await searchField(page).fill('arbol')
 
   await expect(page.getByRole('status').filter({ hasText: '1 guía encontrada' })).toHaveCount(1)
   await expect(topics(page)).toHaveText(['Tu empresa'])
@@ -56,11 +56,11 @@ test('@id:public-site-753-2 the field of a guide leads to the home with the word
 }) => {
   // The address the «?» opens, with no language.
   await page.goto('/docs/structure')
-  await searchField(page).fill('almacén & más')
+  await searchField(page).fill('árbol & más')
   await searchField(page).press('Enter')
 
   await expect(page).toHaveURL((url) => url.pathname === '/es/docs/')
-  await expect(searchField(page)).toHaveValue('almacén & más')
+  await expect(searchField(page)).toHaveValue('árbol & más')
   await expect(foundGuides(page)).toHaveText([GUIDE.es])
   await expect(topics(page)).toHaveText(['Tu empresa'])
 })
@@ -87,10 +87,10 @@ test('@id:public-site-753-4 a word only the Spanish guide has is not found in Ca
   page,
 }) => {
   await page.goto('/es/docs/?q=unidad')
-  await expect(topics(page)).toHaveText(['Tu empresa'])
+  await expect(topics(page)).toHaveText(['Equipo y roles', 'Tu empresa'])
   await page.goto('/ca/docs/')
 
-  // The Catalan guide has «unitat», «accés» and «nom».
+  // The Catalan guides have «unitat», «accés» and «nom».
   for (const word of ['unidad', 'acceso', 'nombre']) {
     await searchField(page, 'Cerca a l’ajuda').fill(word)
     await expect(
@@ -98,6 +98,18 @@ test('@id:public-site-753-4 a word only the Spanish guide has is not found in Ca
     ).toHaveCount(1)
   }
 
-  await searchField(page, 'Cerca a l’ajuda').fill('unitat')
+  await searchField(page, 'Cerca a l’ajuda').fill('botiga')
   await expect(foundGuides(page)).toHaveText([GUIDE.ca])
+})
+
+test('@id:public-site-779-3 whoever is invited finds how to join by searching «invitación»', async ({
+  page,
+}) => {
+  await page.goto('/es/docs/')
+  await searchField(page).fill('invitación')
+
+  const guide = foundGuides(page).filter({ hasText: 'Entrar con una invitación' })
+  await guide.click()
+
+  await expect(page).toHaveURL((url) => url.pathname === '/es/docs/invitation/')
 })

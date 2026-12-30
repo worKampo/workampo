@@ -8,7 +8,13 @@ export const HELP_TOPICS: readonly HelpTopic[] = ['start', 'team', 'company', 'a
  * The published guides, in the order they are read: the home, the index, «previous» and «next» and the Worker
  * all read this list. The key is the app's (`/docs/<key>`) and the name of its markdown files.
  */
-export const HELP_GUIDES = [{ key: 'structure', topic: 'company' }] as const satisfies Guide[]
+export const HELP_GUIDES = [
+  { key: 'invitation', topic: 'start' },
+  { key: 'team', topic: 'team' },
+  { key: 'roles', topic: 'team' },
+  { key: 'structure', topic: 'company' },
+  { key: 'history', topic: 'company' },
+] as const satisfies Guide[]
 
 export type GuideKey = (typeof HELP_GUIDES)[number]['key']
 

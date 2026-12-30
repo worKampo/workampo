@@ -45,7 +45,7 @@ Lo imprescindible para abrir el producto al primer cliente real. Vive en el mile
 |---|---|
 | **MVP fase 1** | Lo básico: empresa, estructura, equipo y ajustes, con la estructura del código, el harness y los patrones de la app (PRD #71, #379, #602, #380, #381, #11 y #382) |
 | **MVP fase 2** | El primer módulo de negocio, **Ganado**: un PRD base y después PRD subordinados. Empieza con un debate amplio con la persona, sigue con el slicing en PRD por temas y cada PRD se trocea en tickets (PRD #475 y #478 a #483) |
-| **MVP fase 3** | Lo que falta antes del piloto: backoffice, web y legal, login propio, borrado y derechos de datos, copias y salida a producción (PRD #14, #15, #474, #16, #17 y #383) |
+| **MVP fase 3** | Lo que falta antes del piloto: backoffice, login propio, borrado y derechos de datos, copias y salida a producción (PRD #14, #474, #16, #17 y #383). La web, la ayuda y las páginas legales (PRD #15) ya están hechas; falta el contenido definitivo de los seis textos legales, que siguen en borrador y no salen en producción |
 | **Piloto** | El primer cliente real, sin cobrarle, después de las tres fases. Con él llegan el dominio propio y lo de pago ([ADR-0100](../adr/0100-identity-and-data-residency.md)); hasta entonces, todo a 0 € en `workers.dev` |
 | **Lanzamiento** | Clientes que pagan |
 
@@ -72,13 +72,12 @@ El orden de la tabla es el de la cadena de «blocked by» entre PRD en GitHub, y
 | 13 | **Ganado G6: producción mínima** (PRD #482) | PRD de Ganado, MVP fase 2 |
 | 14 | **Ganado G7: libros y exportaciones oficiales mínimos** (PRD #483) | PRD de Ganado, MVP fase 2 |
 | 15 | **Staff backoffice (MVP)** (PRD #14) | Su corte MVP, el de #331, #332 y #335 a #344: acceso y página Personal del backoffice (alta por invitación, [ADR-0088](../adr/0088-backoffice-staff-joins-by-invitation-with-a-role.md)), empresas con revisión, suspensión, traspaso, «Entrar como» de solo lectura y exportación a petición, usuarios con bloqueo y salud del sistema |
-| 16 | **Marketing site, help and legal** (PRD #15) | Landing y textos legales (RGPD, cookies) |
-| 17 | **Login propio** (PRD #474) | Entrar con un código por email y con Google, con la sesión y las identidades propias; WorkOS queda solo en local y staging |
-| 18 | **Account deletion and data rights** (PRD #16) | Borrar la cuenta y exportar los datos |
-| 19 | **Backups and recovery** (PRD #17) | Entero |
-| 20 | **Salida a producción** (PRD #383) | Entero: observación, deploy robusto, E2E obligatorio, repaso de seguridad, la deuda marcada y consolidar ADR y docs |
+| 16 | **Login propio** (PRD #474) | Entrar con un código por email y con Google, con la sesión y las identidades propias; WorkOS queda solo en local y staging |
+| 17 | **Account deletion and data rights** (PRD #16) | Borrar la cuenta y exportar los datos |
+| 18 | **Backups and recovery** (PRD #17) | Entero |
+| 19 | **Salida a producción** (PRD #383) | Entero: observación, deploy robusto, E2E obligatorio, repaso de seguridad, la deuda marcada y consolidar ADR y docs |
 
-Hecho: **Access and first company** (PRD #10). Permanente, sin orden ni cierre: **Mantenimiento** (PRD #384), donde entra lo urgente (un fallo en producción, un hallazgo de una revisión) sin esperar a ningún PRD.
+Hecho: **Access and first company** (PRD #10) y **Marketing site, help and legal** (PRD #15: landing, ayuda y páginas legales, con sus textos aún en borrador). Permanente, sin orden ni cierre: **Mantenimiento** (PRD #384), donde entra lo urgente (un fallo en producción, un hallazgo de una revisión) sin esperar a ningún PRD.
 
 De plataforma entran los casos límite del despliegue y de la ventana de observación (#36), las alertas de Sentry (#48) y el check de palabras de cierre con `verify` sin credenciales (#57). En Post-MVP: Plans and billing (#13), Company public site (#12), el resto de Staff backoffice (#377, lo que no está en la tabla de arriba), Global templates (#21), lo técnico que no es importante ahora, en Diferido técnico (#390: las mejoras del proceso #18, #19, #20, #27, #32, #34, la guía de marca fuera del código #60 y los spikes #22 y #24), y el spike #25. La lista viva es el milestone [Post-MVP](https://github.com/worKampo/workampo/milestone/2).
 
@@ -88,7 +87,7 @@ Sin fechas comprometidas. El orden es el de la cadena de PRD de GitHub ([ADR-009
 
 Columna "Dominios": specs vivas que toca el PRD (`access`, `companies`, `billing`, `public-site`); "(apoyo)" marca etiquetas que solo filtran el tablero (`platform`, `content`, `backoffice`), sin spec viva ([ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md)).
 
-Hecho: **Working foundation** (PRD #4), cerrado el 2026-11-20; **Access and first company** (PRD #10).
+Hecho: **Working foundation** (PRD #4), cerrado el 2026-11-20; **Access and first company** (PRD #10); **Marketing site, help and legal** (PRD #15), con los textos legales aún en borrador.
 
 ### Now (MVP, en orden)
 | # | PRD | Problema que resuelve | Dominios |
@@ -108,11 +107,10 @@ Hecho: **Working foundation** (PRD #4), cerrado el 2026-11-20; **Access and firs
 | 13 | **Ganado G6: producción mínima** (PRD #482) | Parte de lo que el primer cliente necesita de Ganado, el módulo de negocio de la fase 2 | Los fijó su debate |
 | 14 | **Ganado G7: libros y exportaciones oficiales mínimos** (PRD #483) | Parte de lo que el primer cliente necesita de Ganado, el módulo de negocio de la fase 2 | Los fijó su debate |
 | 15 | **Staff backoffice (MVP)** (PRD #14) | El equipo no puede ver ni gestionar empresas, dar soporte desde dentro ("Enter as", D50) ni ver la salud del sistema | `access`, `companies`, `backoffice` (apoyo) |
-| 16 | **Marketing site, help and legal** (PRD #15) | No hay escaparate, ayuda ni textos legales | `content` (apoyo) |
-| 17 | **Login propio** (PRD #474) | WorkOS procesa los datos en EE. UU. y solo sirve hasta staging: sin login propio no puede entrar ningún usuario real | `access` |
-| 18 | **Account deletion and data rights** (PRD #16) | No se puede borrar ni exportar lo de una empresa | `companies` |
-| 19 | **Backups and recovery** (PRD #17) | Solo hay 7 días de Time Travel. Obligatorio antes de abrir a clientes reales | `platform` (apoyo) |
-| 20 | **Salida a producción** (PRD #383) | Antes de los primeros usuarios reales, el piloto, faltan observación, deploy robusto, E2E y repaso de seguridad | `platform` (apoyo) |
+| 16 | **Login propio** (PRD #474) | WorkOS procesa los datos en EE. UU. y solo sirve hasta staging: sin login propio no puede entrar ningún usuario real | `access` |
+| 17 | **Account deletion and data rights** (PRD #16) | No se puede borrar ni exportar lo de una empresa | `companies` |
+| 18 | **Backups and recovery** (PRD #17) | Solo hay 7 días de Time Travel. Obligatorio antes de abrir a clientes reales | `platform` (apoyo) |
+| 19 | **Salida a producción** (PRD #383) | Antes de los primeros usuarios reales, el piloto, faltan observación, deploy robusto, E2E y repaso de seguridad | `platform` (apoyo) |
 
 ### Permanente
 | PRD | Problema que resuelve | Dominios |

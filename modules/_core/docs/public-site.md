@@ -148,12 +148,12 @@ Example: La portada en mi idioma
 
 ### Toda dirección de ayuda llega a una página de la ayuda: las claves de la app a la guía más cercana (`team/member`, a la de `team`) o, sin ninguna, a la portada (`/docs`), y las del backoffice a la suya (`/docs/bo`); solo se redirige a páginas publicadas, nunca a la dirección pedida
 
-Último ticket: #673
+Último ticket: #779
 
 ```gherkin
 @id:public-site-438-2
 Example: Una clave de la app sin guía llega a la portada
-  When la app abre "/docs/team/member"
+  When la app abre "/docs/home/member"
   Then llego a la portada de la ayuda, en mi idioma
 
 @id:public-site-438-3
@@ -174,28 +174,42 @@ Example: Una clave sin guía sube
 
 @id:public-site-673-3
 Example: Sin guía en toda la clave, la portada
-  Given que Equipo aún no tiene guía
-  When la app abre "/docs/team/member"
+  Given que Inicio aún no tiene guía
+  When la app abre "/docs/home/member"
   Then llego a la portada de la ayuda, en mi idioma
+
+@id:public-site-779-2
+Example: Un rol en el móvil
+  Given que estoy en Roles, en la pestaña de Administrador
+  When pulso el «?»
+  Then se abre la guía de Roles
 ```
 
-### La portada y el índice de las guías enseñan solo las publicadas
+### La portada y el índice de las guías enseñan solo las publicadas, y «anterior» y «siguiente» las recorren en el orden de la portada
 
-Último ticket: #673
+Toda guía la abre el «?» de alguna pantalla, menos la de entrar con una invitación: la página de una invitación no lleva «?», y esa guía se encuentra en la portada o buscando.
+
+Último ticket: #779
 
 ```gherkin
 @id:public-site-673-4
 Example: Solo guías publicadas
-  Given que solo está publicada la guía de Estructura
+  Given que faltan guías por publicar
   When recorro los enlaces de la portada y del índice
   Then ninguno lleva a una guía que no existe
+
+@id:public-site-779-4
+Example: Anterior y siguiente
+  Given que estoy en una de las guías
+  When paso de una a otra con «siguiente»
+  Then recorro todas las publicadas, en el orden de la portada, y «anterior» lleva a la de antes
 ```
 
 ### La ayuda se busca desde la portada, al escribir, y desde una guía, que lleva a la portada con lo escrito ya buscado (en un móvil la guía no tiene campo: se busca en la portada)
 
 Los resultados salen en el sitio de los temas: cada tema, con solo sus guías encontradas. Con el campo vacío vuelven todos. Un lector de pantalla oye cuántas guías hay, o que no hay ninguna.
 
-Último ticket: #753
+Último ticket: #779
 
 ```gherkin
 @id:public-site-753-1
@@ -209,6 +223,12 @@ Example: Buscar desde una guía
   Given que estoy leyendo la guía de Estructura
   When busco una palabra en el campo de la guía
   Then llego a la portada con los resultados de esa palabra
+
+@id:public-site-779-3
+Example: Quien recibe una invitación
+  Given la portada de la ayuda en español
+  When busco "invitación"
+  Then sale la guía de entrar con una invitación
 ```
 
 ### Se busca en el título y el texto de las guías publicadas en el idioma de la página, nunca en otro, y una guía sale solo si tiene todas las palabras escritas; las tildes y las mayúsculas dan igual
@@ -231,9 +251,9 @@ Example: Cada idioma, lo suyo
   Then no sale ningún resultado
 ```
 
-### El «?» de la app abre la guía de la pantalla en otra pestaña, en mi idioma
+### El «?» de la app abre la guía de la pantalla en otra pestaña, en mi idioma, y el de un panel, su apartado
 
-Último ticket: #673
+Último ticket: #779
 
 ```gherkin
 @id:public-site-438-5
@@ -247,6 +267,12 @@ Example: La guía de la pantalla
   Given que estoy en Estructura
   When pulso el «?» junto al título
   Then se abre en otra pestaña la guía de Estructura, en mi idioma
+
+@id:public-site-779-1
+Example: Equipo e Historial, en catalán
+  Given que estoy en Equipo o en Historial, con la app en catalán
+  When pulso el «?» junto al título
+  Then se abre su guía en catalán
 ```
 
 ### La ayuda sigue el tema de la app (el elegido en ella; sin elección, el del sistema), desde el primer pintado y sin selector de tema

@@ -25,10 +25,30 @@ const varies = (response: Response) =>
 const TITLES = {
   '/docs': { es: 'Ayuda', en: 'Help', ca: 'Ajuda' },
   '/docs/bo': { es: 'Ayuda del backoffice', en: 'Backoffice help', ca: 'Ajuda del backoffice' },
+  '/docs/invitation': {
+    es: 'Entrar con una invitación',
+    en: 'Join with an invitation',
+    ca: 'Entrar amb una invitació',
+  },
+  '/docs/team': {
+    es: 'Equipo: las personas de tu empresa',
+    en: 'Team: the people of your company',
+    ca: 'Equip: les persones de la teva empresa',
+  },
+  '/docs/roles': {
+    es: 'Roles: qué puede hacer cada uno',
+    en: 'Roles: what each one can do',
+    ca: 'Rols: què pot fer cadascun',
+  },
   '/docs/structure': {
     es: 'Unidades: la estructura de tu empresa',
     en: 'Units: the structure of your company',
     ca: 'Unitats: l’estructura de la teva empresa',
+  },
+  '/docs/history': {
+    es: 'Historial de la empresa',
+    en: 'Company history',
+    ca: 'Historial de l’empresa',
   },
   '/docs/changelog': {
     es: 'Novedades',
@@ -37,7 +57,16 @@ const TITLES = {
   },
 } as const
 
-const PAGES = ['/docs', '/docs/bo', '/docs/structure', '/docs/changelog'] as const
+const PAGES = [
+  '/docs',
+  '/docs/bo',
+  '/docs/invitation',
+  '/docs/team',
+  '/docs/roles',
+  '/docs/structure',
+  '/docs/history',
+  '/docs/changelog',
+] as const
 
 // The languages: [Accept-Language, cookie, the language shown].
 const CASES = [
@@ -157,18 +186,22 @@ describe('@id:public-site-673-2 a key with no guide of its own goes up to the ne
   for (const key of ['structure/unit', 'structure/unit/access', 'structure/', 'structure/%zz'])
     it(`/docs/${key} redirects to /docs/structure`, () =>
       expectSentTo(`/docs/${key}`, '/docs/structure'))
+
+  // Each role is a tab on a phone, with a key of its own.
+  for (const key of ['roles/admin', 'roles/owner', 'roles/member', 'roles/viewer'])
+    it(`@id:public-site-779-2 /docs/${key} redirects to /docs/roles`, () =>
+      expectSentTo(`/docs/${key}`, '/docs/roles'))
 })
 
 describe('@id:public-site-438-2 @id:public-site-673-3 a key with no guide above leads to the help’s home', () => {
   for (const key of [
-    'team/member',
     'home',
     'companies',
     // Starts as a guide's, and is another word.
     'structures',
-    'team/structure',
-    'history/entry',
-    'team/member/',
+    'home/structure',
+    'home/entry',
+    'home/entry/',
     // Starts as the backoffice's, and is not one.
     'bogus',
     'board',
@@ -212,7 +245,7 @@ const HOSTILE = [
   ['an encoded line break', 'x%0D%0ALocation:%20https://evil.example'],
   ['a broken escape', '%zz%'],
   ['a null', '%00'],
-  ['a query', 'team?next=https://evil.example&url=//evil.example'],
+  ['a query', 'home?next=https://evil.example&url=//evil.example'],
   ['a very long key', 'a'.repeat(8000)],
 ] as const
 
