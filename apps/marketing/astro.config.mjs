@@ -2,7 +2,7 @@ import starlight from '@astrojs/starlight'
 import tailwindcss from '@tailwindcss/vite'
 import { APP_NAME } from '@workampo/i18n'
 import { defineConfig } from 'astro/config'
-import { showsDrafts } from '../../scripts/build/changelog/changelog.mjs'
+import { showsDrafts } from '../../scripts/build/drafts/drafts.mjs'
 
 // Astro sends no usage data, on any machine nor in CI.
 process.env.ASTRO_TELEMETRY_DISABLED = '1'
@@ -52,7 +52,7 @@ export default defineConfig({
   vite: {
     plugins: [tailwindcss()],
     build: { assetsInlineLimit: 0, cssMinify: 'esbuild' },
-    // Every build but production's shows the drafts of the changelog (ADR-0086).
+    // Every build but production's shows the drafts of the changelog (ADR-0086) and of the legal texts.
     define: { __SHOWS_DRAFTS__: JSON.stringify(showsDrafts(process.env)) },
   },
 })

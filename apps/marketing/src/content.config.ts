@@ -30,4 +30,21 @@ const changelog = defineCollection({
     .strict(),
 })
 
-export const collections = { guides, changelog }
+// A legal text: <text>/<language>.md, in every language (ADR-0027).
+const legal = defineCollection({
+  loader: namedGlob({ base: './src/content/legal', pattern: '**/*.md' }),
+  schema: z
+    .object({
+      title: z.string(),
+      description: z.string(),
+      updated: z.date(),
+      version: z.string(),
+      // The versions before this one, from the newest to the oldest.
+      previous: z.array(z.string()).default([]),
+      // Seen in local and in staging, never in production.
+      draft: z.boolean().default(false),
+    })
+    .strict(),
+})
+
+export const collections = { guides, changelog, legal }

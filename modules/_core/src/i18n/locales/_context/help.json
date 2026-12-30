@@ -34,6 +34,18 @@
     "launch": "Label of the entry of the day the product opens.",
     "improvement": "Label of an entry about something new or better."
   },
+  "legal": {
+    "_screen": "A legal text of the product (privacy, terms, cookies…), in the frame of the help: the list of texts on one side, the text in the middle and its sections on the other. The texts themselves are not here.",
+    "texts": "Heading of the list of texts.",
+    "text": "Label of the select that changes to another text, on a phone.",
+    "in_force": "Label under the title: this is the version that applies now.",
+    "updated": "Under the title: a short date.",
+    "version": "Under the title; version is a year and a month, such as 2027-01.",
+    "in_this_document": "Heading of the list of sections.",
+    "previous": "Last line of the text; versions is a list such as «2027-01, 2026-12», or no_previous.",
+    "no_previous": "In the middle of the sentence of «previous», in lower case; it agrees with «versions».",
+    "accept_again": "Sentence right after «previous», only in the terms and the privacy policy: the texts accepted when logging in."
+  },
   "backoffice": {
     "_screen": "Help of the backoffice, the product team's own tool; only the team opens it. It has the same box to write to support."
   }

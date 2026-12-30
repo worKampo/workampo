@@ -1,4 +1,4 @@
-import { HELP_GUIDES, nearestGuide } from '@workampo/core/domain'
+import { HELP_GUIDES, LEGAL_TEXTS, nearestGuide } from '@workampo/core/domain'
 import { type AppEnv, accountLanguage } from '@workampo/core/server'
 import { LANGUAGE_COOKIE, type Language } from '@workampo/i18n'
 import { isLanguage, resolveLanguage } from '@workampo/i18n/resolve-language'
@@ -20,24 +20,36 @@ export function mountWeb(app: Hono<AppEnv>) {
 
   // A key of the app leads to its nearest published guide or, with none, to the help's home; the backoffice's,
   // to its one page (ADR-0025). Where to is always one of ours, never what was asked: no key leads out of the web.
-  app.get('/docs', (c) => helpPage(c, 'docs/'))
-  app.get('/docs/bo', (c) => helpPage(c, 'docs/bo/'))
+  app.get('/docs', (c) => personPage(c, 'docs/'))
+  app.get('/docs/bo', (c) => personPage(c, 'docs/bo/'))
   app.get('/docs/bo/*', (c) => c.redirect('/docs/bo'))
   // Built only when there is news to publish (ADR-0086); until then it is one more key with no guide.
   app.get('/docs/changelog', async (c) => {
-    const page = await helpPage(c, 'docs/changelog/')
+    const page = await personPage(c, 'docs/changelog/')
 
     return page.status === 404 ? c.redirect('/docs') : page
   })
   app.get('/docs/changelog/', (c) => c.redirect('/docs/changelog'))
-  for (const { key } of HELP_GUIDES) app.get(`/docs/${key}`, (c) => helpPage(c, `docs/${key}/`))
+  for (const { key } of HELP_GUIDES) app.get(`/docs/${key}`, (c) => personPage(c, `docs/${key}/`))
   app.get('/docs/*', (c) => {
     const guide = nearestGuide(c.req.path.slice('/docs/'.length), HELP_GUIDES)
 
     return c.redirect(guide ? `/docs/${guide}` : '/docs')
   })
 
+  // A text that this build does not publish has no page, so its address answers 404, as any other under /legal/.
+  for (const key of LEGAL_TEXTS) {
+    app.get(`/legal/${key}`, (c) => personPage(c, `legal/${key}/`))
+    app.get(`/legal/${key}/`, (c) => c.redirect(`/legal/${key}`))
+  }
+  app.get('/legal/*', (c) => noLegalPage(c.env, c.req.url))
+
   app.get('/invite/*', (c) => invitePage(c.env, c.req.url))
+}
+
+// A 404 at an address of ours, not the visitor's: the assets would redirect a badly written one to its clean form.
+function noLegalPage(env: AppEnv['Bindings'], url: string) {
+  return env.ASSETS.fetch(new URL('/legal/', url))
 }
 
 // The app at the link of an invitation. The address is the way into a company, so no page it leads to learns it, and no
@@ -54,7 +66,7 @@ async function invitePage(env: AppEnv['Bindings'], url: string) {
 
 // The account's language with a session (the person, 2026-12-25), then the one chosen before signing in,
 // then the browser's. No cache may keep it for anyone else: the browser asks again every time.
-async function helpPage(c: Context<AppEnv>, path: string) {
+async function personPage(c: Context<AppEnv>, path: string) {
   const chosen = getCookie(c, LANGUAGE_COOKIE)
   const language =
     (await accountLanguage(c)) ??

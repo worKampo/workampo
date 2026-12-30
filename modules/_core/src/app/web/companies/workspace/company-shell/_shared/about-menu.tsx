@@ -22,7 +22,7 @@ const workspaceRoute = getRouteApi('/c/$slug')
 // yet are disabled with a tag; the version, always last, copies on select and says so in a toast.
 export function AboutMenu() {
   const { t, i18n } = useTranslation('companies')
-  const { versionWatch, newsPublished } = workspaceRoute.useRouteContext()
+  const { versionWatch, newsPublished, legalPublished } = workspaceRoute.useRouteContext()
   const { ownVersion, ownBuildDate } = versionWatch
   const toast = useToast()
   const [open, setOpen] = useState(false)
@@ -53,6 +53,15 @@ export function AboutMenu() {
     </MenuItem>
   )
 
+  const legal = (key: 'privacy' | 'terms', icon: 'lock' | 'document') =>
+    legalPublished.includes(key) ? (
+      <MenuLink icon={icon} href={`/legal/${key}`}>
+        {t(`shell.about.${key}`)}
+      </MenuLink>
+    ) : (
+      soon(key, icon)
+    )
+
   return (
     <Menu
       open={open}
@@ -79,8 +88,8 @@ export function AboutMenu() {
         {soon('report', 'flag')}
         <MenuSeparator />
         <MenuLabel>{t('shell.about.legal')}</MenuLabel>
-        {soon('privacy', 'lock')}
-        {soon('terms', 'document')}
+        {legal('privacy', 'lock')}
+        {legal('terms', 'document')}
         {/* A build with no date (the dev server) has no version worth copying. */}
         {ownBuildDate && (
           <>

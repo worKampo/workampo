@@ -3,6 +3,7 @@ import { render } from '@testing-library/react'
 import { createApiClient } from '#app/use-cases/_shared/api-client'
 import { createQueryClient } from '#app/use-cases/_shared/query-client/query-client'
 import { watchSessionExpiry } from '#app/use-cases/_shared/session-expiry'
+import { LEGAL_TEXTS, type LegalText } from '#domain/public-site/legal-texts'
 import { coreMenu, type MenuSection } from '../../../menu'
 import { routeTree } from '../../../route-tree'
 import { AppProviders } from '../../app-providers'
@@ -37,6 +38,7 @@ export function renderApp({
   timers = manualTimers().timers,
   menu = [coreMenu],
   newsPublished = true,
+  legalPublished = LEGAL_TEXTS,
   helpPublished,
 }: {
   path: string
@@ -48,6 +50,7 @@ export function renderApp({
   timers?: Timers
   menu?: MenuSection[]
   newsPublished?: boolean
+  legalPublished?: readonly LegalText[]
   helpPublished?: boolean
 }) {
   const versionWatch = createVersionWatch({ ownVersion: version, ownBuildDate: buildDate, timers })
@@ -67,6 +70,7 @@ export function renderApp({
       menu,
       browser: { location, storage },
       newsPublished,
+      legalPublished,
       ...(helpPublished !== undefined && { helpPublished }),
     },
     history: createMemoryHistory({ initialEntries: [path] }),

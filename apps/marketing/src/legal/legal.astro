@@ -1,0 +1,178 @@
+---
+// A legal text (ADR-0027): its markdown file between the list of texts and its sections.
+import { render } from 'astro:content'
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro'
+import { helpTexts } from '@workampo/core/i18n'
+import type { Language } from '@workampo/i18n'
+import { PRIVACY_EMAIL } from '../_shared/addresses'
+import type { Legal } from '../_shared/published-legal'
+import { shortDate } from '../_shared/short-date'
+import CopyLink from '../site/_shared/copy-link.astro'
+import PageTitle from '../site/_shared/page-title.astro'
+import Reading from '../site/_shared/reading.astro'
+import ReadingNav from '../site/_shared/reading-nav.astro'
+import { readingSections } from '../site/_shared/reading-sections'
+import Text from '../site/_shared/reading-text.astro'
+import Toc from '../site/_shared/reading-toc.astro'
+
+type Props = { lang: Language; text: Legal; texts: Legal[] }
+
+const { lang, text, texts } = Astro.props
+const { title, description, updated, version, previous } = text.entry.data
+const t = helpTexts[lang].legal
+const { Content, headings } = await render(text.entry)
+const sections = readingSections(text.entry, headings)
+const earlier = previous.length > 0 ? previous.join(', ') : t.no_previous
+// The two texts the sign-in footer says are accepted: only they are asked for again.
+const accepted = text.key === 'terms' || text.key === 'privacy'
+const history = [t.previous.replace('{{versions}}', earlier), ...(accepted ? [t.accept_again] : [])]
+---
+
+<StarlightPage
+  frontmatter={{
+    title,
+    description,
+    template: 'splash',
+    tableOfContents: false,
+    // The search is the help's.
+    pagefind: false,
+  }}
+>
+  <Reading>
+    <ReadingNav label={t.texts}>
+      <h2>{t.texts}</h2>
+      {
+        texts.map(({ key, href, entry }) => (
+          <a href={href} aria-current={key === text.key ? 'page' : undefined}>
+            {entry.data.title}
+          </a>
+        ))
+      }
+    </ReadingNav>
+    <div class="head">
+      <label>
+        {t.text}
+        <select data-legal-text>
+          {
+            texts.map(({ key, entry }) => (
+              <option value={key} selected={key === text.key}>
+                {entry.data.title}
+              </option>
+            ))
+          }
+        </select>
+      </label>
+      <PageTitle lang={lang} title={title} />
+      <p class="lead">{description}</p>
+      <p class="state">
+        <span class="tag">{t.in_force}</span>
+        <span>{t.updated.replace('{{date}}', shortDate(lang, updated))}</span>
+        <span>{t.version.replace('{{version}}', version)}</span>
+        <a href={`mailto:${PRIVACY_EMAIL}`}>{PRIVACY_EMAIL}</a>
+      </p>
+    </div>
+    <Toc title={t.in_this_document} sections={sections} />
+    <article aria-labelledby="_top">
+      <Text>
+        <Content />
+        <CopyLink slot="copy" lang={lang} describedBy="SECTION" />
+      </Text>
+      <p class="previous">{history.join(' ')}</p>
+    </article>
+  </Reading>
+</StarlightPage>
+
+<style>
+  /* On a phone, in place of the list of texts. */
+  label {
+    display: none;
+    margin-bottom: 1.75rem;
+    color: var(--text-1);
+    font-weight: 500;
+    font-size: 0.875rem;
+  }
+
+  select {
+    display: block;
+    width: 100%;
+    height: 48px;
+    margin-top: 0.35rem;
+    padding: 0 0.8rem;
+    border: 1px solid var(--field-border);
+    border-radius: 8px;
+    color: var(--text);
+    background: var(--surface);
+    font-weight: 400;
+    font-size: 1rem;
+  }
+
+  @media (max-width: 760px) {
+    label {
+      display: block;
+    }
+  }
+
+  .lead {
+    max-width: 36rem;
+    margin-top: 0.75rem;
+    color: var(--text-2);
+    font-size: 1.125rem;
+  }
+
+  .state {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.1rem;
+    margin-top: 1.25rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-2);
+    font-size: 0.875rem;
+  }
+
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.15rem 0.6rem;
+    border-radius: 999px;
+    color: var(--text);
+    background: var(--muted);
+    font-weight: 600;
+    font-size: 0.8125rem;
+
+    &::before {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      content: "";
+    }
+  }
+
+  .state a {
+    color: var(--text);
+    text-decoration: underline var(--border-hard);
+    text-underline-offset: 0.25em;
+
+    &:hover {
+      text-decoration: underline 2px var(--sun);
+    }
+  }
+
+  .previous {
+    margin-top: 2.75rem;
+    padding-top: 1.1rem;
+    border-top: 1px solid var(--border);
+    color: var(--text-2);
+    font-size: 0.875rem;
+  }
+
+  @media (pointer: coarse) {
+    .state a {
+      padding-block: 0.7rem;
+      margin-block: -0.7rem;
+    }
+  }
+</style>

@@ -1,0 +1,41 @@
+---
+// A page to read (a guide, a legal text): the list of pages on one side (reading-nav.astro), the head and the text in
+// the middle, and the sections on the other (reading-toc.astro). The head is `.head` and the text, an `article`.
+---
+
+<div class="reading"><slot /></div>
+
+<style>
+  .reading {
+    display: grid;
+    grid-template-areas: "nav head head toc" "nav body body toc";
+    grid-template-rows: auto 1fr;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: 1rem;
+  }
+
+  .reading > :global(.head) {
+    grid-area: head;
+    min-width: 0;
+  }
+
+  .reading > :global(article) {
+    grid-area: body;
+    min-width: 0;
+  }
+
+  @media (max-width: 1100px) {
+    .reading {
+      grid-template-areas: "nav head" "nav toc" "nav body";
+      grid-template-rows: auto auto 1fr;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr);
+      column-gap: 1.5rem;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .reading {
+      display: block;
+    }
+  }
+</style>

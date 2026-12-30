@@ -311,8 +311,6 @@ test('@id:public-site-435-9 no link of the landing leads to a page that does not
         expect(['commons.wikimedia.org', 'creativecommons.org']).toContain(url.hostname)
         continue
       }
-      // Legal is not published: not linked.
-      expect(url.pathname).not.toMatch(/legal|terms|privacy/i)
       expect((await page.request.get(url.href)).status(), `${path} ${href}`).toBe(200)
     }
   }

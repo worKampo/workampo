@@ -1,8 +1,10 @@
 ---
-// The guides, by topic: only the published ones, and only the topics that have some.
+// The guides, by topic: only the published ones, and only the topics that have some. On a phone the path above the
+// title leads back to the home, which lists them all.
 import type { GuideKey } from '@workampo/core/domain'
 import { helpTexts } from '@workampo/core/i18n'
 import type { Language } from '@workampo/i18n'
+import ReadingNav from '../site/_shared/reading-nav.astro'
 import { publishedTopics } from './_shared/published-topics'
 import Search from './_shared/search.astro'
 
@@ -12,7 +14,7 @@ const { lang, current } = Astro.props
 const topics = (await publishedTopics(lang)).filter(({ guides }) => guides.length > 0)
 ---
 
-<nav aria-label={helpTexts[lang].guide.guides}>
+<ReadingNav label={helpTexts[lang].guide.guides}>
   <Search lang={lang} place="guide" />
   {
     topics.map((topic) => (
@@ -26,65 +28,10 @@ const topics = (await publishedTopics(lang)).filter(({ guides }) => guides.lengt
       </div>
     ))
   }
-</nav>
+</ReadingNav>
 
 <style>
-  nav {
-    position: sticky;
-    top: 1.5rem;
-    grid-area: nav;
-    align-self: start;
-    padding-right: 1.5rem;
-  }
-
   div + div {
     margin-top: 1.25rem;
-  }
-
-  h2 {
-    margin-bottom: 0.5rem;
-    padding-left: 0.75rem;
-    color: var(--text);
-    font-weight: 600;
-    font-size: 0.875rem;
-    line-height: 1.5;
-  }
-
-  a {
-    display: block;
-    padding: 0.5rem 0.75rem;
-    border-radius: 8px;
-    color: var(--text-1);
-    font-size: 0.9375rem;
-    line-height: 1.4;
-
-    &:hover,
-    &[aria-current] {
-      color: var(--text);
-      background: var(--muted);
-    }
-
-    &[aria-current] {
-      font-weight: 600;
-    }
-  }
-
-  @media (max-width: 1100px) {
-    nav {
-      padding-right: 0;
-    }
-  }
-
-  /* On a phone the path above the title leads back to the home, which lists them all. */
-  @media (max-width: 760px) {
-    nav {
-      display: none;
-    }
-  }
-
-  @media (pointer: coarse) {
-    a {
-      padding-block: 0.75rem;
-    }
   }
 </style>

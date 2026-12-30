@@ -43,8 +43,6 @@ async function expectPublishedLinks(page: Page) {
     if (href.startsWith('mailto:') || href.startsWith('#')) continue
     const url = new URL(href, page.url())
     expect(url.origin).toBe(new URL(page.url()).origin)
-    // Legal is not published: not linked.
-    expect(url.pathname).not.toMatch(/legal|terms|privacy/i)
     expect((await page.request.get(url.href)).status(), href).toBe(200)
   }
 }

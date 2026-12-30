@@ -3,15 +3,17 @@ import type { LandingTexts } from '@workampo/core/i18n'
 import { APP_NAME, type Language } from '@workampo/i18n'
 import { SUPPORT_EMAIL } from '../_shared/addresses'
 import Brand from '../_shared/brand/brand.astro'
+import { footerLegal } from '../_shared/published-legal'
 import { newsPage } from '../_shared/published-news'
 
 type Props = { t: LandingTexts; lang: Language }
 
 const { t, lang } = Astro.props
 const news = await newsPage(lang)
+const legal = await footerLegal(lang)
 ---
 
-<!-- Only links to published pages: legal adds its own with its page. -->
+<!-- Only links to published pages. -->
 <footer>
   <a class="home" href="/" aria-label={APP_NAME}>
     <Brand isMono />
@@ -27,7 +29,16 @@ const news = await newsPage(lang)
       <h2 id="footer-companies">{t.footer.for_companies}</h2>
       <a href="#contacto">{t.header.contact}</a>
       <a href={`mailto:${SUPPORT_EMAIL}`}>{t.footer.support}</a>
+      {legal.companies.map(({ key, href }) => <a href={href}>{t.footer.texts[key]}</a>)}
     </nav>
+    {
+      legal.everyone.length > 0 && (
+        <nav aria-labelledby="footer-legal">
+          <h2 id="footer-legal">{t.footer.legal}</h2>
+          {legal.everyone.map(({ key, href }) => <a href={href}>{t.footer.texts[key]}</a>)}
+        </nav>
+      )
+    }
   </div>
   <div class="fine">{t.footer.copyright}</div>
   <!-- The licence of the cover photo asks for its credit. -->

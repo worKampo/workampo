@@ -28,7 +28,7 @@ export function deployWorker({ worker, env, sha, message, spa }, io) {
       ...io.env,
       VITE_APP_VERSION: spa.version,
       VITE_APP_BUILD_DATE: spa.buildDate,
-      // What is a draft stays out of production (scripts/build/changelog/changelog.mjs).
+      // What is a draft stays out of production (scripts/build/drafts/drafts.mjs).
       DEPLOY_ENVIRONMENT: env,
     },
   })

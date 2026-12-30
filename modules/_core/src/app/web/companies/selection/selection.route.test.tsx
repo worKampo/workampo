@@ -368,7 +368,7 @@ describe('the company picker, /companies', () => {
     expect(router.state.location.search).toEqual({ returnTo: '/companies' })
   })
 
-  it('@id:access-280-2 with a session the footer says «© year worKampo · Términos · Privacidad», as text', async () => {
+  it('@id:access-280-2 with a session the footer says «© year worKampo · Términos · Privacidad», with their links', async () => {
     renderApp({ path: '/companies', answer: pickerApi() })
     await createLink()
 
@@ -377,7 +377,11 @@ describe('the company picker, /companies', () => {
     expect(footer.textContent?.replace(/\s+/g, ' ').trim()).toBe(
       `© ${YEAR} worKampo · Términos · Privacidad`,
     )
-    expect(within(footer).queryAllByRole('link')).toHaveLength(0)
+    const links = within(footer).getAllByRole('link')
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([
+      '/legal/terms',
+      '/legal/privacy',
+    ])
     expect(screen.getByRole('main').contains(footer)).toBe(false)
   })
 })

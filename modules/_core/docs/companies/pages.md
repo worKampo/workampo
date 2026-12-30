@@ -293,7 +293,9 @@ Example: Una página nueva sin título
 
 #### «Sobre worKampo» dice qué versión de la web tiene cargada el navegador, fuera del menú de usuario, que es solo de la cuenta
 
-Último ticket: #439
+También lleva a la ayuda, a las novedades y, cuando [están publicados](../public-site.md), a la privacidad y a los términos.
+
+Último ticket: #672
 
 ```gherkin
 @id:companies-266-1
