@@ -1,12 +1,12 @@
 import type { AuditConsequence } from '#domain/_shared/audit-entry/audit-entry'
 import { strongestRole } from '#domain/companies/roles/strongest-role/strongest-role'
 import type { Assignment } from '#domain/companies/units/unit-access/unit-access'
-import type { assignmentRepo } from '../_repo/assignment.d1.repo'
+import type { memberAccessRepo } from '../_repo/member-access.d1.repo'
 
-type AssignmentRepo = Awaited<ReturnType<typeof assignmentRepo>>
+type MemberAccessRepo = Awaited<ReturnType<typeof memberAccessRepo>>
 
 // An assignment of the company with its unit's path and the member who holds it.
-export type Holder = Awaited<ReturnType<AssignmentRepo['onUnits']>>[number]
+export type Holder = Awaited<ReturnType<MemberAccessRepo['onUnits']>>[number]
 
 // A person as the accesses show them: who they are and their role where the access comes from.
 export type Person = {

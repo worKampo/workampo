@@ -1,6 +1,6 @@
 import { and, eq, isNull, lte, ne, or, type SQL, sql } from 'drizzle-orm'
 import { coreAuditEvents } from '#module'
-import { assignments, members, units } from '#server/db/schema/shard.d1'
+import { memberAccesses, members, units } from '#server/db/schema/shard.d1'
 import { invitationAccesses, invitations } from '#server/db/schema/shard-invitations.d1'
 import {
   type AuditActor,
@@ -150,13 +150,13 @@ export async function invitationRepo(env: { DB_GLOBAL: D1Database }, shardId: st
             ),
           )
           .leftJoin(
-            assignments,
-            and(eq(assignments.memberId, members.id), eq(assignments.tenantId, tenantId)),
+            memberAccesses,
+            and(eq(memberAccesses.memberId, members.id), eq(memberAccesses.tenantId, tenantId)),
           )
           .leftJoin(
             units,
             and(
-              eq(units.id, assignments.unitId),
+              eq(units.id, memberAccesses.unitId),
               eq(units.tenantId, tenantId),
               eq(units.isActive, true),
             ),

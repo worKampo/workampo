@@ -9,7 +9,7 @@ import { seesPerson } from '#domain/companies/permissions/sees-person/sees-perso
 import type { AuditActor, PastChange } from '../../../_shared/_repo/audit-event.d1.repo'
 import type { ChangeLimit } from '../../../_shared/rate-limit/company-change/company-change'
 import { accessTargetRepo } from '../../_repo/members/access-target.d1.repo'
-import type { Role } from '../../_repo/members/assignment-writes.d1.repo'
+import type { Role } from '../../_repo/members/member-access-writes.d1.repo'
 import { membershipWritesRepo } from '../../_repo/members/membership-writes.d1.repo'
 import { CompaniesError } from '../../errors'
 import type { Company } from '../../units/units.unit-scope.logic'

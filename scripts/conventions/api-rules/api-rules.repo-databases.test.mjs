@@ -9,7 +9,7 @@ import * as rules from './api-rules.mjs'
 
 const REPO = 'modules/_core/src/server/use-cases/companies/_repo/company-creation.d1.repo.ts'
 const GLOBAL = "import { companies, memberships } from '#server/db/schema/global.d1'"
-const SHARD = "import { assignments, members } from '#server/db/schema/shard.d1'"
+const SHARD = "import { memberAccesses, members } from '#server/db/schema/shard.d1'"
 
 function repoDatabaseErrors(file) {
   if (typeof rules.repoDatabaseErrors !== 'function')
@@ -58,7 +58,7 @@ test('E16 the imports are found across lines, with types and in any order', () =
   const text = [
     "import { shardClient } from '../../_shared/_repo/shard.d1.repo'",
     'import {',
-    '  assignments,',
+    '  memberAccesses,',
     '  type companyProfiles,',
     "} from '#server/db/schema/shard.d1'",
     "import { users } from '#server/db/schema/global.d1'",

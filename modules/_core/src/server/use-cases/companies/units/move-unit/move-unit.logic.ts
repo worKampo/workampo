@@ -14,7 +14,7 @@ import {
   type ChangeLimit,
   countChange,
 } from '../../../_shared/rate-limit/company-change/company-change'
-import { assignmentRepo } from '../../_repo/assignment.d1.repo'
+import { memberAccessRepo } from '../../_repo/member-access.d1.repo'
 import { unitPlacementRepo } from '../../_repo/units/unit-placement.d1.repo'
 import { unitTreeRepo } from '../../_repo/units/unit-tree.d1.repo'
 import { CompaniesError } from '../../errors'
@@ -82,7 +82,7 @@ export async function moveEffect(
 ): Promise<{ loses: Person[]; gains: Person[]; consequences: AuditConsequence[] }> {
   const unitIds = [...new Set([...pathIds(unit.path), ...pathIds(target.path)])]
   const holders = activeHolders(
-    await (await assignmentRepo(env, company.shardId)).onUnits({
+    await (await memberAccessRepo(env, company.shardId)).onUnits({
       tenantId: company.tenantId,
       unitIds,
     }),

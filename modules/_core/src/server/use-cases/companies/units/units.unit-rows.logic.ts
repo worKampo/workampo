@@ -6,7 +6,7 @@ import {
 } from '#domain/companies/units/unit-access/unit-access'
 import { kindOf } from '#domain/companies/units/unit-kind/unit-kind'
 import { isInside, isRootPath, pathOf } from '#domain/companies/units/unit-tree/unit-tree'
-import { assignmentRepo } from '../_repo/assignment.d1.repo'
+import { memberAccessRepo } from '../_repo/member-access.d1.repo'
 import type { unitTreeRepo } from '../_repo/units/unit-tree.d1.repo'
 import { activeHolders, assignmentsOf, type Holder, namesOf } from './units.unit-people.logic'
 import {
@@ -49,7 +49,7 @@ export async function readTree(env: GlobalDbEnv, company: Company): Promise<Tree
   const { tenantId, shardId } = company
 
   // The root's id is the company's id.
-  return (await assignmentRepo(env, shardId)).tree({ tenantId, rootPath: pathOf('', tenantId) })
+  return (await memberAccessRepo(env, shardId)).tree({ tenantId, rootPath: pathOf('', tenantId) })
 }
 
 export const activeIds = (units: readonly Unit[]) =>

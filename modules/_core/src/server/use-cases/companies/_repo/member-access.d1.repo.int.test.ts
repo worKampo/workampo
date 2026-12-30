@@ -1,7 +1,7 @@
 import { env } from 'cloudflare:workers'
 import { describe, expect, it } from 'vitest'
 import { addMember, ownCompany, rootOf, seedNorthwind } from '../units/units.test-support'
-import { assignmentRepo } from './assignment.d1.repo'
+import { memberAccessRepo } from './member-access.d1.repo'
 
 // Ticket #73: the reads of assignments the units feature needs, each joined to its unit and its member
 // inside the one company (E1, E22).
@@ -22,11 +22,11 @@ async function northwind() {
   return { company, tree, bea }
 }
 
-describe('assignmentRepo', () => {
+describe('memberAccessRepo', () => {
   it('@id:companies-73-22 gives a member their assignments with each unit path and state', async () => {
     const { company, tree, bea } = await northwind()
 
-    const rows = await (await assignmentRepo(env, SHARD)).ofMember({
+    const rows = await (await memberAccessRepo(env, SHARD)).ofMember({
       tenantId: company.id,
       memberId: bea.memberId,
     })
@@ -53,7 +53,7 @@ describe('assignmentRepo', () => {
   it('@id:companies-73-22 gives who holds each assignment in a branch and on a set of units, never of another company', async () => {
     const { company, tree, bea } = await northwind()
     const other = await northwind()
-    const repo = await assignmentRepo(env, SHARD)
+    const repo = await memberAccessRepo(env, SHARD)
 
     const branch = await repo.inBranch({ tenantId: company.id, path: tree.sedeNorte.path })
     const ancestors = await repo.onUnits({
@@ -91,7 +91,7 @@ describe('assignmentRepo', () => {
   it('gives every assignment of a set of members, never of another company, and none for no one', async () => {
     const { company, tree, bea } = await northwind()
     const other = await northwind()
-    const repo = await assignmentRepo(env, SHARD)
+    const repo = await memberAccessRepo(env, SHARD)
 
     const rows = await repo.ofMembers({
       tenantId: company.id,

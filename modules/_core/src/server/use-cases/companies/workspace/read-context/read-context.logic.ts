@@ -2,8 +2,8 @@ import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
 import { holdsAnywhere, type MemberPermissions } from '#domain/companies/permissions/can/can'
 import { strongestRole } from '#domain/companies/roles/strongest-role/strongest-role'
 import { coreModule } from '#module'
-import { assignmentRepo } from '../../_repo/assignment.d1.repo'
 import { companyProfileRepo } from '../../_repo/company-profile.d1.repo'
+import { memberAccessRepo } from '../../_repo/member-access.d1.repo'
 import { unitRepo } from '../../_repo/unit.d1.repo'
 import { completeForCreator } from '../../creation/create-company/create-company.complete-in-shard.logic'
 import { CompaniesError } from '../../errors'
@@ -65,7 +65,7 @@ async function roleOf(
   env: GlobalDbEnv,
   { tenantId, shardId, memberId }: { tenantId: string; shardId: string; memberId: string },
 ) {
-  const assignments = await assignmentRepo(env, shardId)
+  const assignments = await memberAccessRepo(env, shardId)
   const assigned = await assignments.rolesOnUnit({ tenantId, memberId, unitId: tenantId })
   // shortcut: until can() in PRD #71
   const role = strongestRole(assigned.map(({ roleKey }) => roleKey))

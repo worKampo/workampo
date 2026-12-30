@@ -41,7 +41,7 @@ export const memberships = sqliteTable(
       .notNull()
       .references(() => users.id),
     status: text({ enum: ['active', 'suspended', 'leaving'] }).notNull(),
-    // The strongest role of the member's assignments; null while they have none.
+    // The strongest role of the member's accesses; null while they have none.
     mainRole: text({ enum: ['owner', 'admin', 'member', 'viewer'] }),
     createdAt: text().notNull(),
     updatedAt: text().notNull(),

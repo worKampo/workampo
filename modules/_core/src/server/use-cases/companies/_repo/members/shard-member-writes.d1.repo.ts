@@ -1,7 +1,7 @@
 import { and, eq, lt, ne, or, sql } from 'drizzle-orm'
 import { pathIds } from '#domain/companies/units/unit-tree/unit-tree'
 import { coreAuditEvents } from '#module'
-import { assignments, members, units } from '#server/db/schema/shard.d1'
+import { memberAccesses, members, units } from '#server/db/schema/shard.d1'
 import { lastViews, views } from '#server/db/schema/shard-views.d1'
 import {
   type AuditActor,
@@ -20,7 +20,7 @@ type Leaving = MemberKey & { userId: string; at: string; by: AuditActor; seen: r
 const statusOf = ({ tenantId, memberId }: MemberKey) =>
   sql`(SELECT m.status FROM core_member m WHERE m.tenant_id = ${tenantId} AND m.id = ${memberId})`
 
-const OWNER: typeof assignments.$inferSelect.roleKey = 'owner'
+const OWNER: typeof memberAccesses.$inferSelect.roleKey = 'owner'
 
 // The writes of a member in the shard that #594 uses, with no rule of who may write them. Each stays inside its
 // company.
@@ -38,12 +38,12 @@ export async function shardMemberWritesRepo(env: { DB_GLOBAL: D1Database }, shar
     // leaving now: false when what the rules read changed, or the member is gone.
     setLeaving: async ({ userId, at, by, seen, ...key }: Leaving) => {
       // One bound parameter however many accesses (D1 allows 100 per query): the rows as JSON, read by json_each.
-      const asSeen = sql`(${assignments.id}, ${assignments.createdAt}, ${units.path}) in (select
+      const asSeen = sql`(${memberAccesses.id}, ${memberAccesses.createdAt}, ${units.path}) in (select
         json_extract(value, '$[0]'), json_extract(value, '$[1]'), json_extract(value, '$[2]')
         from json_each(${JSON.stringify(seen.map((access) => [access.id, access.createdAt, access.unitPath]))}))`
-      const changed = sql`exists (select 1 from ${assignments} inner join ${units}
-        on ${units.tenantId} = ${assignments.tenantId} and ${units.id} = ${assignments.unitId}
-        where ${assignments.tenantId} = ${key.tenantId} and ${assignments.memberId} = ${key.memberId} and not ${asSeen})`
+      const changed = sql`exists (select 1 from ${memberAccesses} inner join ${units}
+        on ${units.tenantId} = ${memberAccesses.tenantId} and ${units.id} = ${memberAccesses.unitId}
+        where ${memberAccesses.tenantId} = ${key.tenantId} and ${memberAccesses.memberId} = ${key.memberId} and not ${asSeen})`
       const starts = and(ofCompany(key), ne(members.status, 'leaving'), sql`not ${changed}`)
       const left = await writeWithHistory(db, {
         change: [
@@ -91,7 +91,7 @@ export async function shardMemberWritesRepo(env: { DB_GLOBAL: D1Database }, shar
     // their views are never deleted (ownership passes first, even if it passed after the rules read). Says whether the member is
     // gone, so the membership is deleted only then.
     finishRemoval: async ({ before, by, ...key }: MemberKey & { before: string; by: string }) => {
-      const holdsOwner = sql`exists (select 1 from ${assignments} where ${assignments.tenantId} = ${key.tenantId} and ${assignments.memberId} = ${key.memberId} and ${assignments.roleKey} = ${OWNER})`
+      const holdsOwner = sql`exists (select 1 from ${memberAccesses} where ${memberAccesses.tenantId} = ${key.tenantId} and ${memberAccesses.memberId} = ${key.memberId} and ${memberAccesses.roleKey} = ${OWNER})`
       const goes = sql`not ${holdsOwner}`
       const [, , , , , left] = await db.batch([
         db
@@ -99,13 +99,13 @@ export async function shardMemberWritesRepo(env: { DB_GLOBAL: D1Database }, shar
           .set({ status: 'leaving', updatedAt: before, updatedBy: by })
           .where(and(ofCompany(key), ne(members.status, 'leaving'))),
         db
-          .delete(assignments)
+          .delete(memberAccesses)
           .where(
             and(
-              eq(assignments.tenantId, key.tenantId),
-              eq(assignments.memberId, key.memberId),
-              lt(assignments.createdAt, before),
-              ne(assignments.roleKey, OWNER),
+              eq(memberAccesses.tenantId, key.tenantId),
+              eq(memberAccesses.memberId, key.memberId),
+              lt(memberAccesses.createdAt, before),
+              ne(memberAccesses.roleKey, OWNER),
             ),
           ),
         db
