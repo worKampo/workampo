@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { createConsole } from './console/console.mjs'
+import { ticketOf } from './go.github.mjs'
 import { pastResults, runQueue, tidy } from './go.mjs'
 import {
   insertAfter,
@@ -64,6 +65,11 @@ test('a title longer than the console goes on below, with its words whole', asyn
     out: { isTTY: true, columns: 26 },
   })
   assert.ok(shown.includes('\n[ ] #1 Ayuda: el\n    buscador, en la\n    portada\n'), shown)
+})
+
+test('a title cannot give orders to the console', () => {
+  const issue = { number: 1, title: 'One\x1b[2J\x9b2J two', state: 'open', labels: [] }
+  assert.equal(ticketOf(issue, []).title, 'One [2J 2J two')
 })
 
 test('the next ticket is the first that can be done, and the others say why not', () => {
