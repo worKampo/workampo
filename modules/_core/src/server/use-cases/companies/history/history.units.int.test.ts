@@ -62,7 +62,7 @@ describe('the entry of a change to a unit', () => {
     const { company, tree, units } = await northwind()
 
     await whileFailing(
-      { write: 'INSERT ON core_audit_events', when: `NEW.tenant_id = '${company.id}'` },
+      { write: 'INSERT ON core_audit_event', when: `NEW.tenant_id = '${company.id}'` },
       async () => {
         const response = await units.update(tree.almacenNorte.id, { name: 'Almacén Norte 2' })
         expect(response.status).toBeGreaterThanOrEqual(500)
@@ -77,7 +77,7 @@ describe('the entry of a change to a unit', () => {
     const rename = () => units.update(tree.almacenNorte.id, { name: 'Almacén Norte 2' })
 
     await whileFailing(
-      { write: 'INSERT ON core_audit_event_units', when: `NEW.tenant_id = '${company.id}'` },
+      { write: 'INSERT ON core_audit_event_unit', when: `NEW.tenant_id = '${company.id}'` },
       async () => {
         expect((await rename()).status).toBeGreaterThanOrEqual(500)
       },

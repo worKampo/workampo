@@ -13,7 +13,7 @@ import {
   within,
 } from './history-page.d1.repo'
 
-const DATE = sql.raw('INDEXED BY idx_core_audit_events__tenant_id_created_at')
+const DATE = sql.raw('INDEXED BY idx_core_audit_event_support__tenant_id_created_at')
 
 // What the history reads in DB_GLOBAL: support's entries and the people who are no longer in the shard.
 export function supportHistoryRepo(env: GlobalDbEnv) {
@@ -31,7 +31,7 @@ export function supportHistoryRepo(env: GlobalDbEnv) {
       const position = { at: sql`e.created_at`, id: sql`e.id` }
       const rows = await db
         .select(entryColumns)
-        .from(sql`core_audit_events e ${DATE}`)
+        .from(sql`core_audit_event_support e ${DATE}`)
         .where(
           and(
             sql`e.tenant_id = ${tenantId}`,
@@ -53,7 +53,7 @@ export function supportHistoryRepo(env: GlobalDbEnv) {
       const rows = await db
         .select(entryColumns)
         .from(
-          sql`core_audit_events o CROSS JOIN core_audit_events e ${DATE}
+          sql`core_audit_event_support o CROSS JOIN core_audit_event_support e ${DATE}
             ON e.tenant_id = o.tenant_id AND e.created_at BETWEEN ${day('-1 day')} AND ${day('+1 day')}
               AND e.request_id = o.request_id`,
         )

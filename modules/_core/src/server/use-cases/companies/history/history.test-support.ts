@@ -45,12 +45,12 @@ export type Entry = Omit<EntryRow, 'changes' | 'consequences'> & {
 export async function historyRows(tenantId: string) {
   const [entries, units] = await Promise.all([
     env.DB_SHARD_1.prepare(
-      'SELECT * FROM core_audit_events WHERE tenant_id = ? ORDER BY created_at, id',
+      'SELECT * FROM core_audit_event WHERE tenant_id = ? ORDER BY created_at, id',
     )
       .bind(tenantId)
       .all<EntryRow>(),
     env.DB_SHARD_1.prepare(
-      'SELECT u.* FROM core_audit_event_units u JOIN core_audit_events e ON e.id = u.event_id WHERE e.tenant_id = ?',
+      'SELECT u.* FROM core_audit_event_unit u JOIN core_audit_event e ON e.id = u.event_id WHERE e.tenant_id = ?',
     )
       .bind(tenantId)
       .all<EntryUnit>(),

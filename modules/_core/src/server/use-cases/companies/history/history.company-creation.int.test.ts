@@ -97,7 +97,7 @@ describe('the first entries of a company', () => {
     const { userId, slug, send } = await creation()
 
     await whileFailing(
-      { write: 'INSERT ON core_audit_events', when: `NEW.actor_id = '${userId}'` },
+      { write: 'INSERT ON core_audit_event', when: `NEW.actor_id = '${userId}'` },
       async () => {
         expect((await send()).status).toBeGreaterThanOrEqual(500)
       },

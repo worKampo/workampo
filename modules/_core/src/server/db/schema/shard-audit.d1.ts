@@ -7,7 +7,7 @@ import { check, index, integer, primaryKey, sqliteTable, text } from 'drizzle-or
 // The order of the writes is each row's implicit `rowid`, which `isLastChange` reads: whatever copies the rows (a
 // rebuild of the table, a company that moves to another shard) inserts them in that order.
 export const auditEvents = sqliteTable(
-  'core_audit_events',
+  'core_audit_event',
   {
     id: text().primaryKey(),
     tenantId: text().notNull(),
@@ -29,30 +29,30 @@ export const auditEvents = sqliteTable(
     undoesId: text(),
   },
   (table) => [
-    index('idx_core_audit_events__tenant_id_created_at').on(
+    index('idx_core_audit_event__tenant_id_created_at').on(
       table.tenantId,
       table.createdAt,
       table.id,
     ),
-    index('idx_core_audit_events__tenant_id_actor_id_created_at').on(
+    index('idx_core_audit_event__tenant_id_actor_id_created_at').on(
       table.tenantId,
       table.actorId,
       table.createdAt,
       table.id,
     ),
-    index('idx_core_audit_events__tenant_id_target_id_created_at').on(
+    index('idx_core_audit_event__tenant_id_target_id_created_at').on(
       table.tenantId,
       table.targetId,
       table.createdAt,
       table.id,
     ),
-    index('idx_core_audit_events__tenant_id_action_created_at').on(
+    index('idx_core_audit_event__tenant_id_action_created_at').on(
       table.tenantId,
       table.action,
       table.createdAt,
       table.id,
     ),
-    index('idx_core_audit_events__tenant_id_request_id').on(table.tenantId, table.requestId),
+    index('idx_core_audit_event__tenant_id_request_id').on(table.tenantId, table.requestId),
     check('audit_events_target_type', sql`${table.targetType} IN ('company', 'unit', 'member')`),
     check('audit_events_action', sql`${table.action} LIKE '%.%.%'`),
   ],
@@ -61,7 +61,7 @@ export const auditEvents = sqliteTable(
 // The units an entry touches and every unit above them at that moment, with their names then: where it
 // happened and which units it is found by, also after the tree changes.
 export const auditEventUnits = sqliteTable(
-  'core_audit_event_units',
+  'core_audit_event_unit',
   {
     eventId: text()
       .notNull()
@@ -77,7 +77,7 @@ export const auditEventUnits = sqliteTable(
   },
   (table) => [
     primaryKey({ columns: [table.eventId, table.unitId] }),
-    index('idx_core_audit_event_units__tenant_id_unit_id_created_at').on(
+    index('idx_core_audit_event_unit__tenant_id_unit_id_created_at').on(
       table.tenantId,
       table.unitId,
       table.createdAt,

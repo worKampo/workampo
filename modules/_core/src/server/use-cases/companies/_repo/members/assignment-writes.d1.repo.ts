@@ -52,7 +52,7 @@ export async function assignmentWritesRepo(env: { DB_GLOBAL: D1Database }, shard
     write: async (change: AccessWrite) => {
       const { tenantId, person, unit, from, to, at, by, undoes } = change
       const id = newId()
-      const isWritten = sql`EXISTS (SELECT 1 FROM core_audit_events e WHERE e.id = ${id} AND e.tenant_id = ${tenantId})`
+      const isWritten = sql`EXISTS (SELECT 1 FROM core_audit_event e WHERE e.id = ${id} AND e.tenant_id = ${tenantId})`
       const allowed = from ? holds(change, from) : isFree(change)
       const { written } = await writeTellingEntries(db, {
         change: [statementOf(change)],

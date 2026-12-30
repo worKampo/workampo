@@ -58,8 +58,8 @@ export async function insertRenames(
     ])
     await sql(
       [
-        `INSERT INTO core_audit_events (id, tenant_id, actor_id, action, target_type, target_id, changes, consequences, request_id, created_at) VALUES ${events.join(', ')}`,
-        `INSERT INTO core_audit_event_units (event_id, tenant_id, unit_id, unit_name, is_direct, created_at) VALUES ${units.join(', ')}`,
+        `INSERT INTO core_audit_event (id, tenant_id, actor_id, action, target_type, target_id, changes, consequences, request_id, created_at) VALUES ${events.join(', ')}`,
+        `INSERT INTO core_audit_event_unit (event_id, tenant_id, unit_id, unit_name, is_direct, created_at) VALUES ${units.join(', ')}`,
       ].join('; '),
     )
   }
@@ -140,7 +140,7 @@ export async function insertSupportEntry(
   const target = { type: 'company', id: company.id }
   const values = eventValues(company, { id, actorId, action: 'core.support.entered', target })
   await sql(
-    `INSERT INTO core_audit_events (${EVENT_COLUMNS}, reason) VALUES (${values}, '${reason}')`,
+    `INSERT INTO core_audit_event_support (${EVENT_COLUMNS}, reason) VALUES (${values}, '${reason}')`,
     'global-local',
   )
 

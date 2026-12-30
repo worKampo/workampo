@@ -56,7 +56,7 @@ const stored = async (tenantId: string) => {
         .all<Record<string, string | number>>()
     ).results
 
-  return { events: await rows('core_audit_events'), units: await rows('core_audit_event_units') }
+  return { events: await rows('core_audit_event'), units: await rows('core_audit_event_unit') }
 }
 
 describe('writeWithHistory', () => {

@@ -11,8 +11,8 @@ import type { MembershipStatus } from '#domain/companies/permissions/membership/
 // What the two reads of the history share: the company's own entries (its shard) and support's (DB_GLOBAL).
 
 // Without statistics SQLite would take the index of dates, so a query names its own.
-export const TARGET = sql.raw('INDEXED BY idx_core_audit_events__tenant_id_target_id_created_at')
-export const ACTOR = sql.raw('INDEXED BY idx_core_audit_events__tenant_id_actor_id_created_at')
+export const TARGET = sql.raw('INDEXED BY idx_core_audit_event__tenant_id_target_id_created_at')
+export const ACTOR = sql.raw('INDEXED BY idx_core_audit_event__tenant_id_actor_id_created_at')
 
 export const memberColumns = {
   userId: sql<string>`m.user_id`.as('user_id'),

@@ -159,7 +159,7 @@ export async function unitTreeRepo(env: { DB_GLOBAL: D1Database }, shardId: stri
                 allowed,
                 or(...given.map(({ differs }) => differs)),
                 undo &&
-                  sql`EXISTS (SELECT 1 FROM core_audit_events e WHERE e.id = ${undo.id} AND e.tenant_id = ${tenantId})`,
+                  sql`EXISTS (SELECT 1 FROM core_audit_event e WHERE e.id = ${undo.id} AND e.tenant_id = ${tenantId})`,
               ),
             )
             .returning({ id: units.id }),

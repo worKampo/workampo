@@ -9,7 +9,7 @@ import { northwind, onlyEntry, unitEntries } from './history.test-support'
 // The stored path of each unit of an entry, by unit id.
 async function storedPaths(eventId: string) {
   const { results } = await env.DB_SHARD_1.prepare(
-    'SELECT unit_id, unit_path FROM core_audit_event_units WHERE event_id = ?',
+    'SELECT unit_id, unit_path FROM core_audit_event_unit WHERE event_id = ?',
   )
     .bind(eventId)
     .all<{ unit_id: string; unit_path: string | null }>()

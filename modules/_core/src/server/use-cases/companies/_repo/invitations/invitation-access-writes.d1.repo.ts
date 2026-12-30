@@ -96,7 +96,7 @@ export async function invitationAccessWritesRepo(env: { DB_GLOBAL: D1Database },
     write: async (change: AccessWrite) => {
       const { tenantId, invitationId, unit, from, to, at, by, undoes } = change
       const id = newId()
-      const isWritten = sql`EXISTS (SELECT 1 FROM core_audit_events e WHERE e.id = ${id} AND e.tenant_id = ${tenantId})`
+      const isWritten = sql`EXISTS (SELECT 1 FROM core_audit_event e WHERE e.id = ${id} AND e.tenant_id = ${tenantId})`
       const isOpen = rowExists(
         invitations,
         and(
