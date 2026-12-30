@@ -44,7 +44,7 @@ const touchedColumns = {
 }
 
 const touchedBy = (page: SQL): SQL => sql`(${page}) e
-  CROSS JOIN core_audit_event_units u ON u.event_id = e.id
+  CROSS JOIN core_audit_event_unit u ON u.event_id = e.id
   LEFT JOIN core_unit t ON t.id = u.unit_id AND t.tenant_id = u.tenant_id`
 
 // The company's own entries, in its shard. Support's are in `support-history.d1.repo.ts`.
@@ -102,7 +102,7 @@ export async function historyRepo(env: { DB_GLOBAL: D1Database }, shardId: strin
           .from(units)
           .where(
             sql`${units.tenantId} = ${tenantId} AND ${units.id} IN (
-              SELECT unit_id FROM core_audit_event_units WHERE event_id = ${id} AND tenant_id = ${tenantId} AND unit_path IS NULL)`,
+              SELECT unit_id FROM core_audit_event_unit WHERE event_id = ${id} AND tenant_id = ${tenantId} AND unit_path IS NULL)`,
           ),
         // What decides whether it can be undone: if nothing changed its datum later, and its unit today.
         db
@@ -118,7 +118,7 @@ export async function historyRepo(env: { DB_GLOBAL: D1Database }, shardId: strin
             })}`.as('is_last'),
           })
           .from(
-            sql`core_audit_events e LEFT JOIN core_unit t ON t.id = e.target_id AND t.tenant_id = e.tenant_id`,
+            sql`core_audit_event e LEFT JOIN core_unit t ON t.id = e.target_id AND t.tenant_id = e.tenant_id`,
           )
           .where(sql`e.id = ${id} AND e.tenant_id = ${tenantId}`),
       ])

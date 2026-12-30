@@ -13,10 +13,10 @@ import {
 // The SQL of the entries `history.d1.repo.ts` reads from the shard: a page of them, or one with the others of its request.
 
 // Without statistics SQLite would take the index of dates for every filter, so each query names its own.
-const DATE = sql.raw('INDEXED BY idx_core_audit_events__tenant_id_created_at')
-const ACTION = sql.raw('INDEXED BY idx_core_audit_events__tenant_id_action_created_at')
-const REQUEST = sql.raw('INDEXED BY idx_core_audit_events__tenant_id_request_id')
-const UNIT = sql.raw('INDEXED BY idx_core_audit_event_units__tenant_id_unit_id_created_at')
+const DATE = sql.raw('INDEXED BY idx_core_audit_event__tenant_id_created_at')
+const ACTION = sql.raw('INDEXED BY idx_core_audit_event__tenant_id_action_created_at')
+const REQUEST = sql.raw('INDEXED BY idx_core_audit_event__tenant_id_request_id')
+const UNIT = sql.raw('INDEXED BY idx_core_audit_event_unit__tenant_id_unit_id_created_at')
 
 export type Read = HistoryPage & { filters: HistoryFilters }
 
@@ -34,16 +34,16 @@ const COLUMNS = [
 ]
 const PAGE = sql.raw(
   `${COLUMNS.map((column) => `e.${column}`).join(', ')},
-    (SELECT undone.actor_id FROM core_audit_events undone WHERE undone.id = e.undoes_id AND undone.tenant_id = e.tenant_id) AS undone_by`,
+    (SELECT undone.actor_id FROM core_audit_event undone WHERE undone.id = e.undoes_id AND undone.tenant_id = e.tenant_id) AS undone_by`,
 )
 
 // The entry, then the newest of the others written by its request.
 export const requestOf = ({ tenantId, id }: { tenantId: string; id: string }): SQL => sql`
-  SELECT * FROM (SELECT ${PAGE} FROM core_audit_events e WHERE e.id = ${id} AND e.tenant_id = ${tenantId})
+  SELECT * FROM (SELECT ${PAGE} FROM core_audit_event e WHERE e.id = ${id} AND e.tenant_id = ${tenantId})
   UNION ALL
-  SELECT * FROM (SELECT ${PAGE} FROM core_audit_events e ${REQUEST}
+  SELECT * FROM (SELECT ${PAGE} FROM core_audit_event e ${REQUEST}
     WHERE e.tenant_id = ${tenantId} AND e.id <> ${id} AND e.request_id = (
-      SELECT o.request_id FROM core_audit_events o WHERE o.id = ${id} AND o.tenant_id = ${tenantId})
+      SELECT o.request_id FROM core_audit_event o WHERE o.id = ${id} AND o.tenant_id = ${tenantId})
     ORDER BY e.created_at DESC, e.id DESC LIMIT ${SAME_REQUEST})`
 
 // One filter leads, by its index, the narrowest first; the others are checked on the rows it finds in the period.
@@ -59,7 +59,7 @@ export function pageOf({ tenantId, filters, limit, ...page }: Read): SQL {
     const position = { at: sql`u.created_at`, id: sql`u.event_id` }
     // An entry comes once per unit it touches; with one unit, once, and grouping would only sort.
     const once = unitIds.length > 1 ? sql`GROUP BY u.created_at, u.event_id` : sql``
-    return sql`SELECT ${PAGE} FROM core_audit_event_units u ${UNIT} CROSS JOIN core_audit_events e ON e.id = u.event_id
+    return sql`SELECT ${PAGE} FROM core_audit_event_unit u ${UNIT} CROSS JOIN core_audit_event e ON e.id = u.event_id
       WHERE u.tenant_id = ${tenantId} AND ${oneOf(sql`u.unit_id`, unitIds)} AND ${within(position, { ...filters, ...page })}
         AND ${sql.join(checks, sql` AND `)}
       ${once} ORDER BY ${order(position, page)} LIMIT ${limit}`
@@ -67,11 +67,11 @@ export function pageOf({ tenantId, filters, limit, ...page }: Read): SQL {
 
   if (unitIds.length > 0)
     // `+` keeps the index to the entry: it touches few units, and the filter may name many.
-    checks.push(sql`EXISTS (SELECT 1 FROM core_audit_event_units u
+    checks.push(sql`EXISTS (SELECT 1 FROM core_audit_event_unit u
       WHERE u.event_id = e.id AND +u.tenant_id = ${tenantId} AND ${oneOf(sql`+u.unit_id`, unitIds)})`)
   const position = { at: sql`e.created_at`, id: sql`e.id` }
 
-  return sql`SELECT ${PAGE} FROM core_audit_events e ${leadOf(filters)}
+  return sql`SELECT ${PAGE} FROM core_audit_event e ${leadOf(filters)}
     WHERE ${sql.join(checks, sql` AND `)} AND ${within(position, { ...filters, ...page })}
     ORDER BY ${order(position, page)} LIMIT ${limit}`
 }

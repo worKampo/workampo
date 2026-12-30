@@ -92,8 +92,8 @@ export async function insertEntries(company: Company, entries: readonly Entry[])
   await sql(
     'shard-1-local',
     [
-      `INSERT INTO core_audit_events (${EVENT_COLUMNS}) VALUES ${events.join(', ')}`,
-      `INSERT INTO core_audit_event_units (event_id, tenant_id, unit_id, unit_name, is_direct, created_at) VALUES ${units.join(', ')}`,
+      `INSERT INTO core_audit_event (${EVENT_COLUMNS}) VALUES ${events.join(', ')}`,
+      `INSERT INTO core_audit_event_unit (event_id, tenant_id, unit_id, unit_name, is_direct, created_at) VALUES ${units.join(', ')}`,
     ].join('; '),
   )
 

@@ -115,10 +115,10 @@ const values = (company: Company, { id, entry }: { id: string; entry: NewEntry }
 export async function insertEntries(company: Company, entries: readonly NewEntry[]) {
   const identified = entries.map((entry) => ({ id: entry.id ?? crypto.randomUUID(), entry }))
   const event = env.DB_SHARD_1.prepare(
-    `INSERT INTO core_audit_events (${COLUMNS}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO core_audit_event (${COLUMNS}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
   )
   const unit = env.DB_SHARD_1.prepare(
-    'INSERT INTO core_audit_event_units (event_id, tenant_id, unit_id, unit_name, is_direct, created_at) VALUES (?, ?, ?, ?, ?, ?)',
+    'INSERT INTO core_audit_event_unit (event_id, tenant_id, unit_id, unit_name, is_direct, created_at) VALUES (?, ?, ?, ?, ?, ?)',
   )
   const written = await env.DB_SHARD_1.batch(
     identified.flatMap(({ id, entry }) => {

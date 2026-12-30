@@ -35,8 +35,8 @@ export async function insertRemoval(
   const target = { type: 'member', id: userId }
   await sql(
     [
-      `INSERT INTO core_audit_events (${EVENT_COLUMNS}) VALUES (${eventValues(company, { id, actorId, action, target, consequences })})`,
-      `INSERT INTO core_audit_event_units (event_id, tenant_id, unit_id, unit_name, is_direct, created_at) VALUES ${units.join(', ')}`,
+      `INSERT INTO core_audit_event (${EVENT_COLUMNS}) VALUES (${eventValues(company, { id, actorId, action, target, consequences })})`,
+      `INSERT INTO core_audit_event_unit (event_id, tenant_id, unit_id, unit_name, is_direct, created_at) VALUES ${units.join(', ')}`,
     ].join('; '),
   )
 }

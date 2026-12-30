@@ -144,7 +144,7 @@ describe('undoing a change', () => {
       await change(asLuis, { id, name: 'Almacén C' })
       const last = await change(asLuis, { id, name: 'Almacén B' })
       const { created_at: lastDate } = await stored(company, last)
-      await env.DB_SHARD_1.prepare('UPDATE core_audit_events SET created_at = ? WHERE id = ?')
+      await env.DB_SHARD_1.prepare('UPDATE core_audit_event SET created_at = ? WHERE id = ?')
         .bind(date ?? lastDate, first)
         .run()
 

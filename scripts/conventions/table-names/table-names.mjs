@@ -9,12 +9,7 @@ const PLURAL_WITHOUT_S = /^(?:people|children)$/
 
 // The tables that were plural before the rule, until they are renamed (ADR-0098). The list only shrinks:
 // a new table is named in the singular, never added here.
-export const PLURAL_TABLES = [
-  'core_audit_events',
-  'core_members',
-  'core_assignments',
-  'core_audit_event_units',
-]
+export const PLURAL_TABLES = ['core_members', 'core_assignments']
 
 const isPlural = (word) =>
   PLURAL_WITHOUT_S.test(word) || (word.endsWith('s') && !SINGULAR_IN_S.test(word))

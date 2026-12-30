@@ -91,6 +91,23 @@ const CASES = [
         ('e2', 'c1', 'u9', 'core.support.entered', 'company', 'c1', 'BKR-4827', 'r1', '${AT}'),
         ('e1', 'c1', 'u9', 'core.support.left', 'company', 'c1', NULL, 'r1', '${AT}');`,
   },
+  {
+    // The second entry undoes the first: the order of the rows says which one is the last change.
+    title: 'the history of each company in its shard (#766)',
+    folder: 'shard.d1',
+    lastBefore: 20,
+    renames: {
+      core_audit_events: 'core_audit_event',
+      core_audit_event_units: 'core_audit_event_unit',
+    },
+    fill: `
+      INSERT INTO core_audit_events (id, tenant_id, actor_id, action, target_type, target_id, changes, request_id, created_at, undoes_id) VALUES
+        ('e2', 'c1', 'u1', 'core.units.renamed', 'unit', 'n1', '[{"field":"name"}]', 'r1', '${AT}', NULL),
+        ('e1', 'c1', 'u1', 'core.units.renamed', 'unit', 'n1', '[]', 'r2', '${AT}', 'e2');
+      INSERT INTO core_audit_event_units (event_id, tenant_id, unit_id, unit_name, is_direct, created_at, unit_path) VALUES
+        ('e2', 'c1', 'n1', 'Norte', 1, '${AT}', 'c1/n1/'),
+        ('e2', 'c1', 'c1', NULL, 0, '${AT}', NULL);`,
+  },
 ]
 
 const contents = (db, tables) =>

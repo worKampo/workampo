@@ -60,13 +60,13 @@ async function planOf(filters: Partial<HistoryFilters>, page: Partial<HistoryPag
   return plan(0)
 }
 
-const EVENTS = 'idx_core_audit_events__tenant_id'
+const EVENTS = 'idx_core_audit_event__tenant_id'
 const byIndex = (index: string, columns: string) =>
   expect.stringContaining(`INDEX ${index} (${columns}`)
 const ofPeriod = (columns: string) => `tenant_id=? AND ${columns}created_at>?`
 const sorts = (plan: string[]) => plan.filter((detail) => /TEMP B-TREE/.test(detail))
 
-const UNITS = 'idx_core_audit_event_units__tenant_id_unit_id_created_at'
+const UNITS = 'idx_core_audit_event_unit__tenant_id_unit_id_created_at'
 const SUPPORT = 'idx_core_audit_event_support__tenant_id_created_at'
 
 describe('the index each filter reads by', () => {

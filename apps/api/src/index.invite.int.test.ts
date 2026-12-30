@@ -58,7 +58,7 @@ describe('@id:companies-412-15 an error at the link of an invitation', () => {
   // The database itself refuses a query that carries the link: opening fails on reading, accepting on writing.
   for (const [action, table] of [
     ['open', 'core_invitation'],
-    ['accept', 'core_audit_events'],
+    ['accept', 'core_audit_event'],
   ] as const)
     it(`${action}: a failed query of the API does not carry it either`, async () => {
       vi.spyOn(console, 'error').mockImplementation(() => {})

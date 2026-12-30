@@ -37,9 +37,9 @@ export async function historyPeopleRepo(env: { DB_GLOBAL: D1Database }, shardId:
 // entries.
 const eachOnce = (tenantId: string, { column, index }: { column: SQL; index: SQL }): SQL => sql`
   WITH RECURSIVE each(id) AS (
-    SELECT min(${column}) FROM core_audit_events e ${index} WHERE e.tenant_id = ${tenantId}
+    SELECT min(${column}) FROM core_audit_event e ${index} WHERE e.tenant_id = ${tenantId}
     UNION ALL
-    SELECT (SELECT min(${column}) FROM core_audit_events e ${index}
+    SELECT (SELECT min(${column}) FROM core_audit_event e ${index}
       WHERE e.tenant_id = ${tenantId} AND ${column} > each.id) FROM each WHERE each.id IS NOT NULL)
   SELECT id FROM each WHERE id IS NOT NULL`
 
@@ -49,5 +49,5 @@ const actorsOf = (tenantId: string): SQL =>
 // An id is of one type, so one of its entries says which.
 const targetsOf = (tenantId: string): SQL => sql`
   SELECT id FROM (${eachOnce(tenantId, { column: sql`e.target_id`, index: TARGET })}) t
-  WHERE 'member' = (SELECT e.target_type FROM core_audit_events e ${TARGET}
+  WHERE 'member' = (SELECT e.target_type FROM core_audit_event e ${TARGET}
     WHERE e.tenant_id = ${tenantId} AND e.target_id = t.id LIMIT 1)`

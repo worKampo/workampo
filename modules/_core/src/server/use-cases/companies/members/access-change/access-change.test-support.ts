@@ -65,7 +65,7 @@ export const rolesOf = async (company: Company, { memberId }: { memberId: string
 // The entries of accesses of the company, in the order they were written.
 export async function accessEntries(company: Company) {
   const { results } = await env.DB_SHARD_1.prepare(
-    "SELECT id, undoes_id FROM core_audit_events WHERE tenant_id = ? AND action LIKE 'core.members.access_%' ORDER BY rowid",
+    "SELECT id, undoes_id FROM core_audit_event WHERE tenant_id = ? AND action LIKE 'core.members.access_%' ORDER BY rowid",
   )
     .bind(company.id)
     .all<{ id: string; undoes_id: string | null }>()

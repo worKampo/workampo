@@ -107,7 +107,7 @@ export const isLastChange = (change: {
   targetId: SQL | string
   inUnit?: PastChange['inUnit']
 }): SQL =>
-  sql`${change.id} = (SELECT latest.id FROM core_audit_events latest INDEXED BY idx_core_audit_events__tenant_id_target_id_created_at
+  sql`${change.id} = (SELECT latest.id FROM core_audit_event latest INDEXED BY idx_core_audit_event__tenant_id_target_id_created_at
     WHERE latest.tenant_id = ${change.tenantId} AND latest.target_id = ${change.targetId} AND ${ofDatum(change)}
     ORDER BY latest.rowid DESC LIMIT 1)`
 
@@ -116,7 +116,7 @@ const ofDatum = ({
   inUnit,
 }: Pick<Parameters<typeof isLastChange>[0], 'action' | 'inUnit'>) =>
   inUnit
-    ? sql`latest.action IN ${[...inUnit.actions]} AND EXISTS (SELECT 1 FROM core_audit_event_units place
+    ? sql`latest.action IN ${[...inUnit.actions]} AND EXISTS (SELECT 1 FROM core_audit_event_unit place
         WHERE place.event_id = latest.id AND place.unit_id = ${inUnit.unitId} AND place.is_direct = 1)`
     : sql`latest.action = ${action}`
 
@@ -177,7 +177,7 @@ function unitRows({ id, entry }: { id: string; entry: AuditEntry }) {
 
   return sql`${row} FROM json_each(${touched}) t
     JOIN core_unit u ON u.id = json_extract(t.value, '$.id') AND u.tenant_id = ${tenantId}
-    JOIN core_audit_events e ON e.id = ${id} AND e.tenant_id = ${tenantId}`
+    JOIN core_audit_event e ON e.id = ${id} AND e.tenant_id = ${tenantId}`
 }
 
 // The changes as JSON, each `before` given as SQL filled in by the database.
