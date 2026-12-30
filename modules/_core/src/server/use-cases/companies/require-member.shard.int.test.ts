@@ -239,7 +239,7 @@ describe('requireMember on the index and the shard member', () => {
 
     expect(response.status).toBe(200)
     expect(read).toHaveLength(2)
-    expect(read[0]).toMatch(/core_member/)
+    expect(read[0]).toMatch(/core_member\b/)
     expect(read[1]).toMatch(/core_member_access/)
   })
 

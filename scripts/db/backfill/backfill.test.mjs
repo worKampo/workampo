@@ -137,7 +137,7 @@ test("E6 each select gets its target's binding name as the third argument", asyn
   const [first, second] = selects(calls).map((args) => args.at(-1))
   assert.match(first, /binding_name = 'DB_SHARD_1'/)
   assert.match(second, /binding_name = 'DB_SHARD_2'/)
-  assert.match(updates(calls)[0].at(-1), /INSERT INTO core_member/)
+  assert.match(updates(calls)[0].at(-1), /INSERT INTO core_member\b/)
 })
 
 test('E6 a cross-database backfill keeps its cursor per target and runs in batches', async () => {
