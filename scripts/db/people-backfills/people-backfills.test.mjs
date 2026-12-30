@@ -34,7 +34,7 @@ test('E6 accounts and companies without a code get one, unique, and a second run
   await run(dbs, COMPANIES)
 
   const users = codes(global, 'core_user')
-  const companies = codes(global, 'core_companies')
+  const companies = codes(global, 'core_company')
   for (const { alt_key } of [...users, ...companies]) assert.match(alt_key, ALT_KEY)
   assert.equal(users.find(({ id }) => id === 'u3').alt_key, 'BKR-4827')
   assert.equal(new Set(users.map(({ alt_key }) => alt_key)).size, users.length)
@@ -43,7 +43,7 @@ test('E6 accounts and companies without a code get one, unique, and a second run
   const again = [await run(dbs, USERS), await run(dbs, COMPANIES)]
 
   assert.deepEqual(codes(global, 'core_user'), users)
-  assert.deepEqual(codes(global, 'core_companies'), companies)
+  assert.deepEqual(codes(global, 'core_company'), companies)
   assert.deepEqual(again, [
     { 'global-local': { batches: 0, rows: 0 } },
     { 'global-local': { batches: 0, rows: 0 } },
@@ -53,7 +53,7 @@ test('E6 accounts and companies without a code get one, unique, and a second run
 test('E6 a code backfill writes only a row still without a code, and never a code another row holds', async () => {
   for (const [name, table] of [
     [USERS, 'core_user'],
-    [COMPANIES, 'core_companies'],
+    [COMPANIES, 'core_company'],
   ]) {
     const module = await loadBackfill(name)
     const [statement] = module.apply([{ id: 'x1' }])
@@ -74,8 +74,8 @@ test('E6 a code backfill writes only a row still without a code, and never a cod
 const HOLDERS = {
   core_user: (code, n) =>
     `INSERT INTO core_user (id, email, alt_key, created_at, updated_at) VALUES ('h${n}', 'h${n}@example.com', '${code}', '${AT}', '${AT}')`,
-  core_companies: (code, n) =>
-    `INSERT INTO core_companies (id, slug, name, shard_id, status, alt_key, created_at, updated_at, updated_by) VALUES ('h${n}', 'h${n}', 'H', 'shard-1', 'active', '${code}', '${AT}', '${AT}', 'u1')`,
+  core_company: (code, n) =>
+    `INSERT INTO core_company (id, slug, name, shard_id, status, alt_key, created_at, updated_at, updated_by) VALUES ('h${n}', 'h${n}', 'H', 'shard-1', 'active', '${code}', '${AT}', '${AT}', 'u1')`,
 }
 
 function runHolding(dbs, { name, table, hold }) {
@@ -94,7 +94,7 @@ function runHolding(dbs, { name, table, hold }) {
 
 const CODE_TABLES = [
   [USERS, 'core_user', ['u1', 'u2', 'u3']],
-  [COMPANIES, 'core_companies', ['c1', 'c2', 'c3']],
+  [COMPANIES, 'core_company', ['c1', 'c2', 'c3']],
 ]
 
 test('E6 a code another row took meanwhile is drawn again in the same run, and the row gets another one', async () => {
@@ -164,7 +164,7 @@ test('E6 a legacy member missing from the index is copied into it, once, leaving
   const dbs = databases()
   const global = dbs['global-local']
   global.exec(`
-    INSERT INTO core_companies (id, slug, name, shard_id, status, created_at, updated_at, updated_by) VALUES
+    INSERT INTO core_company (id, slug, name, shard_id, status, created_at, updated_at, updated_by) VALUES
       ('c4', 'late', 'Late', 'shard-1', 'active', '${AT}', '${AT}', 'u1');
     INSERT INTO core_members (id, tenant_id, user_id, status, created_at, updated_at, updated_by) VALUES
       ('m5', 'c4', 'u1', 'active', '${AT}', '${LATER}', 'u1');

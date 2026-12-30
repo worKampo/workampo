@@ -118,7 +118,7 @@ export const userRow = (userId: string) =>
     }>()
 
 export const companyRow = (tenantId: string) =>
-  env.DB_GLOBAL.prepare('SELECT name, logo_key, updated_at FROM core_companies WHERE id = ?')
+  env.DB_GLOBAL.prepare('SELECT name, logo_key, updated_at FROM core_company WHERE id = ?')
     .bind(tenantId)
     .first<{ name: string; logo_key: string | null; updated_at: string }>()
 

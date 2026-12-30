@@ -86,7 +86,7 @@ export const rateLimitCounters = sqliteTable(
 
 // Where each company's data lives. Never credentials: the binding is resolved from the Worker's env.
 export const shards = sqliteTable(
-  'core_shards',
+  'core_shard',
   {
     id: text().primaryKey(),
     engine: text({ enum: ['d1'] }).notNull(),
@@ -94,13 +94,13 @@ export const shards = sqliteTable(
     createdAt: text().notNull(),
   },
   (table) => [
-    uniqueIndex('uq_core_shards__binding_name').on(table.bindingName),
+    uniqueIndex('uq_core_shard__binding_name').on(table.bindingName),
     check('shards_engine', sql`${table.engine} IN ('d1')`),
   ],
 )
 
 export const companies = sqliteTable(
-  'core_companies',
+  'core_company',
   {
     id: text().primaryKey(),
     // A 'deleting' company keeps its slug taken until the purge removes the row.
@@ -119,15 +119,15 @@ export const companies = sqliteTable(
     updatedBy: text().notNull(),
   },
   (table) => [
-    uniqueIndex('uq_core_companies__slug').on(table.slug),
-    index('idx_core_companies__shard_id').on(table.shardId),
-    index('idx_core_companies__alt_key').on(table.altKey),
+    uniqueIndex('uq_core_company__slug').on(table.slug),
+    index('idx_core_company__shard_id').on(table.shardId),
+    index('idx_core_company__alt_key').on(table.altKey),
     check('companies_status', sql`${table.status} IN ('active', 'trialing', 'deleting')`),
   ],
 )
 
 export const companyContacts = sqliteTable(
-  'core_company_contacts',
+  'core_company_contact',
   {
     tenantId: text()
       .notNull()
@@ -140,14 +140,14 @@ export const companyContacts = sqliteTable(
   },
   (table) => [
     primaryKey({ columns: [table.tenantId, table.topic, table.userId] }),
-    index('idx_core_company_contacts__user_id').on(table.userId),
+    index('idx_core_company_contact__user_id').on(table.userId),
     check('company_contacts_topic', sql`${table.topic} IN ('main')`),
   ],
 )
 
 // Not `idempotency_keys`: that name belongs to the shard.
 export const companyCreationRequests = sqliteTable(
-  'core_company_creation_requests',
+  'core_company_creation_request',
   {
     userId: text()
       .notNull()
@@ -165,7 +165,7 @@ export const companyCreationRequests = sqliteTable(
   },
   (table) => [
     primaryKey({ columns: [table.userId, table.idempotencyKey] }),
-    index('idx_core_company_creation_requests__tenant_id').on(table.tenantId),
+    index('idx_core_company_creation_request__tenant_id').on(table.tenantId),
   ],
 )
 

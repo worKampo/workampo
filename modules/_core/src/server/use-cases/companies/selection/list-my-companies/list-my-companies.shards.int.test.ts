@@ -139,7 +139,7 @@ describe('GET /api/companies, my role read per shard', () => {
     const unreachable = `shard-test-${crypto.randomUUID()}`
     // A binding this environment does not have, so the shard client refuses it (@id:companies-90-12).
     await env.DB_GLOBAL.prepare(
-      "INSERT INTO core_shards (id, engine, binding_name, created_at) VALUES (?, 'd1', ?, ?)",
+      "INSERT INTO core_shard (id, engine, binding_name, created_at) VALUES (?, 'd1', ?, ?)",
     )
       .bind(unreachable, `DB_SHARD_${random()}`, AT)
       .run()

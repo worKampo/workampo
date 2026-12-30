@@ -253,6 +253,34 @@
       "when": 1798640959809,
       "tag": "0035_rename_core_memberships_to_core_user_membership",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "6",
+      "when": 1798643898372,
+      "tag": "0036_rename_core_shards_to_core_shard",
+      "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "6",
+      "when": 1798643898426,
+      "tag": "0037_rename_core_companies_to_core_company",
+      "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "6",
+      "when": 1798643898475,
+      "tag": "0038_rename_core_company_contacts_to_core_company_contact",
+      "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "6",
+      "when": 1798643898522,
+      "tag": "0039_rename_core_company_creation_requests_to_core_company_creation_request",
+      "breakpoints": true
     }
   ]
 }

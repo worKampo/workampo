@@ -35,7 +35,7 @@ An optional `export const source = 'global' // or 'shard'` names where `select` 
 
 - `source` global, `database` shard: the one `DB_GLOBAL` feeds each `DB_SHARD_<n>`, one run per shard.
 - `source` shard, `database` global: each `DB_SHARD_<n>` feeds the one `DB_GLOBAL`, one run per shard; the summary adds them up under `DB_GLOBAL`.
-- `select(limit, after, binding)` gets as third argument the binding name of the pair's shard (the target's when the target is a shard, the source's when only the source is one), so a select on `DB_GLOBAL` keeps the rows of that shard: `JOIN core_shards s ON s.id = c.shard_id WHERE s.binding_name = ${sqlLiteral(binding)}`.
+- `select(limit, after, binding)` gets as third argument the binding name of the pair's shard (the target's when the target is a shard, the source's when only the source is one), so a select on `DB_GLOBAL` keeps the rows of that shard: `JOIN core_shard s ON s.id = c.shard_id WHERE s.binding_name = ${sqlLiteral(binding)}`.
 - The cursor belongs to the source of each run, so `--after` needs a single run.
 - `select` cannot filter on what the target still lacks: `apply` does (`ON CONFLICT DO NOTHING`, `WHERE … IS NULL`), so a rerun selects again but writes nothing.
 - Examples: `packages/db/backfills/2026-12-19-members-to-shards.mjs` (global to shards) and `2026-12-19-memberships-main-role.mjs` (shards to global).

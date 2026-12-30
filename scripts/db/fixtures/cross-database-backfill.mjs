@@ -7,7 +7,7 @@ export const source = 'global'
 
 // biome-ignore lint/complexity/useMaxParams: the backfill contract calls select(limit, after, binding).
 export function select(limit, after, binding) {
-  return `SELECT m.id, m.user_id FROM core_members m JOIN core_companies c ON c.id = m.tenant_id JOIN core_shards s ON s.id = c.shard_id WHERE s.binding_name = ${sqlLiteral(binding)} AND (${after} IS NULL OR m.id > ${after}) ORDER BY m.id LIMIT ${limit}`
+  return `SELECT m.id, m.user_id FROM core_members m JOIN core_company c ON c.id = m.tenant_id JOIN core_shard s ON s.id = c.shard_id WHERE s.binding_name = ${sqlLiteral(binding)} AND (${after} IS NULL OR m.id > ${after}) ORDER BY m.id LIMIT ${limit}`
 }
 
 export function apply(rows) {

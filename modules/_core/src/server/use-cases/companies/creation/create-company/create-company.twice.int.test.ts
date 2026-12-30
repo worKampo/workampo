@@ -31,12 +31,12 @@ describe('POST /api/companies when the same slug or request arrives twice', () =
     expect(answers.map((a) => a.status).sort()).toEqual([201, 409])
     const loser = answers.find((a) => a.status === 409)
     if (loser) await expectProblem(loser, { status: 409, code: 'companies.slug_taken' })
-    const company = await env.DB_GLOBAL.prepare('SELECT id FROM core_companies WHERE slug = ?')
+    const company = await env.DB_GLOBAL.prepare('SELECT id FROM core_company WHERE slug = ?')
       .bind(slug)
       .first<{ id: string }>()
     expect(await companiesWithSlug(slug)).toBe(1)
     expect(await count('core_members', ['tenant_id', company?.id])).toBe(1)
-    expect(await count('core_company_contacts', ['tenant_id', company?.id])).toBe(1)
+    expect(await count('core_company_contact', ['tenant_id', company?.id])).toBe(1)
   })
 
   it('@id:companies-90-11 a half-created company is completed once by the same request', async () => {

@@ -124,7 +124,7 @@ describe('GET /api/t/:slug/ of a half-created company', () => {
     const company = await createCompany(token, { defaultLanguage: 'es' })
     await loseShardPart(company)
     await env.DB_GLOBAL.prepare(
-      'UPDATE core_company_creation_requests SET default_language = NULL WHERE tenant_id = ?',
+      'UPDATE core_company_creation_request SET default_language = NULL WHERE tenant_id = ?',
     )
       .bind(company.id)
       .run()

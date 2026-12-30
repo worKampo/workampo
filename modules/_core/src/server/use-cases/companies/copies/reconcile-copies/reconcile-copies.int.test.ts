@@ -44,7 +44,7 @@ const setCompany = (
   fields: { name: string; logoKey: string | null; updatedAt: string },
 ) =>
   env.DB_GLOBAL.prepare(
-    'UPDATE core_companies SET name = ?, logo_key = ?, updated_at = ? WHERE id = ?',
+    'UPDATE core_company SET name = ?, logo_key = ?, updated_at = ? WHERE id = ?',
   )
     .bind(fields.name, fields.logoKey, fields.updatedAt, tenantId)
     .run()

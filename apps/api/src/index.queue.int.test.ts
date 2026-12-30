@@ -28,7 +28,7 @@ async function personInACompany() {
     headers: { Cookie: `__Host-session=${token}` },
   })
   const { id: userId } = await meResponse.json<{ id: string }>()
-  const company = await env.DB_GLOBAL.prepare('SELECT id FROM core_companies WHERE slug = ?')
+  const company = await env.DB_GLOBAL.prepare('SELECT id FROM core_company WHERE slug = ?')
     .bind(slug)
     .first<{ id: string }>()
 

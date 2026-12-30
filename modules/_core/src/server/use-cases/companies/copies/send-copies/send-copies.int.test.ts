@@ -21,7 +21,7 @@ import {
 
 // Ticket #455, E11 and E15 (ADR-0095 point 5, ADR-0096): the producer reads the person (or the company)
 // in DB_GLOBAL and sends one message per shard of their memberships to the `COPIES` queue, with the new
-// value and the date of the change (`core_user.updated_at`, `core_companies.updated_at`).
+// value and the date of the change (`core_user.updated_at`, `core_company.updated_at`).
 
 function withQueue(options?: { fail?: boolean }) {
   const recorder = recordingQueue(options)
@@ -91,7 +91,7 @@ describe('sendCompanyCopy', () => {
     const [company] = ana.companies
     const tenantId = company?.id ?? ''
     await env.DB_GLOBAL.prepare(
-      'UPDATE core_companies SET name = ?, logo_key = ?, updated_at = ? WHERE id = ?',
+      'UPDATE core_company SET name = ?, logo_key = ?, updated_at = ? WHERE id = ?',
     )
       .bind('Northwind Global', 'logos/northwind.png', T2, tenantId)
       .run()

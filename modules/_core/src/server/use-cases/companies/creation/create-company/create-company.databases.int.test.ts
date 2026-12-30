@@ -47,7 +47,7 @@ const shardMembers = (tenantId: string) =>
 
 const companyAltKey = async (tenantId: string) =>
   (
-    await env.DB_GLOBAL.prepare('SELECT alt_key FROM core_companies WHERE id = ?')
+    await env.DB_GLOBAL.prepare('SELECT alt_key FROM core_company WHERE id = ?')
       .bind(tenantId)
       .first<{ alt_key: string | null }>()
   )?.alt_key
@@ -262,7 +262,7 @@ describe('POST /api/companies gives the company its code', () => {
     const { token } = await newSession()
     const company = await createWithCode(token)
 
-    await env.DB_GLOBAL.prepare('UPDATE core_companies SET slug = ? WHERE id = ?')
+    await env.DB_GLOBAL.prepare('UPDATE core_company SET slug = ? WHERE id = ?')
       .bind(newSlug('renamed'), company.id)
       .run()
 

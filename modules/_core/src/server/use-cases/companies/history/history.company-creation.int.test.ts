@@ -103,7 +103,7 @@ describe('the first entries of a company', () => {
       },
     )
 
-    const half = await env.DB_GLOBAL.prepare('SELECT id FROM core_companies WHERE slug = ?')
+    const half = await env.DB_GLOBAL.prepare('SELECT id FROM core_company WHERE slug = ?')
       .bind(slug)
       .first<{ id: string }>()
     // The entries go in the batch of the root unit: without them, nothing of the company is in its shard.

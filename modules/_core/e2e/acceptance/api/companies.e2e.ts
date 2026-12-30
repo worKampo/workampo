@@ -106,7 +106,7 @@ test('@id:companies-90-1 creating a company makes me its owner and main contact'
   expect(
     await sql(
       'global-local',
-      `SELECT topic, user_id FROM core_company_contacts WHERE tenant_id = '${company.id}'`,
+      `SELECT topic, user_id FROM core_company_contact WHERE tenant_id = '${company.id}'`,
     ),
   ).toEqual([{ topic: 'main', user_id: me.id }])
 })

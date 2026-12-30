@@ -55,7 +55,7 @@ async function create(token: string) {
 
 const companyAltKey = async (tenantId: string) =>
   (
-    await env.DB_GLOBAL.prepare('SELECT alt_key FROM core_companies WHERE id = ?')
+    await env.DB_GLOBAL.prepare('SELECT alt_key FROM core_company WHERE id = ?')
       .bind(tenantId)
       .first<{ alt_key: string | null }>()
   )?.alt_key

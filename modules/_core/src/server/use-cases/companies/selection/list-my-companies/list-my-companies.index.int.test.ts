@@ -35,7 +35,7 @@ async function addCompany(userId: string, membership: Membership) {
     typeof rows === 'object' ? rows : { [rows]: memberStatus }
   const global = [
     env.DB_GLOBAL.prepare(
-      "INSERT INTO core_companies (id, slug, name, shard_id, status, created_at, updated_at, updated_by) VALUES (?, ?, ?, 'shard-1', 'active', ?, ?, ?)",
+      "INSERT INTO core_company (id, slug, name, shard_id, status, created_at, updated_at, updated_by) VALUES (?, ?, ?, 'shard-1', 'active', ?, ?, ?)",
     ).bind(id, slug, name, AT, AT, userId),
   ]
   if (statuses.index)

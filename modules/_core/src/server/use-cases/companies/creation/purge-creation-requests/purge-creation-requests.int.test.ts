@@ -26,7 +26,7 @@ async function createCompany({ daysAgo }: { daysAgo: number }) {
   expect(response.status).toBe(201)
   const company = await response.json<Company>()
   await env.DB_GLOBAL.prepare(
-    'UPDATE core_company_creation_requests SET created_at = ? WHERE tenant_id = ?',
+    'UPDATE core_company_creation_request SET created_at = ? WHERE tenant_id = ?',
   )
     .bind(new Date(NOW.getTime() - daysAgo * DAY).toISOString(), company.id)
     .run()
@@ -43,7 +43,7 @@ const loseShardPart = (company: Company) =>
 
 async function hasRequest(company: Company) {
   return !!(await env.DB_GLOBAL.prepare(
-    'SELECT 1 FROM core_company_creation_requests WHERE tenant_id = ?',
+    'SELECT 1 FROM core_company_creation_request WHERE tenant_id = ?',
   )
     .bind(company.id)
     .first())
@@ -56,7 +56,7 @@ it('removes only the requests over 7 days whose company is complete or no longer
   const recent = await createCompany({ daysAgo: 6 })
   const oldDeleting = await createCompany({ daysAgo: 8 })
   await loseShardPart(oldDeleting)
-  await env.DB_GLOBAL.prepare("UPDATE core_companies SET status = 'deleting' WHERE id = ?")
+  await env.DB_GLOBAL.prepare("UPDATE core_company SET status = 'deleting' WHERE id = ?")
     .bind(oldDeleting.id)
     .run()
 

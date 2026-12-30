@@ -79,7 +79,7 @@ describe('@id:companies-412-15 an error at the link of an invitation', () => {
 async function invited() {
   const owner = await newSession()
   const slug = await createCompany(owner)
-  const company = await env.DB_GLOBAL.prepare('SELECT id FROM core_companies WHERE slug = ?')
+  const company = await env.DB_GLOBAL.prepare('SELECT id FROM core_company WHERE slug = ?')
     .bind(slug)
     .first<{ id: string }>()
   const email = newEmail()
