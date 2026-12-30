@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Lo que se puede ver de worKampo sin entrar en la app: su web, que explica qué es y lleva a entrar, su ayuda y sus novedades. También será el sitio de la página pública de cada empresa, con el contenido que ella escriba, que aún no existe.
+Lo que se puede ver de worKampo sin entrar en la app: su web, que explica qué es y lleva a entrar, su ayuda, sus novedades y sus textos legales. También será el sitio de la página pública de cada empresa, con el contenido que ella escriba, que aún no existe.
 
 Lo usa quien está conociendo worKampo, y quien ya lo usa y busca ayuda.
 
@@ -105,7 +105,6 @@ Example: Las rutas de la app siguen siendo de la app
 
 @id:public-site-435-9
 Example: Solo enlaces a páginas publicadas
-  Given los legales no están publicados
   When recorro los enlaces de la landing
   Then ninguno lleva a una página que no existe
 ```
@@ -305,6 +304,48 @@ Example: Lo que es de prueba no llega a producción
   When se construye la web para producción
   Then ni la página ni el RSS se publican
   And la landing, la ayuda y "Sobre worKampo" no enlazan a las novedades
+```
+
+### Los textos legales están en `/legal/…`, en el idioma de la persona, cada uno con su estado, su índice y la lista de los demás
+
+Son seis: privacidad, términos, cookies, aviso legal, encargo del tratamiento y subencargados. Cada idioma tiene su dirección fija (`/es/legal/terms/`). Un texto tiene la misma versión y la misma fecha en los tres idiomas, o la web no se construye: nadie acepta algo distinto por leerlo en otro idioma. Al final dice qué versiones hubo antes. El buscador de la ayuda no los encuentra.
+
+Último ticket: #672
+
+```gherkin
+@id:public-site-672-1
+Example: Un texto con su índice
+  When abro "/legal/terms"
+  Then veo la lista de los seis textos, con "Términos de uso" marcado
+  And veo que está en vigor, su fecha, su versión y el contacto
+  And "En este documento" lleva a cada apartado
+
+@id:public-site-672-2
+Example: Cambiar de texto en el móvil
+  Given que leo los términos en catalán en el móvil
+  When elijo "Política de privacitat" en el selector
+  Then veo la política de privacidad en catalán
+
+@id:public-site-672-3
+Example: El enlace de un apartado
+  Given que leo los términos
+  When pulso el icono de enlace de "Uso aceptable"
+  Then se copia la dirección de la página con ese apartado
+```
+
+### Un texto legal de prueba se ve en local y en staging, nunca en producción, y solo se enlaza al que está publicado
+
+Se mira texto a texto. Enlazan a ellos el pie de la landing, el de la ayuda y el de los propios legales; los términos y la privacidad, también el pie de las pantallas de entrada y «Sobre worKampo». Mientras uno no está publicado, su nombre sale sin enlace en el pie de la entrada, y apagado, con «Próximamente», en «Sobre worKampo».
+
+Último ticket: #672
+
+```gherkin
+@id:public-site-672-4
+Example: Lo que es de prueba no se publica ni se enlaza
+  Given que los seis textos tienen "draft: true"
+  When se construye la web para producción
+  Then no se publica ninguno
+  And ni la web ni la app enlazan a ellos
 ```
 
 ## Terms

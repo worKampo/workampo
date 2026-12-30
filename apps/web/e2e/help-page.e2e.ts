@@ -1,8 +1,14 @@
 import { expect, type Page, test } from '@playwright/test'
 
-// Tickets #438, #673 and #753: what the help's pages must keep whatever Starlight brings, on the compiled page.
+// Tickets #438, #673, #753 and #672: what the pages of the help and of legal must keep whatever Starlight brings, on the compiled page.
 
-const PAGES = ['/es/docs/', '/es/docs/bo/', '/es/docs/structure/', '/es/docs/changelog/']
+const PAGES = [
+  '/es/docs/',
+  '/es/docs/bo/',
+  '/es/docs/structure/',
+  '/es/docs/changelog/',
+  '/es/legal/cookies/',
+]
 
 async function violations(page: Page) {
   const blocked: string[] = []

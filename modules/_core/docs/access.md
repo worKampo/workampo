@@ -264,7 +264,9 @@ Example: El documento declara el idioma de la app
 
 ### Las pantallas de entrada tienen una barra arriba con el logo a la izquierda y el idioma a la derecha, la tarjeta en el centro y un pie legal
 
-Último ticket: #280
+En el pie, los términos y la privacidad enlazan a su texto, en otra pestaña, cuando [está publicado](public-site.md).
+
+Último ticket: #672
 
 ```gherkin
 @id:access-280-1

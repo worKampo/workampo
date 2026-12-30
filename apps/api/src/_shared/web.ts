@@ -42,10 +42,14 @@ export function mountWeb(app: Hono<AppEnv>) {
     app.get(`/legal/${key}`, (c) => personPage(c, `legal/${key}/`))
     app.get(`/legal/${key}/`, (c) => c.redirect(`/legal/${key}`))
   }
-  // The address asked for is ours, not the visitor's: the assets would redirect a badly written one to its clean form.
-  app.get('/legal/*', (c) => c.env.ASSETS.fetch(new URL('/legal/', c.req.url)))
+  app.get('/legal/*', (c) => noLegalPage(c.env, c.req.url))
 
   app.get('/invite/*', (c) => invitePage(c.env, c.req.url))
+}
+
+// A 404 at an address of ours, not the visitor's: the assets would redirect a badly written one to its clean form.
+function noLegalPage(env: AppEnv['Bindings'], url: string) {
+  return env.ASSETS.fetch(new URL('/legal/', url))
 }
 
 // The app at the link of an invitation. The address is the way into a company, so no page it leads to learns it, and no
