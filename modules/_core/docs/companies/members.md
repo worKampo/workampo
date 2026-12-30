@@ -302,7 +302,7 @@ Example: La limpieza no borra los accesos creados después de quitarla
 - [user](../../../../docs/glossary.md#user)
 - [member](../../../../docs/glossary.md#member)
 - [role](../../../../docs/glossary.md#role)
-- [assignment](../../../../docs/glossary.md#assignment)
+- [member access](../../../../docs/glossary.md#member-access)
 - [unit](../../../../docs/glossary.md#unit)
 - [leaving](../../../../docs/glossary.md#leaving)
 - [removed](../../../../docs/glossary.md#removed)

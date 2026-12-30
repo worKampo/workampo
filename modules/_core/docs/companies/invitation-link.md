@@ -181,7 +181,7 @@ Example: Incompleto o inventado
 - [user](../../../../docs/glossary.md#user)
 - [member](../../../../docs/glossary.md#member)
 - [role](../../../../docs/glossary.md#role)
-- [assignment](../../../../docs/glossary.md#assignment)
+- [member access](../../../../docs/glossary.md#member-access)
 - [unit](../../../../docs/glossary.md#unit)
 
 ## Out of scope

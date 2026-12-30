@@ -474,7 +474,7 @@ Example: Con la única unidad de mi acceso desactivada, la empresa me dice que y
 - [company](../../../../docs/glossary.md#company)
 - [member](../../../../docs/glossary.md#member)
 - [role](../../../../docs/glossary.md#role)
-- [assignment](../../../../docs/glossary.md#assignment)
+- [member access](../../../../docs/glossary.md#member-access)
 - [member permissions](../../../../docs/glossary.md#member-permissions)
 - [unit](../../../../docs/glossary.md#unit)
 - [leaving](../../../../docs/glossary.md#leaving)
