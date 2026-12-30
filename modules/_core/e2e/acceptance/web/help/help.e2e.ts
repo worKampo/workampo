@@ -1,11 +1,10 @@
 import { expect, type Page, test } from '@playwright/test'
-import { newEmail, signInWithCode } from '../../../../../../e2e/support/acceptance-support'
+import { chooseInUserMenu, openStructure, title } from './help.test-support'
 
 // Tickets #438 and #673: the help at /docs, its shared frame, its guides and the ways into it.
 test.use({ locale: 'es-ES' })
 
 const SUPPORT = 'soporte@workampo.example'
-const THEME_KEY = 'workampo:theme'
 const TEXTS = {
   es: { title: 'Ayuda', bo: 'Ayuda del backoffice', support: 'Escribir a soporte' },
   en: { title: 'Help', bo: 'Backoffice help', support: 'Write to support' },
@@ -27,8 +26,6 @@ const TOPICS = ['Empezar', 'Equipo y roles', 'Tu empresa', 'Tu cuenta y tus dato
 const LANGUAGES = ['es', 'en', 'ca'] as const
 
 const pathOf = (page: Page) => new URL(page.url()).pathname
-const title = (page: Page, name: string) =>
-  page.getByRole('heading', { level: 1, name, exact: true })
 // The help's own header, at the top of the page.
 const headerLink = (page: Page, name: string) =>
   page.locator('header').getByRole('link', { name, exact: true })
@@ -53,29 +50,6 @@ async function expectPublishedLinks(page: Page) {
     expect(url.origin).toBe(new URL(page.url()).origin)
     expect((await page.request.get(url.href)).status(), href).toBe(200)
   }
-}
-
-// A signed-in person, named E2E, with a company, standing on its Estructura.
-async function openStructure(page: Page) {
-  await signInWithCode(page, newEmail())
-  const slug = `e2e-help-${crypto.randomUUID().slice(0, 8)}`
-  const created = await page.request.post('/api/companies', {
-    headers: { 'Idempotency-Key': crypto.randomUUID() },
-    data: { name: 'Northwind Logistics', slug, defaultLanguage: 'es', userName: 'E2E' },
-  })
-  expect(created.status()).toBe(201)
-  await page.goto(`/c/${slug}/structure`)
-  await expect(title(page, 'Estructura')).toBeVisible()
-}
-
-async function chooseInUserMenu(page: Page, option: string) {
-  await page.getByRole('button', { name: /E2E/ }).click()
-  await page.getByRole('menuitemradio', { name: option }).click()
-  await expect(page.getByRole('menuitemradio', { name: option })).toHaveAttribute(
-    'aria-checked',
-    'true',
-  )
-  await page.keyboard.press('Escape')
 }
 
 // Presses the «?» and returns the tab it opens.
@@ -325,85 +299,6 @@ test('@id:public-site-779-4 «next» and «previous» go through every published
     if (at < GUIDES.length - 1) await around.last().click()
   }
 })
-
-// How light each of the first frames of the next pages is (0 black, 1 white).
-async function sampleFirstFrames(page: Page) {
-  await page.addInitScript(() => {
-    const frames: number[] = []
-    Object.assign(window, { frames_: frames })
-    const context = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
-    // body's background, else html's, else the white canvas.
-    const luminance = () => {
-      for (const node of [document.body, document.documentElement]) {
-        if (!context) break
-        context.clearRect(0, 0, 1, 1)
-        context.fillStyle = getComputedStyle(node).backgroundColor
-        context.fillRect(0, 0, 1, 1)
-        const [r = 0, g = 0, b = 0, a = 0] = context.getImageData(0, 0, 1, 1).data
-        if (a > 0) return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255
-      }
-
-      return 1
-    }
-    const sample = () => {
-      if (document.body) frames.push(luminance())
-      if (frames.length < 20) requestAnimationFrame(sample)
-    }
-    requestAnimationFrame(sample)
-  })
-}
-
-async function expectFromFirstPaint(page: Page, theme: 'dark' | 'light') {
-  await page.waitForFunction(
-    () => (window as Window & { frames_?: number[] }).frames_?.length === 20,
-  )
-  const frames = await page.evaluate(
-    () => (window as Window & { frames_?: number[] }).frames_ ?? [],
-  )
-  for (const luminance of frames)
-    if (theme === 'dark') expect(luminance).toBeLessThan(0.25)
-    else expect(luminance).toBeGreaterThan(0.75)
-  const html = page.locator('html')
-  if (theme === 'dark') await expect(html).toHaveClass(/(^| )dark( |$)/)
-  else await expect(html).not.toHaveClass(/(^| )dark( |$)/)
-}
-
-test('@id:public-site-438-6 with the dark theme chosen in the app, the help is dark from the first paint', async ({
-  page,
-}) => {
-  await page.emulateMedia({ colorScheme: 'light' })
-  await openStructure(page)
-  await chooseInUserMenu(page, 'Oscuro')
-  await sampleFirstFrames(page)
-
-  await page.goto('/docs')
-
-  await expect(title(page, TEXTS.es.title)).toBeVisible()
-  await expectFromFirstPaint(page, 'dark')
-})
-
-for (const [choice, system, shown] of [
-  ['light', 'dark', 'light'],
-  [null, 'dark', 'dark'],
-  [null, 'light', 'light'],
-  ['system', 'dark', 'dark'],
-] as const)
-  test(`@id:public-site-438-6 with ${choice ?? 'no'} choice in the app and a ${system} system, the help is ${shown}`, async ({
-    page,
-  }) => {
-    await page.emulateMedia({ colorScheme: system })
-    if (choice)
-      await page.addInitScript(([key, value]) => localStorage.setItem(key, value), [
-        THEME_KEY,
-        choice,
-      ] as const)
-    await sampleFirstFrames(page)
-
-    await page.goto('/docs')
-
-    await expect(title(page, TEXTS.es.title)).toBeVisible()
-    await expectFromFirstPaint(page, shown)
-  })
 
 test('@id:public-site-438-7 «Ajuda» of the Catalan landing leads to the help in Catalan, and its logo back', async ({
   page,

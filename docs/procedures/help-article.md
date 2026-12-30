@@ -9,7 +9,7 @@ A guide explains one screen of the app, at `/docs/<key>`, in every language. The
 
 ## Adding one
 
-1. **The key**: the one the screen's «?» already asks for, which is the end of its address (`/c/<slug>/structure` → `structure`; `pnpm help:report` lists the ones with no guide). A key with no guide goes up to the nearest one: `structure/unit` opens `structure`. A test fails for a guide that no screen asks for.
+1. **The key**: the one the screen's «?» already asks for, which is the end of its address (`/c/<slug>/structure` → `structure`; `pnpm help:report` lists the ones with no guide). A key with no guide goes up to the nearest one: `structure/unit` opens `structure`. A test fails for a guide that no screen asks for, except the one to join with an invitation, whose page has no «?».
 2. **The text**: one markdown file for each language, `apps/marketing/src/content/docs/<language>/<key>.md`:
 
    ```md
@@ -30,7 +30,7 @@ A guide explains one screen of the app, at `/docs/<key>`, in every language. The
    - A section is `<h2 id="…">`, never `##`: its id is the same in every language, so a link to it is too. `short` gives a section a shorter name in «In this guide».
    - Buttons and screens are named as the app names them in that language, in bold ([content](../design/content.md)).
 3. **The list**: its key and its topic in `HELP_GUIDES` ([help-guides.ts](../../modules/_core/src/domain/public-site/help-guides/help-guides.ts)), in the order they are read. The home, the index, «previous» and «next», the sitemap and the Worker read it. The build fails if a guide of the list has no file in some language, or a file is not in the list.
-4. **The captures**: add its scene to [screenshots.mjs](../../scripts/docs/screenshots/screenshots.mjs), with invented data in each language and no real person. Then, with the agent's server up:
+4. **The captures**: add its scene to [screenshots.scenes.mjs](../../scripts/docs/screenshots/screenshots.scenes.mjs), with invented data in each language and no real person. Then, with the agent's server up:
 
    ```sh
    pnpm dev --agent
