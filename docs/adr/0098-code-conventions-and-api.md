@@ -188,7 +188,7 @@ Every 4xx and 5xx under `/api` is `application/problem+json` (RFC 9457) with `ty
 - 2026-12-25 (the person, via the delivery session, [ticket 356](https://github.com/worKampo/workampo/issues/356): «¿Apruebas que guardar, cambiar o borrar una vista no quede en el historial de la empresa?», «Sí, apruebo»): **the saved views leave no entry in the company history**: not when one is saved, changed or deleted. They are each person's own preferences (`core_view`), which nobody else in the company sees.
 - 2026-12-30 (the person, ticket 761; the split in tickets on 2026-12-29: «Sí, prepáralos»): **the 18 plural tables are renamed by five tickets, not only by 655**: 765, 655, 762, 766 and 764, in that order, with the exception of [ADR-0033](0033-expand-contract-migrations.md) (its Update of 2026-12-29).
   - **`core_assignments` becomes `core_member_access`.** In the code the term stays `assignment` only until its own ticket renames it, after those of the tables: there an access becomes `MemberAccess`, like its table, and what has that name today, everything a member can do, becomes `MemberPermissions`. The `access` domain, the one of signing in, does not change (the person, 2026-12-30, to the proposal of making them match: «Sí, las dos cosas»).
-  - **The global `core_members` stays as the only exception** to the singular until ticket 558 drops it.
+  - **`core_members` is a table in each database, and counts once in the 18**: the five tickets rename the one of the shard. The global one is not renamed: it stays as the only exception to the singular until ticket 558 drops it.
 
 ## Consequences
 
