@@ -4,7 +4,7 @@ import { isLanguage } from '@workampo/i18n/resolve-language'
 import { meQueryOptions } from '#app/use-cases/access/me.hook'
 import { type AccessErrorCode, isAccessErrorCode } from '#domain/access/errors'
 import { safeReturnTo } from '#domain/access/sign-in/return-to/return-to'
-import { keepPageLanguage } from '../../_shared/i18n/page-language/page-language'
+import { keepPageLanguage } from '../../_shared/i18n/i18n.page-language'
 import { rootRoute } from '../../_shared/router/_shared/root-route'
 import { syncLanguage } from '../language'
 

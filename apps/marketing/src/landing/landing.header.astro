@@ -48,6 +48,7 @@ const news = await newsPage(lang)
     min-height: 44px;
     color: #c6d0bf;
     text-decoration: none;
+    white-space: nowrap;
 
     &:hover {
       color: #fff;
@@ -102,13 +103,20 @@ const news = await newsPage(lang)
     }
   }
 
-  @media (max-width: 359px) {
+  /* «Open app», the longest name of the link, stays in one line. */
+  @media (max-width: 389px) {
     header {
       gap: 0.7rem;
     }
 
     select {
       padding: 0 0.55rem;
+    }
+  }
+
+  @media (max-width: 359px) {
+    .home {
+      font-size: 1rem;
     }
   }
 

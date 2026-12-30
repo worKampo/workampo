@@ -4,11 +4,11 @@ import i18next from 'i18next'
 import type { ApiClient } from '#app/use-cases/_shared/api-client'
 import { saveMyLanguage } from '#app/use-cases/access/session/update-me/update-me.hook'
 import { browserLanguage, switchLanguage } from '../_shared/i18n/i18n'
+import { forgetPageLanguage, readPageLanguage } from '../_shared/i18n/i18n.page-language'
 import {
   deleteLanguageCookie,
   readLanguageCookie,
 } from '../_shared/i18n/language-cookie/language-cookie'
-import { forgetPageLanguage, readPageLanguage } from '../_shared/i18n/page-language/page-language'
 import type { RouterContext } from '../_shared/router/_shared/root-route'
 
 type Me = { language?: Language | null } | null

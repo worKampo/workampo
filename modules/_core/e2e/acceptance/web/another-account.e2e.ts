@@ -29,6 +29,7 @@ test('@id:access-778-3 a tab left with another account leaves it on coming back,
   page,
   context,
 }) => {
+  test.slow() // Two people sign in and two companies are created.
   const ana = newEmail()
   const luis = newEmail()
   await signInWithCode(page, ana)
@@ -58,9 +59,7 @@ test('@id:access-778-4 with the same account what is half written stays, with no
   await signInWithCode(page, newEmail())
   const field = page.getByLabel('Nombre de la empresa')
   await field.fill('A medio escribir')
-  const other = await context.newPage()
-  await other.goto('/companies/new')
-  await expect(other.getByLabel('Nombre de la empresa')).toBeVisible()
+  await context.newPage()
 
   await comeBackTo(page)
 

@@ -1,6 +1,6 @@
 import type { Language } from '@workampo/i18n'
 import { isLanguage } from '@workampo/i18n/resolve-language'
-import type { ReloadStorage } from '../../new-version/reload-on-navigation/reload-on-navigation'
+import type { ReloadStorage } from '../new-version/reload-on-navigation/reload-on-navigation'
 
 const KEY = 'workampo:page-language'
 
