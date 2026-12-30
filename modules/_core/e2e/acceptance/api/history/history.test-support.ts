@@ -134,10 +134,10 @@ export async function leaveAndDeleteAccount({
   await sql(
     'global-local',
     [
-      `DELETE FROM core_memberships WHERE id = '${memberId}'`,
-      `DELETE FROM core_sessions WHERE user_id = '${userId}'`,
-      `DELETE FROM core_identities WHERE user_id = '${userId}'`,
-      `DELETE FROM core_users WHERE id = '${userId}'`,
+      `DELETE FROM core_user_membership WHERE id = '${memberId}'`,
+      `DELETE FROM core_user_session WHERE user_id = '${userId}'`,
+      `DELETE FROM core_user_identity WHERE user_id = '${userId}'`,
+      `DELETE FROM core_user WHERE id = '${userId}'`,
     ].join('; '),
   )
 }
@@ -158,5 +158,5 @@ export async function leaveCompany({ memberId }: { memberId: string }) {
     'shard-1-local',
     `DELETE FROM core_assignments WHERE member_id = '${memberId}'; DELETE FROM core_members WHERE id = '${memberId}'`,
   )
-  await sql('global-local', `DELETE FROM core_memberships WHERE id = '${memberId}'`)
+  await sql('global-local', `DELETE FROM core_user_membership WHERE id = '${memberId}'`)
 }

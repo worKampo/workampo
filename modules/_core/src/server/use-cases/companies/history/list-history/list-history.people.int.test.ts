@@ -91,7 +91,7 @@ describe('the people of an entry', () => {
     await removal(company, { by: lucia, person: pablo })
     for (const { db, table } of [
       { db: env.DB_SHARD_1, table: 'core_members' },
-      { db: env.DB_GLOBAL, table: 'core_memberships' },
+      { db: env.DB_GLOBAL, table: 'core_user_membership' },
     ]) {
       const { meta } = await db
         .prepare(`UPDATE ${table} SET status = 'suspended' WHERE id = ?`)

@@ -225,6 +225,34 @@
       "when": 1798014410123,
       "tag": "0031_create_audit_events",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "6",
+      "when": 1798640959806,
+      "tag": "0032_rename_core_users_to_core_user",
+      "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "6",
+      "when": 1798640959807,
+      "tag": "0033_rename_core_identities_to_core_user_identity",
+      "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "6",
+      "when": 1798640959808,
+      "tag": "0034_rename_core_sessions_to_core_user_session",
+      "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "6",
+      "when": 1798640959809,
+      "tag": "0035_rename_core_memberships_to_core_user_membership",
+      "breakpoints": true
     }
   ]
 }

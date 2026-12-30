@@ -54,9 +54,9 @@ export function altKeyStatements(table, rows) {
 }
 
 export function select(limit, after) {
-  return `SELECT id FROM core_users WHERE alt_key IS NULL AND (${after} IS NULL OR id > ${after}) ORDER BY id LIMIT ${limit}`
+  return `SELECT id FROM core_user WHERE alt_key IS NULL AND (${after} IS NULL OR id > ${after}) ORDER BY id LIMIT ${limit}`
 }
 
 export function apply(rows) {
-  return altKeyStatements('core_users', rows)
+  return altKeyStatements('core_user', rows)
 }

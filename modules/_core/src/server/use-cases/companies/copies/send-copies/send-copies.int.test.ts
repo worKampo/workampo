@@ -21,7 +21,7 @@ import {
 
 // Ticket #455, E11 and E15 (ADR-0095 point 5, ADR-0096): the producer reads the person (or the company)
 // in DB_GLOBAL and sends one message per shard of their memberships to the `COPIES` queue, with the new
-// value and the date of the change (`core_users.updated_at`, `core_companies.updated_at`).
+// value and the date of the change (`core_user.updated_at`, `core_companies.updated_at`).
 
 function withQueue(options?: { fail?: boolean }) {
   const recorder = recordingQueue(options)
@@ -35,7 +35,7 @@ describe('sendPersonCopies', () => {
     const ana = await personWithCompanies(2)
     const email = newEmail()
     await env.DB_GLOBAL.prepare(
-      'UPDATE core_users SET name = ?, email = ?, avatar_key = ?, updated_at = ? WHERE id = ?',
+      'UPDATE core_user SET name = ?, email = ?, avatar_key = ?, updated_at = ? WHERE id = ?',
     )
       .bind('Ana Ruiz', email, 'avatars/ana.png', T2, ana.userId)
       .run()
@@ -69,7 +69,7 @@ describe('sendPersonCopies', () => {
 
   it('@id:companies-455-5 what the producer sends, the consumer applies to my members', async () => {
     const ana = await personWithCompanies(2)
-    await env.DB_GLOBAL.prepare('UPDATE core_users SET name = ?, updated_at = ? WHERE id = ?')
+    await env.DB_GLOBAL.prepare('UPDATE core_user SET name = ?, updated_at = ? WHERE id = ?')
       .bind('Ana María Núñez 日本', T2, ana.userId)
       .run()
     const queue = withQueue()

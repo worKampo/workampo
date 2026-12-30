@@ -9,7 +9,7 @@ import { requireSession, type SessionVariables } from '../access/require-session
 import { type Bindings, type ParsedEnv, parseCoreEnv } from '../env'
 import { requireMember } from './require-member.middleware'
 
-// Ticket #455, E8 (ADR-0095 point 9): entering a company reads the index (`core_memberships`, DB_GLOBAL)
+// Ticket #455, E8 (ADR-0095 point 9): entering a company reads the index (`core_user_membership`, DB_GLOBAL)
 // to find it, then the member in its shard (`core_members`), whose status is the source of truth. Any
 // miss is the one 404 of a company that does not exist. The legacy global `core_members` is read by
 // nothing.
@@ -76,7 +76,7 @@ const setShardStatus = ({ company, userId }: Where, status: string) =>
 
 const setIndexStatus = ({ company, userId }: Where, status: string) =>
   env.DB_GLOBAL.prepare(
-    'UPDATE core_memberships SET status = ? WHERE tenant_id = ? AND user_id = ?',
+    'UPDATE core_user_membership SET status = ? WHERE tenant_id = ? AND user_id = ?',
   )
     .bind(status, company.id, userId)
     .run()
@@ -87,7 +87,7 @@ const setLegacyStatus = ({ company, userId }: Where, status: string) =>
     .run()
 
 const deleteIndexRow = ({ company, userId }: Where) =>
-  env.DB_GLOBAL.prepare('DELETE FROM core_memberships WHERE tenant_id = ? AND user_id = ?')
+  env.DB_GLOBAL.prepare('DELETE FROM core_user_membership WHERE tenant_id = ? AND user_id = ?')
     .bind(company.id, userId)
     .run()
 
@@ -138,7 +138,7 @@ describe('requireMember on the index and the shard member', () => {
       expect(answer, status).toEqual(missing)
       expect(
         await env.DB_GLOBAL.prepare(
-          'SELECT status FROM core_memberships WHERE tenant_id = ? AND user_id = ?',
+          'SELECT status FROM core_user_membership WHERE tenant_id = ? AND user_id = ?',
         )
           .bind(company.id, ana.userId)
           .first(),
@@ -175,7 +175,7 @@ describe('requireMember on the index and the shard member', () => {
 
     expect(response.status).toBe(200)
     const index = await env.DB_GLOBAL.prepare(
-      'SELECT id FROM core_memberships WHERE tenant_id = ? AND user_id = ?',
+      'SELECT id FROM core_user_membership WHERE tenant_id = ? AND user_id = ?',
     )
       .bind(company.id, ana.userId)
       .first<{ id: string }>()
@@ -185,7 +185,7 @@ describe('requireMember on the index and the shard member', () => {
   it('@id:companies-161-1 a company whose shard part was lost, member included, is completed for its creator and opens', async () => {
     const { ana, company } = await anaWithCompany()
     const index = await env.DB_GLOBAL.prepare(
-      'SELECT id FROM core_memberships WHERE tenant_id = ? AND user_id = ?',
+      'SELECT id FROM core_user_membership WHERE tenant_id = ? AND user_id = ?',
     )
       .bind(company.id, ana.userId)
       .first<{ id: string }>()
@@ -203,7 +203,7 @@ describe('requireMember on the index and the shard member', () => {
     const bea = await newSession()
     const at = '2026-12-19T00:00:00.000Z'
     await env.DB_GLOBAL.prepare(
-      "INSERT INTO core_memberships (id, tenant_id, user_id, status, main_role, created_at, updated_at, updated_by) VALUES (?, ?, ?, 'active', NULL, ?, ?, ?)",
+      "INSERT INTO core_user_membership (id, tenant_id, user_id, status, main_role, created_at, updated_at, updated_by) VALUES (?, ?, ?, 'active', NULL, ?, ?, ?)",
     )
       .bind(crypto.randomUUID(), company.id, bea.userId, at, at, bea.userId)
       .run()

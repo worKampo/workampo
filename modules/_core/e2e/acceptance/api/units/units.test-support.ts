@@ -127,7 +127,7 @@ export async function addNamedMember(
   const memberId = crypto.randomUUID()
   await sql(
     'global-local',
-    `INSERT INTO core_memberships (id, tenant_id, user_id, status, main_role, created_at, updated_at, updated_by) VALUES ('${memberId}', '${company.id}', '${userId}', 'active', NULL, '${AT}', '${AT}', '${userId}')`,
+    `INSERT INTO core_user_membership (id, tenant_id, user_id, status, main_role, created_at, updated_at, updated_by) VALUES ('${memberId}', '${company.id}', '${userId}', 'active', NULL, '${AT}', '${AT}', '${userId}')`,
   )
   await sql(
     'shard-1-local',

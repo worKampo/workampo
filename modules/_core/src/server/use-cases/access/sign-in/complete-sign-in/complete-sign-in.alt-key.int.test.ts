@@ -49,7 +49,7 @@ function newIdentity(): VerifiedIdentity {
 }
 
 async function altKeyOf(userId: string) {
-  const row = await env.DB_GLOBAL.prepare('SELECT alt_key FROM core_users WHERE id = ?')
+  const row = await env.DB_GLOBAL.prepare('SELECT alt_key FROM core_user WHERE id = ?')
     .bind(userId)
     .first<{ alt_key: string | null }>()
 

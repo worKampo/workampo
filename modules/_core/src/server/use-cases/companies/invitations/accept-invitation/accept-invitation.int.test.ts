@@ -118,7 +118,9 @@ describe('accepting an invitation', () => {
     const { company, link, ana } = await invited()
     await acceptLink(link, ana.session)
     // The row of the list is what the cut left out.
-    await env.DB_GLOBAL.prepare('DELETE FROM core_memberships WHERE tenant_id = ? AND user_id = ?')
+    await env.DB_GLOBAL.prepare(
+      'DELETE FROM core_user_membership WHERE tenant_id = ? AND user_id = ?',
+    )
       .bind(company.id, ana.userId)
       .run()
 
@@ -133,7 +135,7 @@ describe('accepting an invitation', () => {
     await acceptLink(link, ana.session)
     // The row a removal never took away: the cut left it as it was.
     await env.DB_GLOBAL.prepare(
-      "UPDATE core_memberships SET id = ?, status = 'leaving' WHERE tenant_id = ? AND user_id = ?",
+      "UPDATE core_user_membership SET id = ?, status = 'leaving' WHERE tenant_id = ? AND user_id = ?",
     )
       .bind(crypto.randomUUID(), company.id, ana.userId)
       .run()

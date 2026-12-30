@@ -44,7 +44,7 @@ export const migrationFiles = (folder) =>
     .sort()
 
 // Runs the migrations of `folder` whose number is in (after, upTo].
-function migrate(db, { folder, after = -1, upTo = Number.POSITIVE_INFINITY }) {
+export function migrate(db, { folder, after = -1, upTo = Number.POSITIVE_INFINITY }) {
   for (const file of migrationFiles(folder)) {
     const number = Number(file.slice(0, 4))
     if (number > after && number <= upTo)
@@ -52,11 +52,16 @@ function migrate(db, { folder, after = -1, upTo = Number.POSITIVE_INFINITY }) {
   }
 }
 
+export function emptyDatabase() {
+  const { DatabaseSync } = loadSqlite()
+
+  return new DatabaseSync(':memory:')
+}
+
 // DB_GLOBAL with the rows of before the change and then this ticket's migrations; shard 1 migrated.
 export function databases() {
-  const { DatabaseSync } = loadSqlite()
-  const global = new DatabaseSync(':memory:')
-  const shard = new DatabaseSync(':memory:')
+  const global = emptyDatabase()
+  const shard = emptyDatabase()
   migrate(global, { folder: 'global.d1', upTo: BEFORE['global.d1'] })
   global.exec(`
     INSERT INTO core_shards (id, engine, binding_name, created_at) VALUES ('shard-2', 'd1', 'DB_SHARD_2', '${AT}');

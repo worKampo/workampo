@@ -9,7 +9,7 @@ import {
   slugs,
 } from './list-my-companies.test-support'
 
-// Ticket #455, E9 (ADR-0095 point 3): my companies read the index, `core_memberships` in DB_GLOBAL; the
+// Ticket #455, E9 (ADR-0095 point 3): my companies read the index, `core_user_membership` in DB_GLOBAL; the
 // role of each is still the one of my accesses on its root unit in the shard, as before. The legacy
 // global `core_members` is read by nothing.
 
@@ -41,7 +41,7 @@ async function addCompany(userId: string, membership: Membership) {
   if (statuses.index)
     global.push(
       env.DB_GLOBAL.prepare(
-        'INSERT INTO core_memberships (id, tenant_id, user_id, status, main_role, created_at, updated_at, updated_by) VALUES (?, ?, ?, ?, NULL, ?, ?, ?)',
+        'INSERT INTO core_user_membership (id, tenant_id, user_id, status, main_role, created_at, updated_at, updated_by) VALUES (?, ?, ?, ?, NULL, ?, ?, ?)',
       ).bind(memberId, id, userId, statuses.index, AT, AT, userId),
     )
   if (statuses.legacy)

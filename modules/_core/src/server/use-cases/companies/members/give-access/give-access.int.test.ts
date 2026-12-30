@@ -205,7 +205,7 @@ describe('giveAccess', () => {
   it('giving or changing an access while only DB_GLOBAL says leaving is refused: the shard write was late or failed', async () => {
     const { company, tree, marta, asOwner } = await northwindWithPeople()
     await env.DB_GLOBAL.prepare(
-      "UPDATE core_memberships SET status = 'leaving', updated_at = ? WHERE id = ?",
+      "UPDATE core_user_membership SET status = 'leaving', updated_at = ? WHERE id = ?",
     )
       .bind(new Date().toISOString(), marta.memberId)
       .run()

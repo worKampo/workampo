@@ -38,7 +38,7 @@ export async function allAccesses(company: Company) {
 
 // The member's row of the company in DB_GLOBAL: status and the copy of the main role.
 export async function membershipOf(memberId: string) {
-  return env.DB_GLOBAL.prepare('SELECT status, main_role FROM core_memberships WHERE id = ?')
+  return env.DB_GLOBAL.prepare('SELECT status, main_role FROM core_user_membership WHERE id = ?')
     .bind(memberId)
     .first<{ status: string; main_role: string | null }>()
 }
@@ -71,7 +71,7 @@ export async function insertAccess(
 export async function setLeaving(company: Company, memberId: string) {
   const at = new Date().toISOString()
   await env.DB_GLOBAL.prepare(
-    "UPDATE core_memberships SET status = 'leaving', updated_at = ? WHERE tenant_id = ? AND id = ?",
+    "UPDATE core_user_membership SET status = 'leaving', updated_at = ? WHERE tenant_id = ? AND id = ?",
   )
     .bind(at, company.id, memberId)
     .run()

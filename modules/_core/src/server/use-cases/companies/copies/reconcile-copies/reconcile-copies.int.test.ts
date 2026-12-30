@@ -29,13 +29,13 @@ import {
 // (1) Replays the dead letters kept in DB_GLOBAL `core_dead_letters` and deletes each one applied; deletes
 // those older than 7 days, reporting their count, never their body. (2) Brings up to date every shard copy
 // older than its source in DB_GLOBAL, whether or not a message was ever sent. (3) The index row
-// (`core_memberships`) takes the shard member's status and strongest role on the company (its root unit) where
+// (`core_user_membership`) takes the shard member's status and strongest role on the company (its root unit) where
 // they differ.
 
 const DAY = 24 * 60 * 60 * 1000
 
 const setUser = (userId: string, fields: { name: string; email: string; updatedAt: string }) =>
-  env.DB_GLOBAL.prepare('UPDATE core_users SET name = ?, email = ?, updated_at = ? WHERE id = ?')
+  env.DB_GLOBAL.prepare('UPDATE core_user SET name = ?, email = ?, updated_at = ? WHERE id = ?')
     .bind(fields.name, fields.email, fields.updatedAt, userId)
     .run()
 
@@ -162,7 +162,7 @@ describe('reconcileCopies, a copy behind DB_GLOBAL', () => {
     const [company] = ana.companies
     const tenantId = company?.id ?? ''
     await env.DB_GLOBAL.prepare(
-      "UPDATE core_memberships SET status = 'active', main_role = NULL WHERE tenant_id = ? AND user_id = ?",
+      "UPDATE core_user_membership SET status = 'active', main_role = NULL WHERE tenant_id = ? AND user_id = ?",
     )
       .bind(tenantId, ana.userId)
       .run()
@@ -176,7 +176,7 @@ describe('reconcileCopies, a copy behind DB_GLOBAL', () => {
 
     expect(
       await env.DB_GLOBAL.prepare(
-        'SELECT status, main_role FROM core_memberships WHERE tenant_id = ? AND user_id = ?',
+        'SELECT status, main_role FROM core_user_membership WHERE tenant_id = ? AND user_id = ?',
       )
         .bind(tenantId, ana.userId)
         .first(),
@@ -222,7 +222,7 @@ describe('reconcileCopies, the index row of a member', () => {
 
       expect(
         await env.DB_GLOBAL.prepare(
-          'SELECT tenant_id, user_id, status, main_role FROM core_memberships WHERE id = ?',
+          'SELECT tenant_id, user_id, status, main_role FROM core_user_membership WHERE id = ?',
         )
           .bind(beaMember)
           .first(),
@@ -239,7 +239,7 @@ describe('reconcileCopies, a member who is leaving', () => {
     const { company } = await ownCompany('Northwind Logistics')
     const ana = await addPerson(company, { name: 'Ana', roles: [{ role: 'admin' }] })
     await env.DB_GLOBAL.prepare(
-      "UPDATE core_memberships SET status = 'leaving', updated_at = ? WHERE id = ?",
+      "UPDATE core_user_membership SET status = 'leaving', updated_at = ? WHERE id = ?",
     )
       .bind(new Date().toISOString(), ana.memberId)
       .run()
@@ -256,7 +256,7 @@ describe('reconcileCopies, a member who is leaving', () => {
 
 const indexRow = (tenantId: string, userId: string) =>
   env.DB_GLOBAL.prepare(
-    'SELECT status, main_role FROM core_memberships WHERE tenant_id = ? AND user_id = ?',
+    'SELECT status, main_role FROM core_user_membership WHERE tenant_id = ? AND user_id = ?',
   )
     .bind(tenantId, userId)
     .first()
@@ -269,10 +269,10 @@ async function moveIndexRow(
 ) {
   await env.DB_GLOBAL.batch([
     env.DB_GLOBAL.prepare(
-      'DELETE FROM core_memberships WHERE tenant_id = ? AND user_id = ? AND id <> ?',
+      'DELETE FROM core_user_membership WHERE tenant_id = ? AND user_id = ? AND id <> ?',
     ).bind(tenantId, userId, id),
     env.DB_GLOBAL.prepare(
-      "UPDATE core_memberships SET tenant_id = ?, user_id = ?, status = 'active', main_role = 'member' WHERE id = ?",
+      "UPDATE core_user_membership SET tenant_id = ?, user_id = ?, status = 'active', main_role = 'member' WHERE id = ?",
     ).bind(tenantId, userId, id),
   ])
 }

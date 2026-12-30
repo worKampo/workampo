@@ -31,7 +31,7 @@ export const legacyMembers = sqliteTable(
 // The index of which companies a person can enter, and as what. The id is the shard member's id.
 // Status and main role are copies; the shard's `core_members` and `core_assignments` are the source.
 export const memberships = sqliteTable(
-  'core_memberships',
+  'core_user_membership',
   {
     id: text().primaryKey(),
     tenantId: text()
@@ -48,8 +48,8 @@ export const memberships = sqliteTable(
     updatedBy: text().notNull(),
   },
   (table) => [
-    uniqueIndex('uq_core_memberships__tenant_id_user_id').on(table.tenantId, table.userId),
-    index('idx_core_memberships__user_id').on(table.userId),
+    uniqueIndex('uq_core_user_membership__tenant_id_user_id').on(table.tenantId, table.userId),
+    index('idx_core_user_membership__user_id').on(table.userId),
     check('memberships_status', sql`${table.status} IN ('active', 'suspended', 'leaving')`),
     check(
       'memberships_main_role',

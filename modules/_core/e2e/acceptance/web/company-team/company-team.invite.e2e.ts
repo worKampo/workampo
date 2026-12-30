@@ -180,7 +180,7 @@ test('@id:companies-411-13 someone still leaving the company cannot be invited y
   })
   // Still leaving: both databases say so until the cleanup ends (#594).
   const leaving = `SET status = 'leaving' WHERE tenant_id = '${company.id}' AND user_id = '${userId}'`
-  await sql(`UPDATE core_memberships ${leaving}`, 'global-local')
+  await sql(`UPDATE core_user_membership ${leaving}`, 'global-local')
   await sql(`UPDATE core_members ${leaving}`)
   const drawer = await openInvite(page, company.slug)
   await fillInvite(drawer, { emails: [email] })

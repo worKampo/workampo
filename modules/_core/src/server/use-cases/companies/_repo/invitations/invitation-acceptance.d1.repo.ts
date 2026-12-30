@@ -37,7 +37,7 @@ export async function invitationAcceptanceRepo(env: { DB_GLOBAL: D1Database }, s
       // Those on units that are on, as they were read.
       accesses: readonly InvitedAccess[]
       memberId: string
-      // The copy of the person, as core_users had it at `copiedAt`.
+      // The copy of the person, as core_user had it at `copiedAt`.
       person: {
         userId: string
         name: string | null

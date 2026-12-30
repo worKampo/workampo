@@ -10,7 +10,7 @@ import {
 } from 'drizzle-orm/sqlite-core'
 
 export const users = sqliteTable(
-  'core_users',
+  'core_user',
   {
     id: text().primaryKey(),
     // Lowercase and verified by the identity provider.
@@ -27,13 +27,13 @@ export const users = sqliteTable(
     updatedAt: text().notNull(),
   },
   (table) => [
-    uniqueIndex('uq_core_users__email').on(table.email),
-    index('idx_core_users__alt_key').on(table.altKey),
+    uniqueIndex('uq_core_user__email').on(table.email),
+    index('idx_core_user__alt_key').on(table.altKey),
   ],
 )
 
 export const identities = sqliteTable(
-  'core_identities',
+  'core_user_identity',
   {
     provider: text({ enum: ['workos'] }).notNull(),
     // The user's id at the provider.
@@ -45,13 +45,13 @@ export const identities = sqliteTable(
   },
   (table) => [
     primaryKey({ columns: [table.provider, table.subject] }),
-    index('idx_core_identities__user_id').on(table.userId),
+    index('idx_core_user_identity__user_id').on(table.userId),
     check('identities_provider', sql`${table.provider} IN ('workos')`),
   ],
 )
 
 export const sessions = sqliteTable(
-  'core_sessions',
+  'core_user_session',
   {
     id: text().primaryKey(),
     userId: text()
@@ -64,8 +64,8 @@ export const sessions = sqliteTable(
     revokedAt: text(),
   },
   (table) => [
-    uniqueIndex('uq_core_sessions__token_hash').on(table.tokenHash),
-    index('idx_core_sessions__user_id').on(table.userId),
+    uniqueIndex('uq_core_user_session__token_hash').on(table.tokenHash),
+    index('idx_core_user_session__user_id').on(table.userId),
   ],
 )
 

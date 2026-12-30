@@ -90,7 +90,7 @@ async function setMemberStatus(
     .bind(status, company.id, userId)
     .run()
   await env.DB_GLOBAL.prepare(
-    'UPDATE core_memberships SET status = ? WHERE tenant_id = ? AND user_id = ?',
+    'UPDATE core_user_membership SET status = ? WHERE tenant_id = ? AND user_id = ?',
   )
     .bind(status, company.id, userId)
     .run()

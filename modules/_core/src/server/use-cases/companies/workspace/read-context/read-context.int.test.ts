@@ -48,7 +48,7 @@ async function addMember(company: Company, assignments: { role: string; unitId?:
   const memberId = crypto.randomUUID()
   // The index row and the member in the shard, with one id, as creation writes them.
   await env.DB_GLOBAL.prepare(
-    "INSERT INTO core_memberships (id, tenant_id, user_id, status, main_role, created_at, updated_at, updated_by) VALUES (?, ?, ?, 'active', NULL, ?, ?, ?)",
+    "INSERT INTO core_user_membership (id, tenant_id, user_id, status, main_role, created_at, updated_at, updated_by) VALUES (?, ?, ?, 'active', NULL, ?, ?, ?)",
   )
     .bind(memberId, company.id, person.userId, AT, AT, person.userId)
     .run()

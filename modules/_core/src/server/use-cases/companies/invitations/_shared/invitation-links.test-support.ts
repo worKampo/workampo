@@ -34,7 +34,7 @@ export async function opened(token: string, session?: string) {
 export async function account(email: string, name: string | null = 'Ana') {
   const session = sessionToken(await signIn({ email }))
   const { id } = await (await me(session)).json<{ id: string }>()
-  await env.DB_GLOBAL.prepare('UPDATE core_users SET name = ? WHERE id = ?').bind(name, id).run()
+  await env.DB_GLOBAL.prepare('UPDATE core_user SET name = ? WHERE id = ?').bind(name, id).run()
 
   return { session, userId: id }
 }
@@ -72,7 +72,7 @@ export async function membersOf(company: Company, userId: string) {
     env.DB_SHARD_1.prepare('SELECT * FROM core_members WHERE tenant_id = ? AND user_id = ?')
       .bind(company.id, userId)
       .all<Record<string, unknown>>(),
-    env.DB_GLOBAL.prepare('SELECT * FROM core_memberships WHERE tenant_id = ? AND user_id = ?')
+    env.DB_GLOBAL.prepare('SELECT * FROM core_user_membership WHERE tenant_id = ? AND user_id = ?')
       .bind(company.id, userId)
       .all<Record<string, unknown>>(),
   ])

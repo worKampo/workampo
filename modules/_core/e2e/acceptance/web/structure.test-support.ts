@@ -146,7 +146,7 @@ export async function addPeople(
     rows
       .map(
         (row) =>
-          `INSERT INTO core_memberships (id, tenant_id, user_id, status, main_role, created_at, updated_at, updated_by) VALUES ('${row.memberId}', '${company.id}', '${row.userId}', 'active', NULL, '${AT}', '${AT}', '${row.userId}')`,
+          `INSERT INTO core_user_membership (id, tenant_id, user_id, status, main_role, created_at, updated_at, updated_by) VALUES ('${row.memberId}', '${company.id}', '${row.userId}', 'active', NULL, '${AT}', '${AT}', '${row.userId}')`,
       )
       .join('; '),
   )

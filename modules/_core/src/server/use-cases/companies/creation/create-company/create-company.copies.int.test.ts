@@ -48,7 +48,7 @@ describe('creating a company, the copies of my data', () => {
   it("@id:companies-455-5 the name's date never goes back past a later change of mine, and its message carries that date", async () => {
     const ana = await newSession()
     const later = '2999-01-01T00:00:00.000Z'
-    await env.DB_GLOBAL.prepare('UPDATE core_users SET updated_at = ? WHERE id = ?')
+    await env.DB_GLOBAL.prepare('UPDATE core_user SET updated_at = ? WHERE id = ?')
       .bind(later, ana.userId)
       .run()
     const recorder = recordingQueue()

@@ -15,12 +15,12 @@ const run = async (db: typeof env.DB_GLOBAL, { sql, values }: { sql: string; val
   ).meta.changes
 
 export async function nameAccount(userId: string, name: string) {
-  const sql = 'UPDATE core_users SET name = ? WHERE id = ?'
+  const sql = 'UPDATE core_user SET name = ? WHERE id = ?'
   expect(await run(env.DB_GLOBAL, { sql, values: [name, userId] })).toBe(1)
 }
 
 export async function emailOf(userId: string) {
-  const row = await env.DB_GLOBAL.prepare('SELECT email FROM core_users WHERE id = ?')
+  const row = await env.DB_GLOBAL.prepare('SELECT email FROM core_user WHERE id = ?')
     .bind(userId)
     .first<{ email: string }>()
   if (!row) throw new Error(`no account ${userId}`)
@@ -37,7 +37,7 @@ export async function leave(company: Company, { memberId }: Person) {
   })
   for (const { db, table } of [
     { db: env.DB_SHARD_1, table: 'core_members' },
-    { db: env.DB_GLOBAL, table: 'core_memberships' },
+    { db: env.DB_GLOBAL, table: 'core_user_membership' },
   ])
     expect(
       await run(db, { sql: `DELETE FROM ${table} WHERE id = ? AND tenant_id = ?`, values }),
@@ -45,9 +45,9 @@ export async function leave(company: Company, { memberId }: Person) {
 }
 
 export async function deleteAccount({ userId }: { userId: string }) {
-  for (const table of ['core_sessions', 'core_identities'])
+  for (const table of ['core_user_session', 'core_user_identity'])
     await run(env.DB_GLOBAL, { sql: `DELETE FROM ${table} WHERE user_id = ?`, values: [userId] })
-  const sql = 'DELETE FROM core_users WHERE id = ?'
+  const sql = 'DELETE FROM core_user WHERE id = ?'
   expect(await run(env.DB_GLOBAL, { sql, values: [userId] })).toBe(1)
 }
 

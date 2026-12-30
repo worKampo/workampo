@@ -94,7 +94,7 @@ describe('the Worker queue() handler', () => {
 describe('the Worker scheduled() handler', () => {
   it('@id:companies-455-8 the daily cron brings a copy behind DB_GLOBAL up to date', async () => {
     const { userId, tenantId } = await personInACompany()
-    await env.DB_GLOBAL.prepare('UPDATE core_users SET name = ?, updated_at = ? WHERE id = ?')
+    await env.DB_GLOBAL.prepare('UPDATE core_user SET name = ?, updated_at = ? WHERE id = ?')
       .bind('Ana Ruiz', T2, userId)
       .run()
     if (!handler.scheduled) throw new Error('the Worker has no scheduled() handler')
@@ -111,7 +111,7 @@ describe('the Worker scheduled() handler', () => {
     const { userId } = await personInACompany()
     const at = '2020-01-01T00:00:00.000Z'
     await env.DB_GLOBAL.prepare(
-      "INSERT INTO core_memberships (id, tenant_id, user_id, status, main_role, created_at, updated_at, updated_by) VALUES (?, ?, ?, 'leaving', NULL, ?, ?, ?)",
+      "INSERT INTO core_user_membership (id, tenant_id, user_id, status, main_role, created_at, updated_at, updated_by) VALUES (?, ?, ?, 'leaving', NULL, ?, ?, ?)",
     )
       .bind(crypto.randomUUID(), tenantId, userId, at, at, userId)
       .run()
@@ -122,7 +122,7 @@ describe('the Worker scheduled() handler', () => {
     await waitOnExecutionContext(ctx)
 
     const left = await env.DB_GLOBAL.prepare(
-      'SELECT id FROM core_memberships WHERE tenant_id = ? AND user_id = ?',
+      'SELECT id FROM core_user_membership WHERE tenant_id = ? AND user_id = ?',
     )
       .bind(tenantId, userId)
       .first()
