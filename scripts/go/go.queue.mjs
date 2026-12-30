@@ -24,12 +24,21 @@ export function parseArgs(argv) {
 export const nameOf = (request) =>
   request.prd ? `PRD #${request.prd}` : request.tickets.map((n) => `#${n}`).join(' ')
 
-/** How a run begins: «Tickets #408 #732», only those in `left`. With none left, all it was asked. */
-export function headOf(request, left) {
-  if (request.prd) return nameOf(request)
-  const asked = request.tickets.filter((n) => left.includes(n))
-  const tickets = asked.length ? asked : request.tickets
-  return `${tickets.length === 1 ? 'Ticket' : 'Tickets'} ${nameOf({ tickets })}`
+/**
+ * How a run begins: what it was asked and what is already done. A list says each of its tickets
+ * once, with its box, as a plan; it is never written again.
+ */
+export function showStart(view, { request, tickets, left, past }) {
+  if (request.prd || tickets.length < 2) {
+    view.log(request.prd ? nameOf(request) : `Ticket ${nameOf(request)}`)
+    for (const { number } of past) view.entry(`✓ #${number} hecho`)
+    return
+  }
+  const box = ({ number }) => (left.includes(number) ? '[ ]' : '[✓]')
+  view.gap()
+  view.title('Tickets')
+  view.log(tickets.map((t) => `${box(t)} #${t.number} ${t.title}`).join('\n'))
+  view.gap()
 }
 
 export const writeQueue = (request) =>
