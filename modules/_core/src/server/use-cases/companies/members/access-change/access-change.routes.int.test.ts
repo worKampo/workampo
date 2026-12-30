@@ -104,7 +104,7 @@ describe('the accesses of a person, through the API', () => {
 
   it('gives no access on a unit that is turned off', async () => {
     const { company, tree, luis, owner } = await example()
-    await env.DB_SHARD_1.prepare('UPDATE core_units SET is_active = 0 WHERE id = ?')
+    await env.DB_SHARD_1.prepare('UPDATE core_unit SET is_active = 0 WHERE id = ?')
       .bind(tree.sedeSur.id)
       .run()
     const before = await allAccesses(company)

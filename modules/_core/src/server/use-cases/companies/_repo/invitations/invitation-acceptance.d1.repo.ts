@@ -51,7 +51,7 @@ export async function invitationAcceptanceRepo(env: { DB_GLOBAL: D1Database }, s
     }) => {
       const given = JSON.stringify(accesses.map((access) => ({ ...access, id: newId() })))
       const onNow = sql`FROM core_invitation_access a
-        JOIN core_units u ON u.id = a.unit_id AND u.tenant_id = a.tenant_id AND u.is_active = 1`
+        JOIN core_unit u ON u.id = a.unit_id AND u.tenant_id = a.tenant_id AND u.is_active = 1`
       const asRead = sql`JOIN json_each(${given}) g ON json_extract(g.value, '$.unitId') = a.unit_id
         AND json_extract(g.value, '$.unitPath') = u.path AND json_extract(g.value, '$.roleKey') = a.role_key`
       const ofInvitation = sql`a.tenant_id = ${tenantId} AND a.invitation_id = ${invitationId}`

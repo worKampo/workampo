@@ -154,12 +154,12 @@ export async function invitationAccessWritesRepo(env: { DB_GLOBAL: D1Database },
 // It still has that access, on the unit where it was, and, to remove it, another one that would let the person in.
 function holds({ tenantId, invitationId, unit, to }: AccessWrite, from: Held) {
   const held = sql`EXISTS (SELECT 1 FROM core_invitation_access a
-    JOIN core_units u ON u.id = a.unit_id AND u.tenant_id = a.tenant_id AND u.path = ${unit.path}
+    JOIN core_unit u ON u.id = a.unit_id AND u.tenant_id = a.tenant_id AND u.path = ${unit.path}
     WHERE a.tenant_id = ${tenantId} AND a.invitation_id = ${invitationId} AND a.id = ${from.id} AND a.role_key = ${from.roleKey})`
   if (to !== null) return held
 
   return sql`${held} AND EXISTS (SELECT 1 FROM core_invitation_access other
-    JOIN core_units u ON u.id = other.unit_id AND u.tenant_id = other.tenant_id AND u.is_active = 1
+    JOIN core_unit u ON u.id = other.unit_id AND u.tenant_id = other.tenant_id AND u.is_active = 1
     WHERE other.tenant_id = ${tenantId} AND other.invitation_id = ${invitationId} AND other.id <> ${from.id})`
 }
 

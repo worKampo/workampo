@@ -14,7 +14,7 @@ import { activeUnits, deactivateApi } from './deactivate-unit.test-support'
 type Counts = { units: number; people: number; previewMark: string }
 
 const AT = '2026-12-21T00:00:00.000Z'
-const UPDATE = /^update "core_units"/i
+const UPDATE = /^update "core_unit"/i
 
 async function northwind() {
   const { owner, company } = await ownCompany()

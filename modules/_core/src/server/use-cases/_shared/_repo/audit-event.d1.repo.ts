@@ -176,7 +176,7 @@ function unitRows({ id, entry }: { id: string; entry: AuditEntry }) {
   })
 
   return sql`${row} FROM json_each(${touched}) t
-    JOIN core_units u ON u.id = json_extract(t.value, '$.id') AND u.tenant_id = ${tenantId}
+    JOIN core_unit u ON u.id = json_extract(t.value, '$.id') AND u.tenant_id = ${tenantId}
     JOIN core_audit_events e ON e.id = ${id} AND e.tenant_id = ${tenantId}`
 }
 

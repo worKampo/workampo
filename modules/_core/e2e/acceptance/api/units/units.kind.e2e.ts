@@ -50,7 +50,7 @@ test('@id:companies-617-2 a type stored by its name before the keys is answered,
   test.skip(isStaging, 'the old value is written into the local database')
   const { owner, company, tree } = await ownNorthwind()
   const { slug } = company
-  await sql('shard-1-local', `UPDATE core_units SET kind = 'Sede' WHERE id = '${tree.sedeNorte}'`)
+  await sql('shard-1-local', `UPDATE core_unit SET kind = 'Sede' WHERE id = '${tree.sedeNorte}'`)
 
   expect(await kindOf(owner, { slug, id: tree.sedeNorte })).toBe('site')
   expect(await kindsInUse(owner, slug)).toEqual(['site', 'area', 'team'])

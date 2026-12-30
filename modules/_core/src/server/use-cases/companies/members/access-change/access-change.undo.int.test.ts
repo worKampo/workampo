@@ -180,7 +180,7 @@ describe('undoing a change of an access', () => {
     )
     await entryOf(owner.remove(luis.userId, tree.finanzas.id))
     const removed = await entryOf(owner.remove(marta.userId, tree.almacenNorte.id))
-    await env.DB_SHARD_1.prepare('UPDATE core_units SET is_active = 0 WHERE id = ?')
+    await env.DB_SHARD_1.prepare('UPDATE core_unit SET is_active = 0 WHERE id = ?')
       .bind(tree.almacenNorte.id)
       .run()
     const before = await allAccesses(company)

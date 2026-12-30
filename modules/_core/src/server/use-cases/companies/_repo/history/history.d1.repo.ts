@@ -45,7 +45,7 @@ const touchedColumns = {
 
 const touchedBy = (page: SQL): SQL => sql`(${page}) e
   CROSS JOIN core_audit_event_units u ON u.event_id = e.id
-  LEFT JOIN core_units t ON t.id = u.unit_id AND t.tenant_id = u.tenant_id`
+  LEFT JOIN core_unit t ON t.id = u.unit_id AND t.tenant_id = u.tenant_id`
 
 // The company's own entries, in its shard. Support's are in `support-history.d1.repo.ts`.
 export async function historyRepo(env: { DB_GLOBAL: D1Database }, shardId: string) {
@@ -118,7 +118,7 @@ export async function historyRepo(env: { DB_GLOBAL: D1Database }, shardId: strin
             })}`.as('is_last'),
           })
           .from(
-            sql`core_audit_events e LEFT JOIN core_units t ON t.id = e.target_id AND t.tenant_id = e.tenant_id`,
+            sql`core_audit_events e LEFT JOIN core_unit t ON t.id = e.target_id AND t.tenant_id = e.tenant_id`,
           )
           .where(sql`e.id = ${id} AND e.tenant_id = ${tenantId}`),
       ])

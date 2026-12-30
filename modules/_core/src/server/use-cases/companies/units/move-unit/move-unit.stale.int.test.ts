@@ -19,7 +19,7 @@ import { previewMove } from './move-unit.preview.logic'
 type Preview = { loses: AccessPerson[]; gains: AccessPerson[]; previewMark: string }
 
 const AT = '2026-12-21T00:00:00.000Z'
-const UPDATE = /^update "core_units"/i
+const UPDATE = /^update "core_unit"/i
 
 async function northwindWithIvan() {
   const { owner, company } = await ownCompany()

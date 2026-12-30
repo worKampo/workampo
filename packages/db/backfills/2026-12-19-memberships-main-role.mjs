@@ -19,7 +19,7 @@ const role = ROLES.map((name, i) => `WHEN ${i} THEN '${name}'`).join(' ')
 
 // The member id of the shard is the id of its row in the index.
 export function select(limit, after) {
-  return `SELECT a.member_id AS id, a.tenant_id, CASE MIN(CASE a.role_key ${rank} END) ${role} END AS main_role FROM core_assignments a JOIN core_units u ON u.id = a.unit_id AND u.tenant_id = a.tenant_id AND u.parent_id IS NULL WHERE (${after} IS NULL OR a.member_id > ${after}) GROUP BY a.member_id, a.tenant_id ORDER BY a.member_id LIMIT ${limit}`
+  return `SELECT a.member_id AS id, a.tenant_id, CASE MIN(CASE a.role_key ${rank} END) ${role} END AS main_role FROM core_assignments a JOIN core_unit u ON u.id = a.unit_id AND u.tenant_id = a.tenant_id AND u.parent_id IS NULL WHERE (${after} IS NULL OR a.member_id > ${after}) GROUP BY a.member_id, a.tenant_id ORDER BY a.member_id LIMIT ${limit}`
 }
 
 export function apply(rows) {

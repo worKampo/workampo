@@ -32,7 +32,7 @@ type Change = {
 const accessesStill = ({ tenantId, id, accesses }: Pick<Change, 'tenantId' | 'id' | 'accesses'>) =>
   sql`not exists (select 1 from core_invitation_access a where a.tenant_id = ${tenantId} and a.invitation_id = ${id}
     and not exists (select 1 from json_each(${JSON.stringify(accesses)}) seen
-      join core_units u on u.tenant_id = ${tenantId} and u.id = json_extract(seen.value, '$.unitId')
+      join core_unit u on u.tenant_id = ${tenantId} and u.id = json_extract(seen.value, '$.unitId')
         and u.path = json_extract(seen.value, '$.unitPath')
       where u.id = a.unit_id and json_extract(seen.value, '$.roleKey') = a.role_key))`
 

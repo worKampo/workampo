@@ -19,7 +19,7 @@ import { previewMove } from './move-unit.preview.logic'
 // in more than one order.
 
 const ROUNDS = 5
-const UPDATE = /^update "core_units"/i
+const UPDATE = /^update "core_unit"/i
 
 describe('two crossed moves at once', () => {
   it('@id:companies-73-11 only one applies, the other is refused, and the tree has no cycle', async () => {

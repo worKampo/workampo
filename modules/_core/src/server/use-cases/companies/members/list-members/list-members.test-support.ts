@@ -68,7 +68,7 @@ export async function setMember(
 }
 
 export async function turnOff(company: Company, unitId: string) {
-  await env.DB_SHARD_1.prepare('UPDATE core_units SET is_active = 0 WHERE tenant_id = ? AND id = ?')
+  await env.DB_SHARD_1.prepare('UPDATE core_unit SET is_active = 0 WHERE tenant_id = ? AND id = ?')
     .bind(company.id, unitId)
     .run()
 }

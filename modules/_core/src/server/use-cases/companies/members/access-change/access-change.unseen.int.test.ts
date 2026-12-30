@@ -75,7 +75,7 @@ describe('the accesses of someone the caller does not see', () => {
         { role: 'member', unitId: tree.oficinaNorte.id },
       ],
     })
-    await env.DB_SHARD_1.prepare('UPDATE core_units SET is_active = 0 WHERE id = ?')
+    await env.DB_SHARD_1.prepare('UPDATE core_unit SET is_active = 0 WHERE id = ?')
       .bind(tree.oficinaNorte.id)
       .run()
 

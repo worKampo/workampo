@@ -116,7 +116,7 @@ export async function membersListRepo(env: { DB_GLOBAL: D1Database }, shardId: s
       const visible = everyone ? undefined : isNotNull(seen.holderId)
       const { role: roles = [], state: states = [], unit: unitIds = [] } = query.filters
       // Not tied to each person: read once for the whole list, not all the accesses again per person.
-      const inUnits = sql`${people.holderId} IN (SELECT theirs.holder_id FROM core_units AS asked JOIN seen AS theirs
+      const inUnits = sql`${people.holderId} IN (SELECT theirs.holder_id FROM core_unit AS asked JOIN seen AS theirs
         ON substr(theirs.held_unit_path, 1, length(asked.path)) = asked.path
         WHERE asked.tenant_id = ${tenantId} AND asked.id IN (SELECT value FROM ${listOf(unitIds)})
         AND ${insideAny(sql`asked.path`, branches)})`
@@ -137,7 +137,7 @@ export async function membersListRepo(env: { DB_GLOBAL: D1Database }, shardId: s
         AND m.status <> 'leaving' AND ${everyone ? sql`1` : sql`m.id IN (SELECT holder_id FROM seen)`})`
       const hasOutside = everyone
         ? sql<number>`0`
-        : sql<number>`EXISTS (SELECT 1 FROM core_assignments a JOIN core_units u ON u.id = a.unit_id AND u.tenant_id = a.tenant_id
+        : sql<number>`EXISTS (SELECT 1 FROM core_assignments a JOIN core_unit u ON u.id = a.unit_id AND u.tenant_id = a.tenant_id
         WHERE a.tenant_id = ${tenantId} AND a.member_id = ${people.holderId} AND NOT ${insideAny(sql`u.path`, branches)})`
       const withSeen = () => db.with(people, given, seen)
       const [rows, [counted], byRole, byState] = await db.batch([

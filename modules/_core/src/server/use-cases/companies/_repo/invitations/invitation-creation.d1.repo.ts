@@ -118,7 +118,7 @@ export async function invitationCreationRepo(env: { DB_GLOBAL: D1Database }, sha
       )
       const free = sql`NOT EXISTS (SELECT 1 FROM core_invitation k WHERE k.tenant_id = ${tenantId} AND k.idempotency_key = ${request.idempotencyKey})
         AND NOT EXISTS (SELECT 1 FROM core_invitation c WHERE c.tenant_id = ${tenantId} AND c.alt_key IN ${codes})
-        AND NOT EXISTS (SELECT 1 FROM json_each(${places}) p LEFT JOIN core_units u ON u.id = json_extract(p.value, '$.id')
+        AND NOT EXISTS (SELECT 1 FROM json_each(${places}) p LEFT JOIN core_unit u ON u.id = json_extract(p.value, '$.id')
           AND u.tenant_id = ${tenantId} AND u.is_active = 1 AND u.path = json_extract(p.value, '$.path') WHERE u.id IS NULL)
         AND NOT EXISTS (SELECT 1 FROM core_members m WHERE m.tenant_id = ${tenantId} AND lower(m.email) IN ${emails})
         AND NOT EXISTS (SELECT 1 FROM core_invitation o WHERE o.tenant_id = ${tenantId} AND o.status = 'pending' AND o.email IN ${emails})

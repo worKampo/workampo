@@ -70,7 +70,7 @@ async function insertAssignment(r: Row) {
 async function unitsIn(tenant: string, count: number) {
   const insert = ({ id, parentId, path }: { id: string; parentId: string | null; path: string }) =>
     env.DB_SHARD_1.prepare(
-      "INSERT INTO core_units (id, tenant_id, parent_id, name, name_key, kind, path, attributes, is_active, created_at, updated_at, updated_by) VALUES (?, ?, ?, ?, ?, 'Sede', ?, '{}', 1, ?, ?, ?)",
+      "INSERT INTO core_unit (id, tenant_id, parent_id, name, name_key, kind, path, attributes, is_active, created_at, updated_at, updated_by) VALUES (?, ?, ?, ?, ?, 'Sede', ?, '{}', 1, ?, ?, ?)",
     )
       .bind(id, tenant, parentId, id, id, path, AT, AT, tenant)
       .run()

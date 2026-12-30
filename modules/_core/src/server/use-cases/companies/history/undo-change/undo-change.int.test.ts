@@ -163,7 +163,7 @@ describe('undoing a change', () => {
     const renamed = await change(asLuis, { id, name: 'Almacén Centro' })
     const retyped = await change(asLuis, { id, kind: 'Zona' })
     await env.DB_SHARD_1.prepare(
-      "UPDATE core_units SET name = 'Almacén Este', kind = 'Nave' WHERE id = ?",
+      "UPDATE core_unit SET name = 'Almacén Este', kind = 'Nave' WHERE id = ?",
     )
       .bind(id)
       .run()

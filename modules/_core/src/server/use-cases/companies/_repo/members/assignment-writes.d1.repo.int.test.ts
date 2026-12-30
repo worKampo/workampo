@@ -123,7 +123,7 @@ describe('giving an access', () => {
     const { id } = tree.almacenNorte
 
     await refused({ person: ana, unit: { id, path: tree.sedeSur.path }, from: null, to: 'admin' })
-    await env.DB_SHARD_1.prepare('UPDATE core_units SET is_active = 0 WHERE id = ?').bind(id).run()
+    await env.DB_SHARD_1.prepare('UPDATE core_unit SET is_active = 0 WHERE id = ?').bind(id).run()
     await refused({ person: ana, unit: tree.almacenNorte, from: null, to: 'admin' })
   })
 })

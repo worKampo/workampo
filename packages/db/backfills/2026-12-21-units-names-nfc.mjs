@@ -17,7 +17,7 @@ const personText = (text) => text.trim().normalize('NFC')
 export const nameKey = (name) => personText(name).toLocaleLowerCase('es').replaceAll('ς', 'σ')
 
 export function select(limit, after) {
-  return `SELECT id, parent_id, name, kind, name_key FROM core_units WHERE (${after} IS NULL OR id > ${after}) ORDER BY id LIMIT ${limit}`
+  return `SELECT id, parent_id, name, kind, name_key FROM core_unit WHERE (${after} IS NULL OR id > ${after}) ORDER BY id LIMIT ${limit}`
 }
 
 export function apply(rows) {
@@ -28,7 +28,7 @@ export function apply(rows) {
     if (name === row.name && kind === row.kind && key === row.name_key) return []
 
     return [
-      `UPDATE core_units SET name = ${sqlLiteral(name)}, kind = ${sqlLiteral(kind)}, name_key = ${sqlLiteral(key)} WHERE id = ${sqlLiteral(row.id)} AND name IS ${sqlLiteral(row.name)} AND kind = ${sqlLiteral(row.kind)} AND name_key IS ${sqlLiteral(row.name_key)}`,
+      `UPDATE core_unit SET name = ${sqlLiteral(name)}, kind = ${sqlLiteral(kind)}, name_key = ${sqlLiteral(key)} WHERE id = ${sqlLiteral(row.id)} AND name IS ${sqlLiteral(row.name)} AND kind = ${sqlLiteral(row.kind)} AND name_key IS ${sqlLiteral(row.name_key)}`,
     ]
   })
 }

@@ -66,7 +66,7 @@ describe('POST /api/companies', () => {
 
     expect(
       await env.DB_SHARD_1.prepare(
-        'SELECT id, parent_id, name, kind, path, is_active FROM core_units WHERE tenant_id = ?',
+        'SELECT id, parent_id, name, kind, path, is_active FROM core_unit WHERE tenant_id = ?',
       )
         .bind(company.id)
         .all(),

@@ -59,7 +59,7 @@ describe('the type of a unit', () => {
     const hash = await sha256Hex(
       JSON.stringify([owner.userId, body.parentId, body.name, body.kind]),
     )
-    await env.DB_SHARD_1.prepare('UPDATE core_units SET kind = ?, body_hash = ? WHERE id = ?')
+    await env.DB_SHARD_1.prepare('UPDATE core_unit SET kind = ?, body_hash = ? WHERE id = ?')
       .bind(body.kind, hash, first.id)
       .run()
 

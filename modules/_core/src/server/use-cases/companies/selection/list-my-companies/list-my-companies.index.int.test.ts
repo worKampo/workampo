@@ -53,7 +53,7 @@ async function addCompany(userId: string, membership: Membership) {
   await env.DB_GLOBAL.batch(global)
   await env.DB_SHARD_1.batch([
     env.DB_SHARD_1.prepare(
-      "INSERT INTO core_units (id, tenant_id, parent_id, name, kind, path, attributes, is_active, created_at, updated_at, updated_by) VALUES (?, ?, NULL, ?, 'company', ?, '{}', 1, ?, ?, ?)",
+      "INSERT INTO core_unit (id, tenant_id, parent_id, name, kind, path, attributes, is_active, created_at, updated_at, updated_by) VALUES (?, ?, NULL, ?, 'company', ?, '{}', 1, ?, ?, ?)",
     ).bind(id, id, name, `${id}/`, AT, AT, userId),
     env.DB_SHARD_1.prepare(
       "INSERT INTO core_members (id, tenant_id, user_id, status, name, email, avatar_key, alt_key, copied_at, created_at, updated_at, updated_by) VALUES (?, ?, ?, ?, 'Ana', ?, NULL, NULL, ?, ?, ?, ?)",

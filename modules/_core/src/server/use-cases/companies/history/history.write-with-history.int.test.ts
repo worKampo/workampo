@@ -125,7 +125,7 @@ describe('writeWithHistory', () => {
     await env.DB_SHARD_1.batch(
       inside.map((unitId) =>
         env.DB_SHARD_1.prepare(
-          `INSERT INTO core_units (id, tenant_id, parent_id, name, kind, path, is_active, created_at, updated_at, updated_by)
+          `INSERT INTO core_unit (id, tenant_id, parent_id, name, kind, path, is_active, created_at, updated_at, updated_by)
             VALUES (?1, ?2, ?2, ?1, 'Área', ?2 || '/' || ?1 || '/', 1, ?3, ?3, 'user-1')`,
         ).bind(unitId, id, AT),
       ),
@@ -165,9 +165,7 @@ describe('writeWithHistory', () => {
     ).rejects.toThrow()
 
     expect(await stored(id)).toEqual({ events: [], units: [] })
-    const { results } = await env.DB_SHARD_1.prepare(
-      'SELECT id FROM core_units WHERE tenant_id = ?',
-    )
+    const { results } = await env.DB_SHARD_1.prepare('SELECT id FROM core_unit WHERE tenant_id = ?')
       .bind(id)
       .all()
     expect(results).toEqual([{ id }])

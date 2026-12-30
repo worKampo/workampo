@@ -4,7 +4,7 @@ import { insertUnit } from '../units/units.test-support'
 import { northwind, onlyEntry, unitEntries } from './history.test-support'
 
 // Ticket #646: each row of an entry keeps the path of its unit as the change leaves it, in the format of
-// `core_units.path`.
+// `core_unit.path`.
 
 // The stored path of each unit of an entry, by unit id.
 async function storedPaths(eventId: string) {

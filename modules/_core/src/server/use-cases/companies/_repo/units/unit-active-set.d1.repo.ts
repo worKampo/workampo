@@ -13,5 +13,5 @@ export const activeSetIs = (
       ? sql`substr(a.path, 1, length(${path})) = ${path}`
       : sql`substr(${path}, 1, length(a.path)) = a.path`
 
-  return sql`coalesce((SELECT group_concat(id, ',') FROM (SELECT a.id FROM core_units a WHERE a.tenant_id = ${tenantId} AND a.is_active = 1 AND ${near} ORDER BY a.id)), '') = ${[...ids].sort().join(',')}`
+  return sql`coalesce((SELECT group_concat(id, ',') FROM (SELECT a.id FROM core_unit a WHERE a.tenant_id = ${tenantId} AND a.is_active = 1 AND ${near} ORDER BY a.id)), '') = ${[...ids].sort().join(',')}`
 }

@@ -12,7 +12,7 @@ import {
 // The root unit of a company in the shard: its id is the company's id.
 async function addRootUnit(tenantId: string) {
   await env.DB_SHARD_1.prepare(
-    "INSERT INTO core_units (id, tenant_id, parent_id, name, kind, path, attributes, is_active, created_at, updated_at, updated_by) VALUES (?, ?, NULL, NULL, 'company', ?, '{}', 1, ?, ?, ?)",
+    "INSERT INTO core_unit (id, tenant_id, parent_id, name, kind, path, attributes, is_active, created_at, updated_at, updated_by) VALUES (?, ?, NULL, NULL, 'company', ?, '{}', 1, ?, ?, ?)",
   )
     .bind(tenantId, tenantId, `${tenantId}/`, AT, AT, tenantId)
     .run()
@@ -21,7 +21,7 @@ async function addRootUnit(tenantId: string) {
 export async function addChildUnit(tenantId: string) {
   const id = crypto.randomUUID()
   await env.DB_SHARD_1.prepare(
-    "INSERT INTO core_units (id, tenant_id, parent_id, name, kind, path, attributes, is_active, created_at, updated_at, updated_by) VALUES (?, ?, ?, 'Almacén', 'department', ?, '{}', 1, ?, ?, ?)",
+    "INSERT INTO core_unit (id, tenant_id, parent_id, name, kind, path, attributes, is_active, created_at, updated_at, updated_by) VALUES (?, ?, ?, 'Almacén', 'department', ?, '{}', 1, ?, ?, ?)",
   )
     .bind(id, tenantId, tenantId, `${tenantId}/${id}/`, AT, AT, tenantId)
     .run()

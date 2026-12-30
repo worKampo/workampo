@@ -46,6 +46,6 @@ export function apply(rows) {
   const picked = COLUMNS.map((_, index) => `column${index + 1}`).join(', ')
   const tenantId = `column${COLUMNS.indexOf('tenant_id') + 1}`
   return [
-    `INSERT INTO core_members (${COLUMNS.join(', ')}) SELECT ${picked} FROM (VALUES ${values.join(', ')}) WHERE EXISTS (SELECT 1 FROM core_units u WHERE u.tenant_id = ${tenantId} AND u.parent_id IS NULL) ON CONFLICT (id) DO UPDATE SET alt_key = excluded.alt_key WHERE core_members.alt_key IS NULL ON CONFLICT DO NOTHING`,
+    `INSERT INTO core_members (${COLUMNS.join(', ')}) SELECT ${picked} FROM (VALUES ${values.join(', ')}) WHERE EXISTS (SELECT 1 FROM core_unit u WHERE u.tenant_id = ${tenantId} AND u.parent_id IS NULL) ON CONFLICT (id) DO UPDATE SET alt_key = excluded.alt_key WHERE core_members.alt_key IS NULL ON CONFLICT DO NOTHING`,
   ]
 }
