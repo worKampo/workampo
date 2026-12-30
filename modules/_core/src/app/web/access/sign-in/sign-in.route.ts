@@ -1,7 +1,10 @@
 import { createLazyRoute, createRoute, redirect } from '@tanstack/react-router'
+import type { Language } from '@workampo/i18n'
+import { isLanguage } from '@workampo/i18n/resolve-language'
 import { meQueryOptions } from '#app/use-cases/access/me.hook'
 import { type AccessErrorCode, isAccessErrorCode } from '#domain/access/errors'
 import { safeReturnTo } from '#domain/access/sign-in/return-to/return-to'
+import { keepPageLanguage } from '../../_shared/i18n/page-language/page-language'
 import { rootRoute } from '../../_shared/router/_shared/root-route'
 import { syncLanguage } from '../language'
 
@@ -19,16 +22,23 @@ export const loginRoute = createRoute({
   path: '/login',
   staticData: { help: false, link: false },
   // The Google callback sends back only an error code; returnTo is the page that asked for a session.
-  // Both keys always present: the router spreads the raw search under this result, so an omitted
+  // lang is the language of the public page whose link led here.
+  // All keys always present: the router spreads the raw search under this result, so an omitted
   // key would keep its unchecked value.
   validateSearch: (
     search: Record<string, unknown>,
-  ): { error?: AccessErrorCode | undefined; returnTo?: string | undefined } => ({
+  ): {
+    error?: AccessErrorCode | undefined
+    returnTo?: string | undefined
+    lang?: Language | undefined
+  } => ({
     error: isAccessErrorCode(search.error) ? search.error : undefined,
     returnTo: safeReturnTo(search.returnTo),
+    lang: typeof search.lang === 'string' && isLanguage(search.lang) ? search.lang : undefined,
   }),
   // Already signed in: no form, straight to the page that asked or to the entry destination.
   beforeLoad: async ({ context, search }) => {
+    if (search.lang) keepPageLanguage(context.browser.storage, search.lang)
     const me = await context.queryClient.ensureQueryData(meQueryOptions(context.apiClient))
     if (me) throw search.returnTo ? redirect({ href: search.returnTo }) : redirect({ to: '/home' })
     // Also after signing out: the page no longer follows the account that left.

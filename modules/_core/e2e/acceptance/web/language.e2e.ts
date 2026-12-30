@@ -190,6 +190,45 @@ test.describe('with the browser in French', () => {
   })
 })
 
+// The browser asks for English: Spanish comes from the web's own page.
+const enterFromTheSpanishWeb = async (page: Page) => {
+  await page.goto('/es/')
+  await page.locator('header').getByRole('link', { name: 'Entrar', exact: true }).click()
+}
+
+test('@id:access-778-1 «Entrar» on the web in Spanish opens the sign-in in Spanish, and it is not a choice', async ({
+  page,
+  context,
+}) => {
+  await enterFromTheSpanishWeb(page)
+
+  await expect(continueButton(page, 'Continuar')).toBeVisible()
+  await expect(languageOption(page, 'Español')).toHaveAttribute('aria-checked', 'true')
+  expect(await languageCookie(context)).toBeUndefined()
+
+  // Inside too, while the account has none of its own, and the account keeps none.
+  const email = newEmail()
+  await page.getByRole('textbox').fill(email)
+  await continueButton(page, 'Continuar').click()
+  await expect(page.getByText(email)).toBeVisible()
+  await enterCode(page, await validCode(email))
+  await expect(page.getByLabel('Nombre de la empresa')).toBeVisible()
+  expect(await savedLanguage(page)).toBeNull()
+})
+
+test('@id:access-778-2 the language chosen on the sign-in wins over the page’s', async ({
+  page,
+}) => {
+  await page.goto('/login')
+  await languageOption(page, 'Català').click()
+  await expect(page.getByRole('button', { name: 'Continua', exact: true })).toBeVisible()
+
+  await enterFromTheSpanishWeb(page)
+
+  await expect(page.getByRole('button', { name: 'Continua', exact: true })).toBeVisible()
+  await expect(languageOption(page, 'Català')).toHaveAttribute('aria-checked', 'true')
+})
+
 test('@id:access-94-6 the document declares lang="es" once the app is in Spanish', async ({
   page,
 }) => {

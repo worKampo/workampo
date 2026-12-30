@@ -12,7 +12,7 @@ export const invitationRoute = createRoute({
   // Asked again, not read from the cache: the page depends on who opens it, and on their name.
   beforeLoad: async ({ context }) => {
     const me = await context.queryClient.fetchQuery(meQueryOptions(context.apiClient))
-    await syncLanguage(context, { me })
+    await syncLanguage(context, { me, fromPage: false })
 
     return { mine: me?.email ?? '' }
   },

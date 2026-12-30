@@ -190,9 +190,14 @@ Example: Una sesión de más de 30 días ya no vale
   Then vuelvo a /login
 ```
 
-### Las pantallas de entrada son nuestras, sin contraseña y en el idioma elegido o, si no hay, en el del navegador
+### Las pantallas de entrada son nuestras, sin contraseña y en el idioma elegido; si no hay, en el de la página de la que se viene, y si tampoco, en el del navegador
 
-Último ticket: #96
+- El orden de toda la app: el idioma de la cuenta, el de la empresa, el elegido antes de entrar, el de la página de la que se viene y el del navegador.
+- Venir de una página no es elegir: no se guarda en la cuenta ni como elegido. Sigue en esa pestaña mientras se entra, también con Google, hasta que la cuenta o la empresa digan el suyo.
+- Un idioma que no tenemos, o mal escrito en la dirección, se ignora.
+- La página de una invitación no lo tiene en cuenta.
+
+Último ticket: #778
 
 ```gherkin
 @id:access-96-16
@@ -212,6 +217,18 @@ Example: El smoke de staging entra con un código creado por la API de WorkOS
   Given el smoke de staging crea un código para su usuario con la API de WorkOS
   When lo escribe en la pantalla de código
   Then entra con sesión, sin usar ninguna contraseña
+
+@id:access-778-1
+Example: Entrar en el idioma de la página
+  Given un navegador en inglés que nunca ha elegido idioma en la app
+  When leo la web en español y pulso "Entrar"
+  Then la entrada está en español
+
+@id:access-778-2
+Example: Manda el idioma que ya elegí
+  Given elegí catalán en la entrada
+  When leo la web en español y pulso "Entrar"
+  Then la entrada está en catalán
 ```
 
 ### Elijo el idioma de la interfaz y la app lo recuerda
