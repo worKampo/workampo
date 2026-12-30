@@ -7,7 +7,7 @@ const MODULE_FILE = /^modules\/[^/]+\/src\/(?!.*\.(?:test|test-support)\.ts$).+\
 const SINGULAR_IN_S = /(?:ss|sis|^(?:alias|bonus|census|news|series|species|status|virus))$/
 const PLURAL_WITHOUT_S = /^(?:people|children)$/
 
-// The tables that were plural before the rule, until note 655 renames them. The list only shrinks:
+// The tables that were plural before the rule, until they are renamed (ADR-0098). The list only shrinks:
 // a new table is named in the singular, never added here.
 export const PLURAL_TABLES = [
   'core_users',
