@@ -132,7 +132,7 @@ export function patchUnit(
 }
 
 // Runs `run` while the shard refuses one write, as a database failure would: `write` is the event of the trigger
-// (`UPDATE ON core_units`) and `when` limits it to the rows of the test.
+// (`UPDATE ON core_unit`) and `when` limits it to the rows of the test.
 export async function whileFailing(
   { write, when }: { write: string; when: string },
   run: () => Promise<void>,

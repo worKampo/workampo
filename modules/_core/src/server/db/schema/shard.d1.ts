@@ -12,7 +12,7 @@ import {
 // Company ids and member ids come from DB_GLOBAL: ids only, never a foreign key across databases.
 
 export const units = sqliteTable(
-  'core_units',
+  'core_unit',
   {
     // The root unit's id is the company id, so a retried creation finds the same row.
     id: text().primaryKey(),
@@ -48,14 +48,12 @@ export const units = sqliteTable(
     nameKey: text(),
   },
   (table) => [
-    uniqueIndex('uq_core_units__tenant_id')
-      .on(table.tenantId)
-      .where(sql`${table.parentId} IS NULL`),
-    index('idx_core_units__tenant_id_path').on(table.tenantId, table.path),
-    index('idx_core_units__tenant_id_parent_id').on(table.tenantId, table.parentId),
-    index('idx_core_units__tenant_id_alt_key').on(table.tenantId, table.altKey),
-    index('idx_core_units__tenant_id_idempotency_key').on(table.tenantId, table.idempotencyKey),
-    index('idx_core_units__tenant_id_parent_id_name_key').on(
+    uniqueIndex('uq_core_unit__tenant_id').on(table.tenantId).where(sql`${table.parentId} IS NULL`),
+    index('idx_core_unit__tenant_id_path').on(table.tenantId, table.path),
+    index('idx_core_unit__tenant_id_parent_id').on(table.tenantId, table.parentId),
+    index('idx_core_unit__tenant_id_alt_key').on(table.tenantId, table.altKey),
+    index('idx_core_unit__tenant_id_idempotency_key').on(table.tenantId, table.idempotencyKey),
+    index('idx_core_unit__tenant_id_parent_id_name_key').on(
       table.tenantId,
       table.parentId,
       table.nameKey,

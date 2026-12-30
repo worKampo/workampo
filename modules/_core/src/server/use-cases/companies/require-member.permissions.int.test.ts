@@ -80,7 +80,7 @@ describe('the access, read on every request', () => {
     expect((await api.create(request, key)).status).toBe(201)
     const count = async () =>
       (
-        await env.DB_SHARD_1.prepare('SELECT count(*) AS n FROM core_units WHERE tenant_id = ?')
+        await env.DB_SHARD_1.prepare('SELECT count(*) AS n FROM core_unit WHERE tenant_id = ?')
           .bind(company.id)
           .first<{ n: number }>()
       )?.n
@@ -98,7 +98,7 @@ describe('the access, read on every request', () => {
     const api = unitsApi(admin.token, company.slug)
     expect((await api.access(tree.almacenNorte.id)).status).toBe(200)
 
-    await env.DB_SHARD_1.prepare('UPDATE core_units SET is_active = 0 WHERE id = ?')
+    await env.DB_SHARD_1.prepare('UPDATE core_unit SET is_active = 0 WHERE id = ?')
       .bind(tree.sedeNorte.id)
       .run()
 

@@ -54,7 +54,7 @@ test('a plural in any word of the name fails, with its file and the word', () =>
 test('every module is read, wherever its table is and however the call is written, tests aside', () => {
   const texts = {
     'modules/ganado/src/server/db/schema/shard.d1.ts': "sqliteTable('ganado_animals', {})",
-    [`${SCHEMA}/shard.d1.ts`]: 'sqliteTable("core_units", {})\nsqliteTable(`core_teams`, {})',
+    [`${SCHEMA}/shard.d1.ts`]: 'sqliteTable("core_groups", {})\nsqliteTable(`core_teams`, {})',
     'modules/ganado/src/server/tables.ts': "sqliteTable('ganado_lots', {})",
     [`${SCHEMA}/shard.d1.int.test.ts`]: "sqliteTable('list_items', {})",
     'packages/server/src/db/d1-list-sql/x.ts': "sqliteTable('list_items', {})",
@@ -111,7 +111,7 @@ test('the repo passes today with its list, which never grows, and fails with a n
   const read = (path) => readFileSync(`${ROOT}${path}`, 'utf8')
   const added = `${SCHEMA}/new.d1.ts`
 
-  assert.ok(PLURAL_TABLES.length <= 5)
+  assert.ok(PLURAL_TABLES.length <= 4)
   assert.deepEqual(tableNameErrors({ files, read, exceptions: PLURAL_TABLES }), [])
   assert.equal(
     tableNameErrors({

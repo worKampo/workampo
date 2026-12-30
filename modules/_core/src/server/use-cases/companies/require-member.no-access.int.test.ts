@@ -8,7 +8,7 @@ import { addMember, ownCompany, seedNorthwind, unitsApi } from './units/units.te
 // still gets the 404 first. The units list is the company route these tests call.
 
 const setUnit = (id: string, isActive: boolean) =>
-  env.DB_SHARD_1.prepare('UPDATE core_units SET is_active = ? WHERE id = ?')
+  env.DB_SHARD_1.prepare('UPDATE core_unit SET is_active = ? WHERE id = ?')
     .bind(isActive ? 1 : 0, id)
     .run()
 

@@ -245,7 +245,7 @@ describe('consumeCopies, the dead-letter queue', () => {
 
 const unitName = async (id: string) =>
   (
-    await env.DB_SHARD_1.prepare('SELECT name FROM core_units WHERE id = ?')
+    await env.DB_SHARD_1.prepare('SELECT name FROM core_unit WHERE id = ?')
       .bind(id)
       .first<{ name: string | null }>()
   )?.name

@@ -17,7 +17,7 @@ import { updateUnit } from './update-unit.logic'
 // unit is still where it was read, so the caller's right to manage it still holds. A sibling that takes the
 // name, or a move, between the read and the write never leaves twins nor a rename outside the caller's branch.
 
-const UPDATE = /^update "core_units"/i
+const UPDATE = /^update "core_unit"/i
 const ROUNDS = 5
 const AT = '2026-12-21T00:00:00.000Z'
 

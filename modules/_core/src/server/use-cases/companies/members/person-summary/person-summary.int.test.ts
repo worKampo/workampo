@@ -67,7 +67,7 @@ describe('the summary of a person', () => {
       roles: [{ role: 'viewer' }, { role: 'member', unitId: tree.finanzas.id }],
     })
     await setStatus(company, { userId, status: 'suspended' })
-    await env.DB_SHARD_1.prepare('UPDATE core_units SET is_active = 0 WHERE id = ?')
+    await env.DB_SHARD_1.prepare('UPDATE core_unit SET is_active = 0 WHERE id = ?')
       .bind(tree.finanzas.id)
       .run()
 
@@ -176,7 +176,7 @@ describe('the summary of a person, asked by an administrator of only Sede Norte'
     })
     const nobody = await addMember(company, { roles: [] })
     const foreign = await northwind()
-    await env.DB_SHARD_1.prepare('UPDATE core_units SET is_active = 0 WHERE id = ?')
+    await env.DB_SHARD_1.prepare('UPDATE core_unit SET is_active = 0 WHERE id = ?')
       .bind(tree.oficinaNorte.id)
       .run()
     const unknown = await ask({ token: branch.token, company }, crypto.randomUUID())

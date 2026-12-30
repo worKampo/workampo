@@ -140,7 +140,7 @@ export async function unitTreeRepo(env: { DB_GLOBAL: D1Database }, shardId: stri
         isNotNull(units.parentId),
         name === undefined
           ? undefined
-          : sql`NOT EXISTS (SELECT 1 FROM core_units s WHERE s.tenant_id = ${tenantId} AND s.parent_id = core_units.parent_id AND s.id <> core_units.id AND s.name_key = ${nameKey(name)})`,
+          : sql`NOT EXISTS (SELECT 1 FROM core_unit s WHERE s.tenant_id = ${tenantId} AND s.parent_id = core_unit.parent_id AND s.id <> core_unit.id AND s.name_key = ${nameKey(name)})`,
       )
       // The entry goes in first, on the condition; the unit then only looks for it, being itself a later change.
       const undo = undoes && { id: newId(), isLast: isLastChange({ ...undoes, tenantId }) }

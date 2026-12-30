@@ -72,7 +72,7 @@ export const auditEventUnits = sqliteTable(
     // False for a unit above one the entry touches.
     isDirect: integer({ mode: 'boolean' }).notNull(),
     createdAt: text().notNull(),
-    // `core_units.path` as the change left it. Null in the entries written before #646.
+    // `core_unit.path` as the change left it. Null in the entries written before #646.
     unitPath: text(),
   },
   (table) => [

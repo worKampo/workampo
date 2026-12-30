@@ -65,7 +65,7 @@ export const setCompanyStatus = (company: Company, status: string) =>
     .run()
 
 export const switchUnitOff = (unitId: string) =>
-  env.DB_SHARD_1.prepare('UPDATE core_units SET is_active = 0 WHERE id = ?').bind(unitId).run()
+  env.DB_SHARD_1.prepare('UPDATE core_unit SET is_active = 0 WHERE id = ?').bind(unitId).run()
 
 export async function membersOf(company: Company, userId: string) {
   const [members, memberships] = await Promise.all([

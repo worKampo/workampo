@@ -167,6 +167,6 @@ export async function addPeople(
 export async function deactivate(company: Company, unitId: string) {
   await sql(
     'shard-1-local',
-    `UPDATE core_units SET is_active = 0 WHERE tenant_id = '${company.id}' AND id = '${unitId}'`,
+    `UPDATE core_unit SET is_active = 0 WHERE tenant_id = '${company.id}' AND id = '${unitId}'`,
   )
 }

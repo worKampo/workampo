@@ -12,7 +12,6 @@ const PLURAL_WITHOUT_S = /^(?:people|children)$/
 export const PLURAL_TABLES = [
   'core_audit_events',
   'core_members',
-  'core_units',
   'core_assignments',
   'core_audit_event_units',
 ]

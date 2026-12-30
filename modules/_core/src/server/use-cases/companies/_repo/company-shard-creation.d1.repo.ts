@@ -44,7 +44,7 @@ export async function commitShardCreation(env: Env, writes: ShardCreation) {
   const entry = {
     tenantId,
     units: { direct: [tenantId], above: [] },
-    when: sql`NOT EXISTS (SELECT 1 FROM core_units WHERE id = ${tenantId} AND parent_id IS NULL)`,
+    when: sql`NOT EXISTS (SELECT 1 FROM core_unit WHERE id = ${tenantId} AND parent_id IS NULL)`,
     by: { userId, requestId },
     at,
   }

@@ -79,7 +79,7 @@ async function counts(tenantId: string) {
     index: await one(env.DB_GLOBAL, 'core_user_membership'),
     legacy: await one(env.DB_GLOBAL, 'core_members'),
     members: await one(env.DB_SHARD_1, 'core_members'),
-    units: await one(env.DB_SHARD_1, 'core_units'),
+    units: await one(env.DB_SHARD_1, 'core_unit'),
     assignments: await one(env.DB_SHARD_1, 'core_assignments'),
   }
 }
@@ -148,7 +148,7 @@ describe('POST /api/companies writes the index in DB_GLOBAL and the member in it
     const company = await create(token, { body: { name: name.normalize('NFD') } })
 
     expect(
-      await env.DB_SHARD_1.prepare('SELECT name FROM core_units WHERE id = ? AND tenant_id = ?')
+      await env.DB_SHARD_1.prepare('SELECT name FROM core_unit WHERE id = ? AND tenant_id = ?')
         .bind(company.id, company.id)
         .first(),
     ).toEqual({ name: name.normalize('NFC') })
@@ -186,7 +186,7 @@ describe('POST /api/companies writes the index in DB_GLOBAL and the member in it
     const company = await create(token, { body, key })
     const [index] = (await indexRows(company.id)).results
     await env.DB_SHARD_1.batch(
-      ['core_assignments', 'core_company_config', 'core_members', 'core_units'].map((table) =>
+      ['core_assignments', 'core_company_config', 'core_members', 'core_unit'].map((table) =>
         env.DB_SHARD_1.prepare(`DELETE FROM ${table} WHERE tenant_id = ?`).bind(company.id),
       ),
     )
@@ -290,7 +290,7 @@ describe('POST /api/companies gives the company its code', () => {
     const body = { slug: newSlug() }
     const company = await createWithCode(token, { body, key })
     await env.DB_SHARD_1.batch(
-      ['core_assignments', 'core_company_config', 'core_members', 'core_units'].map((table) =>
+      ['core_assignments', 'core_company_config', 'core_members', 'core_unit'].map((table) =>
         env.DB_SHARD_1.prepare(`DELETE FROM ${table} WHERE tenant_id = ?`).bind(company.id),
       ),
     )

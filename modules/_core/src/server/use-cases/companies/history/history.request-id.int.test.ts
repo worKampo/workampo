@@ -29,7 +29,7 @@ describe('the request id of the entries', () => {
     ['with the airport in lower case', '8f1a2b3c4d5e6f70-mad'],
     ['too short', '8f1a2b3c-MAD'],
     ['with something after it', `${RAY}-extra`],
-    ['with SQL in it', `${RAY}'); DROP TABLE core_units;--`],
+    ['with SQL in it', `${RAY}'); DROP TABLE core_unit;--`],
     ['with markup in it', '<script>alert(1)</script>'],
   ] as const)
     it(`@id:companies-75-7 a CF-Ray ${what} is not stored: both entries share an id of the server`, async () => {

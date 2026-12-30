@@ -1,11 +1,11 @@
 -- Root units (with the company's name, copied from DB_GLOBAL), the members with the copy of the person, owner assignments
 -- (by member id) and profiles of the companies in global/0002-companies.sql; updated_by is a user id.
-INSERT INTO core_units (id, tenant_id, parent_id, name, kind, path, attributes, is_active, created_at, updated_at, updated_by) VALUES
+INSERT INTO core_unit (id, tenant_id, parent_id, name, kind, path, attributes, is_active, created_at, updated_at, updated_by) VALUES
   ('01940000-0000-7000-8000-000000000201', '01940000-0000-7000-8000-000000000201', NULL, 'Northwind', 'company', '01940000-0000-7000-8000-000000000201/', '{}', TRUE, '2026-01-02T00:00:00.000Z', '2026-01-02T00:00:00.000Z', '01940000-0000-7000-8000-000000000001'),
   ('01940000-0000-7000-8000-000000000202', '01940000-0000-7000-8000-000000000202', NULL, 'Sol Bakery', 'company', '01940000-0000-7000-8000-000000000202/', '{}', TRUE, '2026-01-02T00:00:00.000Z', '2026-01-02T00:00:00.000Z', '01940000-0000-7000-8000-000000000001'),
   ('01940000-0000-7000-8000-000000000203', '01940000-0000-7000-8000-000000000203', NULL, 'Cooperativa Agrícola Ñandú de Castilla y León', 'company', '01940000-0000-7000-8000-000000000203/', '{}', TRUE, '2026-01-02T00:00:00.000Z', '2026-01-02T00:00:00.000Z', '01940000-0000-7000-8000-000000000003'),
   ('01940000-0000-7000-8000-000000000204', '01940000-0000-7000-8000-000000000204', NULL, 'Clínica Norte', 'company', '01940000-0000-7000-8000-000000000204/', '{}', TRUE, '2026-01-02T00:00:00.000Z', '2026-01-02T00:00:00.000Z', '01940000-0000-7000-8000-000000000001')
-ON CONFLICT (id) DO UPDATE SET name = excluded.name WHERE core_units.name IS NULL;
+ON CONFLICT (id) DO UPDATE SET name = excluded.name WHERE core_unit.name IS NULL;
 
 -- The members of global/0002-companies.sql (same ids), with the copy of the person of global/0001-access.sql.
 INSERT INTO core_members (id, tenant_id, user_id, status, name, email, avatar_key, alt_key, copied_at, created_at, updated_at, updated_by) VALUES

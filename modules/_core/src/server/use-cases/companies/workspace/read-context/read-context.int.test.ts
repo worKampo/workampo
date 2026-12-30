@@ -70,7 +70,7 @@ async function addMember(company: Company, assignments: { role: string; unitId?:
 async function addChildUnit(company: Company) {
   const id = crypto.randomUUID()
   await env.DB_SHARD_1.prepare(
-    "INSERT INTO core_units (id, tenant_id, parent_id, name, kind, path, attributes, is_active, created_at, updated_at, updated_by) VALUES (?, ?, ?, 'Almacén', 'department', ?, '{}', 1, ?, ?, ?)",
+    "INSERT INTO core_unit (id, tenant_id, parent_id, name, kind, path, attributes, is_active, created_at, updated_at, updated_by) VALUES (?, ?, ?, 'Almacén', 'department', ?, '{}', 1, ?, ?, ?)",
   )
     .bind(id, company.id, company.id, `${company.id}/${id}/`, AT, AT, company.id)
     .run()
@@ -81,7 +81,7 @@ async function addChildUnit(company: Company) {
 // The shard batch never landed: only the global rows stay, the shard member included in what is lost.
 async function loseShardPart(company: Company) {
   await env.DB_SHARD_1.batch(
-    ['core_assignments', 'core_company_config', 'core_members', 'core_units'].map((table) =>
+    ['core_assignments', 'core_company_config', 'core_members', 'core_unit'].map((table) =>
       env.DB_SHARD_1.prepare(`DELETE FROM ${table} WHERE tenant_id = ?`).bind(company.id),
     ),
   )
@@ -90,7 +90,7 @@ async function loseShardPart(company: Company) {
 // The same lost batch, but the shard member stays behind, as the acceptance scenario leaves it.
 async function loseShardPartKeepingMembers(company: Company) {
   await env.DB_SHARD_1.batch(
-    ['core_assignments', 'core_company_config', 'core_units'].map((table) =>
+    ['core_assignments', 'core_company_config', 'core_unit'].map((table) =>
       env.DB_SHARD_1.prepare(`DELETE FROM ${table} WHERE tenant_id = ?`).bind(company.id),
     ),
   )
@@ -98,7 +98,7 @@ async function loseShardPartKeepingMembers(company: Company) {
 
 async function shardRows(company: Company) {
   return env.DB_SHARD_1.prepare(
-    'SELECT (SELECT COUNT(*) FROM core_units WHERE tenant_id = ?1) AS units, (SELECT COUNT(*) FROM core_assignments WHERE tenant_id = ?1) AS assignments, (SELECT COUNT(*) FROM core_company_config WHERE tenant_id = ?1) AS profiles',
+    'SELECT (SELECT COUNT(*) FROM core_unit WHERE tenant_id = ?1) AS units, (SELECT COUNT(*) FROM core_assignments WHERE tenant_id = ?1) AS assignments, (SELECT COUNT(*) FROM core_company_config WHERE tenant_id = ?1) AS profiles',
   )
     .bind(company.id)
     .first()
@@ -285,7 +285,7 @@ describe('GET /api/t/:slug/', () => {
     const company = await createCompany(token)
     const child = await addChildUnit(company)
     const person = await addMember(company, [{ role: 'viewer' }, { role: 'admin', unitId: child }])
-    await env.DB_SHARD_1.prepare('UPDATE core_units SET is_active = 0 WHERE id = ?')
+    await env.DB_SHARD_1.prepare('UPDATE core_unit SET is_active = 0 WHERE id = ?')
       .bind(child)
       .run()
 

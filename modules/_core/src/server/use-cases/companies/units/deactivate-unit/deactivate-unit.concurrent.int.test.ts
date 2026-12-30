@@ -16,7 +16,7 @@ import {
 const ROUNDS = 5
 
 const switchOff = (id: string) =>
-  env.DB_SHARD_1.prepare('UPDATE core_units SET is_active = 0 WHERE id = ?').bind(id).run()
+  env.DB_SHARD_1.prepare('UPDATE core_unit SET is_active = 0 WHERE id = ?').bind(id).run()
 
 describe('deactivating and reactivating at once', () => {
   it('@id:companies-73-15 reactivating Almacén Norte while Sede Norte is deactivated never leaves it on under a unit that is off', async () => {

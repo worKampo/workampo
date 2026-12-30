@@ -96,6 +96,6 @@ type PageQuery = { start?: number; after?: string; before?: string }
 // The company id of the root at floor(start × roots), start being a fraction below 1. Written out in full:
 // Drizzle leaves the columns of a one-table select unqualified, which a subquery would read as its own.
 const rootAt = (start: number) =>
-  sql`(SELECT tenant_id FROM core_units WHERE parent_id IS NULL ORDER BY tenant_id LIMIT 1 OFFSET (SELECT CAST(count(*) * ${start} AS INTEGER) FROM core_units WHERE parent_id IS NULL))`
+  sql`(SELECT tenant_id FROM core_unit WHERE parent_id IS NULL ORDER BY tenant_id LIMIT 1 OFFSET (SELECT CAST(count(*) * ${start} AS INTEGER) FROM core_unit WHERE parent_id IS NULL))`
 
 type RootCopy = { tenantId: string; name: string; logoKey: string | null; changedAt: string }

@@ -47,7 +47,7 @@ describe('the entry of a change to a unit', () => {
     const rename = () => units.update(tree.almacenNorte.id, { name: 'Almacén Norte 2' })
 
     await whileFailing(
-      { write: 'UPDATE ON core_units', when: `NEW.id = '${tree.almacenNorte.id}'` },
+      { write: 'UPDATE ON core_unit', when: `NEW.id = '${tree.almacenNorte.id}'` },
       async () => {
         expect((await rename()).status).toBeGreaterThanOrEqual(500)
       },

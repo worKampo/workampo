@@ -36,7 +36,7 @@ async function createCompany({ daysAgo }: { daysAgo: number }) {
 
 const loseShardPart = (company: Company) =>
   env.DB_SHARD_1.batch(
-    ['core_assignments', 'core_company_config', 'core_units'].map((table) =>
+    ['core_assignments', 'core_company_config', 'core_unit'].map((table) =>
       env.DB_SHARD_1.prepare(`DELETE FROM ${table} WHERE tenant_id = ?`).bind(company.id),
     ),
   )

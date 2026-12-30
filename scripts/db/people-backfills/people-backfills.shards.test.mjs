@@ -12,7 +12,7 @@ import { AT, databases, MEMBERS, rows, run, USERS } from './people-backfills.tes
 function withRoots(dbs, tenantIds) {
   for (const id of tenantIds)
     dbs['shard-1-local'].exec(
-      `INSERT INTO core_units (id, tenant_id, parent_id, name, kind, path, attributes, is_active, created_at, updated_at, updated_by) VALUES ('${id}', '${id}', NULL, NULL, 'company', '${id}/', '{}', 1, '${AT}', '${AT}', 'u1')`,
+      `INSERT INTO core_unit (id, tenant_id, parent_id, name, kind, path, attributes, is_active, created_at, updated_at, updated_by) VALUES ('${id}', '${id}', NULL, NULL, 'company', '${id}/', '{}', 1, '${AT}', '${AT}', 'u1')`,
     )
   return dbs
 }
@@ -46,7 +46,7 @@ test('E6 a unit below the root does not count as the company being in the shard'
   const dbs = withRoots(databases(), ['c1'])
   // c2 has only a unit under c1's root, never its own root.
   dbs['shard-1-local'].exec(
-    `INSERT INTO core_units (id, tenant_id, parent_id, name, kind, path, attributes, is_active, created_at, updated_at, updated_by) VALUES ('c2', 'c2', 'c1', 'Farm', 'site', 'c1/c2/', '{}', 1, '${AT}', '${AT}', 'u2')`,
+    `INSERT INTO core_unit (id, tenant_id, parent_id, name, kind, path, attributes, is_active, created_at, updated_at, updated_by) VALUES ('c2', 'c2', 'c1', 'Farm', 'site', 'c1/c2/', '{}', 1, '${AT}', '${AT}', 'u2')`,
   )
 
   await run(dbs, MEMBERS)

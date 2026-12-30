@@ -42,7 +42,7 @@ export async function unitActivationRepo(env: { DB_GLOBAL: D1Database }, shardId
         eq(units.tenantId, tenantId),
         eq(units.isActive, true),
         sql`substr(${units.path}, 1, length(${unit.path})) = ${unit.path}`,
-        sql`EXISTS (SELECT 1 FROM core_units u WHERE u.id = ${unit.id} AND u.tenant_id = ${tenantId} AND u.path = ${unit.path} AND u.parent_id IS NOT NULL)`,
+        sql`EXISTS (SELECT 1 FROM core_unit u WHERE u.id = ${unit.id} AND u.tenant_id = ${tenantId} AND u.path = ${unit.path} AND u.parent_id IS NOT NULL)`,
         activeSetIs({ tenantId, path: unit.path, side: 'inside' }, unitIds),
       )
       const written = await writeWithHistory(db, {
@@ -92,7 +92,7 @@ export async function unitActivationRepo(env: { DB_GLOBAL: D1Database }, shardId
         eq(units.path, unit.path),
         eq(units.isActive, false),
         isNotNull(units.parentId),
-        sql`EXISTS (SELECT 1 FROM core_units p WHERE p.id = core_units.parent_id AND p.tenant_id = ${tenantId} AND p.is_active = 1)`,
+        sql`EXISTS (SELECT 1 FROM core_unit p WHERE p.id = core_unit.parent_id AND p.tenant_id = ${tenantId} AND p.is_active = 1)`,
       )
       const written = await writeWithHistory(db, {
         change: [

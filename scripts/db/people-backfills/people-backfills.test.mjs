@@ -241,7 +241,7 @@ const MAIN_ROLE = '2026-12-19-memberships-main-role'
 function withAccesses(dbs) {
   dbs['global-local'].exec("UPDATE core_user_membership SET main_role = 'member' WHERE id = 'm3'")
   dbs['shard-1-local'].exec(`
-    INSERT INTO core_units (id, tenant_id, parent_id, name, kind, path, attributes, is_active, created_at, updated_at, updated_by) VALUES
+    INSERT INTO core_unit (id, tenant_id, parent_id, name, kind, path, attributes, is_active, created_at, updated_at, updated_by) VALUES
       ('c1', 'c1', NULL, NULL, 'company', 'c1/', '{}', 1, '${AT}', '${AT}', 'u1'),
       ('c1-farm', 'c1', 'c1', 'Farm', 'site', 'c1/c1-farm/', '{}', 1, '${AT}', '${AT}', 'u1'),
       ('c2', 'c2', NULL, NULL, 'company', 'c2/', '{}', 1, '${AT}', '${AT}', 'u2');

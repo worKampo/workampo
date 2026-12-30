@@ -113,10 +113,10 @@ export async function unitCreationRepo(env: { DB_GLOBAL: D1Database }, shardId: 
         const id = newId()
         const altKey = newAltKey()
         const path = `${parent.path}${id}/`
-        const free = sql`EXISTS (SELECT 1 FROM core_units p WHERE p.id = ${parent.id} AND p.tenant_id = ${tenantId} AND p.path = ${parent.path} AND p.is_active = 1)
-          AND NOT EXISTS (SELECT 1 FROM core_units s WHERE s.tenant_id = ${tenantId} AND s.parent_id = ${parent.id} AND s.name_key = ${key})
-          AND NOT EXISTS (SELECT 1 FROM core_units c WHERE c.tenant_id = ${tenantId} AND c.alt_key = ${altKey})
-          AND NOT EXISTS (SELECT 1 FROM core_units k WHERE k.tenant_id = ${tenantId} AND k.idempotency_key = ${idempotencyKey})`
+        const free = sql`EXISTS (SELECT 1 FROM core_unit p WHERE p.id = ${parent.id} AND p.tenant_id = ${tenantId} AND p.path = ${parent.path} AND p.is_active = 1)
+          AND NOT EXISTS (SELECT 1 FROM core_unit s WHERE s.tenant_id = ${tenantId} AND s.parent_id = ${parent.id} AND s.name_key = ${key})
+          AND NOT EXISTS (SELECT 1 FROM core_unit c WHERE c.tenant_id = ${tenantId} AND c.alt_key = ${altKey})
+          AND NOT EXISTS (SELECT 1 FROM core_unit k WHERE k.tenant_id = ${tenantId} AND k.idempotency_key = ${idempotencyKey})`
         const row = selectRow(units, {
           id,
           tenantId,

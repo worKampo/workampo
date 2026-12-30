@@ -67,7 +67,7 @@ test('@id:companies-73-12 a cycle, a place that is inactive and two siblings wit
   const { owner, company, tree } = await ownNorthwind()
   const { slug } = company
   const archivo = await made(owner, { slug, parentId: company.id, name: 'Archivo', kind: 'Sede' })
-  await sql('shard-1-local', `UPDATE core_units SET is_active = 0 WHERE id = '${archivo}'`)
+  await sql('shard-1-local', `UPDATE core_unit SET is_active = 0 WHERE id = '${archivo}'`)
   const before = await snapshot(owner, slug)
 
   await expectProblem(await unitsApi(owner, slug).move(tree.sedeNorte, tree.almacenNorte), {

@@ -55,14 +55,14 @@ export async function addMember(tenantId: string, userId: string) {
 // A unit under the company's root, as the units feature would leave it.
 export async function addChildUnit(tenantId: string, name: string) {
   const root = await env.DB_SHARD_1.prepare(
-    'SELECT id, path FROM core_units WHERE tenant_id = ? AND parent_id IS NULL',
+    'SELECT id, path FROM core_unit WHERE tenant_id = ? AND parent_id IS NULL',
   )
     .bind(tenantId)
     .first<{ id: string; path: string }>()
   const id = crypto.randomUUID()
   const at = '2026-12-19T00:00:00.000Z'
   await env.DB_SHARD_1.prepare(
-    "INSERT INTO core_units (id, tenant_id, parent_id, name, kind, path, is_active, created_at, updated_at, updated_by) VALUES (?, ?, ?, ?, 'site', ?, 1, ?, ?, 'test')",
+    "INSERT INTO core_unit (id, tenant_id, parent_id, name, kind, path, is_active, created_at, updated_at, updated_by) VALUES (?, ?, ?, ?, 'site', ?, 1, ?, ?, 'test')",
   )
     .bind(id, tenantId, root?.id, name, `${root?.path}${id}/`, at, at)
     .run()
@@ -99,7 +99,7 @@ type RootCopy = { name: string | null; logo_key: string | null; copied_at: strin
 
 export const rootCopy = (tenantId: string) =>
   env.DB_SHARD_1.prepare(
-    'SELECT name, logo_key, copied_at FROM core_units WHERE tenant_id = ? AND parent_id IS NULL',
+    'SELECT name, logo_key, copied_at FROM core_unit WHERE tenant_id = ? AND parent_id IS NULL',
   )
     .bind(tenantId)
     .first<RootCopy>()

@@ -44,7 +44,7 @@ describe('removeAccess', () => {
 
   it('@id:companies-413-4 an access on a unit that is off lets nobody in, so it does not count as another', async () => {
     const { company, tree, marta, asOwner } = await northwindWithPeople()
-    await env.DB_SHARD_1.prepare('UPDATE core_units SET is_active = 0 WHERE id = ?')
+    await env.DB_SHARD_1.prepare('UPDATE core_unit SET is_active = 0 WHERE id = ?')
       .bind(tree.sedeSur.id)
       .run()
     const before = await allAccesses(company)

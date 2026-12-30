@@ -49,8 +49,8 @@ export async function unitPlacementRepo(env: { DB_GLOBAL: D1Database }, shardId:
         isNotNull(units.parentId),
         ne(units.parentId, target.id),
         sql`substr(${target.path}, 1, length(${unit.path})) <> ${unit.path}`,
-        sql`EXISTS (SELECT 1 FROM core_units t WHERE t.id = ${target.id} AND t.tenant_id = ${tenantId} AND t.path = ${target.path} AND t.is_active = 1)`,
-        sql`NOT EXISTS (SELECT 1 FROM core_units s WHERE s.tenant_id = ${tenantId} AND s.parent_id = ${target.id} AND s.id <> core_units.id AND s.name_key = core_units.name_key)`,
+        sql`EXISTS (SELECT 1 FROM core_unit t WHERE t.id = ${target.id} AND t.tenant_id = ${tenantId} AND t.path = ${target.path} AND t.is_active = 1)`,
+        sql`NOT EXISTS (SELECT 1 FROM core_unit s WHERE s.tenant_id = ${tenantId} AND s.parent_id = ${target.id} AND s.id <> core_unit.id AND s.name_key = core_unit.name_key)`,
         activeSetIs({ tenantId, path: unit.path, side: 'above' }, unit.unitOn),
       )
       const oldAbove = pathIds(unit.path).slice(0, -1)
@@ -73,8 +73,8 @@ export async function unitPlacementRepo(env: { DB_GLOBAL: D1Database }, shardId:
               // The same place: the first wrote nothing, and the unit already sits at the "new" one.
               sql`${newPath} <> ${unit.path}`,
               sql`substr(${units.path}, 1, length(${unit.path})) = ${unit.path}`,
-              sql`EXISTS (SELECT 1 FROM core_units u WHERE u.id = ${unit.id} AND u.tenant_id = ${tenantId} AND u.parent_id = ${target.id} AND u.path = ${newPath})`,
-              sql`EXISTS (SELECT 1 FROM core_units t WHERE t.id = ${target.id} AND t.tenant_id = ${tenantId} AND t.path = ${target.path})`,
+              sql`EXISTS (SELECT 1 FROM core_unit u WHERE u.id = ${unit.id} AND u.tenant_id = ${tenantId} AND u.parent_id = ${target.id} AND u.path = ${newPath})`,
+              sql`EXISTS (SELECT 1 FROM core_unit t WHERE t.id = ${target.id} AND t.tenant_id = ${tenantId} AND t.path = ${target.path})`,
             ),
           ),
       ] as const
