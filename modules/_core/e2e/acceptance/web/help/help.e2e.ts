@@ -16,7 +16,13 @@ const GUIDE = {
   ca: 'Unitats: l’estructura de la teva empresa',
 } as const
 // Every published guide, in the order they are read.
-const GUIDES = ['Entrar con una invitación', GUIDE.es]
+const GUIDES = [
+  'Entrar con una invitación',
+  'Equipo: las personas de tu empresa',
+  'Roles: qué puede hacer cada uno',
+  GUIDE.es,
+  'Historial de la empresa',
+]
 const TOPICS = ['Empezar', 'Equipo y roles', 'Tu empresa', 'Tu cuenta y tus datos']
 const LANGUAGES = ['es', 'en', 'ca'] as const
 
@@ -129,7 +135,7 @@ test('@id:public-site-673-4 the home and the index of a guide link only to publi
   await expect(page).toHaveURL((url) => url.pathname === '/es/docs/structure/')
   await expect(title(page, GUIDE.es)).toBeVisible()
   // The whole index: a link to a guide that does not exist is sent to the home, which answers 200.
-  const index = page.getByRole('navigation', { name: 'Guías' }).getByRole('link')
+  const index = page.getByRole('navigation', { name: 'Guías', exact: true }).getByRole('link')
   await expect(index).toHaveText(GUIDES)
   const current = index.filter({ hasText: GUIDE.es })
   await expect(current).toHaveAttribute('href', '/es/docs/structure/')
@@ -179,7 +185,7 @@ test('@id:public-site-673-2 a key of Estructura with no guide of its own leads t
 test('@id:public-site-438-2 @id:public-site-673-3 a key with no guide leads to the help’s home in my language', async ({
   page,
 }) => {
-  for (const path of ['/docs/team/member', '/docs/home']) {
+  for (const path of ['/docs/home/member', '/docs/home']) {
     const response = await page.goto(path)
 
     expect(response?.status(), path).toBe(200)
@@ -219,7 +225,7 @@ test('@id:public-site-438-4 a key that is the URL of another domain leads to the
     '/evil.example',
     '%2F%2Fevil.example',
     '%5C%5Cevil.example',
-    'team?next=https://evil.example',
+    'home?next=https://evil.example',
   ]) {
     const sent = await page.request.get(`/docs/${key}`, { maxRedirects: 0 })
     expect(sent.status(), key).toBe(302)
@@ -259,6 +265,65 @@ test('@id:public-site-438-5 @id:public-site-673-1 with my account in Catalan and
   expect(pathOf(tab)).toBe('/docs/structure')
   await expect(tab.locator('html')).toHaveAttribute('lang', 'ca')
   await expect(title(tab, GUIDE.ca)).toBeVisible()
+})
+
+test('@id:public-site-779-1 the «?» of Equipo and of Historial opens their guides in Catalan, and the one of a panel its section', async ({
+  page,
+}) => {
+  await openStructure(page)
+  await chooseInUserMenu(page, 'Català')
+  const slug = pathOf(page).split('/')[2]
+  const ofPage = 'Ajuda sobre aquesta pàgina (s’obre en una altra pestanya)'
+
+  for (const [key, name] of [
+    ['team', 'Equip: les persones de la teva empresa'],
+    ['history', 'Historial de l’empresa'],
+  ] as const) {
+    await page.goto(`/c/${slug}/${key}`)
+    const tab = await pressHelp(page, ofPage)
+
+    expect(pathOf(tab)).toBe(`/docs/${key}`)
+    await expect(title(tab, name)).toBeVisible()
+    await tab.close()
+  }
+
+  await page.goto(`/c/${slug}/team?panel=invite`)
+  const tab = await pressHelp(page, 'Ajuda sobre aquest tauler (s’obre en una altra pestanya)')
+
+  expect(new URL(tab.url()).hash).toBe('#invite')
+  await expect(tab.getByRole('heading', { level: 2, name: 'Convidar persones' })).toBeInViewport()
+})
+
+test.describe('on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
+
+  test('@id:public-site-779-2 the «?» of the tab of a role opens the guide of Roles', async ({
+    page,
+  }) => {
+    await openStructure(page)
+    await page.goto(`/c/${pathOf(page).split('/')[2]}/roles`)
+    await expect(page.getByRole('radio', { name: 'Administrador' })).toBeChecked()
+
+    const tab = await pressHelp(page, 'Ayuda sobre esta página (se abre en otra pestaña)')
+
+    expect(pathOf(tab)).toBe('/docs/roles')
+    await expect(title(tab, 'Roles: qué puede hacer cada uno')).toBeVisible()
+  })
+})
+
+test('@id:public-site-779-4 «next» and «previous» go through every published guide, in the order of the home', async ({
+  page,
+}) => {
+  const around = page.getByRole('article').getByRole('navigation').getByRole('link')
+  await page.goto('/es/docs/invitation/')
+
+  for (const [at, name] of GUIDES.entries()) {
+    await expect(title(page, name)).toBeVisible()
+    const beside = [GUIDES[at - 1], GUIDES[at + 1]].filter((guide) => guide !== undefined)
+    await expect(around).toHaveCount(beside.length)
+    for (const guide of beside) await expect(around.filter({ hasText: guide })).toBeVisible()
+    if (at < GUIDES.length - 1) await around.last().click()
+  }
 })
 
 // How light each of the first frames of the next pages is (0 black, 1 white).

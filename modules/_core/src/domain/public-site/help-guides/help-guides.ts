@@ -10,7 +10,10 @@ export const HELP_TOPICS: readonly HelpTopic[] = ['start', 'team', 'company', 'a
  */
 export const HELP_GUIDES = [
   { key: 'invitation', topic: 'start' },
+  { key: 'team', topic: 'team' },
+  { key: 'roles', topic: 'team' },
   { key: 'structure', topic: 'company' },
+  { key: 'history', topic: 'company' },
 ] as const satisfies Guide[]
 
 export type GuideKey = (typeof HELP_GUIDES)[number]['key']
