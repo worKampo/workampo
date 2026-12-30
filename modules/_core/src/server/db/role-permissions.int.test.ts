@@ -50,7 +50,7 @@ function declaredActions(): Declared[] {
 
 async function storedRows() {
   const { results } = await env.DB_GLOBAL.prepare(
-    'SELECT role_key, action_key FROM core_role_permissions ORDER BY role_key, action_key',
+    'SELECT role_key, action_key FROM core_role_permission ORDER BY role_key, action_key',
   ).all<{ role_key: string; action_key: string }>()
 
   return results
@@ -64,7 +64,7 @@ describe('the core actions and the system roles’ permissions', () => {
   })
 
   it('@id:companies-74-1 the four system roles exist after the migrations', async () => {
-    const { results } = await env.DB_GLOBAL.prepare('SELECT key FROM core_roles ORDER BY key').all<{
+    const { results } = await env.DB_GLOBAL.prepare('SELECT key FROM core_role ORDER BY key').all<{
       key: string
     }>()
 
@@ -106,14 +106,14 @@ describe('the core actions and the system roles’ permissions', () => {
   it('@id:companies-74-1 a permission without the core prefix, or of a role that does not exist, is refused', async () => {
     const insert = (roleKey: string, actionKey: string) =>
       env.DB_GLOBAL.prepare(
-        'INSERT INTO core_role_permissions (role_key, action_key, created_at) VALUES (?, ?, ?)',
+        'INSERT INTO core_role_permission (role_key, action_key, created_at) VALUES (?, ?, ?)',
       )
         .bind(roleKey, actionKey, AT)
         .run()
 
     // The table is there and takes a valid row, so the refusals below are its checks.
     await insert('viewer', 'core.history.view')
-    await env.DB_GLOBAL.prepare("DELETE FROM core_role_permissions WHERE role_key = 'viewer'").run()
+    await env.DB_GLOBAL.prepare("DELETE FROM core_role_permission WHERE role_key = 'viewer'").run()
 
     await expect(insert('admin', 'units.manage.x')).rejects.toThrow()
     await expect(insert('admin', 'ganado.animals.edit')).rejects.toThrow()
@@ -125,14 +125,22 @@ describe('the core actions and the system roles’ permissions', () => {
   it('@id:companies-74-1 the data migrations of the roles replay without a second copy of any row', async () => {
     const roles = async () =>
       (
-        await env.DB_GLOBAL.prepare('SELECT key FROM core_roles ORDER BY key').all<{
+        await env.DB_GLOBAL.prepare('SELECT key FROM core_role ORDER BY key').all<{
           key: string
         }>()
       ).results
     const before = { roles: await roles(), rows: await storedRows() }
 
-    await replay('global', migrationQueries('global', /_insert_roles\.sql$/))
-    await replay('global', migrationQueries('global', /_insert_role_permissions\.sql$/))
+    // The migrations name the tables as they were then; later ones renamed them (ticket #655).
+    for (const name of [/_insert_roles\.sql$/, /_insert_role_permissions\.sql$/])
+      await replay(
+        'global',
+        migrationQueries('global', name).map((query) =>
+          query
+            .replaceAll('core_role_permissions', 'core_role_permission')
+            .replaceAll('core_roles', 'core_role'),
+        ),
+      )
 
     expect({ roles: await roles(), rows: await storedRows() }).toEqual(before)
   })

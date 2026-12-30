@@ -47,7 +47,7 @@ const shardMembers = (tenantId: string) =>
 
 const companyAltKey = async (tenantId: string) =>
   (
-    await env.DB_GLOBAL.prepare('SELECT alt_key FROM core_companies WHERE id = ?')
+    await env.DB_GLOBAL.prepare('SELECT alt_key FROM core_company WHERE id = ?')
       .bind(tenantId)
       .first<{ alt_key: string | null }>()
   )?.alt_key
@@ -186,7 +186,7 @@ describe('POST /api/companies writes the index in DB_GLOBAL and the member in it
     const company = await create(token, { body, key })
     const [index] = (await indexRows(company.id)).results
     await env.DB_SHARD_1.batch(
-      ['core_assignments', 'core_company_profiles', 'core_members', 'core_units'].map((table) =>
+      ['core_assignments', 'core_company_config', 'core_members', 'core_units'].map((table) =>
         env.DB_SHARD_1.prepare(`DELETE FROM ${table} WHERE tenant_id = ?`).bind(company.id),
       ),
     )
@@ -262,7 +262,7 @@ describe('POST /api/companies gives the company its code', () => {
     const { token } = await newSession()
     const company = await createWithCode(token)
 
-    await env.DB_GLOBAL.prepare('UPDATE core_companies SET slug = ? WHERE id = ?')
+    await env.DB_GLOBAL.prepare('UPDATE core_company SET slug = ? WHERE id = ?')
       .bind(newSlug('renamed'), company.id)
       .run()
 
@@ -290,7 +290,7 @@ describe('POST /api/companies gives the company its code', () => {
     const body = { slug: newSlug() }
     const company = await createWithCode(token, { body, key })
     await env.DB_SHARD_1.batch(
-      ['core_assignments', 'core_company_profiles', 'core_members', 'core_units'].map((table) =>
+      ['core_assignments', 'core_company_config', 'core_members', 'core_units'].map((table) =>
         env.DB_SHARD_1.prepare(`DELETE FROM ${table} WHERE tenant_id = ?`).bind(company.id),
       ),
     )

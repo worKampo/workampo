@@ -75,7 +75,7 @@ async function createCompany(token: string) {
 }
 
 const setCompanyStatus = (company: Company, status: string) =>
-  env.DB_GLOBAL.prepare('UPDATE core_companies SET status = ? WHERE id = ?')
+  env.DB_GLOBAL.prepare('UPDATE core_company SET status = ? WHERE id = ?')
     .bind(status, company.id)
     .run()
 

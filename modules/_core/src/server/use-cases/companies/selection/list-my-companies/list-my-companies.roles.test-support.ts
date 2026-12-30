@@ -88,7 +88,7 @@ export async function addCompanyWithRoles(
   const id = crypto.randomUUID()
   const slug = `co-${random()}`
   await env.DB_GLOBAL.prepare(
-    "INSERT INTO core_companies (id, slug, name, shard_id, status, created_at, updated_at, updated_by) VALUES (?, ?, ?, ?, 'active', ?, ?, ?)",
+    "INSERT INTO core_company (id, slug, name, shard_id, status, created_at, updated_at, updated_by) VALUES (?, ?, ?, ?, 'active', ?, ?, ?)",
   )
     .bind(id, slug, company.name, shardId, AT, AT, userId)
     .run()
@@ -120,14 +120,14 @@ export async function join(
 export const roleOf = (items: Item[], slug: string) =>
   items.find((item) => item.slug === slug)?.role
 
-// A second shard row on the only local database. `uq_core_shards__binding_name` allows one row per
+// A second shard row on the only local database. `uq_core_shard__binding_name` allows one row per
 // binding and the tests have no second D1, so the index goes while the test runs and comes back after,
 // once the row is gone. Two shard ids are what the grouping by shard reads.
 export async function secondShardOnTheSameDatabase() {
   const id = `shard-test-${crypto.randomUUID()}`
-  await env.DB_GLOBAL.prepare('DROP INDEX IF EXISTS uq_core_shards__binding_name').run()
+  await env.DB_GLOBAL.prepare('DROP INDEX IF EXISTS uq_core_shard__binding_name').run()
   await env.DB_GLOBAL.prepare(
-    "INSERT INTO core_shards (id, engine, binding_name, created_at) VALUES (?, 'd1', 'DB_SHARD_1', ?)",
+    "INSERT INTO core_shard (id, engine, binding_name, created_at) VALUES (?, 'd1', 'DB_SHARD_1', ?)",
   )
     .bind(id, AT)
     .run()
@@ -137,12 +137,12 @@ export async function secondShardOnTheSameDatabase() {
     remove: async () => {
       await env.DB_GLOBAL.batch([
         env.DB_GLOBAL.prepare(
-          'DELETE FROM core_user_membership WHERE tenant_id IN (SELECT id FROM core_companies WHERE shard_id = ?)',
+          'DELETE FROM core_user_membership WHERE tenant_id IN (SELECT id FROM core_company WHERE shard_id = ?)',
         ).bind(id),
-        env.DB_GLOBAL.prepare('DELETE FROM core_companies WHERE shard_id = ?').bind(id),
-        env.DB_GLOBAL.prepare('DELETE FROM core_shards WHERE id = ?').bind(id),
+        env.DB_GLOBAL.prepare('DELETE FROM core_company WHERE shard_id = ?').bind(id),
+        env.DB_GLOBAL.prepare('DELETE FROM core_shard WHERE id = ?').bind(id),
         env.DB_GLOBAL.prepare(
-          'CREATE UNIQUE INDEX IF NOT EXISTS uq_core_shards__binding_name ON core_shards (binding_name)',
+          'CREATE UNIQUE INDEX IF NOT EXISTS uq_core_shard__binding_name ON core_shard (binding_name)',
         ),
       ])
     },

@@ -37,7 +37,7 @@ describe('POST /api/companies', () => {
     expect(new URL(company.url).pathname).toBe(`/c/${slug}/`)
     expect(
       await env.DB_GLOBAL.prepare(
-        'SELECT slug, name, shard_id, status FROM core_companies WHERE id = ?',
+        'SELECT slug, name, shard_id, status FROM core_company WHERE id = ?',
       )
         .bind(company.id)
         .first(),
@@ -49,7 +49,7 @@ describe('POST /api/companies', () => {
     ).toMatchObject({ results: [{ user_id: userId, status: 'active' }] })
     expect(
       await env.DB_GLOBAL.prepare(
-        'SELECT topic, user_id FROM core_company_contacts WHERE tenant_id = ?',
+        'SELECT topic, user_id FROM core_company_contact WHERE tenant_id = ?',
       )
         .bind(company.id)
         .all(),
@@ -113,7 +113,7 @@ describe('POST /api/companies', () => {
 
     expect(
       await env.DB_SHARD_1.prepare(
-        'SELECT default_language FROM core_company_profiles WHERE tenant_id = ?',
+        'SELECT default_language FROM core_company_config WHERE tenant_id = ?',
       )
         .bind(company.id)
         .first(),
@@ -129,7 +129,7 @@ describe('POST /api/companies', () => {
 
     expect(
       await env.DB_GLOBAL.prepare(
-        'SELECT default_language FROM core_company_creation_requests WHERE tenant_id = ?',
+        'SELECT default_language FROM core_company_creation_request WHERE tenant_id = ?',
       )
         .bind(company.id)
         .first(),
@@ -200,7 +200,7 @@ describe('POST /api/companies', () => {
   it('@id:companies-90-3 the slug of a company being deleted stays taken', async () => {
     const slug = newSlug()
     await post((await newSession()).token, { body: { ...valid, slug } })
-    await env.DB_GLOBAL.prepare("UPDATE core_companies SET status = 'deleting' WHERE slug = ?")
+    await env.DB_GLOBAL.prepare("UPDATE core_company SET status = 'deleting' WHERE slug = ?")
       .bind(slug)
       .run()
 

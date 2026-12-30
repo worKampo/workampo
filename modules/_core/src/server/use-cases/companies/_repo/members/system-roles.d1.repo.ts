@@ -8,7 +8,7 @@ import { rolePermissions, roles as systemRoleRows } from '#server/db/schema/glob
 // dropped.
 const memo = new WeakMap<D1Database, SystemRoles>()
 
-// The actions each system role grants, as DB_GLOBAL stores them: every role of core_roles but the owner, who holds
+// The actions each system role grants, as DB_GLOBAL stores them: every role of core_role but the owner, who holds
 // everything by a rule in code; a role with no permission rows, as the member and the viewer, grants nothing but is
 // still a system role, which an administrator may give (#593). Only a read that ended is kept, never the
 // pending promise: a promise of a request the runtime cancelled never settles, and every later request would wait

@@ -70,7 +70,7 @@ export const sessions = sqliteTable(
 )
 
 export const rateLimitCounters = sqliteTable(
-  'core_rate_limit_counters',
+  'core_rate_limit_counter',
   {
     // '<purpose>:<subject kind>:<sha256 hex>'
     key: text().notNull(),
@@ -80,13 +80,13 @@ export const rateLimitCounters = sqliteTable(
   },
   (table) => [
     primaryKey({ columns: [table.key, table.windowStartedAt] }),
-    index('idx_core_rate_limit_counters__expires_at').on(table.expiresAt),
+    index('idx_core_rate_limit_counter__expires_at').on(table.expiresAt),
   ],
 )
 
 // Where each company's data lives. Never credentials: the binding is resolved from the Worker's env.
 export const shards = sqliteTable(
-  'core_shards',
+  'core_shard',
   {
     id: text().primaryKey(),
     engine: text({ enum: ['d1'] }).notNull(),
@@ -94,13 +94,13 @@ export const shards = sqliteTable(
     createdAt: text().notNull(),
   },
   (table) => [
-    uniqueIndex('uq_core_shards__binding_name').on(table.bindingName),
+    uniqueIndex('uq_core_shard__binding_name').on(table.bindingName),
     check('shards_engine', sql`${table.engine} IN ('d1')`),
   ],
 )
 
 export const companies = sqliteTable(
-  'core_companies',
+  'core_company',
   {
     id: text().primaryKey(),
     // A 'deleting' company keeps its slug taken until the purge removes the row.
@@ -119,15 +119,15 @@ export const companies = sqliteTable(
     updatedBy: text().notNull(),
   },
   (table) => [
-    uniqueIndex('uq_core_companies__slug').on(table.slug),
-    index('idx_core_companies__shard_id').on(table.shardId),
-    index('idx_core_companies__alt_key').on(table.altKey),
+    uniqueIndex('uq_core_company__slug').on(table.slug),
+    index('idx_core_company__shard_id').on(table.shardId),
+    index('idx_core_company__alt_key').on(table.altKey),
     check('companies_status', sql`${table.status} IN ('active', 'trialing', 'deleting')`),
   ],
 )
 
 export const companyContacts = sqliteTable(
-  'core_company_contacts',
+  'core_company_contact',
   {
     tenantId: text()
       .notNull()
@@ -140,14 +140,14 @@ export const companyContacts = sqliteTable(
   },
   (table) => [
     primaryKey({ columns: [table.tenantId, table.topic, table.userId] }),
-    index('idx_core_company_contacts__user_id').on(table.userId),
+    index('idx_core_company_contact__user_id').on(table.userId),
     check('company_contacts_topic', sql`${table.topic} IN ('main')`),
   ],
 )
 
 // Not `idempotency_keys`: that name belongs to the shard.
 export const companyCreationRequests = sqliteTable(
-  'core_company_creation_requests',
+  'core_company_creation_request',
   {
     userId: text()
       .notNull()
@@ -165,14 +165,14 @@ export const companyCreationRequests = sqliteTable(
   },
   (table) => [
     primaryKey({ columns: [table.userId, table.idempotencyKey] }),
-    index('idx_core_company_creation_requests__tenant_id').on(table.tenantId),
+    index('idx_core_company_creation_request__tenant_id').on(table.tenantId),
   ],
 )
 
 // The messages a queue gave up on, kept for the daily reconcile: Free retains a dead-letter queue's
 // messages one day (ADR-0096). The body is the message's JSON, never logged.
 export const deadLetters = sqliteTable(
-  'core_dead_letters',
+  'core_dead_letter',
   {
     id: text().primaryKey(),
     queue: text().notNull(),
@@ -180,5 +180,5 @@ export const deadLetters = sqliteTable(
     attempts: integer().notNull(),
     createdAt: text().notNull(),
   },
-  (table) => [index('idx_core_dead_letters__created_at').on(table.createdAt)],
+  (table) => [index('idx_core_dead_letter__created_at').on(table.createdAt)],
 )

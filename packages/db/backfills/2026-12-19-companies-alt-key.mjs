@@ -11,9 +11,9 @@ export const description = 'Give every company without a code a free one'
 export const database = 'global'
 
 export function select(limit, after) {
-  return `SELECT id FROM core_companies WHERE alt_key IS NULL AND (${after} IS NULL OR id > ${after}) ORDER BY id LIMIT ${limit}`
+  return `SELECT id FROM core_company WHERE alt_key IS NULL AND (${after} IS NULL OR id > ${after}) ORDER BY id LIMIT ${limit}`
 }
 
 export function apply(rows) {
-  return altKeyStatements('core_companies', rows)
+  return altKeyStatements('core_company', rows)
 }

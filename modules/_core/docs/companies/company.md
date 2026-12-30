@@ -451,7 +451,7 @@ Example: El cron arregla una copia atrasada aunque nunca se enviara su mensaje
 
 @id:companies-455-9
 Example: El nombre y el logo de la empresa llegan a su unidad raíz
-  When cambian el nombre o el logo de "Northwind" en core_companies
+  When cambian el nombre o el logo de "Northwind" en core_company
   Then la unidad raíz de su shard los muestra, con las mismas reglas de E12 a E14
 ```
 

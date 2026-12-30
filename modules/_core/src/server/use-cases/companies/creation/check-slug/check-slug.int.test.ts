@@ -63,7 +63,7 @@ describe('GET /api/companies/availability?slug=', () => {
   it('@id:companies-90-3 the slug of a company being deleted is not available', async () => {
     const slug = newSlug('borrando')
     await createCompany(slug)
-    await env.DB_GLOBAL.prepare("UPDATE core_companies SET status = 'deleting' WHERE slug = ?")
+    await env.DB_GLOBAL.prepare("UPDATE core_company SET status = 'deleting' WHERE slug = ?")
       .bind(slug)
       .run()
 

@@ -5,7 +5,7 @@ import { check, primaryKey, sqliteTable, text } from 'drizzle-orm/sqlite-core'
 // shard names its role by key. The owner has no permission rows: it holds every action by a rule in code.
 
 export const roles = sqliteTable(
-  'core_roles',
+  'core_role',
   {
     key: text({ enum: ['owner', 'admin', 'member', 'viewer'] }).primaryKey(),
     createdAt: text().notNull(),
@@ -15,7 +15,7 @@ export const roles = sqliteTable(
 
 // One row per role and action it grants. Only core actions for now (ADR-0097 point 10: the module prefix).
 export const rolePermissions = sqliteTable(
-  'core_role_permissions',
+  'core_role_permission',
   {
     roleKey: text()
       .notNull()

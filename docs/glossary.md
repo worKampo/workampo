@@ -46,7 +46,7 @@ A person whose removal finished (quitada): their accesses, their member and thei
 
 ### main contact
 
-The member the company is addressed through; data in `core_company_contacts`, not a role, and it grants no permission. [ADR-0072](adr/0072-organization-units-and-scoped-roles.md).
+The member the company is addressed through; data in `core_company_contact`, not a role, and it grants no permission. [ADR-0072](adr/0072-organization-units-and-scoped-roles.md).
 
 ### staff
 

@@ -28,7 +28,7 @@ async function personInACompany() {
     headers: { Cookie: `__Host-session=${token}` },
   })
   const { id: userId } = await meResponse.json<{ id: string }>()
-  const company = await env.DB_GLOBAL.prepare('SELECT id FROM core_companies WHERE slug = ?')
+  const company = await env.DB_GLOBAL.prepare('SELECT id FROM core_company WHERE slug = ?')
     .bind(slug)
     .first<{ id: string }>()
 
@@ -83,7 +83,7 @@ describe('the Worker queue() handler', () => {
     expect(result.explicitAcks).toEqual([id])
     expect(await shardName(tenantId, userId)).toBe('Ana')
     const stored = await env.DB_GLOBAL.prepare(
-      'SELECT COUNT(*) AS n FROM core_dead_letters WHERE body LIKE ?',
+      'SELECT COUNT(*) AS n FROM core_dead_letter WHERE body LIKE ?',
     )
       .bind(`%${userId}%`)
       .first<{ n: number }>()
