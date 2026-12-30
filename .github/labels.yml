@@ -47,6 +47,15 @@
 - name: owner:product
   color: "d4c5f9"
   description: Done in conversation with the person, not by pnpm go (note 631)
+- name: refine:agree
+  color: "e4a700"
+  description: "Refinement 1 of 3, Acordar: what changes and its rules are agreed with the person"
+- name: refine:contrast
+  color: "e4a700"
+  description: "Refinement 2 of 3, Contrastar: an agent that did not design it reads it and brings only doubts"
+- name: refine:clarify
+  color: "e4a700"
+  description: "Refinement 3 of 3, Aclarar: the person answers those doubts and the ticket takes the answers"
 - name: size:S
   color: "c2e0c6"
   description: Small, no business rule or new pattern (ADR-0108)

@@ -110,6 +110,10 @@ What fits in one branch and one PR, with one squash commit. Its intent is the is
 
 How big a ticket is, as a guide: it changes no step. GitHub: label `size:S`, `size:M` or `size:L`. [ADR-0108](adr/0108-tickets-from-the-console.md).
 
+### refinement
+
+Preparing a ticket until it is ready, in three stages: agree (Spanish: Acordar), contrast (Spanish: Contrastar) and clarify (Spanish: Aclarar). GitHub: at most one of the labels `refine:agree`, `refine:contrast` and `refine:clarify`. Whoever prepares the ticket sets and removes it with `pnpm issue edit`, whose `--label` replaces all the labels: repeat the ones that stay. With none of them and «Pendiente de refinar» at the start of its text, it has not been started; once ready, both the label and that phrase go. `pnpm go` skips a ticket by the phrase, never by the label. Spanish: refinamiento. [ADR-0108](adr/0108-tickets-from-the-console.md).
+
 ### queue
 
 What was asked to `pnpm go`, and in what order: tickets, or the PRD they come from. It is kept in `.work/queue.md`, in the ticket folder and out of Git. Spanish: cola. [ADR-0108](adr/0108-tickets-from-the-console.md).
