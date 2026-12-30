@@ -32,6 +32,10 @@ A node of the company's tree of sites, areas or groups, kept in the shard; the c
 
 A role given to a member on a unit (acceso), kept in the shard (`core_member_access`; the code still says `assignment`); one per member and unit, and the owner holds it on the root unit. [ADR-0072](adr/0072-organization-units-and-scoped-roles.md).
 
+### member permissions
+
+All a [member](#member) may do in a company (permisos), adding up their accesses, each a [role](#role) on a [unit](#unit): what `can()` receives (`MemberPermissions`). Computed on each request and never stored. [ADR-0072](adr/0072-organization-units-and-scoped-roles.md).
+
 ### main role
 
 A member's role on the root unit (rol principal), the one the company switcher shows; none when they hold no access there. Copied into the [membership](#membership) when an access on the root is given, changed or removed. [ADR-0072](adr/0072-organization-units-and-scoped-roles.md).

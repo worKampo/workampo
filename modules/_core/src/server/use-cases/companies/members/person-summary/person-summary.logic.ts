@@ -1,6 +1,6 @@
 import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
 import { isInvitationExpired } from '#domain/companies/invitations/invitation-expiry/invitation-expiry'
-import { branchesOf, can, type MemberAccess } from '#domain/companies/permissions/can/can'
+import { branchesOf, can, type MemberPermissions } from '#domain/companies/permissions/can/can'
 import { seesPerson } from '#domain/companies/permissions/sees-person/sees-person'
 import { isRootPath } from '#domain/companies/units/unit-tree/unit-tree'
 import { coreModule } from '#module'
@@ -16,11 +16,15 @@ type Company = CompanyVariables['company']
 // is the same 404 as someone who left, is leaving or never was: not even that they are in the company is said.
 export async function personSummary(
   env: GlobalDbEnv,
-  { company, access, userId }: { company: Company; access: MemberAccess; userId: string },
+  {
+    company,
+    permissions,
+    userId,
+  }: { company: Company; permissions: MemberPermissions; userId: string },
 ) {
   const { tenantId, shardId } = company
   const action = coreModule.actions['core.members.view']
-  const branches = branchesOf(access, action)
+  const branches = branchesOf(permissions, action)
   if (branches.length === 0) throw new CompaniesError('companies.forbidden')
   const {
     person,
@@ -28,10 +32,10 @@ export async function personSummary(
     inviter,
     openInvitations,
   } = await (await personSummaryRepo(env, shardId)).read({ tenantId, userId })
-  if (!person || person.status === 'leaving' || !seesPerson(access, held))
+  if (!person || person.status === 'leaving' || !seesPerson(permissions, held))
     throw new CompaniesError('companies.not_found')
   const everyone = branches.some(isRootPath)
-  const sees = (unitPath: string) => can(access, { action, unitPath })
+  const sees = (unitPath: string) => can(permissions, { action, unitPath })
   const roles = held.filter(({ isUnitActive }) => isUnitActive)
   const seen = roles.filter(({ unitPath }) => sees(unitPath))
   const { name, email, status, createdAt } = person
@@ -51,7 +55,7 @@ export async function personSummary(
     // off. Only that there is one: never how many, where or with which role.
     hasAccessOutside: held.some(
       ({ unitPath }) =>
-        !can(access, { action: coreModule.actions['core.members.remove'], unitPath }),
+        !can(permissions, { action: coreModule.actions['core.members.remove'], unitPath }),
     ),
     // The open invitations they sent that the caller sees in Equipo: they stay valid without them (#414).
     pendingInvitations: openInvitations.filter(

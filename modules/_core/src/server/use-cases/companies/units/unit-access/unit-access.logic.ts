@@ -1,5 +1,5 @@
 import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
-import type { MemberAccess } from '#domain/companies/permissions/can/can'
+import type { MemberPermissions } from '#domain/companies/permissions/can/can'
 import { accessOf } from '#domain/companies/units/unit-access/unit-access'
 import { pathIds } from '#domain/companies/units/unit-tree/unit-tree'
 import { assignmentRepo } from '../../_repo/assignment.d1.repo'
@@ -21,11 +21,11 @@ import { type Company, callerScope, found, seePeople, unitIn } from '../units.un
 // no access in the reader's branches: `isSeen` false says that their record is a 404 for the reader.
 export async function unitAccess(
   env: GlobalDbEnv,
-  { company, access, id }: { company: Company; access: MemberAccess; id: string },
+  { company, permissions, id }: { company: Company; permissions: MemberPermissions; id: string },
 ) {
   const units = await (await unitTreeRepo(env, company.shardId)).list(company.tenantId)
   const unit = unitIn(units, id)
-  const scope = callerScope(access)
+  const scope = callerScope(permissions)
   scope.require(seePeople(unit.path))
 
   const repo = await assignmentRepo(env, company.shardId)

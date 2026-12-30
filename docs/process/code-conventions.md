@@ -300,7 +300,7 @@ Use one name end to end: living-spec rule (`@id:companies-15-1`) â†’ use case â†
 ## Permissions
 
 - Actions are born in code with their scope (company or unit) and an immutable key; roles and what they allow live in the database; assignments tie a member, a role and a unit ([ADR-0072](../adr/0072-organization-units-and-scoped-roles.md)) (the person, 2026-11-23).
-- Effective permissions are the union of the active assignments on the unit and its ancestors, computed on each request and never stored. `can(member, action, unit)` is a pure function in `modules/_core/src/domain`; the API loads the data and decides, the interface uses the same function only to show or hide. A company-scope action is checked on the root.
+- Effective permissions (`MemberPermissions`) are the union of the active assignments on the unit and its ancestors, computed on each request and never stored. `can(permissions, { action, unitPath })` is a pure function in `modules/_core/src/domain`; the API loads the data and decides, the interface uses the same function only to show or hide. A company-scope action is checked on the root.
 
 ## External dependencies
 

@@ -1,4 +1,4 @@
-import type { MemberAccess } from '#domain/companies/permissions/can/can'
+import type { MemberPermissions } from '#domain/companies/permissions/can/can'
 import { coreAuditEvents } from '#module'
 import { callerScope, manageUnit } from '../../units/units.unit-scope.logic'
 import { holdsValue } from '../../units/update-unit/update-unit.logic'
@@ -8,13 +8,13 @@ import { holdsValue } from '../../units/update-unit/update-unit.logic'
 export function canUndo({
   action,
   changes,
-  access,
+  permissions,
   isLast,
   unit,
 }: {
   action: string
   changes: readonly { field: string; after?: unknown }[]
-  access: MemberAccess
+  permissions: MemberPermissions
   isLast: boolean
   // The unit it is about, as it is today; null for what is about something else.
   unit: { path: string; name: string | null; kind: string } | null
@@ -26,7 +26,7 @@ export function canUndo({
     isLast &&
     unit !== null &&
     changes.every((change) => holdsValue(unit, change)) &&
-    callerScope(access).allows(manageUnit(unit.path))
+    callerScope(permissions).allows(manageUnit(unit.path))
   )
 }
 

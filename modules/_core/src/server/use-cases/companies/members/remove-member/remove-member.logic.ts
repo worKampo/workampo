@@ -57,7 +57,7 @@ export async function removeMember(env: GlobalDbEnv, { company, memberId }: Remo
     const read = await (await accessTargetRepo(env, shardId)).readMember({ tenantId, memberId })
     if (read.member === undefined) throw new CompaniesError('companies.not_found')
     const verdict = checkMemberRemoval(
-      { memberId: company.company.memberId, access: company.access },
+      { memberId: company.company.memberId, permissions: company.permissions },
       {
         memberId,
         isOwner: read.accesses.some((access) => access.roleKey === OWNER),

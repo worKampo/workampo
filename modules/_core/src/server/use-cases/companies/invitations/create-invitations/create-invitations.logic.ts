@@ -46,9 +46,9 @@ export async function createInvitations(
     items: readonly InvitationItem[]
   },
 ) {
-  const { company, access } = reader
+  const { company, permissions } = reader
   const { tenantId, shardId } = company
-  if (branchesOf(access, coreModule.actions['core.members.invite']).length === 0)
+  if (branchesOf(permissions, coreModule.actions['core.members.invite']).length === 0)
     throw new CompaniesError('companies.forbidden')
   const emails = items.map(({ email }) => email)
   const bodyHash = await sha256Hex(
@@ -76,7 +76,7 @@ export async function createInvitations(
     return views.sort((a, b) => emails.indexOf(a.email) - emails.indexOf(b.email))
   }
   const allow = (asked: { roleKey: string; unitPath: string }) => {
-    const verdict = checkInvitationAccess(access, asked)
+    const verdict = checkInvitationAccess(permissions, asked)
     if (!verdict.ok) throw new CompaniesError(verdict.code)
 
     return verdict.roleKey

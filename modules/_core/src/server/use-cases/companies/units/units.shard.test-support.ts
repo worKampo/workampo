@@ -1,7 +1,7 @@
 import { env } from 'cloudflare:workers'
 import { expect } from 'vitest'
-import type { MemberAccess } from '#domain/companies/permissions/can/can'
-import { readMemberAccess } from '../member-access'
+import type { MemberPermissions } from '#domain/companies/permissions/can/can'
+import { readMemberPermissions } from '../member-permissions'
 import type { Company } from './units.test-support'
 import type { Company as Caller } from './units.unit-scope.logic'
 
@@ -54,9 +54,9 @@ export function expectConsistentTree(units: readonly ShardUnit[]) {
 export async function asCaller(
   company: Company,
   userId: string,
-): Promise<{ company: Caller; access: MemberAccess }> {
+): Promise<{ company: Caller; permissions: MemberPermissions }> {
   const shardId = 'shard-1'
-  const read = await readMemberAccess(env, { tenantId: company.id, shardId, userId })
+  const read = await readMemberPermissions(env, { tenantId: company.id, shardId, userId })
   if (!read) throw new Error(`no member of ${company.slug} for ${userId}`)
 
   return {
@@ -68,7 +68,7 @@ export async function asCaller(
       shardId,
       memberId: read.memberId,
     },
-    access: read.access,
+    permissions: read.permissions,
   }
 }
 

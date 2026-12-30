@@ -19,7 +19,7 @@ export const listMembersRoute = new Hono<
   async (c) => {
     const { members, total, byRole, byState } = await listMembers(c.env, {
       company: c.var.company,
-      access: c.var.access,
+      permissions: c.var.permissions,
       query: c.req.valid('query'),
     })
 

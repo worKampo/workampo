@@ -1,6 +1,6 @@
 import type { ListQuery } from '@workampo/protocol/list-query'
 import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
-import { branchesOf, type MemberAccess } from '#domain/companies/permissions/can/can'
+import { branchesOf, type MemberPermissions } from '#domain/companies/permissions/can/can'
 import { isRootPath } from '#domain/companies/units/unit-tree/unit-tree'
 import { coreModule } from '#module'
 import { membersListRepo } from '../../_repo/members/members-list.d1.repo'
@@ -14,10 +14,14 @@ type Company = CompanyVariables['company']
 // active access.
 export async function listMembers(
   env: GlobalDbEnv,
-  { company, access, query }: { company: Company; access: MemberAccess; query: ListQuery },
+  {
+    company,
+    permissions,
+    query,
+  }: { company: Company; permissions: MemberPermissions; query: ListQuery },
 ) {
   const { tenantId, shardId } = company
-  const branches = branchesOf(access, coreModule.actions['core.members.view'])
+  const branches = branchesOf(permissions, coreModule.actions['core.members.view'])
   if (branches.length === 0) throw new CompaniesError('companies.forbidden')
   const everyone = branches.some(isRootPath)
   const { rows, total, byRole, byState } = await (await membersListRepo(env, shardId)).page({

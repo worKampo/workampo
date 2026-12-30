@@ -10,7 +10,7 @@ export const unitAccessRoute = new Hono<
   c.json(
     await unitAccess(c.env, {
       company: c.var.company,
-      access: c.var.access,
+      permissions: c.var.permissions,
       id: c.req.param('id'),
     }),
   ),

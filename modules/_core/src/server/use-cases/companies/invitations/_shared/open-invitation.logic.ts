@@ -20,8 +20,8 @@ export async function openInvitation(
   env: GlobalDbEnv,
   { reader, ref }: { reader: InvitationReader; ref: InvitationRef },
 ) {
-  const { company, access } = reader
-  if (branchesOf(access, coreModule.actions['core.members.view']).length === 0)
+  const { company, permissions } = reader
+  if (branchesOf(permissions, coreModule.actions['core.members.view']).length === 0)
     throw new CompaniesError('companies.forbidden')
   const repo = await invitationRepo(env, company.shardId)
   const stored = await repo.find({ tenantId: company.tenantId, ...ref })
@@ -39,7 +39,7 @@ async function invitationToChange(
 ) {
   const open = await openInvitation(env, { reader, ref: { by: 'id', value: id } })
   for (const { roleKey, unitPath } of open.accesses) {
-    const verdict = checkInvitationAccess(reader.access, { roleKey, unitPath })
+    const verdict = checkInvitationAccess(reader.permissions, { roleKey, unitPath })
     if (!verdict.ok) throw new CompaniesError(verdict.code)
   }
 

@@ -12,8 +12,8 @@ export type Assignment = { roleKey: string; reach: Reach }
 // every action by rule.
 export type SystemRoles = ReadonlyMap<string, readonly string[]>
 
-// A member's access to a company, read on each request and never kept between them (#74).
-export type MemberAccess = {
+// All a member may do in a company, adding up their accesses, read on each request and never kept between them (#74).
+export type MemberPermissions = {
   status: MembershipStatus
   assignments: readonly Assignment[]
   roles: SystemRoles
@@ -33,12 +33,12 @@ export function roleGrants(
 }
 
 // The paths of the assignments that grant the action: only with an active membership and on active units.
-function grantingPaths(access: MemberAccess, action: Action): string[] {
-  if (access.status !== 'active') return []
-  return access.assignments
+function grantingPaths(permissions: MemberPermissions, action: Action): string[] {
+  if (permissions.status !== 'active') return []
+  return permissions.assignments
     .filter(
       ({ roleKey, reach }) =>
-        reach.isActive && roleGrants(access.roles, { roleKey, actionKey: action.key }),
+        reach.isActive && roleGrants(permissions.roles, { roleKey, actionKey: action.key }),
     )
     .map(({ reach }) => reach.path)
 }
@@ -57,22 +57,27 @@ function reaches(scope: ActionScope, { path, unitPath }: { path: string; unitPat
 }
 
 // Whether the member may do the action on the unit: the union of what their assignments grant on it and above.
-export function can(access: MemberAccess, { action, unitPath }: ActionCheck): boolean {
-  return grantingPaths(access, action).some((path) => reaches(action.scope, { path, unitPath }))
+export function can(permissions: MemberPermissions, { action, unitPath }: ActionCheck): boolean {
+  return grantingPaths(permissions, action).some((path) =>
+    reaches(action.scope, { path, unitPath }),
+  )
 }
 
 // Whether the member may do the action on something inside the unit, such as create a unit there: a grant on the
 // unit or above, whatever the scope; a company action still only from the root.
-export function canInside(access: MemberAccess, { action, unitPath }: ActionCheck): boolean {
+export function canInside(
+  permissions: MemberPermissions,
+  { action, unitPath }: ActionCheck,
+): boolean {
   const scope = action.scope === 'company' ? 'company' : 'unit-and-inside'
-  return grantingPaths(access, action).some((path) => reaches(scope, { path, unitPath }))
+  return grantingPaths(permissions, action).some((path) => reaches(scope, { path, unitPath }))
 }
 
 // The tops of the branches where the member holds the action, none inside another: the paths of the assignments
 // that grant it. For a `unit-and-inside` action a listing shows what lies on them and inside; for an
 // `inside-only` one, only what lies inside, never the top itself. A company action holds only from the root.
-export function branchesOf(access: MemberAccess, action: Action): string[] {
-  const paths = grantingPaths(access, action).filter(
+export function branchesOf(permissions: MemberPermissions, action: Action): string[] {
+  const paths = grantingPaths(permissions, action).filter(
     (path) => action.scope !== 'company' || isRootPath(path),
   )
   const tops = paths.filter((path) => !paths.some((other) => isInside(path, other)))
@@ -81,6 +86,6 @@ export function branchesOf(access: MemberAccess, action: Action): string[] {
 
 // Whether the member holds the action on some unit: a record outside their branches is a 404 when they do, and a
 // 403 when their role holds it nowhere (#103).
-export function holdsAnywhere(access: MemberAccess, action: Action): boolean {
-  return branchesOf(access, action).length > 0
+export function holdsAnywhere(permissions: MemberPermissions, action: Action): boolean {
+  return branchesOf(permissions, action).length > 0
 }

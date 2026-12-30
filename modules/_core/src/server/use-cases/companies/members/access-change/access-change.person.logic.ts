@@ -15,7 +15,7 @@ export async function memberToChange(
     action = 'core.members.invite',
   }: { company: Caller; personId: string; action?: 'core.members.invite' | 'core.members.remove' },
 ): Promise<string> {
-  if (!holdsAnywhere(company.access, coreModule.actions[action]))
+  if (!holdsAnywhere(company.permissions, coreModule.actions[action]))
     throw new CompaniesError('companies.forbidden')
   const { tenantId, shardId } = company.company
   const memberId = await (await accessTargetRepo(env, shardId)).memberId({

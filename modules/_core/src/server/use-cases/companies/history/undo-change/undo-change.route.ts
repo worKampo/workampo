@@ -12,7 +12,7 @@ export const undoChangeRoute = new Hono<
   c.json(
     await undoChange(c.env, {
       company: c.var.company,
-      access: c.var.access,
+      permissions: c.var.permissions,
       by: { userId: c.var.session.userId, requestId: requestIdOf(c) },
       limit: changeLimit(c.var.env),
       id: c.req.param('id'),

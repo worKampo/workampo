@@ -1,13 +1,13 @@
 import { env } from 'cloudflare:workers'
 import { describe, expect, it } from 'vitest'
 import { addMember as addToCompany, assign } from '../../copies/_shared/copy-rows.test-support'
-import { readMemberAccess } from '../../member-access'
+import { readMemberPermissions } from '../../member-permissions'
 import { deactivateApi } from '../../units/deactivate-unit/deactivate-unit.test-support'
 import { addMember, ownCompany, rootOf, seedNorthwind } from '../../units/units.test-support'
-import { memberAccessRepo } from './member-access.d1.repo'
+import { memberPermissionsRepo } from './member-permissions.d1.repo'
 import { systemRoles } from './system-roles.d1.repo'
 
-// Ticket #591: the single read point of a member's access, what `can()` of #74 receives. One batch in the
+// Ticket #591: the single read point of a member's permissions, what `can()` of #74 receives. One batch in the
 // shard reads the member of a user in the company, with the role, the unit path and the unit state of each of
 // their accesses; the system roles come from DB_GLOBAL once per binding (once per Worker instance). A person's
 // accesses are never kept between calls.
@@ -62,36 +62,36 @@ async function northwind() {
   return { owner, company, tree, bea }
 }
 
-describe('readMemberAccess', () => {
+describe('readMemberPermissions', () => {
   it('gives a member’s id, status and accesses, each with its role, unit path and state, and the system roles', async () => {
     const { company, tree, bea } = await northwind()
 
-    const read = await readMemberAccess(env, {
+    const read = await readMemberPermissions(env, {
       tenantId: company.id,
       shardId: SHARD,
       userId: bea.userId,
     })
 
     expect(read?.memberId).toBe(bea.memberId)
-    expect(read?.access.status).toBe('active')
-    expect(byPath(read?.access.assignments ?? [])).toEqual(
+    expect(read?.permissions.status).toBe('active')
+    expect(byPath(read?.permissions.assignments ?? [])).toEqual(
       byPath([
         { roleKey: 'admin', reach: unit(tree.sedeNorte.path) },
         { roleKey: 'member', reach: unit(tree.almacenSur.path) },
       ]),
     )
-    expect([...(read?.access.roles.get('admin') ?? [])].sort()).toEqual(ADMIN_ACTIONS)
+    expect([...(read?.permissions.roles.get('admin') ?? [])].sort()).toEqual(ADMIN_ACTIONS)
   })
 
   it('the system roles: the administrator’s six actions, nothing for the member and the viewer, no entry for the owner', async () => {
     const { company, bea } = await northwind()
 
-    const read = await readMemberAccess(env, {
+    const read = await readMemberPermissions(env, {
       tenantId: company.id,
       shardId: SHARD,
       userId: bea.userId,
     })
-    const roles = read?.access.roles
+    const roles = read?.permissions.roles
 
     expect([...(roles?.keys() ?? [])].sort()).toEqual(['admin', 'member', 'viewer'])
     expect(roles?.get('member')).toEqual([])
@@ -102,14 +102,14 @@ describe('readMemberAccess', () => {
   it('gives the owner their access on the root', async () => {
     const { owner, company } = await northwind()
 
-    const read = await readMemberAccess(env, {
+    const read = await readMemberPermissions(env, {
       tenantId: company.id,
       shardId: SHARD,
       userId: owner.userId,
     })
 
-    expect(read?.access.status).toBe('active')
-    expect(read?.access.assignments).toEqual([
+    expect(read?.permissions.status).toBe('active')
+    expect(read?.permissions.assignments).toEqual([
       { roleKey: 'owner', reach: unit(rootOf(company).path) },
     ])
   })
@@ -118,7 +118,7 @@ describe('readMemberAccess', () => {
     const { company } = await northwind()
     const luis = await addMember(company, { name: 'Luis', roles: [] })
 
-    const read = await readMemberAccess(env, {
+    const read = await readMemberPermissions(env, {
       tenantId: company.id,
       shardId: SHARD,
       userId: luis.userId,
@@ -126,7 +126,7 @@ describe('readMemberAccess', () => {
 
     expect(read).toEqual({
       memberId: luis.memberId,
-      access: expect.objectContaining({ status: 'active', assignments: [] }),
+      permissions: expect.objectContaining({ status: 'active', assignments: [] }),
     })
   })
 
@@ -136,21 +136,21 @@ describe('readMemberAccess', () => {
 
     // The read point answers: undefined is its answer, not a failed load.
     expect(
-      await readMemberAccess(env, {
+      await readMemberPermissions(env, {
         tenantId: company.id,
         shardId: SHARD,
         userId: other.bea.userId,
       }),
     ).toBeUndefined()
     expect(
-      await readMemberAccess(env, {
+      await readMemberPermissions(env, {
         tenantId: company.id,
         shardId: SHARD,
         userId: crypto.randomUUID(),
       }),
     ).toBeUndefined()
     expect(
-      await readMemberAccess(env, {
+      await readMemberPermissions(env, {
         tenantId: other.company.id,
         shardId: SHARD,
         userId: other.bea.userId,
@@ -175,23 +175,23 @@ describe('readMemberAccess', () => {
       roleKey: 'admin',
     })
 
-    const here = await readMemberAccess(env, {
+    const here = await readMemberPermissions(env, {
       tenantId: company.id,
       shardId: SHARD,
       userId: bea.userId,
     })
-    const there = await readMemberAccess(env, {
+    const there = await readMemberPermissions(env, {
       tenantId: other.company.id,
       shardId: SHARD,
       userId: bea.userId,
     })
 
     expect(here?.memberId).toBe(bea.memberId)
-    expect(byPath(here?.access.assignments ?? []).map(({ reach }) => reach.path)).toEqual(
+    expect(byPath(here?.permissions.assignments ?? []).map(({ reach }) => reach.path)).toEqual(
       [tree.sedeNorte.path, tree.almacenSur.path].sort(),
     )
     expect(there?.memberId).toBe(elsewhere)
-    expect(byPath(there?.access.assignments ?? []).map(({ reach }) => reach.path)).toEqual(
+    expect(byPath(there?.permissions.assignments ?? []).map(({ reach }) => reach.path)).toEqual(
       [rootOf(other.company).path, other.tree.sedeSur.path].sort(),
     )
   })
@@ -208,13 +208,13 @@ describe('readMemberAccess', () => {
 
     const response = await deactivateApi(owner.token, company.slug).deactivate(tree.sedeNorte.id)
     expect(response.status).toBe(200)
-    const read = await readMemberAccess(env, {
+    const read = await readMemberPermissions(env, {
       tenantId: company.id,
       shardId: SHARD,
       userId: marta.userId,
     })
 
-    expect(byPath(read?.access.assignments ?? [])).toEqual(
+    expect(byPath(read?.permissions.assignments ?? [])).toEqual(
       byPath([
         { roleKey: 'admin', reach: unit(tree.almacenNorte.path, false) },
         { roleKey: 'member', reach: unit(tree.sedeSur.path) },
@@ -230,39 +230,39 @@ describe('readMemberAccess', () => {
       .bind(company.id, bea.memberId)
       .run()
 
-    const read = await readMemberAccess(env, {
+    const read = await readMemberPermissions(env, {
       tenantId: company.id,
       shardId: SHARD,
       userId: bea.userId,
     })
 
-    expect(read?.access.status).toBe('leaving')
-    expect(read?.access.assignments).toHaveLength(2)
+    expect(read?.permissions.status).toBe('leaving')
+    expect(read?.permissions.assignments).toHaveLength(2)
   })
 
   it('a removed access is gone on the next read: a person’s accesses are never kept', async () => {
     const { company, tree, bea } = await northwind()
     const input = { tenantId: company.id, shardId: SHARD, userId: bea.userId }
-    expect(await readMemberAccess(env, input)).toBeDefined()
+    expect(await readMemberPermissions(env, input)).toBeDefined()
 
     await env.DB_SHARD_1.prepare(
       'DELETE FROM core_member_access WHERE tenant_id = ? AND member_id = ? AND unit_id = ?',
     )
       .bind(company.id, bea.memberId, tree.sedeNorte.id)
       .run()
-    const read = await readMemberAccess(env, input)
+    const read = await readMemberPermissions(env, input)
 
-    expect(read?.access.assignments).toEqual([
+    expect(read?.permissions.assignments).toEqual([
       { roleKey: 'member', reach: unit(tree.almacenSur.path) },
     ])
   })
 })
 
-describe('memberAccessRepo', () => {
+describe('memberPermissionsRepo', () => {
   it('reads the member of a user inside the company only, and nothing with no member', async () => {
     const { company, bea } = await northwind()
     const other = await northwind()
-    const repo = await memberAccessRepo(env, SHARD)
+    const repo = await memberPermissionsRepo(env, SHARD)
 
     expect(await repo.read({ tenantId: company.id, userId: bea.userId })).toEqual(
       expect.objectContaining({ memberId: bea.memberId }),

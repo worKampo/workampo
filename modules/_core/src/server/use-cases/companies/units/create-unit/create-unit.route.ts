@@ -30,7 +30,7 @@ export const createUnitRoute = new Hono<
   async (c) => {
     const unit = await createUnit(c.env, {
       company: c.var.company,
-      access: c.var.access,
+      permissions: c.var.permissions,
       by: { userId: c.var.session.userId, requestId: requestIdOf(c) },
       limit: changeLimit(c.var.env),
       idempotencyKey: c.req.valid('header')['idempotency-key'],

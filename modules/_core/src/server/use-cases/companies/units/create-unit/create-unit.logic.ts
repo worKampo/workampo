@@ -1,6 +1,6 @@
 import { sha256Hex } from '@workampo/server/crypto/sha256-hex'
 import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
-import type { MemberAccess } from '#domain/companies/permissions/can/can'
+import type { MemberPermissions } from '#domain/companies/permissions/can/can'
 import { kindFits, kindOf } from '#domain/companies/units/unit-kind/unit-kind'
 import {
   isNameTaken,
@@ -39,14 +39,14 @@ export async function createUnit(
   env: GlobalDbEnv,
   {
     company,
-    access,
+    permissions,
     by,
     limit,
     idempotencyKey,
     input,
   }: {
     company: Company
-    access: MemberAccess
+    permissions: MemberPermissions
     by: AuditActor
     limit: ChangeLimit
     idempotencyKey: string
@@ -60,7 +60,7 @@ export async function createUnit(
   const bodyHash = await sha256Hex(JSON.stringify([by.userId, input.parentId, name, sentKind]))
   const { tenantId, shardId } = company
   const tree = await unitTreeRepo(env, shardId)
-  const scope = callerScope(access)
+  const scope = callerScope(permissions)
 
   // The unit this key created, if any, as the answer. Read before the caller's own check, a replay
   // answers only while the caller can still create in its parent: a removed access counts at once.

@@ -1,10 +1,10 @@
 import { expect, it } from 'vitest'
 import {
   ALMACEN_NORTE,
-  accessOf,
   FINANZAS,
   off,
   on,
+  permissionsOf,
   ROOT,
   S,
   SEDE_NORTE,
@@ -15,7 +15,7 @@ import { seesPerson } from './sees-person'
 // Ticket #721: whom each one sees in Equipo, for their record and for the changes of their accesses.
 
 const held = (unitPath: string, isUnitActive = true) => ({ unitPath, isUnitActive })
-const northAdmin = accessOf([on('admin', SEDE_NORTE)])
+const northAdmin = permissionsOf([on('admin', SEDE_NORTE)])
 
 it('an admin of a branch sees whoever has an access in it, also with others outside', () => {
   expect(seesPerson(northAdmin, [held(SEDE_NORTE)])).toBe(true)
@@ -36,14 +36,14 @@ it('an admin of a branch does not see whoever has none in it, or only on a unit 
 it('whoever sees the whole company sees everyone, also with no active access', () => {
   for (const role of ['owner', 'admin'])
     for (const accesses of [[], [held(SEDE_SUR)], [held(SEDE_SUR, false)]])
-      expect(seesPerson(accessOf([on(role, ROOT)]), accesses)).toBe(true)
+      expect(seesPerson(permissionsOf([on(role, ROOT)]), accesses)).toBe(true)
 })
 
 it('whoever may see people nowhere sees no one', () => {
-  for (const access of [
-    accessOf([on('member', ROOT)]),
-    accessOf([off('admin', SEDE_NORTE)]),
-    accessOf([on('admin', ROOT)], { status: 'leaving' }),
+  for (const permissions of [
+    permissionsOf([on('member', ROOT)]),
+    permissionsOf([off('admin', SEDE_NORTE)]),
+    permissionsOf([on('admin', ROOT)], { status: 'leaving' }),
   ])
-    expect(seesPerson(access, [held(SEDE_NORTE)])).toBe(false)
+    expect(seesPerson(permissions, [held(SEDE_NORTE)])).toBe(false)
 })

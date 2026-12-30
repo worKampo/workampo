@@ -5,4 +5,4 @@ import { listRoles } from './list-roles.logic'
 
 export const listRolesRoute = new Hono<
   AppEnv & { Variables: AppEnv['Variables'] & CompanyVariables }
->().get('/roles', (c) => c.json(listRoles(c.var.access)))
+>().get('/roles', (c) => c.json(listRoles(c.var.permissions)))

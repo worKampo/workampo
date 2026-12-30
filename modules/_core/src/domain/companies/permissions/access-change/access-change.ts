@@ -1,6 +1,6 @@
 import { coreModule } from '#module'
 import type { COMPANIES_ERROR_CODES } from '../../errors'
-import { can, type MemberAccess } from '../can/can'
+import { can, type MemberPermissions } from '../can/can'
 import { holdsRole } from '../holds-role/holds-role'
 import type { MembershipStatus } from '../membership/membership'
 
@@ -17,7 +17,7 @@ export type AccessChange =
   // `isLast`: no other access of the person is on a unit that is on, counted among all they have, seen or not.
   | { kind: 'remove'; target: AccessTarget; access: HeldAccess; isLast: boolean }
 
-export type Actor = { memberId: string; access: MemberAccess }
+export type Actor = { memberId: string; permissions: MemberPermissions }
 
 type AccessChangeRefusal = Extract<
   (typeof COMPANIES_ERROR_CODES)[number],
@@ -69,8 +69,9 @@ export function checkAccessChange(actor: Actor, change: AccessChange): AccessCha
     return refuse('companies.not_found')
   if (change.target.memberId === actor.memberId) return refuse('companies.access_own')
   if (touchesOwner(change, given)) return refuse('companies.access_owner')
-  if (!can(actor.access, { action: MANAGE_PEOPLE, unitPath })) return refuse('companies.not_found')
-  if (given !== undefined && !holdsRole(actor.access, { roleKey: given, unitPath })) {
+  if (!can(actor.permissions, { action: MANAGE_PEOPLE, unitPath }))
+    return refuse('companies.not_found')
+  if (given !== undefined && !holdsRole(actor.permissions, { roleKey: given, unitPath })) {
     return refuse('companies.role_not_held')
   }
   if (change.kind === 'remove' && change.isLast) return refuse('companies.last_access')

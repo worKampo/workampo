@@ -1,5 +1,5 @@
 import { isInvitationExpired } from '#domain/companies/invitations/invitation-expiry/invitation-expiry'
-import { branchesOf, can, type MemberAccess } from '#domain/companies/permissions/can/can'
+import { branchesOf, can, type MemberPermissions } from '#domain/companies/permissions/can/can'
 import { isRootPath } from '#domain/companies/units/unit-tree/unit-tree'
 import { coreModule } from '#module'
 import type { StoredInvitations } from '../../_repo/invitations/invitation.d1.repo'
@@ -10,7 +10,7 @@ const VIEW = coreModule.actions['core.members.view']
 
 export type InvitationReader = {
   company: CompanyVariables['company']
-  access: MemberAccess
+  permissions: MemberPermissions
   publicBaseUrl: string
 }
 
@@ -18,11 +18,11 @@ export type InvitationReader = {
 // is there too. One with none of those accesses is left out, unless the caller sees the whole company.
 export function invitationViews(
   { rows, accesses, inviters }: StoredInvitations,
-  { company, access, publicBaseUrl }: InvitationReader,
+  { company, permissions, publicBaseUrl }: InvitationReader,
 ) {
-  const everyone = branchesOf(access, VIEW).some(isRootPath)
+  const everyone = branchesOf(permissions, VIEW).some(isRootPath)
   const sees = (path: string | null) =>
-    path !== null && can(access, { action: VIEW, unitPath: path })
+    path !== null && can(permissions, { action: VIEW, unitPath: path })
   const now = new Date()
 
   return rows.flatMap(

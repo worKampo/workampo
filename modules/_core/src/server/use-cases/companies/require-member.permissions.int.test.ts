@@ -3,7 +3,7 @@ import { expectProblem } from '@workampo/server/testing/api-requests'
 import { describe, expect, it } from 'vitest'
 import { addMember, ownCompany, seedNorthwind, unitsApi } from './units/units.test-support'
 
-// Ticket #74: requireMember reads the caller's access (membership, assignments with their units, system roles)
+// Ticket #74: requireMember reads the caller's permissions (membership, assignments with their units, system roles)
 // on every request, never from a cache: an access removed, a unit turned off or a membership that stops being
 // active counts from the very next request, with the same session. The units routes are the ones these tests
 // call; the «Accesos» of a unit need core.members.view there.

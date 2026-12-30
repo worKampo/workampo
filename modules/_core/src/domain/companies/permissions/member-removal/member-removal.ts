@@ -27,7 +27,7 @@ const refuse = (code: MemberRemovalRefusal): MemberRemovalVerdict => ({ ok: fals
 
 // The company's root, read from the actor's own accesses: every unit's path starts with it. None without accesses.
 function rootOf(actor: Actor): string[] {
-  const [first] = actor.access.assignments
+  const [first] = actor.permissions.assignments
   const rootId = first && pathIds(first.reach.path)[0]
   return rootId === undefined ? [] : [pathOf('', rootId)]
 }
@@ -44,6 +44,6 @@ export function checkMemberRemoval(
   const paths = target.accessPaths.length > 0 ? target.accessPaths : rootOf(actor)
   const reachesAll =
     paths.length > 0 &&
-    paths.every((unitPath) => can(actor.access, { action: REMOVE_PEOPLE, unitPath }))
+    paths.every((unitPath) => can(actor.permissions, { action: REMOVE_PEOPLE, unitPath }))
   return reachesAll ? { ok: true } : refuse('companies.not_found')
 }

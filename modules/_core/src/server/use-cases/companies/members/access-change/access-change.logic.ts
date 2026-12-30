@@ -4,7 +4,7 @@ import {
   type AccessTarget,
   checkAccessChange,
 } from '#domain/companies/permissions/access-change/access-change'
-import type { MemberAccess } from '#domain/companies/permissions/can/can'
+import type { MemberPermissions } from '#domain/companies/permissions/can/can'
 import { seesPerson } from '#domain/companies/permissions/sees-person/sees-person'
 import type { AuditActor, PastChange } from '../../../_shared/_repo/audit-event.d1.repo'
 import type { ChangeLimit } from '../../../_shared/rate-limit/company-change/company-change'
@@ -19,7 +19,11 @@ import type { Company } from '../../units/units.unit-scope.logic'
 
 // Who calls, as requireMember leaves it on the request, their user and request, which stamp the writes, and how many
 // changes the company may make.
-export type Caller = { company: Company; access: MemberAccess; limit: ChangeLimit } & AuditActor
+export type Caller = {
+  company: Company
+  permissions: MemberPermissions
+  limit: ChangeLimit
+} & AuditActor
 
 export type AccessRequest = {
   company: Caller
@@ -58,7 +62,7 @@ export async function readTarget(env: GlobalDbEnv, request: AccessRequest) {
   if (read.member === undefined || read.unit === undefined)
     throw new CompaniesError('companies.not_found')
   const undone = undoes ? [{ unitPath: read.unit.path, isUnitActive: true }] : []
-  if (!seesPerson(company.access, [...read.accesses, ...undone]))
+  if (!seesPerson(company.permissions, [...read.accesses, ...undone]))
     throw new CompaniesError('companies.not_found')
   const held = read.accesses.find((access) => access.unitId === unitId)
 
@@ -88,7 +92,7 @@ export async function readTargetToGive(env: GlobalDbEnv, input: AccessRequest): 
 
 export function decide(caller: Caller, change: AccessChange) {
   const verdict = checkAccessChange(
-    { memberId: caller.company.memberId, access: caller.access },
+    { memberId: caller.company.memberId, permissions: caller.permissions },
     change,
   )
   if (!verdict.ok) throw new CompaniesError(verdict.code)

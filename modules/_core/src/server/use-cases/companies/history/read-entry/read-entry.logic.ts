@@ -1,6 +1,6 @@
 import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
 import { unitPaths } from '#domain/companies/history/unit-paths/unit-paths'
-import type { MemberAccess } from '#domain/companies/permissions/can/can'
+import type { MemberPermissions } from '#domain/companies/permissions/can/can'
 import { historyRepo } from '../../_repo/history/history.d1.repo'
 import { supportHistoryRepo } from '../../_repo/history/support-history.d1.repo'
 import { CompaniesError } from '../../errors'
@@ -15,7 +15,7 @@ type Company = CompanyVariables['company']
 // and another company's are the same 404. `canUndo` is for whoever reads it, now.
 export async function readEntry(
   env: GlobalDbEnv,
-  { company, access, id }: { company: Company; access: MemberAccess; id: string },
+  { company, permissions, id }: { company: Company; permissions: MemberPermissions; id: string },
 ) {
   const { tenantId, shardId } = company
   const own = await (await historyRepo(env, shardId)).entry({ tenantId, id })
@@ -35,7 +35,7 @@ export async function readEntry(
 
   return {
     ...view,
-    canUndo: canUndo({ ...entry, access, ...own.undo }),
+    canUndo: canUndo({ ...entry, permissions, ...own.undo }),
     // One for each of its units, in their order.
     paths: pathsOf(entry, { names, units: view.units, companyId: tenantId, own }),
     sameRequest: entries
