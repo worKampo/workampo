@@ -80,7 +80,8 @@ test('E3: a time that runs is a clock, and one that has ended has its units', ()
     pass(minutes)
     assert.ok(read().includes(`Revisando (${running}) · lee a.ts (${running})`), running)
     view.phase(null)
-    assert.ok(read().includes(grey(`Revisando (${ended})`)), ended)
+    // The line that moves goes away: only what ended stays.
+    assert.equal(read(), `${ERASE}${grey(`Revisando (${ended})`)}\n${SHOW}`)
   }
 })
 
