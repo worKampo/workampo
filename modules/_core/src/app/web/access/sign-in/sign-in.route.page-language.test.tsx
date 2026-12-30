@@ -5,6 +5,7 @@ import { cleanup, configure, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { initI18n } from '../../_shared/i18n/i18n'
+import { keepInvitation } from '../../_shared/invitation-way-back'
 import { memoryStorage, problem, renderApp } from '../../_shared/testing/_shared/render-app'
 import { warmAppBeforeAll } from '../../_shared/testing/_shared/warm-app'
 import {
@@ -134,6 +135,55 @@ describe('the language of the page that leads to the sign-in', () => {
 
     expect(await inEnglish()).toBeTruthy()
   })
+
+  it('ends when the account menu saves another one, though no page is opened before signing out', async () => {
+    const storage = memoryStorage()
+    let account: { language: string | null } | null = { language: null }
+    const answer = async (request: Request) => {
+      const { pathname } = new URL(request.url)
+      if (pathname.startsWith('/api/sessions')) {
+        account = null
+
+        return new Response(null, { status: 204 })
+      }
+      if (!account) return signInApi(request)
+      if (request.method === 'PATCH') account = { language: 'ca' }
+
+      return memberApi(account.language)(request)
+    }
+    renderApp({ path: '/login?lang=es', answer, storage })
+    await screen.findByLabelText('Nombre de la empresa')
+    const openMenu = async () => {
+      if (!screen.queryByRole('menu'))
+        await userEvent.click(screen.getByRole('button', { name: /ana@example\.com/ }))
+    }
+    await openMenu()
+    await userEvent.click(await screen.findByRole('menuitemradio', { name: 'Català' }))
+    await waitFor(() => expect(document.documentElement.lang).toBe('ca'))
+
+    await openMenu()
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Tanca la sessió' }))
+
+    expect(await inEnglish()).toBeTruthy()
+  })
+
+  it.each([
+    { how: 'another email', path: '/login', state: { signInReturnTo: '/invite/a-link' } },
+    { how: 'an error of Google', path: '/login?error=access.google_failed', state: {} },
+  ])(
+    'does not reach the sign-in on the way to an invitation, with $how',
+    async ({ path, state }) => {
+      const storage = memoryStorage()
+      renderApp({ path: '/login?lang=es', answer: signInApi, storage })
+      await inSpanish()
+      cleanup()
+      keepInvitation(storage, '/invite/a-link')
+
+      renderApp({ path, state, answer: signInApi, storage })
+
+      expect(await inEnglish()).toBeTruthy()
+    },
+  )
 
   it('does not reach the page of an invitation, which has its own rules', async () => {
     const storage = memoryStorage()

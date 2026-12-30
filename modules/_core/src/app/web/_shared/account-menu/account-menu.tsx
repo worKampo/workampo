@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { useNavigate } from '@tanstack/react-router'
+import { useNavigate, useRouter } from '@tanstack/react-router'
 import { LANGUAGE_NAMES, LANGUAGES, type Language } from '@workampo/i18n'
 import { Avatar } from '@workampo/ui/content'
 import { AccountBarButton, AccountBarSlot, UserButton } from '@workampo/ui/layout'
@@ -23,6 +23,7 @@ import { meQueryOptions, useMe } from '#app/use-cases/access/me.hook'
 import type { useSignOut } from '#app/use-cases/access/session/sign-out/sign-out.hook'
 import { useUpdateMe } from '#app/use-cases/access/session/update-me/update-me.hook'
 import { loadLanguage } from '../i18n/i18n'
+import { forgetPageLanguage } from '../i18n/i18n.page-language'
 import { type Theme, useTheme } from '../theme/theme.hook'
 import { useToast } from '../toast/toast'
 
@@ -167,6 +168,7 @@ function useLanguageChoice() {
   const { data: me } = useMe()
   const updateMe = useUpdateMe()
   const queryClient = useQueryClient()
+  const router = useRouter()
   const toast = useToast()
   const meKey = meQueryOptions(useApiClient()).queryKey
   const [pending, setPending] = useState<Language>()
@@ -182,6 +184,8 @@ function useLanguageChoice() {
     try {
       await loadLanguage(language)
       await updateMe.mutateAsync({ language })
+      // The account says its own from now on: signing out goes to the sign-in with no guard in between.
+      forgetPageLanguage(router.options.context.browser.storage)
       // A sign-out or another account while saving: the page is no longer that account's.
       if (queryClient.getQueryData(meKey)?.id === me?.id) await i18n.changeLanguage(language)
     } catch {

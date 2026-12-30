@@ -1,8 +1,11 @@
 import { hashKey, onlineManager, type QueryClient } from '@tanstack/react-query'
 import type { ApiClient } from '../../_shared/api-client'
+import { ApiError } from '../../_shared/api-error/api-error'
 import { meQueryOptions } from '../me.hook'
 
 type Me = { id: string; email: string }
+
+const ANSWER_LIMIT_MS = 10_000
 
 // Another tab can sign out and sign in with another account: the cookie changes under this one, which still shows the
 // first. `check` asks the server who is signed in, and any answer to that question that names another account calls
@@ -34,6 +37,26 @@ export function watchAccount({
     })
   }
 
+  // A failure leaves the tab as it was, and it asks again next time. Past the limit the changes that wait fail as with no
+  // network, so each flow lets the person try again; the question is dropped, or the next return would join it.
+  const ask = async () => {
+    let limit: ReturnType<typeof setTimeout> | undefined
+    const noAnswer = new Promise<never>((_, reject) => {
+      limit = setTimeout(() => {
+        reject(new ApiError({ code: 'unknown', status: 0 }))
+        void queryClient.cancelQueries({ queryKey, exact: true })
+      }, ANSWER_LIMIT_MS)
+    })
+    const answer = queryClient
+      .fetchQuery({ ...meQueryOptions(client), retry: false })
+      .catch(() => undefined)
+    try {
+      await Promise.race([answer, noAnswer])
+    } finally {
+      clearTimeout(limit)
+    }
+  }
+
   const unsubscribe = queryClient.getQueryCache().subscribe((event) => {
     if (event.type !== 'updated' || event.action.type !== 'success') return
     if (event.query.queryHash !== hashKey(queryKey)) return
@@ -61,16 +84,12 @@ export function watchAccount({
     // Offline there is nobody to ask, and a query would wait for the network with every change behind it.
     check: () => {
       if (owner === undefined || !onlineManager.isOnline()) return
-      asking ??= queryClient
-        .fetchQuery({ ...meQueryOptions(client), retry: false })
-        .then(
-          () => undefined,
-          // No answer: the tab goes on as it was, and asks again next time.
-          () => undefined,
-        )
-        .finally(() => {
-          asking = undefined
-        })
+      if (asking) return
+      asking = ask().finally(() => {
+        asking = undefined
+      })
+      // Only a change that waits cares that nobody answered.
+      asking.catch(() => {})
     },
     stop: () => {
       unsubscribe()

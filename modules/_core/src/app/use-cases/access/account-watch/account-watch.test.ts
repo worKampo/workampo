@@ -1,6 +1,7 @@
 import { MutationObserver, onlineManager } from '@tanstack/react-query'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createApiClient } from '../../_shared/api-client'
+import { ApiError } from '../../_shared/api-error/api-error'
 import { createQueryClient } from '../../_shared/query-client/query-client'
 import { meQueryOptions, replaceSession } from '../me.hook'
 import { watchAccount } from './account-watch'
@@ -12,6 +13,7 @@ const stops: (() => void)[] = []
 afterEach(() => {
   for (const stop of stops.splice(0)) stop()
   onlineManager.setOnline(true)
+  vi.useRealTimers()
 })
 
 // A tab of Ana's; `session` is who the browser's cookie says, and `answer` holds the question until it is released.
@@ -130,6 +132,28 @@ describe('the account of a tab', () => {
     check()
 
     expect(await mutate()).toBe('saved')
+  })
+
+  it('a question nobody answers fails the change that waits, unsent, and the next return asks again', async () => {
+    const { session, check, save, mutate, onChanged } = await tabOfAna()
+    session.answer = new Promise(() => {})
+    vi.useFakeTimers()
+    check()
+    let failure: unknown
+    mutate().catch((error: unknown) => {
+      failure = error
+    })
+
+    await vi.advanceTimersByTimeAsync(10_000)
+    vi.useRealTimers()
+
+    expect(failure).toBeInstanceOf(ApiError)
+    expect(save).not.toHaveBeenCalled()
+
+    session.answer = Promise.resolve()
+    session.me = LUIS
+    check()
+    await vi.waitFor(() => expect(onChanged).toHaveBeenCalledTimes(1))
   })
 
   it('offline it does not ask, and a change does not wait', async () => {

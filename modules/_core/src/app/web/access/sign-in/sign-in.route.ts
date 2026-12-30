@@ -5,7 +5,7 @@ import { meQueryOptions } from '#app/use-cases/access/me.hook'
 import { type AccessErrorCode, isAccessErrorCode } from '#domain/access/errors'
 import { safeReturnTo } from '#domain/access/sign-in/return-to/return-to'
 import { keepPageLanguage } from '../../_shared/i18n/i18n.page-language'
-import { isInvitationPath } from '../../_shared/invitation-way-back'
+import { isInvitationPath, keptInvitation } from '../../_shared/invitation-way-back'
 import { rootRoute } from '../../_shared/router/_shared/root-route'
 import { syncLanguage } from '../language'
 
@@ -38,12 +38,18 @@ export const loginRoute = createRoute({
     lang: typeof search.lang === 'string' && isLanguage(search.lang) ? search.lang : undefined,
   }),
   // Already signed in: no form, straight to the page that asked or to the entry destination.
-  beforeLoad: async ({ context, search }) => {
-    if (search.lang) keepPageLanguage(context.browser.storage, search.lang)
+  beforeLoad: async ({ context, search, location }) => {
+    const { storage } = context.browser
+    if (search.lang) keepPageLanguage(storage, search.lang)
     const me = await context.queryClient.ensureQueryData(meQueryOptions(context.apiClient))
     if (me) throw search.returnTo ? redirect({ href: search.returnTo }) : redirect({ to: '/home' })
     // Also after signing out: the page no longer follows the account that left.
-    await syncLanguage(context, { me })
+    // The way back is the one the page takes: an invitation has its own rules.
+    const returnTo =
+      search.returnTo ??
+      safeReturnTo(location.state.signInReturnTo) ??
+      (search.error && keptInvitation(storage))
+    await syncLanguage(context, { me, fromPage: !(returnTo && isInvitationPath(returnTo)) })
   },
 }).lazy(() =>
   import('./login/login.page').then(({ LoginPage }) =>

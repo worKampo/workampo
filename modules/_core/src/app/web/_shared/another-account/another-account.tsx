@@ -55,7 +55,9 @@ export function AnotherAccount({
           setAccounts((count) => count + 1)
         }
         // Last, so it is in the language of this account and no other notice takes its place.
-        notify(me.email)
+        // Not if yet another account came meanwhile: its own notice is the one that counts.
+        if (queryClient.getQueryData(meQueryOptions(client).queryKey)?.id === me.id)
+          notify(me.email)
       },
     })
     // The sign-in screens are nobody's: what is being typed there stays.

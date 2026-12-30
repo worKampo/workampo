@@ -88,6 +88,38 @@ describe('a tab of another account', () => {
     },
   )
 
+  it('@id:access-778-3 with a third account before the second has landed, the notice names the last', async () => {
+    const { session, answer } = sharedSession(ANA)
+    let release = () => {}
+    const held = new Promise<void>((resolve) => {
+      release = resolve
+    })
+    let isLuisLanding = false
+    const slow = async (request: Request) => {
+      const response = answer(request)
+      if (session.account === LUIS && new URL(request.url).pathname === '/api/companies') {
+        isLuisLanding = true
+        await held
+      }
+
+      return response
+    }
+    renderApp({ path: '/c/northwind', answer: slow })
+    await screen.findByText('Bienvenido a Northwind')
+    session.account = LUIS
+    returnByFocus()
+    await waitFor(() => expect(isLuisLanding).toBe(true))
+
+    session.account = { id: 'u3', email: 'eva@example.com', name: 'Eva', companies: { mar: 'Mar' } }
+    returnByFocus()
+    expect(await screen.findByText('Bienvenido a Mar')).toBeTruthy()
+    release()
+    await act(() => new Promise((resolve) => setTimeout(resolve, 100)))
+
+    expect(screen.getByText('Ahora estás con otra cuenta: eva@example.com')).toBeTruthy()
+    expect(screen.queryByText('Ahora estás con otra cuenta: luis@example.com')).toBeNull()
+  })
+
   it('@id:access-778-3 with a new version, the page loaded in its place gives the notice, once', async () => {
     const { session, answer } = sharedSession(ANA)
     const storage = memoryStorage()
