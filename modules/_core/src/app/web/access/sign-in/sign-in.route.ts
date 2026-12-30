@@ -5,6 +5,7 @@ import { meQueryOptions } from '#app/use-cases/access/me.hook'
 import { type AccessErrorCode, isAccessErrorCode } from '#domain/access/errors'
 import { safeReturnTo } from '#domain/access/sign-in/return-to/return-to'
 import { keepPageLanguage } from '../../_shared/i18n/i18n.page-language'
+import { isInvitationPath } from '../../_shared/invitation-way-back'
 import { rootRoute } from '../../_shared/router/_shared/root-route'
 import { syncLanguage } from '../language'
 
@@ -54,6 +55,14 @@ export const codeRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/login/code',
   staticData: { help: false, link: false },
+  // Only when the app starts here, on a reload: the screen that leads here has already asked for me and set the
+  // language. An invitation has its own rules.
+  beforeLoad: async ({ context, location }) => {
+    const { queryKey } = meQueryOptions(context.apiClient)
+    if (context.queryClient.getQueryData(queryKey) !== undefined) return
+    const returnTo = safeReturnTo(location.state.signInReturnTo)
+    await syncLanguage(context, { me: null, fromPage: !(returnTo && isInvitationPath(returnTo)) })
+  },
 }).lazy(() =>
   import('./code/code.page').then(({ CodePage }) =>
     createLazyRoute('/login/code')({ component: CodePage }),

@@ -42,7 +42,7 @@ import { gzipSync } from 'node:zlib'
 // Ticket 167 raised the signed-in shell for the call that loads, right after the start, the piece that moves the focus to the title of each new page; the piece itself stays out (155,159; budget 155,100 before).
 // Ticket 733 raised both for React 19.3, which alone weighs 10,592 more than 19.1 (react and react-dom/client: 57,200 before, 67,792 now); the rest is i18next and the form resolvers, under 800 each, and no library of the app is repeated (/login 202,260 and the shell 165,668; budgets 191,800 and 155,200 before).
 // Ticket 672 raised the signed-in shell for the links of the legal footer, which the 404 and the 500 carry in the entry bundle, and the list of texts this build publishes; <Trans> would have added 5,000 more (166,008; budget 165,800 before).
-// Ticket 778 raised both for the watch that notices, on returning to a tab, that another account signed in, with its notice in `common` in the three languages, and for the language of the page that links to sign-in; the watch must be there from the start, and /login gets with it the shell's memory it clears (/login 204,307 and the shell 166,886; budgets 202,700 and 166,100 before).
+// Ticket 778 raised both for the watch that notices, on returning to a tab, that another account signed in, with its notice in `common` in the three languages, and for the language of the page that links to sign-in; the watch must be there from the start, and /login gets with it the shell's memory it clears; its notice outlives the load of a new version, and the code screen reads that language on a reload (/login 204,484 and the shell 167,270; budgets 202,700 and 166,100 before).
 // A screen as the web's build manifest names it: relative to apps/web.
 const fromWeb = (path) => posix.relative('apps/web', path)
 
@@ -51,7 +51,7 @@ export const BUDGETS = [
     name: '/login',
     screen: fromWeb('modules/_core/src/app/web/access/sign-in/login/login.page.tsx'),
     namespaces: ['common', 'access'],
-    maxBytes: 204_400,
+    maxBytes: 204_600,
   },
   {
     name: 'signed-in shell',
@@ -60,7 +60,7 @@ export const BUDGETS = [
       'modules/_core/src/app/web/companies/selection/company-picker/company-picker.page.tsx',
     ),
     namespaces: ['common', 'access', 'companies'],
-    maxBytes: 167_000,
+    maxBytes: 167_400,
   },
 ]
 

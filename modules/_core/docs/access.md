@@ -193,7 +193,7 @@ Example: Una sesión de más de 30 días ya no vale
 ### Una pestaña que se quedó con otra cuenta lo nota al volver a ella
 
 - Al volver a una pestaña o a una ventana de la app se comprueba quién ha entrado. Vale también con dos ventanas a la vista: cuenta pulsar en ella.
-- Si es otra cuenta, la app olvida los datos de la anterior y va a donde se llega al entrar, con el aviso «Ahora estás con otra cuenta: ana@example.com», con el email de la actual. Lo que estaba a medio escribir se pierde: era de la otra cuenta.
+- Si es otra cuenta, la app olvida los datos de la anterior y va a donde se llega al entrar, con el aviso «Ahora estás con otra cuenta: ana@example.com», con el email de la actual, también si la página se recarga entonces por haber una versión nueva. Lo que estaba a medio escribir se pierde: era de la otra cuenta.
 - Lo que se guarda justo al volver espera a esa comprobación, y si es otra cuenta no se guarda.
 - Si es la misma cuenta, no pasa nada. Si no hay sesión, tampoco: la siguiente página pide entrar. En las pantallas de entrada no se comprueba.
 - Usar dos cuentas a la vez en el mismo navegador no se puede.
@@ -218,7 +218,7 @@ Example: La misma cuenta
 ### Las pantallas de entrada son nuestras, sin contraseña y en el idioma elegido; si no hay, en el de la página de la que se viene, y si tampoco, en el del navegador
 
 - El orden de toda la app: el idioma de la cuenta, el de la empresa, el elegido antes de entrar, el de la página de la que se viene y el del navegador.
-- Venir de una página no es elegir: no se guarda en la cuenta ni como elegido. Sigue en esa pestaña mientras se entra, también con Google, hasta que la cuenta o la empresa digan el suyo.
+- Venir de una página no es elegir: no se guarda en la cuenta ni como elegido. Sigue en esa pestaña mientras se entra, también con Google y al recargar, hasta que la cuenta o la empresa digan el suyo.
 - Un idioma que no tenemos, o mal escrito en la dirección, se ignora.
 - La página de una invitación no lo tiene en cuenta.
 

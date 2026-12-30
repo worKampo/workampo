@@ -2,7 +2,13 @@ import { act, cleanup, configure, screen, waitFor } from '@testing-library/react
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { initI18n } from '../i18n/i18n'
-import { problem, renderApp } from '../testing/_shared/render-app'
+import {
+  memoryStorage,
+  problem,
+  recordingLocation,
+  renderApp,
+  servedVersion,
+} from '../testing/_shared/render-app'
 import { warmAppBeforeAll } from '../testing/_shared/warm-app'
 
 // Ticket #778: a tab left open with one account when another tab signs in with a different one.
@@ -81,6 +87,31 @@ describe('a tab of another account', () => {
       expect(document.body.textContent).not.toContain('ana@example.com')
     },
   )
+
+  it('@id:access-778-3 with a new version, the page loaded in its place gives the notice, once', async () => {
+    const { session, answer } = sharedSession(ANA)
+    const storage = memoryStorage()
+    const { location, assigned } = recordingLocation()
+    const served = servedVersion(answer, () => ({ 'X-App-Version': '9f8e7d6c5b4a' }))
+    renderApp({ path: '/c/northwind', answer: served, version: 'a1b2c3d4e5f6', storage, location })
+    await screen.findByText('Bienvenido a Northwind')
+    session.account = LUIS
+
+    returnByFocus()
+    await waitFor(() => expect(assigned.map((url) => new URL(url).pathname)).toEqual(['/home']))
+    cleanup()
+
+    const updated = { path: '/home', answer: served, version: '9f8e7d6c5b4a', storage }
+    renderApp(updated)
+    expect(await screen.findByText('Ahora estás con otra cuenta: luis@example.com')).toBeTruthy()
+    expect(await screen.findByText('Bienvenido a Sol Bakery')).toBeTruthy()
+    cleanup()
+
+    renderApp(updated)
+    await screen.findByText('Bienvenido a Sol Bakery')
+    await act(() => new Promise((resolve) => setTimeout(resolve, 100)))
+    expect(notice()).toBeNull()
+  })
 
   it('@id:access-778-3 what was half written goes, also on a page where the other account lands', async () => {
     const { session, answer } = sharedSession({ ...ANA, companies: {} })

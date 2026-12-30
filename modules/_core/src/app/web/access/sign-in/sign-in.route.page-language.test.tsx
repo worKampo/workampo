@@ -1,5 +1,6 @@
 // @vitest-environment-options {"jsdom":{"url":"https://app.test/"}}
 // jsdom keeps a __Host- cookie only on an https page; on http it drops it without a word.
+import type { HistoryState } from '@tanstack/react-router'
 import { cleanup, configure, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
@@ -95,6 +96,24 @@ describe('the language of the page that leads to the sign-in', () => {
     renderApp({ path: '/login?error=access.google_failed', answer: signInApi, storage })
 
     expect(await inSpanish()).toBeTruthy()
+  })
+
+  it('goes on when the code screen is reloaded, but not on the way to an invitation', async () => {
+    const storage = memoryStorage()
+    renderApp({ path: '/login?lang=es', answer: signInApi, storage })
+    await inSpanish()
+    const reload = async (state: HistoryState) => {
+      cleanup()
+      await initI18n(['en-US'])
+      renderApp({ path: '/login/code', state, answer: signInApi, storage })
+    }
+
+    await reload({ signInEmail: 'ana@example.com' })
+    expect(await screen.findByRole('button', { name: 'Reenviar código' })).toBeTruthy()
+
+    await reload({ signInEmail: 'ana@example.com', signInReturnTo: '/invite/a-link' })
+    expect(await screen.findByText('ana@example.com')).toBeTruthy()
+    expect(document.documentElement.lang).toBe('en')
   })
 
   it('goes on inside while neither the account nor a company says its own, and is not saved', async () => {
