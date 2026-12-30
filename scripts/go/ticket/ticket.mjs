@@ -161,9 +161,10 @@ export async function doTicket(context) {
     const more = { rest: Number(files.read('rest')), decisions: withMark(entries, '◆') }
     return { outcome, why, interventions: state.interventions, ...more }
   }
+  // Before anything is sent to GitHub: with the network down, that can take minutes.
+  diary.clock.start()
   await diary.begin()
   const job = { ...context, files, diary, state }
-  diary.clock.start()
   try {
     await drive(job)
     const result = end('done')

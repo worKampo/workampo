@@ -6,12 +6,21 @@ const BEAT = 15_000
 const fromBefore = ({ since }, savedAt) =>
   savedAt ? Math.max(0, new Date(savedAt) - new Date(since)) : 0
 
+// A file that cannot be read is as one that is not there: the comment has its own.
+function readWorked(files) {
+  try {
+    return Number(files.read(FILE)) || 0
+  } catch {
+    return 0
+  }
+}
+
 /**
  * Goes on from what is kept: `state` goes in the ticket's comment, as of its last change, and the
  * file is written every few seconds, so closing the console at once loses no more than that.
  */
 export function openClock({ state, files, now, savedAt }) {
-  const inFile = Number(files.read(FILE)) || 0
+  const inFile = readWorked(files)
   const before = Math.max(state.worked ?? fromBefore(state, savedAt), inFile)
   const startedAt = now()
   const worked = () => before + (now() - startedAt)

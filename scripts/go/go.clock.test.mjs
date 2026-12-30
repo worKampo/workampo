@@ -49,15 +49,36 @@ test('a ticket halfway from before counts until its comment was last written', (
   assert.equal(open(undefined), 0)
 })
 
-test('a file that is broken or cannot be written stops nothing', () => {
+test('a file that is broken, or cannot be read or written, stops nothing', () => {
   const { files, store, now } = desk()
   store.set('worked', '\0\0')
-  const write = () => {
+  let tries = 0
+  const fail = () => {
+    tries++
     throw new Error('EBUSY')
   }
-  const clock = openClock({ state: { worked: 5 }, files: { ...files, write }, now })
+  const open = (broken) => openClock({ state: { worked: 5 }, files: { ...files, ...broken }, now })
+  const clock = open({ write: fail })
   clock.beat()
+  assert.equal(tries, 1)
   assert.equal(clock.worked(), 5)
+  assert.equal(open({ read: fail }).worked(), 5)
+  assert.equal(tries, 2)
+})
+
+test('what is worked is kept also while the ticket begins, which GitHub can make long', async (t) => {
+  t.mock.timers.enable({ apis: ['setInterval'] })
+  let isKept = false
+  const saveComment = async () => {
+    t.mock.timers.tick(15_000)
+    isKept = w.store.has('worked')
+    throw new Error('GitHub is down')
+  }
+  const kept = JSON.stringify({ status: 'construyendo', branch: 'b', worked: 5 })
+  const w = world({ own: `<!-- pnpm-go ${kept} -->\n### Diario\n`, github: { saveComment } })
+  w.store.set('diary.md', '✓ Unsent\n')
+  await assert.rejects(w.run(), /GitHub is down/)
+  assert.ok(isKept)
 })
 
 test('that time goes by does not write in GitHub, and the next change takes it', async () => {
