@@ -14,6 +14,7 @@ Solo las técnicas, sin las que no podrías entrar. No usamos cookies de analít
 | --- | --- | --- |
 | `__Host-session` | Mantiene tu sesión abierta. Solo viaja a {{appName}}. | 30 días |
 | `__Host-lang` | Recuerda tu idioma antes de entrar. | 1 año |
+| `__Host-oauth_state` | Comprueba que eres tú quien vuelve al entrar con Google. Se borra al volver. | 10 minutos |
 
 <h2 id="delete">Cómo borrarlas</h2>
 

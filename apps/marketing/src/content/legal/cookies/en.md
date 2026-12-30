@@ -14,6 +14,7 @@ Only technical ones, without which you could not log in. We use no analytics or 
 | --- | --- | --- |
 | `__Host-session` | Keeps you logged in. It is only sent to {{appName}}. | 30 days |
 | `__Host-lang` | Remembers your language before you log in. | 1 year |
+| `__Host-oauth_state` | Checks that it is you who comes back when you log in with Google. It is deleted when you return. | 10 minutes |
 
 <h2 id="delete">How to delete them</h2>
 

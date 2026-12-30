@@ -14,6 +14,7 @@ Només les tècniques, sense les quals no podries entrar. No fem servir galetes 
 | --- | --- | --- |
 | `__Host-session` | Manté la teva sessió oberta. Només viatja a {{appName}}. | 30 dies |
 | `__Host-lang` | Recorda el teu idioma abans d’entrar. | 1 any |
+| `__Host-oauth_state` | Comprova que ets tu qui torna en entrar amb Google. S’esborra en tornar. | 10 minuts |
 
 <h2 id="delete">Com esborrar-les</h2>
 
