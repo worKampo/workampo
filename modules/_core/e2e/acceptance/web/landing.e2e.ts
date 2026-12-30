@@ -81,12 +81,12 @@ test('@id:public-site-435-1 without a session, / shows the landing with «Entrar
   expect(pathOf(page)).toBe('/')
   await expect(page.locator('html')).toHaveAttribute('lang', 'es')
   await expect(title(page)).toBeVisible()
-  await expect(signInLink(page)).toHaveAttribute('href', '/login')
-  await expect(createLink(page)).toHaveAttribute('href', '/login')
+  await expect(signInLink(page)).toHaveAttribute('href', '/login?lang=es')
+  await expect(createLink(page)).toHaveAttribute('href', '/login?lang=es')
 
   await createLink(page).click()
 
-  await expect(page).toHaveURL(/\/login$/)
+  await expect(page).toHaveURL(/\/login\?lang=es$/)
   await expect(page.getByRole('button', { name: 'Continuar', exact: true })).toBeVisible()
 })
 
@@ -104,12 +104,24 @@ test('@id:public-site-435-2 with a session, «Entrar» leads to my company witho
   await page.goto('/')
   // The landing stays, with the same link: it does not ask about the session.
   await expect(title(page)).toBeVisible()
-  await expect(signInLink(page)).toHaveAttribute('href', '/login')
+  await expect(signInLink(page)).toHaveAttribute('href', '/login?lang=es')
   await signInLink(page).click()
 
   await expect(page).toHaveURL(new RegExp(`/c/${slug}/?$`))
   await expect(page.getByText(`Bienvenido a E2E ${slug}`)).toBeVisible()
 })
+
+for (const path of ['/en/', '/en/docs/'])
+  test(`@id:public-site-778-1 in English the link to enter says «Open app», in the header and the footer of ${path}`, async ({
+    page,
+  }) => {
+    await page.goto(path)
+
+    for (const place of ['header', 'footer'])
+      await expect(
+        page.locator(place).getByRole('link', { name: 'Open app', exact: true }),
+      ).toHaveAttribute('href', '/login?lang=en')
+  })
 
 test('@id:public-site-435-3 with the light theme chosen in the app and a light system, the landing is dark from the first paint', async ({
   page,

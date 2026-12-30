@@ -1,11 +1,14 @@
 ---
 import type { LandingTexts } from '@workampo/core/i18n'
+import type { Language } from '@workampo/i18n'
+import { signInPath } from '../_shared/addresses'
 import photo from './img/prado.jpg'
 import photoSmall from './img/prado-1280.jpg'
 
-type Props = { t: LandingTexts }
+type Props = { t: LandingTexts; lang: Language }
 
-const { cover } = Astro.props.t
+const { t, lang } = Astro.props
+const { cover } = t
 // The loose letters are numbered across the words: cover.css says where each one starts.
 const words = cover.title_loose.split(' ')
 const loose = words.map((word, i) => ({
@@ -47,7 +50,7 @@ const dotPlace = words.join('').length + 1
         }
       </span>
     </h1>
-    <a class="button main" href="/login">{cover.create}</a>
+    <a class="button main" href={signInPath(lang)}>{cover.create}</a>
   </div>
 </section>
 

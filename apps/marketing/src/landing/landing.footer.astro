@@ -1,7 +1,7 @@
 ---
 import type { LandingTexts } from '@workampo/core/i18n'
 import { APP_NAME, type Language } from '@workampo/i18n'
-import { SUPPORT_EMAIL } from '../_shared/addresses'
+import { SUPPORT_EMAIL, signInPath } from '../_shared/addresses'
 import Brand from '../_shared/brand/brand.astro'
 import { footerLegal } from '../_shared/published-legal'
 import { newsPage } from '../_shared/published-news'
@@ -23,7 +23,7 @@ const legal = await footerLegal(lang)
       <h2 id="footer-product">{t.footer.product}</h2>
       <a href={`/${lang}/docs/`}>{t.header.help}</a>
       {news && <a href={news}>{t.header.news}</a>}
-      <a href="/login">{t.header.sign_in}</a>
+      <a href={signInPath(lang)}>{t.header.sign_in}</a>
     </nav>
     <nav aria-labelledby="footer-companies">
       <h2 id="footer-companies">{t.footer.for_companies}</h2>

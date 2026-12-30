@@ -20,7 +20,9 @@ La landing de cada empresa no tiene reglas todavía: las primeras llegan con el 
 
 ### La web de worKampo está en `/`, en el idioma del navegador (inglés si no es español, inglés ni catalán), y lleva a entrar
 
-Último ticket: #435
+Todos los enlaces de la web que llevan a la entrada, los de entrar y los de crear la empresa, le pasan el idioma de la página: [cómo lo usa la entrada](access.md). En inglés el de entrar dice «Open app», porque con la sesión abierta lleva directo dentro.
+
+Último ticket: #778
 
 ```gherkin
 @id:public-site-435-1
@@ -35,6 +37,11 @@ Example: Con sesión, "Entrar" lleva dentro
   Given tengo sesión
   When pulso "Entrar" en la landing
   Then llego a mi empresa sin volver a entrar
+
+@id:public-site-778-1
+Example: El enlace en inglés
+  When leo la landing o la ayuda en inglés
+  Then el enlace para entrar dice "Open app", en la cabecera y en el pie
 ```
 
 ### La landing es siempre oscura; solo las capturas de la app siguen el tema del sistema

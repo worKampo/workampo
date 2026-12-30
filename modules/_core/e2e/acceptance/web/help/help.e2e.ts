@@ -107,7 +107,7 @@ test('@id:public-site-438-1 the home has the four topics, the frame’s header a
   await expect(headerLink(page, 'worKampo')).toHaveAttribute('href', '/es/')
   await expect(headerLink(page, 'Ayuda')).toHaveAttribute('aria-current', 'page')
   await expect(headerLink(page, 'Contacto')).toBeVisible()
-  await expect(headerLink(page, 'Entrar')).toHaveAttribute('href', '/login')
+  await expect(headerLink(page, 'Entrar')).toHaveAttribute('href', '/login?lang=es')
   // The language is the only choice of the page: there is no theme switch.
   await expect(page.getByRole('combobox')).toHaveCount(1)
 
