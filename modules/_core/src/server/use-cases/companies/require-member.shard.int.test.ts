@@ -106,7 +106,7 @@ const loseShardPart = (company: Company) =>
 
 const shardRows = (company: Company) =>
   env.DB_SHARD_1.prepare(
-    'SELECT (SELECT COUNT(*) FROM core_unit WHERE tenant_id = ?1) AS units, (SELECT COUNT(*) FROM core_member WHERE tenant_id = ?1) AS members, (SELECT COUNT(*) FROM core_member_access WHERE tenant_id = ?1) AS assignments, (SELECT COUNT(*) FROM core_company_config WHERE tenant_id = ?1) AS profiles',
+    'SELECT (SELECT COUNT(*) FROM core_unit WHERE tenant_id = ?1) AS units, (SELECT COUNT(*) FROM core_member WHERE tenant_id = ?1) AS members, (SELECT COUNT(*) FROM core_member_access WHERE tenant_id = ?1) AS accesses, (SELECT COUNT(*) FROM core_company_config WHERE tenant_id = ?1) AS profiles',
   )
     .bind(company.id)
     .first()
@@ -195,7 +195,7 @@ describe('requireMember on the index and the shard member', () => {
 
     expect(response.status).toBe(200)
     expect(await response.json()).toMatchObject({ tenantId: company.id, memberId: index?.id })
-    expect(await shardRows(company)).toEqual({ units: 1, members: 1, assignments: 1, profiles: 1 })
+    expect(await shardRows(company)).toEqual({ units: 1, members: 1, accesses: 1, profiles: 1 })
   })
 
   it('@id:companies-161-1 someone active in the index who is not the creator gets the 404 and completes nothing', async () => {
@@ -211,10 +211,10 @@ describe('requireMember on the index and the shard member', () => {
     const missing = await snapshot(await probe('missing-company', bea.token))
 
     expect(await snapshot(await probe(company.slug, bea.token))).toEqual(missing)
-    expect(await shardRows(company)).toEqual({ units: 0, members: 0, assignments: 0, profiles: 0 })
+    expect(await shardRows(company)).toEqual({ units: 0, members: 0, accesses: 0, profiles: 0 })
   })
 
-  it('@id:companies-455-3 an active shard member enters with two reads of the shard, the member and one assignment on a unit that is on: the root is checked only for the creator path', async () => {
+  it('@id:companies-455-3 an active shard member enters with two reads of the shard, the member and one access on a unit that is on: the root is checked only for the creator path', async () => {
     const { ana, company } = await anaWithCompany()
     const read: string[] = []
     const shard = env.DB_SHARD_1

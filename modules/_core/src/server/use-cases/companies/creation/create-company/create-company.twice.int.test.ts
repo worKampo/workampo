@@ -50,13 +50,13 @@ describe('POST /api/companies when the same slug or request arrives twice', () =
       env.DB_SHARD_1.prepare('DELETE FROM core_company_config WHERE tenant_id = ?').bind(first.id),
       env.DB_SHARD_1.prepare('DELETE FROM core_unit WHERE tenant_id = ?').bind(first.id),
     ])
-    expect(await shardRows(first.id)).toEqual({ units: 0, assignments: 0, profiles: 0 })
+    expect(await shardRows(first.id)).toEqual({ units: 0, accesses: 0, profiles: 0 })
 
     const again = await post(token, { body: body, key })
 
     expect(again.status).toBe(201)
     expect(await again.json()).toEqual(first)
-    expect(await shardRows(first.id)).toEqual({ units: 1, assignments: 1, profiles: 1 })
+    expect(await shardRows(first.id)).toEqual({ units: 1, accesses: 1, profiles: 1 })
     expect(await companiesWithSlug(body.slug)).toBe(1)
     expect(await (await context(token, body.slug)).json()).toMatchObject({ role: 'owner' })
   })
@@ -71,7 +71,7 @@ describe('POST /api/companies when the same slug or request arrives twice', () =
 
     expect(again.status).toBe(201)
     expect(await again.json()).toEqual(first)
-    expect(await shardRows(first.id)).toEqual({ units: 1, assignments: 1, profiles: 1 })
+    expect(await shardRows(first.id)).toEqual({ units: 1, accesses: 1, profiles: 1 })
     expect(await companiesOf(userId)).toBe(1)
   })
 
@@ -88,7 +88,7 @@ describe('POST /api/companies when the same slug or request arrives twice', () =
 
     expect(again.status).toBe(201)
     expect(await again.json()).toEqual(first)
-    expect(await shardRows(first.id)).toEqual({ units: 1, assignments: 0, profiles: 1 })
+    expect(await shardRows(first.id)).toEqual({ units: 1, accesses: 0, profiles: 1 })
   })
 
   it('@id:companies-90-11 the same request sent twice at once creates one company and answers it to both', async () => {
@@ -105,7 +105,7 @@ describe('POST /api/companies when the same slug or request arrives twice', () =
     const [a, b] = await Promise.all(answers.map((answer) => answer.json<Company>()))
     expect(a).toEqual(b)
     expect(await companiesOf(userId)).toBe(1)
-    expect(await shardRows(a?.id ?? '')).toEqual({ units: 1, assignments: 1, profiles: 1 })
+    expect(await shardRows(a?.id ?? '')).toEqual({ units: 1, accesses: 1, profiles: 1 })
   })
 
   it('@id:companies-90-11 the same key with another body answers 422 and writes nothing', async () => {

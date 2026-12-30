@@ -2,7 +2,7 @@ import { env } from 'cloudflare:workers'
 import { describe, expect, it } from 'vitest'
 import { addMember, ownCompany, seedNorthwind, unitsApi } from './units/units.test-support'
 
-// Ticket #73, E20: after the active member, requireMember asks one thing more: does the member have an assignment
+// Ticket #73, E20: after the active member, requireMember asks one thing more: does the member have an access
 // on a unit that is on? If not, 403 `companies.no_access` with the name of the company, so the page can say «Ya no
 // tienes acceso en …». A company with no root (half created) keeps the path it had, and whoever is not a member
 // still gets the 404 first. The units list is the company route these tests call.
@@ -81,7 +81,7 @@ describe('requireMember with the units of the member off', () => {
     expect((await unitsApi(carla.token, company.slug).list()).status).toBe(403)
   })
 
-  it('@id:companies-73-20 a member with no assignment at all gets 403 no_access too', async () => {
+  it('@id:companies-73-20 a member with no access at all gets 403 no_access too', async () => {
     const { company } = await northwindWithPeople()
     const nobody = await addMember(company, { roles: [], name: 'Nadie' })
 

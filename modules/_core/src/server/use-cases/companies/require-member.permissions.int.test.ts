@@ -3,7 +3,7 @@ import { expectProblem } from '@workampo/server/testing/api-requests'
 import { describe, expect, it } from 'vitest'
 import { addMember, ownCompany, seedNorthwind, unitsApi } from './units/units.test-support'
 
-// Ticket #74: requireMember reads the caller's permissions (membership, assignments with their units, system roles)
+// Ticket #74: requireMember reads the caller's permissions (membership, accesses with their units, system roles)
 // on every request, never from a cache: an access removed, a unit turned off or a membership that stops being
 // active counts from the very next request, with the same session. The units routes are the ones these tests
 // call; the «Accesos» of a unit need core.members.view there.
@@ -23,7 +23,7 @@ async function northwindWithBranchAdmin() {
   return { owner, company, tree, admin }
 }
 
-const removeAssignment = (memberId: string, unitId: string) =>
+const deleteAccess = (memberId: string, unitId: string) =>
   env.DB_SHARD_1.prepare('DELETE FROM core_member_access WHERE member_id = ? AND unit_id = ?')
     .bind(memberId, unitId)
     .run()
@@ -39,7 +39,7 @@ describe('the access, read on every request', () => {
     const api = unitsApi(admin.token, company.slug)
     expect((await api.access(tree.almacenNorte.id)).status).toBe(200)
 
-    await removeAssignment(admin.memberId, tree.sedeNorte.id)
+    await deleteAccess(admin.memberId, tree.sedeNorte.id)
 
     await expectProblem(await api.access(tree.almacenNorte.id), FORBIDDEN)
     await expectProblem(
@@ -53,7 +53,7 @@ describe('the access, read on every request', () => {
   it('@id:companies-74-10 an access given back counts again on the next request', async () => {
     const { company, tree, admin } = await northwindWithBranchAdmin()
     const api = unitsApi(admin.token, company.slug)
-    await removeAssignment(admin.memberId, tree.sedeNorte.id)
+    await deleteAccess(admin.memberId, tree.sedeNorte.id)
     await expectProblem(await api.access(tree.almacenNorte.id), FORBIDDEN)
 
     await env.DB_SHARD_1.prepare(
@@ -86,7 +86,7 @@ describe('the access, read on every request', () => {
       )?.n
 
     const before = await count()
-    await removeAssignment(admin.memberId, tree.sedeNorte.id)
+    await deleteAccess(admin.memberId, tree.sedeNorte.id)
 
     // The replay of the stored unit counts the access of now, not the one that created it.
     await expectProblem(await api.create(request, key), FORBIDDEN)

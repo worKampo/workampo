@@ -43,7 +43,7 @@ const context = (token: string, slug: string) =>
   })
 
 // Another person in the company with these roles on these units (the root when none is given).
-async function addMember(company: Company, assignments: { role: string; unitId?: string }[]) {
+async function addMember(company: Company, accesses: { role: string; unitId?: string }[]) {
   const person = await newSession()
   const memberId = crypto.randomUUID()
   // The index row and the member in the shard, with one id, as creation writes them.
@@ -57,7 +57,7 @@ async function addMember(company: Company, assignments: { role: string; unitId?:
   )
     .bind(memberId, company.id, person.userId, newEmail(), AT, AT, AT, person.userId)
     .run()
-  for (const { role, unitId = company.id } of assignments)
+  for (const { role, unitId = company.id } of accesses)
     await env.DB_SHARD_1.prepare(
       'INSERT INTO core_member_access (id, tenant_id, member_id, role_key, unit_id, created_at) VALUES (?, ?, ?, ?, ?, ?)',
     )
@@ -98,7 +98,7 @@ async function loseShardPartKeepingMembers(company: Company) {
 
 async function shardRows(company: Company) {
   return env.DB_SHARD_1.prepare(
-    'SELECT (SELECT COUNT(*) FROM core_unit WHERE tenant_id = ?1) AS units, (SELECT COUNT(*) FROM core_member_access WHERE tenant_id = ?1) AS assignments, (SELECT COUNT(*) FROM core_company_config WHERE tenant_id = ?1) AS profiles',
+    'SELECT (SELECT COUNT(*) FROM core_unit WHERE tenant_id = ?1) AS units, (SELECT COUNT(*) FROM core_member_access WHERE tenant_id = ?1) AS accesses, (SELECT COUNT(*) FROM core_company_config WHERE tenant_id = ?1) AS profiles',
   )
     .bind(company.id)
     .first()
@@ -116,7 +116,7 @@ describe('GET /api/t/:slug/ of a half-created company', () => {
     expect(first.status).toBe(200)
     expect(await first.json()).toMatchObject({ role: 'owner', defaultLanguage: 'es' })
     expect(again.status).toBe(200)
-    expect(await shardRows(company)).toEqual({ units: 1, assignments: 1, profiles: 1 })
+    expect(await shardRows(company)).toEqual({ units: 1, accesses: 1, profiles: 1 })
   })
 
   it('@id:companies-161-1 a request kept before the language uses the default one', async () => {
@@ -144,7 +144,7 @@ describe('GET /api/t/:slug/ of a half-created company', () => {
     const response = await context(other.token, company.slug)
 
     expect(response.status).toBe(404)
-    expect(await shardRows(company)).toEqual({ units: 0, assignments: 0, profiles: 0 })
+    expect(await shardRows(company)).toEqual({ units: 0, accesses: 0, profiles: 0 })
   })
 
   it('@id:companies-161-1 completes it for its creator when the shard member stayed', async () => {
@@ -158,7 +158,7 @@ describe('GET /api/t/:slug/ of a half-created company', () => {
     expect(first.status).toBe(200)
     expect(await first.json()).toMatchObject({ role: 'owner', defaultLanguage: 'es' })
     expect(again.status).toBe(200)
-    expect(await shardRows(company)).toEqual({ units: 1, assignments: 1, profiles: 1 })
+    expect(await shardRows(company)).toEqual({ units: 1, accesses: 1, profiles: 1 })
   })
 
   it('@id:companies-161-1 another member whose shard member stayed gets 404 and completes nothing', async () => {
@@ -170,7 +170,7 @@ describe('GET /api/t/:slug/ of a half-created company', () => {
     const response = await context(other.token, company.slug)
 
     expect(response.status).toBe(404)
-    expect(await shardRows(company)).toEqual({ units: 0, assignments: 0, profiles: 0 })
+    expect(await shardRows(company)).toEqual({ units: 0, accesses: 0, profiles: 0 })
   })
 })
 
@@ -222,18 +222,18 @@ describe('GET /api/t/:slug/', () => {
   })
 
   // A member whose only access is below the root is not among these: since #73 they enter with no role (below).
-  // And since #73 a member with no assignment on a unit that is on is let in by no one: 403 no_access (E20).
-  it('@id:companies-73-20 a member without any assignment gets 403 no_access with the company name, never owner', async () => {
+  // And since #73 a member with no access on a unit that is on is let in by no one: 403 no_access (E20).
+  it('@id:companies-73-20 a member without any access gets 403 no_access with the company name, never owner', async () => {
     const { token } = await newSession()
     const company = await createCompany(token)
-    const unassigned = await addMember(company, [])
+    const withoutAccess = await addMember(company, [])
     await env.DB_SHARD_1.prepare(
       'DELETE FROM core_member_access WHERE tenant_id = ? AND unit_id = ?',
     )
       .bind(company.id, company.id)
       .run()
 
-    for (const person of [{ token }, unassigned]) {
+    for (const person of [{ token }, withoutAccess]) {
       const response = await context(person.token, company.slug)
       expect(response.status).toBe(403)
       expect(await response.json()).toMatchObject({
@@ -272,14 +272,14 @@ describe('GET /api/t/:slug/', () => {
       (await (await context(person.token, company.slug)).json<{ seesPeople: boolean }>()).seesPeople
 
     expect(await seesPeople({ token })).toBe(true)
-    for (const { assignments, expected } of [
-      { assignments: [{ role: 'admin' }], expected: true },
-      { assignments: [{ role: 'admin', unitId: child }], expected: true },
-      { assignments: [{ role: 'viewer' }, { role: 'admin', unitId: child }], expected: true },
-      { assignments: [{ role: 'member' }], expected: false },
-      { assignments: [{ role: 'viewer' }, { role: 'member', unitId: child }], expected: false },
+    for (const { accesses, expected } of [
+      { accesses: [{ role: 'admin' }], expected: true },
+      { accesses: [{ role: 'admin', unitId: child }], expected: true },
+      { accesses: [{ role: 'viewer' }, { role: 'admin', unitId: child }], expected: true },
+      { accesses: [{ role: 'member' }], expected: false },
+      { accesses: [{ role: 'viewer' }, { role: 'member', unitId: child }], expected: false },
     ])
-      expect(await seesPeople(await addMember(company, assignments))).toBe(expected)
+      expect(await seesPeople(await addMember(company, accesses))).toBe(expected)
   })
 
   it('@id:companies-410-2 an admin role on a unit turned off shows them nobody', async () => {

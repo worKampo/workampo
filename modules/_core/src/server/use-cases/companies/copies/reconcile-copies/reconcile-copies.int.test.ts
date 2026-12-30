@@ -16,9 +16,9 @@ import {
 import {
   addChildUnit,
   addMember,
-  assign,
   captureLogs,
   deadLetters,
+  insertAccess,
   memberCopy,
   personWithCompanies,
   rootCopy,
@@ -193,9 +193,9 @@ describe('reconcileCopies, the index row of a member', () => {
     const beaMember = await addMember(tenantId, bea.userId)
     const carlMember = await addMember(tenantId, carl.userId)
     const child = await addChildUnit(tenantId, 'Almacén')
-    await assign({ tenantId, memberId: beaMember, unitId: tenantId, roleKey: 'viewer' })
-    await assign({ tenantId, memberId: beaMember, unitId: child, roleKey: 'owner' })
-    await assign({ tenantId, memberId: carlMember, unitId: child, roleKey: 'admin' })
+    await insertAccess({ tenantId, memberId: beaMember, unitId: tenantId, roleKey: 'viewer' })
+    await insertAccess({ tenantId, memberId: beaMember, unitId: child, roleKey: 'owner' })
+    await insertAccess({ tenantId, memberId: carlMember, unitId: child, roleKey: 'admin' })
 
     await reconcileCopies(env)
 

@@ -107,7 +107,7 @@ describe('the first entries of a company', () => {
       .bind(slug)
       .first<{ id: string }>()
     // The entries go in the batch of the root unit: without them, nothing of the company is in its shard.
-    if (half) expect(await shardRows(half.id)).toEqual({ units: 0, assignments: 0, profiles: 0 })
+    if (half) expect(await shardRows(half.id)).toEqual({ units: 0, accesses: 0, profiles: 0 })
     const company = await created(await send())
     expect(actionsOf(await entriesOf(company.id))).toEqual(FIRST)
   })

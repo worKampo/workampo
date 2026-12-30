@@ -1,4 +1,4 @@
--- Root units (with the company's name, copied from DB_GLOBAL), the members with the copy of the person, owner assignments
+-- Root units (with the company's name, copied from DB_GLOBAL), the members with the copy of the person, owner accesses
 -- (by member id) and profiles of the companies in global/0002-companies.sql; updated_by is a user id.
 INSERT INTO core_unit (id, tenant_id, parent_id, name, kind, path, attributes, is_active, created_at, updated_at, updated_by) VALUES
   ('01940000-0000-7000-8000-000000000201', '01940000-0000-7000-8000-000000000201', NULL, 'Northwind', 'company', '01940000-0000-7000-8000-000000000201/', '{}', TRUE, '2026-01-02T00:00:00.000Z', '2026-01-02T00:00:00.000Z', '01940000-0000-7000-8000-000000000001'),

@@ -1,6 +1,9 @@
 import { env } from 'cloudflare:workers'
 import { describe, expect, it } from 'vitest'
-import { addMember as addToCompany, assign } from '../../copies/_shared/copy-rows.test-support'
+import {
+  addMember as addToCompany,
+  insertAccess,
+} from '../../copies/_shared/copy-rows.test-support'
 import { readMemberPermissions } from '../../member-permissions'
 import { deactivateApi } from '../../units/deactivate-unit/deactivate-unit.test-support'
 import { addMember, ownCompany, rootOf, seedNorthwind } from '../../units/units.test-support'
@@ -162,13 +165,13 @@ describe('readMemberPermissions', () => {
     const { company, tree, bea } = await northwind()
     const other = await northwind()
     const elsewhere = await addToCompany(other.company.id, bea.userId)
-    await assign({
+    await insertAccess({
       tenantId: other.company.id,
       memberId: elsewhere,
       unitId: other.company.id,
       roleKey: 'viewer',
     })
-    await assign({
+    await insertAccess({
       tenantId: other.company.id,
       memberId: elsewhere,
       unitId: other.tree.sedeSur.id,

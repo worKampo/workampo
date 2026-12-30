@@ -58,7 +58,7 @@ function row(access: string, tenant = TENANT): Row {
   return { tenant_id: tenant, member_id: member, role_key: role, unit_id: unit }
 }
 
-async function insertAssignment(r: Row) {
+async function insertAccess(r: Row) {
   return env.DB_SHARD_1.prepare(
     'INSERT INTO core_member_access (id, tenant_id, member_id, role_key, unit_id, created_at) VALUES (?, ?, ?, ?, ?, ?)',
   )
@@ -66,7 +66,7 @@ async function insertAssignment(r: Row) {
     .run()
 }
 
-// A company root and `count` units inside it, for assignments to name.
+// A company root and `count` units inside it, for accesses to name.
 async function unitsIn(tenant: string, count: number) {
   const insert = ({ id, parentId, path }: { id: string; parentId: string | null; path: string }) =>
     env.DB_SHARD_1.prepare(
@@ -132,9 +132,9 @@ describe('one access per person and unit', () => {
   it('@id:companies-74-11 after the migrations a second access of one person on one unit is refused, whatever its role', async () => {
     const tenant = `northwind-${crypto.randomUUID()}`
     const [unit = ''] = await unitsIn(tenant, 1)
-    await insertAssignment(row(`ana member ${unit}`, tenant))
+    await insertAccess(row(`ana member ${unit}`, tenant))
 
-    await expect(insertAssignment(row(`ana admin ${unit}`, tenant))).rejects.toThrow()
+    await expect(insertAccess(row(`ana admin ${unit}`, tenant))).rejects.toThrow()
     const { results } = await env.DB_SHARD_1.prepare(
       'SELECT role_key FROM core_member_access WHERE tenant_id = ? AND member_id = ? AND unit_id = ?',
     )
@@ -147,9 +147,9 @@ describe('one access per person and unit', () => {
     const tenant = `northwind-${crypto.randomUUID()}`
     const [sedeNorte = '', sedeSur = ''] = await unitsIn(tenant, 2)
 
-    await insertAssignment(row(`ana member ${sedeNorte}`, tenant))
-    await insertAssignment(row(`ana admin ${sedeSur}`, tenant))
-    await insertAssignment(row(`bea admin ${sedeNorte}`, tenant))
+    await insertAccess(row(`ana member ${sedeNorte}`, tenant))
+    await insertAccess(row(`ana admin ${sedeSur}`, tenant))
+    await insertAccess(row(`bea admin ${sedeNorte}`, tenant))
   })
 
   it('@id:companies-74-11 the unique index is on company, person and unit', async () => {

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { addMember, ownCompany, rootOf, seedNorthwind } from '../units/units.test-support'
 import { memberAccessRepo } from './member-access.d1.repo'
 
-// Ticket #73: the reads of assignments the units feature needs, each joined to its unit and its member
+// Ticket #73: the reads of accesses the units feature needs, each joined to its unit and its member
 // inside the one company (E1, E22).
 
 const SHARD = 'shard-1'
@@ -23,7 +23,7 @@ async function northwind() {
 }
 
 describe('memberAccessRepo', () => {
-  it('@id:companies-73-22 gives a member their assignments with each unit path and state', async () => {
+  it('@id:companies-73-22 gives a member their accesses with each unit path and state', async () => {
     const { company, tree, bea } = await northwind()
 
     const rows = await (await memberAccessRepo(env, SHARD)).ofMember({
@@ -50,7 +50,7 @@ describe('memberAccessRepo', () => {
     expect(rows).toHaveLength(2)
   })
 
-  it('@id:companies-73-22 gives who holds each assignment in a branch and on a set of units, never of another company', async () => {
+  it('@id:companies-73-22 gives who holds each access in a branch and on a set of units, never of another company', async () => {
     const { company, tree, bea } = await northwind()
     const other = await northwind()
     const repo = await memberAccessRepo(env, SHARD)
@@ -88,7 +88,7 @@ describe('memberAccessRepo', () => {
     expect(whole.some(({ memberId }) => memberId === other.bea.memberId)).toBe(false)
   })
 
-  it('gives every assignment of a set of members, never of another company, and none for no one', async () => {
+  it('gives every access of a set of members, never of another company, and none for no one', async () => {
     const { company, tree, bea } = await northwind()
     const other = await northwind()
     const repo = await memberAccessRepo(env, SHARD)
