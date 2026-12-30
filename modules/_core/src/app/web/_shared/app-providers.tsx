@@ -3,6 +3,7 @@ import { type RegisteredRouter, RouterProvider } from '@tanstack/react-router'
 import { StrictMode } from 'react'
 import type { ApiClient } from '#app/use-cases/_shared/api-client'
 import { ApiClientProvider } from '#app/use-cases/_shared/api-client-context'
+import { AnotherAccount } from './another-account/another-account'
 import { ForbiddenActionWatch } from './no-access/forbidden-action-watch/forbidden-action-watch'
 import { ToastProvider } from './toast/toast'
 
@@ -23,7 +24,9 @@ export function AppProviders({
         <ApiClientProvider client={apiClient}>
           <ToastProvider>
             <ForbiddenActionWatch router={router} />
-            <RouterProvider router={router} />
+            <AnotherAccount router={router}>
+              <RouterProvider router={router} />
+            </AnotherAccount>
           </ToastProvider>
         </ApiClientProvider>
       </QueryClientProvider>

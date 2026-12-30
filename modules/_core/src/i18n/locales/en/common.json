@@ -6,6 +6,7 @@
     "unexpected": "Something went wrong. Try again."
   },
   "sign_out": "Sign out",
+  "another_account": "You are now using another account: {{email}}",
   "language": {
     "label": "Language",
     "failed": "Could not change the language",

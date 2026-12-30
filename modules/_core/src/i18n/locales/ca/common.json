@@ -6,6 +6,7 @@
     "unexpected": "Alguna cosa ha fallat. Torna-ho a provar."
   },
   "sign_out": "Tanca la sessió",
+  "another_account": "Ara ets amb un altre compte: {{email}}",
   "language": {
     "label": "Idioma",
     "failed": "No s’ha pogut canviar l’idioma",

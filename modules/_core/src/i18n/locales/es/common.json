@@ -6,6 +6,7 @@
     "unexpected": "Algo ha fallado. Vuelve a intentarlo."
   },
   "sign_out": "Cerrar sesión",
+  "another_account": "Ahora estás con otra cuenta: {{email}}",
   "language": {
     "label": "Idioma",
     "failed": "No se pudo cambiar el idioma",
