@@ -128,7 +128,7 @@ export async function addMember(
     .run()
   for (const { role, unitId = company.id } of roles)
     await env.DB_SHARD_1.prepare(
-      'INSERT INTO core_assignments (id, tenant_id, member_id, role_key, unit_id, created_at) VALUES (?, ?, ?, ?, ?, ?)',
+      'INSERT INTO core_member_access (id, tenant_id, member_id, role_key, unit_id, created_at) VALUES (?, ?, ?, ?, ?, ?)',
     )
       .bind(crypto.randomUUID(), company.id, memberId, role, unitId, AT)
       .run()

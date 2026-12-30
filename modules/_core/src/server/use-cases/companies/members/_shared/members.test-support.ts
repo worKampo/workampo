@@ -17,7 +17,7 @@ export const as = async (company: Company, person: { userId: string }): Promise<
 // The member's accesses in the shard, by unit, each with its role and when it was created.
 export async function accessesOf(company: Company, memberId: string) {
   const { results } = await env.DB_SHARD_1.prepare(
-    'SELECT unit_id, role_key, created_at FROM core_assignments WHERE tenant_id = ? AND member_id = ? ORDER BY unit_id, role_key',
+    'SELECT unit_id, role_key, created_at FROM core_member_access WHERE tenant_id = ? AND member_id = ? ORDER BY unit_id, role_key',
   )
     .bind(company.id, memberId)
     .all<{ unit_id: string; role_key: string; created_at: string }>()
@@ -28,7 +28,7 @@ export async function accessesOf(company: Company, memberId: string) {
 // Every access of the company, to check that a refused change left everything as it was.
 export async function allAccesses(company: Company) {
   const { results } = await env.DB_SHARD_1.prepare(
-    'SELECT id, member_id, role_key, unit_id, created_at FROM core_assignments WHERE tenant_id = ? ORDER BY id',
+    'SELECT id, member_id, role_key, unit_id, created_at FROM core_member_access WHERE tenant_id = ? ORDER BY id',
   )
     .bind(company.id)
     .all()
@@ -61,7 +61,7 @@ export async function insertAccess(
   }: { memberId: string; roleKey: string; unitId: string; createdAt: string },
 ) {
   await env.DB_SHARD_1.prepare(
-    'INSERT INTO core_assignments (id, tenant_id, member_id, role_key, unit_id, created_at) VALUES (?, ?, ?, ?, ?, ?)',
+    'INSERT INTO core_member_access (id, tenant_id, member_id, role_key, unit_id, created_at) VALUES (?, ?, ?, ?, ?, ?)',
   )
     .bind(crypto.randomUUID(), company.id, memberId, roleKey, unitId, createdAt)
     .run()

@@ -34,7 +34,7 @@ export async function assign(
   { role, unitId = tenantId }: { role: Role; unitId?: string },
 ) {
   await env.DB_SHARD_1.prepare(
-    'INSERT INTO core_assignments (id, tenant_id, member_id, role_key, unit_id, created_at) VALUES (?, ?, ?, ?, ?, ?)',
+    'INSERT INTO core_member_access (id, tenant_id, member_id, role_key, unit_id, created_at) VALUES (?, ?, ?, ?, ?, ?)',
   )
     .bind(crypto.randomUUID(), tenantId, memberId, role, unitId, AT)
     .run()

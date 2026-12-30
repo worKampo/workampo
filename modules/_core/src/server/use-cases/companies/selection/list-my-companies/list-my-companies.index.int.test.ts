@@ -60,7 +60,7 @@ async function addCompany(userId: string, membership: Membership) {
     ).bind(memberId, id, userId, memberStatus, `ana-${random()}@example.com`, AT, AT, AT, userId),
     ...roles.map((role) =>
       env.DB_SHARD_1.prepare(
-        'INSERT INTO core_assignments (id, tenant_id, member_id, role_key, unit_id, created_at) VALUES (?, ?, ?, ?, ?, ?)',
+        'INSERT INTO core_member_access (id, tenant_id, member_id, role_key, unit_id, created_at) VALUES (?, ?, ?, ?, ?, ?)',
       ).bind(crypto.randomUUID(), id, memberId, role, id, AT),
     ),
   ])

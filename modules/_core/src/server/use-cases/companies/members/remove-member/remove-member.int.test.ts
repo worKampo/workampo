@@ -116,7 +116,9 @@ describe('removeMember and finishRemoval', () => {
     const others = (await allAccesses(company)).filter((row) => row.member_id !== ana.memberId)
     await removeMember(env, { company: asOwner, memberId: ana.memberId })
     // Half of the cleanup done: one of her accesses gone, the rest still there.
-    await env.DB_SHARD_1.prepare('DELETE FROM core_assignments WHERE member_id = ? AND unit_id = ?')
+    await env.DB_SHARD_1.prepare(
+      'DELETE FROM core_member_access WHERE member_id = ? AND unit_id = ?',
+    )
       .bind(ana.memberId, tree.sedeNorte.id)
       .run()
     await expectProblem(await unitsApi(ana.token, company.slug).list(), NOT_FOUND)
@@ -289,7 +291,7 @@ describe('removeMember and finishRemoval', () => {
     await removeMember(env, { company: asOwner, memberId: ana.memberId })
     // The ownership passed to her after the rules read: her access on the whole company is now the owner's.
     await env.DB_SHARD_1.prepare(
-      "UPDATE core_assignments SET role_key = 'owner' WHERE tenant_id = ? AND member_id = ? AND unit_id = ?",
+      "UPDATE core_member_access SET role_key = 'owner' WHERE tenant_id = ? AND member_id = ? AND unit_id = ?",
     )
       .bind(company.id, ana.memberId, company.id)
       .run()

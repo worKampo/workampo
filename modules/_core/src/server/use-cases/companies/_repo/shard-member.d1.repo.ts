@@ -7,7 +7,7 @@ import { shardClient } from '../../_shared/_repo/shard.d1.repo'
 // its own.
 const roles = sql<
   string | null
->`(SELECT group_concat(a.role_key) FROM core_assignments a WHERE a.member_id = core_member.id AND a.tenant_id = core_member.tenant_id AND a.unit_id = core_member.tenant_id)`
+>`(SELECT group_concat(a.role_key) FROM core_member_access a WHERE a.member_id = core_member.id AND a.tenant_id = core_member.tenant_id AND a.unit_id = core_member.tenant_id)`
 
 // The id of the member at floor(start × members), start being a fraction below 1; written out as above.
 const memberAt = (start: number) =>

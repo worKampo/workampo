@@ -73,7 +73,7 @@ export async function addChildUnit(tenantId: string, name: string) {
 // Gives the member `roleKey` on `unitId`.
 export const assign = ({ tenantId, memberId, unitId, roleKey }: Assignment) =>
   env.DB_SHARD_1.prepare(
-    'INSERT INTO core_assignments (id, tenant_id, member_id, role_key, unit_id, created_at) VALUES (?, ?, ?, ?, ?, ?)',
+    'INSERT INTO core_member_access (id, tenant_id, member_id, role_key, unit_id, created_at) VALUES (?, ?, ?, ?, ?, ?)',
   )
     .bind(crypto.randomUUID(), tenantId, memberId, roleKey, unitId, '2026-12-19T00:00:00.000Z')
     .run()

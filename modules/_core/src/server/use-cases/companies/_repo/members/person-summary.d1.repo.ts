@@ -43,7 +43,7 @@ export async function personSummaryRepo(env: { DB_GLOBAL: D1Database }, shardId:
             name: sql<string>`coalesce(nullif(${members.name}, ''), ${members.email})`.as(
               'inviter_name',
             ),
-            unitPaths: sql<string>`(SELECT json_group_array(u.path) FROM core_assignments a
+            unitPaths: sql<string>`(SELECT json_group_array(u.path) FROM core_member_access a
               JOIN core_unit u ON u.id = a.unit_id AND u.tenant_id = a.tenant_id
               WHERE a.tenant_id = ${tenantId} AND a.member_id = ${members.id} AND u.is_active = 1)`.as(
               'unit_paths',

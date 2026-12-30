@@ -21,7 +21,7 @@ type Row = { id: string; member_id: string; unit_id: string; role_key: Role; cre
 // The company's accesses in the shard.
 async function accessRows(company: Company) {
   const { results } = await env.DB_SHARD_1.prepare(
-    'SELECT id, member_id, unit_id, role_key, created_at FROM core_assignments WHERE tenant_id = ? ORDER BY id',
+    'SELECT id, member_id, unit_id, role_key, created_at FROM core_member_access WHERE tenant_id = ? ORDER BY id',
   )
     .bind(company.id)
     .all<Row>()

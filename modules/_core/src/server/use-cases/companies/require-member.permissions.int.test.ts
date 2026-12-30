@@ -24,7 +24,7 @@ async function northwindWithBranchAdmin() {
 }
 
 const removeAssignment = (memberId: string, unitId: string) =>
-  env.DB_SHARD_1.prepare('DELETE FROM core_assignments WHERE member_id = ? AND unit_id = ?')
+  env.DB_SHARD_1.prepare('DELETE FROM core_member_access WHERE member_id = ? AND unit_id = ?')
     .bind(memberId, unitId)
     .run()
 
@@ -57,7 +57,7 @@ describe('the access, read on every request', () => {
     await expectProblem(await api.access(tree.almacenNorte.id), FORBIDDEN)
 
     await env.DB_SHARD_1.prepare(
-      'INSERT INTO core_assignments (id, tenant_id, member_id, role_key, unit_id, created_at) VALUES (?, ?, ?, ?, ?, ?)',
+      'INSERT INTO core_member_access (id, tenant_id, member_id, role_key, unit_id, created_at) VALUES (?, ?, ?, ?, ?, ?)',
     )
       .bind(
         crypto.randomUUID(),

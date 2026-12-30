@@ -221,7 +221,7 @@ describe('the Idempotency-Key of an invitation', () => {
     expect((await api.create(items, key)).status).toBe(201)
     const only = async (access: { roleKey: string; unitId: string }) => {
       await env.DB_SHARD_1.prepare(
-        'UPDATE core_assignments SET role_key = ?, unit_id = ? WHERE tenant_id = ? AND member_id = ?',
+        'UPDATE core_member_access SET role_key = ?, unit_id = ? WHERE tenant_id = ? AND member_id = ?',
       )
         .bind(access.roleKey, access.unitId, company.id, bea.memberId)
         .run()

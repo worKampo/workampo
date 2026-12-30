@@ -32,7 +32,7 @@ export async function emailOf(userId: string) {
 export async function leave(company: Company, { memberId }: Person) {
   const values = [memberId, company.id]
   await run(env.DB_SHARD_1, {
-    sql: 'DELETE FROM core_assignments WHERE member_id = ? AND tenant_id = ?',
+    sql: 'DELETE FROM core_member_access WHERE member_id = ? AND tenant_id = ?',
     values,
   })
   for (const { db, table } of [

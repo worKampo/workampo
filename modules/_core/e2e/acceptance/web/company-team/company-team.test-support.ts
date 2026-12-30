@@ -32,7 +32,7 @@ export async function giveAccess(
   { userId, role, unitId }: { userId: string; role: Person['role']; unitId: string },
 ) {
   await sql(
-    `INSERT INTO core_assignments (id, tenant_id, member_id, role_key, unit_id, created_at) SELECT '${crypto.randomUUID()}', tenant_id, id, '${role}', '${unitId}', created_at FROM core_member WHERE tenant_id = '${company.id}' AND user_id = '${userId}'`,
+    `INSERT INTO core_member_access (id, tenant_id, member_id, role_key, unit_id, created_at) SELECT '${crypto.randomUUID()}', tenant_id, id, '${role}', '${unitId}', created_at FROM core_member WHERE tenant_id = '${company.id}' AND user_id = '${userId}'`,
   )
 }
 

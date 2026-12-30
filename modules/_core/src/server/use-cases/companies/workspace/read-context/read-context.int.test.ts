@@ -59,7 +59,7 @@ async function addMember(company: Company, assignments: { role: string; unitId?:
     .run()
   for (const { role, unitId = company.id } of assignments)
     await env.DB_SHARD_1.prepare(
-      'INSERT INTO core_assignments (id, tenant_id, member_id, role_key, unit_id, created_at) VALUES (?, ?, ?, ?, ?, ?)',
+      'INSERT INTO core_member_access (id, tenant_id, member_id, role_key, unit_id, created_at) VALUES (?, ?, ?, ?, ?, ?)',
     )
       .bind(crypto.randomUUID(), company.id, memberId, role, unitId, AT)
       .run()
@@ -81,7 +81,7 @@ async function addChildUnit(company: Company) {
 // The shard batch never landed: only the global rows stay, the shard member included in what is lost.
 async function loseShardPart(company: Company) {
   await env.DB_SHARD_1.batch(
-    ['core_assignments', 'core_company_config', 'core_member', 'core_unit'].map((table) =>
+    ['core_member_access', 'core_company_config', 'core_member', 'core_unit'].map((table) =>
       env.DB_SHARD_1.prepare(`DELETE FROM ${table} WHERE tenant_id = ?`).bind(company.id),
     ),
   )
@@ -90,7 +90,7 @@ async function loseShardPart(company: Company) {
 // The same lost batch, but the shard member stays behind, as the acceptance scenario leaves it.
 async function loseShardPartKeepingMembers(company: Company) {
   await env.DB_SHARD_1.batch(
-    ['core_assignments', 'core_company_config', 'core_unit'].map((table) =>
+    ['core_member_access', 'core_company_config', 'core_unit'].map((table) =>
       env.DB_SHARD_1.prepare(`DELETE FROM ${table} WHERE tenant_id = ?`).bind(company.id),
     ),
   )
@@ -98,7 +98,7 @@ async function loseShardPartKeepingMembers(company: Company) {
 
 async function shardRows(company: Company) {
   return env.DB_SHARD_1.prepare(
-    'SELECT (SELECT COUNT(*) FROM core_unit WHERE tenant_id = ?1) AS units, (SELECT COUNT(*) FROM core_assignments WHERE tenant_id = ?1) AS assignments, (SELECT COUNT(*) FROM core_company_config WHERE tenant_id = ?1) AS profiles',
+    'SELECT (SELECT COUNT(*) FROM core_unit WHERE tenant_id = ?1) AS units, (SELECT COUNT(*) FROM core_member_access WHERE tenant_id = ?1) AS assignments, (SELECT COUNT(*) FROM core_company_config WHERE tenant_id = ?1) AS profiles',
   )
     .bind(company.id)
     .first()
@@ -227,7 +227,9 @@ describe('GET /api/t/:slug/', () => {
     const { token } = await newSession()
     const company = await createCompany(token)
     const unassigned = await addMember(company, [])
-    await env.DB_SHARD_1.prepare('DELETE FROM core_assignments WHERE tenant_id = ? AND unit_id = ?')
+    await env.DB_SHARD_1.prepare(
+      'DELETE FROM core_member_access WHERE tenant_id = ? AND unit_id = ?',
+    )
       .bind(company.id, company.id)
       .run()
 

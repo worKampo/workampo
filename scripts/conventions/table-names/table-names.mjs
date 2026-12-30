@@ -7,9 +7,9 @@ const MODULE_FILE = /^modules\/[^/]+\/src\/(?!.*\.(?:test|test-support)\.ts$).+\
 const SINGULAR_IN_S = /(?:ss|sis|^(?:alias|bonus|census|news|series|species|status|virus))$/
 const PLURAL_WITHOUT_S = /^(?:people|children)$/
 
-// The tables that were plural before the rule, until they are renamed (ADR-0098). The list only shrinks:
-// a new table is named in the singular, never added here.
-export const PLURAL_TABLES = ['core_members', 'core_assignments']
+// The one table still plural: the legacy members of DB_GLOBAL, until ticket #558 drops it (ADR-0098). The
+// list only shrinks: a new table is named in the singular, never added here.
+export const PLURAL_TABLES = ['core_members']
 
 const isPlural = (word) =>
   PLURAL_WITHOUT_S.test(word) || (word.endsWith('s') && !SINGULAR_IN_S.test(word))

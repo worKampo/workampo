@@ -116,7 +116,7 @@ test('@id:companies-74-10 an admin of Sede Norte whose access is removed loses i
 
   await sql(
     'shard-1-local',
-    `DELETE FROM core_assignments WHERE member_id = '${memberId}' AND unit_id = '${tree.sedeNorte}'`,
+    `DELETE FROM core_member_access WHERE member_id = '${memberId}' AND unit_id = '${tree.sedeNorte}'`,
   )
 
   await expectProblem(await api.access(tree.almacenNorte), FORBIDDEN)

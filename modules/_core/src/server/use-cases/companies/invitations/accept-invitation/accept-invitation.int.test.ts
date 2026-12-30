@@ -38,7 +38,7 @@ async function invited(options?: Parameters<typeof invitedToNorthwind>[0]) {
 const accessesOf = async (tenantId: string, memberId: unknown) =>
   (
     await env.DB_SHARD_1.prepare(
-      'SELECT role_key, unit_id FROM core_assignments WHERE tenant_id = ? AND member_id = ?',
+      'SELECT role_key, unit_id FROM core_member_access WHERE tenant_id = ? AND member_id = ?',
     )
       .bind(tenantId, memberId)
       .all()

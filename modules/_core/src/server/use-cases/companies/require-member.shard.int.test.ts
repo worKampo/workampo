@@ -99,14 +99,14 @@ const deleteShardMember = ({ company, userId }: Where) =>
 // The shard batch never landed: the root, the member, the access and the profile are all lost.
 const loseShardPart = (company: Company) =>
   env.DB_SHARD_1.batch(
-    ['core_assignments', 'core_company_config', 'core_member', 'core_unit'].map((table) =>
+    ['core_member_access', 'core_company_config', 'core_member', 'core_unit'].map((table) =>
       env.DB_SHARD_1.prepare(`DELETE FROM ${table} WHERE tenant_id = ?`).bind(company.id),
     ),
   )
 
 const shardRows = (company: Company) =>
   env.DB_SHARD_1.prepare(
-    'SELECT (SELECT COUNT(*) FROM core_unit WHERE tenant_id = ?1) AS units, (SELECT COUNT(*) FROM core_member WHERE tenant_id = ?1) AS members, (SELECT COUNT(*) FROM core_assignments WHERE tenant_id = ?1) AS assignments, (SELECT COUNT(*) FROM core_company_config WHERE tenant_id = ?1) AS profiles',
+    'SELECT (SELECT COUNT(*) FROM core_unit WHERE tenant_id = ?1) AS units, (SELECT COUNT(*) FROM core_member WHERE tenant_id = ?1) AS members, (SELECT COUNT(*) FROM core_member_access WHERE tenant_id = ?1) AS assignments, (SELECT COUNT(*) FROM core_company_config WHERE tenant_id = ?1) AS profiles',
   )
     .bind(company.id)
     .first()
@@ -240,7 +240,7 @@ describe('requireMember on the index and the shard member', () => {
     expect(response.status).toBe(200)
     expect(read).toHaveLength(2)
     expect(read[0]).toMatch(/core_member/)
-    expect(read[1]).toMatch(/core_assignments/)
+    expect(read[1]).toMatch(/core_member_access/)
   })
 
   it('@id:companies-455-3 a shard member of mine in another company does not open it without my index row there', async () => {

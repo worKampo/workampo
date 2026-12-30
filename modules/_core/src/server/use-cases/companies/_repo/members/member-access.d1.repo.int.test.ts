@@ -246,7 +246,7 @@ describe('readMemberAccess', () => {
     expect(await readMemberAccess(env, input)).toBeDefined()
 
     await env.DB_SHARD_1.prepare(
-      'DELETE FROM core_assignments WHERE tenant_id = ? AND member_id = ? AND unit_id = ?',
+      'DELETE FROM core_member_access WHERE tenant_id = ? AND member_id = ? AND unit_id = ?',
     )
       .bind(company.id, bea.memberId, tree.sedeNorte.id)
       .run()

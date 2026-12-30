@@ -137,7 +137,7 @@ export async function membersListRepo(env: { DB_GLOBAL: D1Database }, shardId: s
         AND m.status <> 'leaving' AND ${everyone ? sql`1` : sql`m.id IN (SELECT holder_id FROM seen)`})`
       const hasOutside = everyone
         ? sql<number>`0`
-        : sql<number>`EXISTS (SELECT 1 FROM core_assignments a JOIN core_unit u ON u.id = a.unit_id AND u.tenant_id = a.tenant_id
+        : sql<number>`EXISTS (SELECT 1 FROM core_member_access a JOIN core_unit u ON u.id = a.unit_id AND u.tenant_id = a.tenant_id
         WHERE a.tenant_id = ${tenantId} AND a.member_id = ${people.holderId} AND NOT ${insideAny(sql`u.path`, branches)})`
       const withSeen = () => db.with(people, given, seen)
       const [rows, [counted], byRole, byState] = await db.batch([

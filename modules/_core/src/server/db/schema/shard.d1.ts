@@ -90,7 +90,7 @@ export const members = sqliteTable(
 
 // By member, not by user: a re-invited member is a new member and inherits no role.
 export const assignments = sqliteTable(
-  'core_assignments',
+  'core_member_access',
   {
     id: text().primaryKey(),
     tenantId: text().notNull(),
@@ -103,12 +103,12 @@ export const assignments = sqliteTable(
   },
   (table) => [
     // One access per person and unit (decision 2 of #74); also the index of a member's accesses.
-    uniqueIndex('uq_core_assignments__tenant_id_member_id_unit_id').on(
+    uniqueIndex('uq_core_member_access__tenant_id_member_id_unit_id').on(
       table.tenantId,
       table.memberId,
       table.unitId,
     ),
-    index('idx_core_assignments__tenant_id_unit_id').on(table.tenantId, table.unitId),
+    index('idx_core_member_access__tenant_id_unit_id').on(table.tenantId, table.unitId),
     check('assignments_role_key', sql`${table.roleKey} IN ('owner', 'admin', 'member', 'viewer')`),
   ],
 )

@@ -225,7 +225,7 @@ test('a backfill with source shard selects on each shard and applies on DB_GLOBA
     // biome-ignore lint/complexity/useMaxParams: the backfill contract calls select(limit, after, binding).
     select: (limit, after, binding) => {
       bindings.push(binding)
-      return `SELECT id FROM core_assignments WHERE (${after} IS NULL OR id > ${after}) ORDER BY id LIMIT ${limit}`
+      return `SELECT id FROM core_member_access WHERE (${after} IS NULL OR id > ${after}) ORDER BY id LIMIT ${limit}`
     },
     apply: (rows) =>
       rows.map(
