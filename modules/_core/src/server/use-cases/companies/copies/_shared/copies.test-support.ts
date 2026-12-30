@@ -73,7 +73,7 @@ export async function newPersonMessageFor(
   userId: string,
   fields: Partial<Omit<PersonMessage, 'kind' | 'userId'>> = {},
 ) {
-  const user = await env.DB_GLOBAL.prepare('SELECT alt_key FROM core_users WHERE id = ?')
+  const user = await env.DB_GLOBAL.prepare('SELECT alt_key FROM core_user WHERE id = ?')
     .bind(userId)
     .first<{ alt_key: string | null }>()
 

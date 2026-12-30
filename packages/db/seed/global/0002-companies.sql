@@ -20,7 +20,7 @@ ON CONFLICT DO NOTHING;
 
 -- The index (ADR-0095 point 3): the same memberships with their main role, the strongest role on the root unit
 -- (shard/0001-companies.sql); none for a member without accesses.
-INSERT INTO core_memberships (id, tenant_id, user_id, status, main_role, created_at, updated_at, updated_by) VALUES
+INSERT INTO core_user_membership (id, tenant_id, user_id, status, main_role, created_at, updated_at, updated_by) VALUES
   ('01940000-0000-7000-8000-000000000301', '01940000-0000-7000-8000-000000000201', '01940000-0000-7000-8000-000000000001', 'active', 'owner', '2026-01-02T00:00:00.000Z', '2026-01-02T00:00:00.000Z', '01940000-0000-7000-8000-000000000001'),
   ('01940000-0000-7000-8000-000000000302', '01940000-0000-7000-8000-000000000202', '01940000-0000-7000-8000-000000000001', 'active', 'owner', '2026-01-02T00:00:00.000Z', '2026-01-02T00:00:00.000Z', '01940000-0000-7000-8000-000000000001'),
   ('01940000-0000-7000-8000-000000000303', '01940000-0000-7000-8000-000000000202', '01940000-0000-7000-8000-000000000002', 'active', NULL, '2026-01-02T00:00:00.000Z', '2026-01-02T00:00:00.000Z', '01940000-0000-7000-8000-000000000001'),

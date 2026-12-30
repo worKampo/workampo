@@ -1,5 +1,5 @@
 // ticket: #455
-// Fills the index's main role (core_memberships.main_role, ADR-0095 point 3), which the data migration
+// Fills the index's main role (core_user_membership.main_role, ADR-0095 point 3), which the data migration
 // copied as NULL: the strongest role each member holds on the company's root unit, read from the
 // shard's core_assignments. A membership that already has one keeps it, and a row is written only in the
 // company the shard read it from. Run it after 2026-12-19-members-to-memberships, which copies into the
@@ -25,6 +25,6 @@ export function select(limit, after) {
 export function apply(rows) {
   return rows.map(
     (row) =>
-      `UPDATE core_memberships SET main_role = ${sqlLiteral(row.main_role)} WHERE id = ${sqlLiteral(row.id)} AND tenant_id = ${sqlLiteral(row.tenant_id)} AND main_role IS NULL`,
+      `UPDATE core_user_membership SET main_role = ${sqlLiteral(row.main_role)} WHERE id = ${sqlLiteral(row.id)} AND tenant_id = ${sqlLiteral(row.tenant_id)} AND main_role IS NULL`,
   )
 }

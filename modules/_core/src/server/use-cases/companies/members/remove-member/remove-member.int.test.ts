@@ -30,7 +30,7 @@ const NOT_FOUND = { status: 404, code: 'companies.not_found' }
 // the invitation (#411, #414) asks.
 async function rejoinOf(company: { id: string }, person: { userId: string }) {
   const row = await env.DB_GLOBAL.prepare(
-    'SELECT status FROM core_memberships WHERE tenant_id = ? AND user_id = ?',
+    'SELECT status FROM core_user_membership WHERE tenant_id = ? AND user_id = ?',
   )
     .bind(company.id, person.userId)
     .first<{ status: MembershipStatus }>()
@@ -41,7 +41,7 @@ async function rejoinOf(company: { id: string }, person: { userId: string }) {
 // Both databases as they are: every membership of the company and every access in its shard.
 async function snapshot(company: Company) {
   const memberships = await env.DB_GLOBAL.prepare(
-    'SELECT id, status, main_role, updated_at FROM core_memberships WHERE tenant_id = ? ORDER BY id',
+    'SELECT id, status, main_role, updated_at FROM core_user_membership WHERE tenant_id = ? ORDER BY id',
   )
     .bind(company.id)
     .all()
@@ -354,7 +354,7 @@ describe('removeMember and finishRemoval', () => {
       removeMember(shardMemberWriteFails(), { company: asOwner, memberId: ana.memberId }),
     ).rejects.toThrow()
     const started = await env.DB_GLOBAL.prepare(
-      'SELECT updated_at, updated_by FROM core_memberships WHERE id = ?',
+      'SELECT updated_at, updated_by FROM core_user_membership WHERE id = ?',
     )
       .bind(ana.memberId)
       .first()

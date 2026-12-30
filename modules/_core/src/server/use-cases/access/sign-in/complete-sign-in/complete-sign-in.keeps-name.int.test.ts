@@ -8,9 +8,7 @@ import { me, sessionToken, signIn } from '../../access.test-support'
 // (ADR-0095 point 5). The Google case is in google-callback.int.test.ts.
 
 async function setName(userId: string, name: string | null) {
-  await env.DB_GLOBAL.prepare('UPDATE core_users SET name = ? WHERE id = ?')
-    .bind(name, userId)
-    .run()
+  await env.DB_GLOBAL.prepare('UPDATE core_user SET name = ? WHERE id = ?').bind(name, userId).run()
 }
 
 describe('signing in again, the name of the account', () => {
@@ -33,7 +31,7 @@ describe('signing in again, the name of the account', () => {
     await signIn({ email })
     await signIn({ email })
 
-    const read = await env.DB_GLOBAL.prepare('SELECT name FROM core_users WHERE id = ?')
+    const read = await env.DB_GLOBAL.prepare('SELECT name FROM core_user WHERE id = ?')
       .bind(id)
       .first<{ name: string | null }>()
     expect(read?.name).toBe(name)

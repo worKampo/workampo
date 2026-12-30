@@ -10,7 +10,7 @@ import {
 } from './create-company.test-support'
 
 // Ticket #455 (ADR-0095): creating a company writes the company, its code and my index row
-// (`core_memberships`) in DB_GLOBAL, still the legacy global `core_members` row (ADR-0033 Expand), and in
+// (`core_user_membership`) in DB_GLOBAL, still the legacy global `core_members` row (ADR-0033 Expand), and in
 // its shard my member (`core_members`, with the copy of my data), the root unit named as the company, my
 // owner access and the profile. The index row, the shard member, the legacy row and my access share one id.
 
@@ -28,7 +28,7 @@ async function create(
 
 const indexRows = (tenantId: string) =>
   env.DB_GLOBAL.prepare(
-    'SELECT id, user_id, status, main_role FROM core_memberships WHERE tenant_id = ?',
+    'SELECT id, user_id, status, main_role FROM core_user_membership WHERE tenant_id = ?',
   )
     .bind(tenantId)
     .all()
@@ -54,7 +54,7 @@ const companyAltKey = async (tenantId: string) =>
 
 async function userRow(userId: string) {
   return env.DB_GLOBAL.prepare(
-    'SELECT name, email, avatar_key, alt_key, updated_at FROM core_users WHERE id = ?',
+    'SELECT name, email, avatar_key, alt_key, updated_at FROM core_user WHERE id = ?',
   )
     .bind(userId)
     .first<{
@@ -76,7 +76,7 @@ async function counts(tenantId: string) {
     )?.n
 
   return {
-    index: await one(env.DB_GLOBAL, 'core_memberships'),
+    index: await one(env.DB_GLOBAL, 'core_user_membership'),
     legacy: await one(env.DB_GLOBAL, 'core_members'),
     members: await one(env.DB_SHARD_1, 'core_members'),
     units: await one(env.DB_SHARD_1, 'core_units'),
@@ -132,7 +132,7 @@ describe('POST /api/companies writes the index in DB_GLOBAL and the member in it
 
   it('@id:companies-455-2 the copy carries the name the account already had, not the one sent', async () => {
     const { token, userId } = await newSession()
-    await env.DB_GLOBAL.prepare("UPDATE core_users SET name = 'Bea Núñez' WHERE id = ?")
+    await env.DB_GLOBAL.prepare("UPDATE core_user SET name = 'Bea Núñez' WHERE id = ?")
       .bind(userId)
       .run()
 

@@ -47,7 +47,7 @@ async function addMembership(
 ) {
   const memberId = crypto.randomUUID()
   await env.DB_GLOBAL.prepare(
-    'INSERT INTO core_memberships (id, tenant_id, user_id, status, main_role, created_at, updated_at, updated_by) VALUES (?, ?, ?, ?, NULL, ?, ?, ?)',
+    'INSERT INTO core_user_membership (id, tenant_id, user_id, status, main_role, created_at, updated_at, updated_by) VALUES (?, ?, ?, ?, NULL, ?, ?, ?)',
   )
     .bind(memberId, tenantId, userId, memberStatus, AT, AT, userId)
     .run()
@@ -137,7 +137,7 @@ export async function secondShardOnTheSameDatabase() {
     remove: async () => {
       await env.DB_GLOBAL.batch([
         env.DB_GLOBAL.prepare(
-          'DELETE FROM core_memberships WHERE tenant_id IN (SELECT id FROM core_companies WHERE shard_id = ?)',
+          'DELETE FROM core_user_membership WHERE tenant_id IN (SELECT id FROM core_companies WHERE shard_id = ?)',
         ).bind(id),
         env.DB_GLOBAL.prepare('DELETE FROM core_companies WHERE shard_id = ?').bind(id),
         env.DB_GLOBAL.prepare('DELETE FROM core_shards WHERE id = ?').bind(id),

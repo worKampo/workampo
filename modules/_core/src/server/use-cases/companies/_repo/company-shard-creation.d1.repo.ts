@@ -21,7 +21,7 @@ export type ShardCreation = {
   userId: string
   // The request that writes it, for the history.
   requestId: string
-  // The copy of the person, as core_users had it at `copiedAt` (its updated_at).
+  // The copy of the person, as core_user had it at `copiedAt` (its updated_at).
   person: {
     name: string | null
     email: string

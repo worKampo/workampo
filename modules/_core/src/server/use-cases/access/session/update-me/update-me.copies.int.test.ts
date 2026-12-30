@@ -68,7 +68,7 @@ describe('updateMe, the copies of my data', () => {
       ['2999-01-01T00:00:00.000Z', '2999-01-01T00:00:00.001Z'],
       ['2999-01-01T00:00:59.999Z', '2999-01-01T00:01:00.000Z'],
     ]) {
-      await env.DB_GLOBAL.prepare('UPDATE core_users SET updated_at = ? WHERE id = ?')
+      await env.DB_GLOBAL.prepare('UPDATE core_user SET updated_at = ? WHERE id = ?')
         .bind(before, userId)
         .run()
 

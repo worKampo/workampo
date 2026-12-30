@@ -23,7 +23,7 @@ async function personalData(company: Company) {
     .all<{ id: string; user_id: string; name: string; email: string }>()
   const accounts = await Promise.all(
     members.map((member) =>
-      env.DB_GLOBAL.prepare('SELECT name, email FROM core_users WHERE id = ?')
+      env.DB_GLOBAL.prepare('SELECT name, email FROM core_user WHERE id = ?')
         .bind(member.user_id)
         .first<{ name: string | null; email: string }>(),
     ),

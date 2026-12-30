@@ -84,9 +84,7 @@ async function invited() {
     .first<{ id: string }>()
   const email = newEmail()
   const session = sessionToken(await signIn({ email }))
-  await env.DB_GLOBAL.prepare("UPDATE core_users SET name = 'Ana' WHERE email = ?")
-    .bind(email)
-    .run()
+  await env.DB_GLOBAL.prepare("UPDATE core_user SET name = 'Ana' WHERE email = ?").bind(email).run()
   const created = await exports.default.fetch(`${ORIGIN}/api/t/${slug}/invitations`, {
     method: 'POST',
     headers: {

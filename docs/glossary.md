@@ -10,7 +10,7 @@ A business that uses the product; the unit that owns data and a public landing. 
 
 ### user
 
-A person with an account (persona); one user can belong to several companies. Their name, email, avatar and [code](#code-altkey) live in `DB_GLOBAL` (`core_users`) and only they edit them; each company reads a copy. [ADR-0054](adr/0054-roles-and-permissions.md), [ADR-0095](adr/0095-company-people-live-in-their-shard.md).
+A person with an account (persona); one user can belong to several companies. Their name, email, avatar and [code](#code-altkey) live in `DB_GLOBAL` (`core_user`) and only they edit them; each company reads a copy. [ADR-0054](adr/0054-roles-and-permissions.md), [ADR-0095](adr/0095-company-people-live-in-their-shard.md).
 
 ### member
 
@@ -18,7 +18,7 @@ A [user](#user) inside one company (miembro), kept in that company's shard (`cor
 
 ### membership
 
-The index row of a user in a company (índice), in `DB_GLOBAL` (`core_memberships`): which companies a user can enter, with copies of the [member](#member)'s status and the user's main role for the company switcher. No name or email. [ADR-0095](adr/0095-company-people-live-in-their-shard.md).
+The index row of a user in a company (índice), in `DB_GLOBAL` (`core_user_membership`): which companies a user can enter, with copies of the [member](#member)'s status and the user's main role for the company switcher. No name or email. [ADR-0095](adr/0095-company-people-live-in-their-shard.md).
 
 ### role
 

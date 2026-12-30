@@ -78,7 +78,7 @@ async function languageOf(token?: string, database: object = env.DB_GLOBAL) {
 async function signedIn(language?: string) {
   const token = sessionToken(await signIn({ email: newEmail() }))
   const { id } = await (await me(token)).json<{ id: string }>()
-  await env.DB_GLOBAL.prepare('UPDATE core_users SET language = ? WHERE id = ?')
+  await env.DB_GLOBAL.prepare('UPDATE core_user SET language = ? WHERE id = ?')
     .bind(language ?? null, id)
     .run()
 
@@ -87,5 +87,7 @@ async function signedIn(language?: string) {
 
 async function changeSessions(token: string, change: string) {
   const { id } = await (await me(token)).json<{ id: string }>()
-  await env.DB_GLOBAL.prepare(`UPDATE core_sessions SET ${change} WHERE user_id = ?`).bind(id).run()
+  await env.DB_GLOBAL.prepare(`UPDATE core_user_session SET ${change} WHERE user_id = ?`)
+    .bind(id)
+    .run()
 }

@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { me, sessionToken, signIn } from '../../access.test-support'
 
 // Ticket #455: every account has its code (`altKey`, «Código» on screen), given when the account is
-// created, stored normalized in `core_users.alt_key` and answered by GET and PATCH /api/me.
+// created, stored normalized in `core_user.alt_key` and answered by GET and PATCH /api/me.
 
 const ORIGIN = 'https://app.test'
 const ALT_KEY = /^[BCDFGHJKLMNPRSTVWXYZ]{3}-[0-9]{4}$/
@@ -25,7 +25,7 @@ async function newAccount(email = newEmail()) {
 }
 
 async function storedAltKey(userId: string) {
-  const row = await env.DB_GLOBAL.prepare('SELECT alt_key FROM core_users WHERE id = ?')
+  const row = await env.DB_GLOBAL.prepare('SELECT alt_key FROM core_user WHERE id = ?')
     .bind(userId)
     .first<{ alt_key: string | null }>()
 
@@ -105,7 +105,7 @@ describe('GET /api/me, the code of the account', () => {
 
   it('@id:access-455-1 an account created before its code was given answers altKey null, not another code', async () => {
     const account = await newAccount()
-    await env.DB_GLOBAL.prepare('UPDATE core_users SET alt_key = NULL WHERE id = ?')
+    await env.DB_GLOBAL.prepare('UPDATE core_user SET alt_key = NULL WHERE id = ?')
       .bind(account.id)
       .run()
 

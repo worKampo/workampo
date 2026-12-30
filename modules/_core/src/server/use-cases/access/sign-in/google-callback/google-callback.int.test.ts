@@ -156,9 +156,7 @@ it('@id:access-91-3 a state my browser did not generate gives invalid_state, nev
 // with Google never overwrites the name the person wrote (ADR-0095 point 5).
 it('@id:access-455-5 signing in again with Google keeps the name I wrote', async () => {
   const first = await (await me(sessionCookie(await signInWithGoogle()))).json<{ id: string }>()
-  await env.DB_GLOBAL.prepare("UPDATE core_users SET name = 'Ana' WHERE id = ?")
-    .bind(first.id)
-    .run()
+  await env.DB_GLOBAL.prepare("UPDATE core_user SET name = 'Ana' WHERE id = ?").bind(first.id).run()
 
   const again = await me(sessionCookie(await signInWithGoogle()))
 

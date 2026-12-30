@@ -63,7 +63,7 @@ test('E6 the members of a shard reach it with the copy of the person, once', asy
   const shard = dbs['shard-1-local']
   // The person as DB_GLOBAL has them once their code is given: the copy takes the code and the date.
   const users = Object.fromEntries(
-    rows(dbs['global-local'], 'SELECT id, alt_key, updated_at FROM core_users').map((u) => [
+    rows(dbs['global-local'], 'SELECT id, alt_key, updated_at FROM core_user').map((u) => [
       u.id,
       u,
     ]),

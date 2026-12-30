@@ -64,11 +64,11 @@ export const units = sqliteTable(
 )
 
 // The person inside the company. Status is the source; name, email, avatar and code copy
-// DB_GLOBAL's `core_users` as of `copied_at` (its `updated_at` then).
+// DB_GLOBAL's `core_user` as of `copied_at` (its `updated_at` then).
 export const members = sqliteTable(
   'core_members',
   {
-    // The same id as the global `core_memberships` row.
+    // The same id as the global `core_user_membership` row.
     id: text().primaryKey(),
     tenantId: text().notNull(),
     userId: text().notNull(),

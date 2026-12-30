@@ -157,7 +157,7 @@ describe('the help in the language of the account', () => {
     it(`@id:public-site-438-1 with a session that is no longer valid, ${path} is in the cookie’s or the browser’s`, async () => {
       const token = await sessionIn('ca')
       await env.DB_GLOBAL.prepare(
-        "UPDATE core_sessions SET revoked_at = '2026-01-01T00:00:00.000Z' WHERE revoked_at IS NULL",
+        "UPDATE core_user_session SET revoked_at = '2026-01-01T00:00:00.000Z' WHERE revoked_at IS NULL",
       ).run()
       const session = `__Host-session=${token}`
 

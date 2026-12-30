@@ -16,7 +16,7 @@ import { deadLetters, memberCopy, personWithCompanies } from '../_shared/copy-ro
 // that does not exist, which can never be applied, cost none.
 
 const setUser = (userId: string, fields: { name: string; updatedAt: string }) =>
-  env.DB_GLOBAL.prepare('UPDATE core_users SET name = ?, email = ?, updated_at = ? WHERE id = ?')
+  env.DB_GLOBAL.prepare('UPDATE core_user SET name = ?, email = ?, updated_at = ? WHERE id = ?')
     .bind(fields.name, newEmail(), fields.updatedAt, userId)
     .run()
 

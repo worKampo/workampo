@@ -10,7 +10,7 @@ import { membershipWritesRepo } from './membership-writes.d1.repo'
 // The member's row of the company in DB_GLOBAL.
 async function membershipRow(memberId: string) {
   return env.DB_GLOBAL.prepare(
-    'SELECT tenant_id, status, main_role, updated_at, updated_by FROM core_memberships WHERE id = ?',
+    'SELECT tenant_id, status, main_role, updated_at, updated_by FROM core_user_membership WHERE id = ?',
   )
     .bind(memberId)
     .first<{
@@ -137,7 +137,7 @@ describe('memberRepo.remove', () => {
   for (const status of ['active', 'suspended'] as const)
     it(`never removes a ${status} membership: only a leaving one`, async () => {
       const { company, bea, repo } = await companyWithBea()
-      await env.DB_GLOBAL.prepare('UPDATE core_memberships SET status = ? WHERE id = ?')
+      await env.DB_GLOBAL.prepare('UPDATE core_user_membership SET status = ? WHERE id = ?')
         .bind(status, bea.memberId)
         .run()
 

@@ -39,7 +39,7 @@ export async function addMember(tenantId: string, userId: string) {
   const id = crypto.randomUUID()
   const at = '2026-12-19T00:00:00.000Z'
   await env.DB_GLOBAL.prepare(
-    "INSERT INTO core_memberships (id, tenant_id, user_id, status, main_role, created_at, updated_at, updated_by) VALUES (?, ?, ?, 'active', 'member', ?, ?, ?)",
+    "INSERT INTO core_user_membership (id, tenant_id, user_id, status, main_role, created_at, updated_at, updated_by) VALUES (?, ?, ?, 'active', 'member', ?, ?, ?)",
   )
     .bind(id, tenantId, userId, at, at, userId)
     .run()
@@ -106,7 +106,7 @@ export const rootCopy = (tenantId: string) =>
 
 export const userRow = (userId: string) =>
   env.DB_GLOBAL.prepare(
-    'SELECT name, email, avatar_key, alt_key, updated_at FROM core_users WHERE id = ?',
+    'SELECT name, email, avatar_key, alt_key, updated_at FROM core_user WHERE id = ?',
   )
     .bind(userId)
     .first<{

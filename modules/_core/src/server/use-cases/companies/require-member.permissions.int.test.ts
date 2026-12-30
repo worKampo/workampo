@@ -29,7 +29,7 @@ const removeAssignment = (memberId: string, unitId: string) =>
     .run()
 
 const setMembership = (memberId: string, status: string) =>
-  env.DB_GLOBAL.prepare('UPDATE core_memberships SET status = ? WHERE id = ?')
+  env.DB_GLOBAL.prepare('UPDATE core_user_membership SET status = ? WHERE id = ?')
     .bind(status, memberId)
     .run()
 

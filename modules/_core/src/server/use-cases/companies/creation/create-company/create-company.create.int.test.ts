@@ -173,9 +173,7 @@ describe('POST /api/companies', () => {
 
   it('@id:companies-90-9 an account that has a name keeps it, whatever is sent', async () => {
     const { token, userId } = await newSession()
-    await env.DB_GLOBAL.prepare("UPDATE core_users SET name = 'Ana' WHERE id = ?")
-      .bind(userId)
-      .run()
+    await env.DB_GLOBAL.prepare("UPDATE core_user SET name = 'Ana' WHERE id = ?").bind(userId).run()
 
     const withName = await post(token, { body: { ...valid, slug: newSlug(), userName: 'Otra' } })
     const { userName: _, ...withoutName } = valid

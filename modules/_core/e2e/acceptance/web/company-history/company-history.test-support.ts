@@ -149,7 +149,7 @@ export async function insertSupportEntry(
 
 // The name the account itself carries, which stays with it after leaving a company.
 export async function nameAccount(userId: string, name: string) {
-  await sql(`UPDATE core_users SET name = '${name}' WHERE id = '${userId}'`, 'global-local')
+  await sql(`UPDATE core_user SET name = '${name}' WHERE id = '${userId}'`, 'global-local')
 }
 
 // Out of the company, with the account kept.
@@ -161,16 +161,16 @@ export async function leaveCompany(company: Company, userId: string) {
       `DELETE FROM core_members WHERE ${ofThem}`,
     ].join('; '),
   )
-  await sql(`DELETE FROM core_memberships WHERE ${ofThem}`, 'global-local')
+  await sql(`DELETE FROM core_user_membership WHERE ${ofThem}`, 'global-local')
 }
 
 // The account deleted, after leaving.
 export async function deleteAccount(userId: string) {
   await sql(
     [
-      `DELETE FROM core_sessions WHERE user_id = '${userId}'`,
-      `DELETE FROM core_identities WHERE user_id = '${userId}'`,
-      `DELETE FROM core_users WHERE id = '${userId}'`,
+      `DELETE FROM core_user_session WHERE user_id = '${userId}'`,
+      `DELETE FROM core_user_identity WHERE user_id = '${userId}'`,
+      `DELETE FROM core_user WHERE id = '${userId}'`,
     ].join('; '),
     'global-local',
   )

@@ -228,7 +228,9 @@ test('a backfill with source shard selects on each shard and applies on DB_GLOBA
       return `SELECT id FROM core_assignments WHERE (${after} IS NULL OR id > ${after}) ORDER BY id LIMIT ${limit}`
     },
     apply: (rows) =>
-      rows.map((row) => `UPDATE core_memberships SET main_role = 'owner' WHERE id = '${row.id}'`),
+      rows.map(
+        (row) => `UPDATE core_user_membership SET main_role = 'owner' WHERE id = '${row.id}'`,
+      ),
   })
 
   const summary = await backfill(parseArgs(['shards-to-global', '--batch', '10']), io)

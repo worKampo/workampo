@@ -117,7 +117,7 @@ export async function addMember(
   const person = await newSession()
   const memberId = crypto.randomUUID()
   await env.DB_GLOBAL.prepare(
-    "INSERT INTO core_memberships (id, tenant_id, user_id, status, main_role, created_at, updated_at, updated_by) VALUES (?, ?, ?, 'active', NULL, ?, ?, ?)",
+    "INSERT INTO core_user_membership (id, tenant_id, user_id, status, main_role, created_at, updated_at, updated_by) VALUES (?, ?, ?, 'active', NULL, ?, ?, ?)",
   )
     .bind(memberId, company.id, person.userId, AT, AT, person.userId)
     .run()

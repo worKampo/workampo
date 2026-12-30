@@ -23,17 +23,17 @@ import {
 // company's members reach its shard with the copy of the person, through the backfills of
 // packages/db/backfills/ run by the real backfill script on in-memory SQLite databases built from the real
 // migrations. Running them again changes nothing. Also the data migration that fills the index
-// (`core_memberships`) from the legacy global `core_members`.
+// (`core_user_membership`) from the legacy global `core_members`.
 
 test('E6 accounts and companies without a code get one, unique, and a second run changes none', async () => {
   const dbs = databases()
   const global = dbs['global-local']
-  global.exec("UPDATE core_users SET alt_key = 'BKR-4827' WHERE id = 'u3'")
+  global.exec("UPDATE core_user SET alt_key = 'BKR-4827' WHERE id = 'u3'")
 
   await run(dbs, USERS)
   await run(dbs, COMPANIES)
 
-  const users = codes(global, 'core_users')
+  const users = codes(global, 'core_user')
   const companies = codes(global, 'core_companies')
   for (const { alt_key } of [...users, ...companies]) assert.match(alt_key, ALT_KEY)
   assert.equal(users.find(({ id }) => id === 'u3').alt_key, 'BKR-4827')
@@ -42,7 +42,7 @@ test('E6 accounts and companies without a code get one, unique, and a second run
 
   const again = [await run(dbs, USERS), await run(dbs, COMPANIES)]
 
-  assert.deepEqual(codes(global, 'core_users'), users)
+  assert.deepEqual(codes(global, 'core_user'), users)
   assert.deepEqual(codes(global, 'core_companies'), companies)
   assert.deepEqual(again, [
     { 'global-local': { batches: 0, rows: 0 } },
@@ -52,7 +52,7 @@ test('E6 accounts and companies without a code get one, unique, and a second run
 
 test('E6 a code backfill writes only a row still without a code, and never a code another row holds', async () => {
   for (const [name, table] of [
-    [USERS, 'core_users'],
+    [USERS, 'core_user'],
     [COMPANIES, 'core_companies'],
   ]) {
     const module = await loadBackfill(name)
@@ -72,8 +72,8 @@ test('E6 a code backfill writes only a row still without a code, and never a cod
 // Rows that already hold some of the codes a batch draws, as another writer could add them between the
 // draw and the write: `hold(codes)` decides which of the batch's codes are taken.
 const HOLDERS = {
-  core_users: (code, n) =>
-    `INSERT INTO core_users (id, email, alt_key, created_at, updated_at) VALUES ('h${n}', 'h${n}@example.com', '${code}', '${AT}', '${AT}')`,
+  core_user: (code, n) =>
+    `INSERT INTO core_user (id, email, alt_key, created_at, updated_at) VALUES ('h${n}', 'h${n}@example.com', '${code}', '${AT}', '${AT}')`,
   core_companies: (code, n) =>
     `INSERT INTO core_companies (id, slug, name, shard_id, status, alt_key, created_at, updated_at, updated_by) VALUES ('h${n}', 'h${n}', 'H', 'shard-1', 'active', '${code}', '${AT}', '${AT}', 'u1')`,
 }
@@ -93,7 +93,7 @@ function runHolding(dbs, { name, table, hold }) {
 }
 
 const CODE_TABLES = [
-  [USERS, 'core_users', ['u1', 'u2', 'u3']],
+  [USERS, 'core_user', ['u1', 'u2', 'u3']],
   [COMPANIES, 'core_companies', ['c1', 'c2', 'c3']],
 ]
 
@@ -137,7 +137,7 @@ test('E6 the index is filled from the legacy members by a migration that can run
   const index = () =>
     rows(
       global,
-      'SELECT id, tenant_id, user_id, status, main_role FROM core_memberships ORDER BY id',
+      'SELECT id, tenant_id, user_id, status, main_role FROM core_user_membership ORDER BY id',
     )
   const legacy = rows(global, 'SELECT id, tenant_id, user_id, status FROM core_members ORDER BY id')
 
@@ -149,8 +149,10 @@ test('E6 the index is filled from the legacy members by a migration that can run
     const sql = readFileSync(join(MIGRATIONS, 'global.d1', file), 'utf8')
     return /INSERT INTO `?core_memberships`?/.test(sql) && /FROM `?core_members`?/.test(sql)
   })
-  assert.ok(copy, 'a migration copies core_members into core_memberships')
-  global.exec(readFileSync(join(MIGRATIONS, 'global.d1', copy), 'utf8'))
+  assert.ok(copy, 'a migration copies core_members into the index')
+  // The migration names the index as it was then; a later one renamed it (ticket #765).
+  const sql = readFileSync(join(MIGRATIONS, 'global.d1', copy), 'utf8')
+  global.exec(sql.replaceAll('core_memberships', 'core_user_membership'))
   assert.equal(index().length, legacy.length)
 })
 
@@ -166,12 +168,12 @@ test('E6 a legacy member missing from the index is copied into it, once, leaving
       ('c4', 'late', 'Late', 'shard-1', 'active', '${AT}', '${AT}', 'u1');
     INSERT INTO core_members (id, tenant_id, user_id, status, created_at, updated_at, updated_by) VALUES
       ('m5', 'c4', 'u1', 'active', '${AT}', '${LATER}', 'u1');
-    UPDATE core_memberships SET main_role = 'owner', status = 'suspended' WHERE id = 'm1';
+    UPDATE core_user_membership SET main_role = 'owner', status = 'suspended' WHERE id = 'm1';
   `)
   const index = () =>
     rows(
       global,
-      'SELECT id, tenant_id, user_id, status, main_role, created_at, updated_at, updated_by FROM core_memberships ORDER BY id',
+      'SELECT id, tenant_id, user_id, status, main_role, created_at, updated_at, updated_by FROM core_user_membership ORDER BY id',
     )
   const before = index()
 
@@ -205,7 +207,7 @@ test('E6 the index backfill reads and writes DB_GLOBAL, and never overwrites a m
 
   assert.equal(module.database, 'global')
   assert.equal(module.source ?? 'global', 'global')
-  assert.match(statement, /INSERT INTO `?core_memberships`?/)
+  assert.match(statement, /INSERT INTO `?core_user_membership`?/)
   assert.match(statement, /'m''1'/)
   assert.match(statement, /ON CONFLICT DO NOTHING/)
 })
@@ -237,7 +239,7 @@ for (const name of [USERS, COMPANIES])
 const MAIN_ROLE = '2026-12-19-memberships-main-role'
 
 function withAccesses(dbs) {
-  dbs['global-local'].exec("UPDATE core_memberships SET main_role = 'member' WHERE id = 'm3'")
+  dbs['global-local'].exec("UPDATE core_user_membership SET main_role = 'member' WHERE id = 'm3'")
   dbs['shard-1-local'].exec(`
     INSERT INTO core_units (id, tenant_id, parent_id, name, kind, path, attributes, is_active, created_at, updated_at, updated_by) VALUES
       ('c1', 'c1', NULL, NULL, 'company', 'c1/', '{}', 1, '${AT}', '${AT}', 'u1'),
@@ -252,7 +254,7 @@ function withAccesses(dbs) {
   return dbs
 }
 
-const mainRoles = (db) => rows(db, 'SELECT id, main_role FROM core_memberships ORDER BY id')
+const mainRoles = (db) => rows(db, 'SELECT id, main_role FROM core_user_membership ORDER BY id')
 
 test('E6 each membership takes the strongest role on the root unit, where it has none', async () => {
   const dbs = withAccesses(databases())
@@ -286,7 +288,7 @@ test('E6 the main role backfill reads each shard and writes DB_GLOBAL', async ()
   assert.equal(module.source, 'shard')
   assert.match(module.select(10, 'NULL', 'DB_SHARD_1'), /core_assignments/)
   const [statement] = module.apply([{ id: 'm1', tenant_id: 'c1', main_role: 'owner' }])
-  assert.match(statement, /UPDATE `?core_memberships`?/)
+  assert.match(statement, /UPDATE `?core_user_membership`?/)
   assert.match(statement, /main_role IS NULL/)
 })
 

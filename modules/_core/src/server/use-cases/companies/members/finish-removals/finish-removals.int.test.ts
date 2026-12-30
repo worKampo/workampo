@@ -27,7 +27,7 @@ const inAnHour = () => new Date(Date.now() + HOUR_MS)
 beforeEach(async () => {
   // What another test left halfway is never one of the few a run takes.
   await env.DB_GLOBAL.prepare(
-    "UPDATE core_memberships SET updated_at = '2099-01-01T00:00:00.000Z' WHERE status = 'leaving'",
+    "UPDATE core_user_membership SET updated_at = '2099-01-01T00:00:00.000Z' WHERE status = 'leaving'",
   ).run()
 })
 
@@ -89,7 +89,7 @@ it('leaves alone a removal of a moment ago, which may still be under way', async
 it('never touches who holds the ownership', async () => {
   const { company, owner } = await northwindWithPeople()
   const membership = await env.DB_GLOBAL.prepare(
-    "UPDATE core_memberships SET status = 'leaving' WHERE tenant_id = ? AND user_id = ? RETURNING id",
+    "UPDATE core_user_membership SET status = 'leaving' WHERE tenant_id = ? AND user_id = ? RETURNING id",
   )
     .bind(company.id, owner.userId)
     .first<{ id: string }>()
