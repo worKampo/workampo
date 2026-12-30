@@ -13,6 +13,9 @@ Des d’**Empresa › Equip** convides persones, decideixes què pot fer cadascu
 
 Cada persona té un accés o més d’un. Un accés és un rol en un lloc: tota l’empresa o una de les seves unitats, amb tot el que té a dins. Si en té diversos, se sumen.
 
+![Equip amb diverses persones i una invitació pendent](./team-light.png)
+![Equip amb diverses persones i una invitació pendent](./team-dark.png)
+
 <h2 id="invite">Convidar persones</h2>
 
 1. A **Equip**, prem **Convida**.

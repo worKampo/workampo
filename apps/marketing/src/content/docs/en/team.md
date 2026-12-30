@@ -13,6 +13,9 @@ From **Company › Team** you invite people, decide what each one can do and whe
 
 Each person has one or more accesses. An access is a role in a place: the whole company or one of its units, with everything inside it. If someone has several, they add up.
 
+![Team with several people and one pending invitation](./team-light.png)
+![Team with several people and one pending invitation](./team-dark.png)
+
 <h2 id="invite">Invite people</h2>
 
 1. In **Team**, press **Invite**.

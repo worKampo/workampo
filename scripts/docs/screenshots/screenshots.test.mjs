@@ -9,7 +9,7 @@ import { chosenGuides, shotFile } from './screenshots.mjs'
 const MAX_BYTES = 500 * 1024
 
 test('with no guide asked, all of them; an unknown one is said', () => {
-  assert.deepEqual(chosenGuides([]), ['structure'])
+  assert.deepEqual(chosenGuides([]), ['invitation', 'team', 'roles', 'structure', 'history'])
   assert.deepEqual(chosenGuides(['structure']), ['structure'])
   assert.throws(() => chosenGuides(['nope']), /nope/)
 })

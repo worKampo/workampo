@@ -17,6 +17,9 @@ Si ya habías entrado con ese email, solo tienes que pulsar **Aceptar invitació
 
 > Abrir el enlace no acepta nada: hasta que no lo aceptas, la invitación sigue pendiente.
 
+![La página de una invitación, con la empresa y el acceso](./invitation-light.png)
+![La página de una invitación, con la empresa y el acceso](./invitation-dark.png)
+
 <h2 id="problems">Si el enlace no te deja entrar</h2>
 
 - **Esta invitación es para otro email:** has entrado con una cuenta distinta. Pulsa **Entrar con…** y el email de la invitación, o pide que te inviten con el que usas.

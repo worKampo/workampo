@@ -17,6 +17,9 @@ If you had already signed in with that email, you only need to press **Accept in
 
 > Opening the link accepts nothing: until you accept it, the invitation is still pending.
 
+![The page of an invitation, with the company and the access](./invitation-light.png)
+![The page of an invitation, with the company and the access](./invitation-dark.png)
+
 <h2 id="problems">If the link does not let you in</h2>
 
 - **This invitation is for another email:** you are signed in with a different account. Press **Sign in as…** followed by the email of the invitation, or ask to be invited with the one you use.

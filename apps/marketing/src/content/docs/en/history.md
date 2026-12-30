@@ -13,6 +13,9 @@ You will find it in **Company › History**. It starts on the day the company wa
 
 > Only the owners and the administrators of the whole company see it. Whoever administers only a part, such as a site, does not.
 
+![History with the latest changes in the company](./history-light.png)
+![History with the latest changes in the company](./history-dark.png)
+
 <h2 id="list">See the latest changes</h2>
 
 When you go in, you see the changes of the last 30 days, with the most recent at the top. Each row says when it was, who did it, what they did, about whom or what, and where.

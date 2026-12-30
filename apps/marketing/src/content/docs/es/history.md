@@ -13,6 +13,9 @@ Lo encuentras en **Empresa › Historial**. Empieza el día en que se creó la e
 
 > Solo lo ven los propietarios y los administradores de toda la empresa. Quien administra solo una parte, como una sede, no lo ve.
 
+![El Historial con los últimos cambios de la empresa](./history-light.png)
+![El Historial con los últimos cambios de la empresa](./history-dark.png)
+
 <h2 id="list">Ver los últimos cambios</h2>
 
 Al entrar ves los cambios de los últimos 30 días, con lo más reciente arriba. Cada fila dice cuándo fue, quién lo hizo, qué hizo, sobre quién o qué, y dónde.

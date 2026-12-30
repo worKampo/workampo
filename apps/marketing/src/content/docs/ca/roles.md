@@ -12,6 +12,9 @@ Un rol diu què pot fer una persona. Es dona sempre en un lloc, tota l’empresa
 
 N’hi ha quatre i són els mateixos a totes les empreses. La llista completa és a **Empresa › Rols**, i la pot veure qualsevol persona de l’empresa.
 
+![La taula de Rols amb els quatre rols](./roles-light.png)
+![La taula de Rols amb els quatre rols](./roles-dark.png)
+
 <h2 id="which">Quin rol triar</h2>
 
 - **Administrador:** per a qui porta una part de l’empresa. Gestiona les persones i l’estructura d’on té l’accés.

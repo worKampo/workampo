@@ -13,6 +13,9 @@ Desde **Empresa › Equipo** invitas a personas, decides qué puede hacer cada u
 
 Cada persona tiene uno o varios accesos. Un acceso es un rol en un lugar: toda la empresa o una de sus unidades, con todo lo que tiene dentro. Si tiene varios, se suman.
 
+![Equipo con varias personas y una invitación pendiente](./team-light.png)
+![Equipo con varias personas y una invitación pendiente](./team-dark.png)
+
 <h2 id="invite">Invitar a personas</h2>
 
 1. En **Equipo**, pulsa **Invitar**.

@@ -13,6 +13,9 @@ El trobaràs a **Empresa › Historial**. Comença el dia en què es va crear l�
 
 > Només el veuen els propietaris i els administradors de tota l’empresa. Qui administra només una part, com una seu, no el veu.
 
+![L’Historial amb els últims canvis de l’empresa](./history-light.png)
+![L’Historial amb els últims canvis de l’empresa](./history-dark.png)
+
 <h2 id="list">Veure els últims canvis</h2>
 
 En entrar veus els canvis dels últims 30 dies, amb el més recent a dalt. Cada fila diu quan va ser, qui ho va fer, què va fer, sobre qui o què, i on.

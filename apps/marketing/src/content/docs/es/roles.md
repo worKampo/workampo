@@ -12,6 +12,9 @@ Un rol dice qué puede hacer una persona. Se da siempre en un lugar, toda la emp
 
 Hay cuatro y son los mismos en todas las empresas. La lista completa está en **Empresa › Roles**, y la puede ver cualquiera de la empresa.
 
+![La tabla de Roles con los cuatro roles](./roles-light.png)
+![La tabla de Roles con los cuatro roles](./roles-dark.png)
+
 <h2 id="which">Qué rol elegir</h2>
 
 - **Administrador:** para quien lleva una parte de la empresa. Gestiona a las personas y la estructura de donde tiene el acceso.

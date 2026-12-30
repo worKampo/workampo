@@ -12,6 +12,9 @@ A role says what a person can do. It is always given in a place, the whole compa
 
 There are four, and they are the same in every company. The full list is in **Company › Roles**, and anyone in the company can see it.
 
+![The Roles table with the four roles](./roles-light.png)
+![The Roles table with the four roles](./roles-dark.png)
+
 <h2 id="which">Which role to choose</h2>
 
 - **Administrator:** for whoever runs a part of the company. Manages the people and the structure where they have the access.

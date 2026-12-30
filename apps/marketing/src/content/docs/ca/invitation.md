@@ -17,6 +17,9 @@ Si ja havies entrat amb aquest correu, només has de prémer **Accepta la invita
 
 > Obrir l’enllaç no accepta res: fins que no l’acceptes, la invitació continua pendent.
 
+![La pàgina d’una invitació, amb l’empresa i l’accés](./invitation-light.png)
+![La pàgina d’una invitació, amb l’empresa i l’accés](./invitation-dark.png)
+
 <h2 id="problems">Si l’enllaç no et deixa entrar</h2>
 
 - **Aquesta invitació és per a un altre email:** has entrat amb un compte diferent. Prem **Entra amb…** i el correu de la invitació, o demana que et convidin amb el que fas servir.
