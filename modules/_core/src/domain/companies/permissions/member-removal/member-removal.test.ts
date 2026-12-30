@@ -13,7 +13,7 @@ import {
   SYSTEM_ROLES,
 } from '../_shared/permissions.test-support'
 import type { Actor } from '../access-change/access-change'
-import type { Assignment } from '../can/can'
+import type { MemberAccess } from '../can/can'
 import { checkMemberRemoval as check, type MemberRemovalTarget } from './member-removal'
 
 // Ticket #594: checkMemberRemoval(actor, target), who may remove a person from the company, for removeMember
@@ -28,9 +28,9 @@ const ROLES = new Map([
   ['recruiter', ['core.members.view', 'core.members.invite']],
 ])
 
-const actorOn = (memberId: string, assignments: readonly Assignment[]): Actor => ({
+const actorOn = (memberId: string, accesses: readonly MemberAccess[]): Actor => ({
   memberId,
-  permissions: permissionsOf(assignments, { roles: ROLES }),
+  permissions: permissionsOf(accesses, { roles: ROLES }),
 })
 
 const ME = 'me'

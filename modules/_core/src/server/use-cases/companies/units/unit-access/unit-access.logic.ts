@@ -6,8 +6,8 @@ import { memberAccessRepo } from '../../_repo/member-access.d1.repo'
 import { unitTreeRepo } from '../../_repo/units/unit-tree.d1.repo'
 import {
   activeHolders,
-  assignmentsOf,
   byName,
+  memberAccessesOf,
   type Person,
   peopleOf,
   personOf,
@@ -34,7 +34,7 @@ export async function unitAccess(
     await repo.onUnits({ tenantId: company.tenantId, unitIds: pathIds(unit.path) }),
     active,
   )
-  const { here, above } = accessOf(unit.path, assignmentsOf(holders))
+  const { here, above } = accessOf(unit.path, memberAccessesOf(holders))
   // Whom the reader sees, by the rule of the record: an access in the reader's branches. Those with none on the way up
   // may have one on another unit, which is asked only of them.
   const seenIn = (rows: typeof holders) =>

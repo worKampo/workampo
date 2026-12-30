@@ -65,12 +65,12 @@ async function roleOf(
   env: GlobalDbEnv,
   { tenantId, shardId, memberId }: { tenantId: string; shardId: string; memberId: string },
 ) {
-  const assignments = await memberAccessRepo(env, shardId)
-  const assigned = await assignments.rolesOnUnit({ tenantId, memberId, unitId: tenantId })
+  const repo = await memberAccessRepo(env, shardId)
+  const held = await repo.rolesOnUnit({ tenantId, memberId, unitId: tenantId })
   // shortcut: until can() in PRD #71
-  const role = strongestRole(assigned.map(({ roleKey }) => roleKey))
+  const role = strongestRole(held.map(({ roleKey }) => roleKey))
   if (role) return role
-  const below = (await assignments.ofMember({ tenantId, memberId })).filter(
+  const below = (await repo.ofMember({ tenantId, memberId })).filter(
     ({ unitIsActive }) => unitIsActive,
   )
 

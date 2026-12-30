@@ -10,7 +10,12 @@ import {
 import { unitActivationRepo } from '../../_repo/units/unit-activation.d1.repo'
 import { unitTreeRepo } from '../../_repo/units/unit-tree.d1.repo'
 import { CompaniesError } from '../../errors'
-import { activeHolders, assignmentsOf, consequencesOf, peopleOf } from '../units.unit-people.logic'
+import {
+  activeHolders,
+  consequencesOf,
+  memberAccessesOf,
+  peopleOf,
+} from '../units.unit-people.logic'
 import { confirmMark } from '../units.unit-preview-mark.logic'
 import { activeIds, readTree, rowIn } from '../units.unit-rows.logic'
 import {
@@ -44,7 +49,7 @@ type Place = Awaited<ReturnType<typeof activationPlace>>
 export function deactivationOf({ tree, unit }: Pick<Place, 'tree' | 'unit'>) {
   const holders = activeHolders(tree.holders, activeIds(tree.units))
 
-  return deactivationEffect(unit.path, tree.units, assignmentsOf(holders))
+  return deactivationEffect(unit.path, tree.units, memberAccessesOf(holders))
 }
 
 // Who has their only access in the unit while it is on, with their role there, as the history keeps them: they lose
@@ -55,7 +60,7 @@ function onlyAccessIn(
 ) {
   const units = tree.units.map((row) => (row.id === unit.id ? { ...row, isActive: true } : row))
   const holders = activeHolders(tree.holders, activeIds(units))
-  const { unitIds, memberIds } = deactivationEffect(unit.path, units, assignmentsOf(holders))
+  const { unitIds, memberIds } = deactivationEffect(unit.path, units, memberAccessesOf(holders))
   const inside = new Set(unitIds)
 
   return consequencesOf(holders, {

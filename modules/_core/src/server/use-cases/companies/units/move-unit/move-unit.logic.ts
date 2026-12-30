@@ -20,8 +20,8 @@ import { unitTreeRepo } from '../../_repo/units/unit-tree.d1.repo'
 import { CompaniesError } from '../../errors'
 import {
   activeHolders,
-  assignmentsOf,
   consequencesOf,
+  memberAccessesOf,
   type Person,
   peopleOf,
 } from '../units.unit-people.logic'
@@ -88,7 +88,10 @@ export async function moveEffect(
     }),
     activeIds(units),
   )
-  const diff = moveDiff({ unitPath: unit.path, newParentPath: target.path }, assignmentsOf(holders))
+  const diff = moveDiff(
+    { unitPath: unit.path, newParentPath: target.path },
+    memberAccessesOf(holders),
+  )
 
   // Their role where the access came from: above the unit now, or at or above the new place.
   const loses = peopleOf(holders, {

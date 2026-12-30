@@ -1,11 +1,11 @@
 import type { AuditConsequence } from '#domain/_shared/audit-entry/audit-entry'
 import { strongestRole } from '#domain/companies/roles/strongest-role/strongest-role'
-import type { Assignment } from '#domain/companies/units/unit-access/unit-access'
+import type { MemberAccess } from '#domain/companies/units/unit-access/unit-access'
 import type { memberAccessRepo } from '../_repo/member-access.d1.repo'
 
 type MemberAccessRepo = Awaited<ReturnType<typeof memberAccessRepo>>
 
-// An assignment of the company with its unit's path and the member who holds it.
+// An access of the company with its unit's path and the member who holds it.
 export type Holder = Awaited<ReturnType<MemberAccessRepo['onUnits']>>[number]
 
 // A person as the accesses show them: who they are and their role where the access comes from.
@@ -24,12 +24,12 @@ const nameOf = (holder: { name: string | null; email: string }) => holder.name ?
 export const byName = (a: { name: string | null; email: string }, b: typeof a) =>
   nameOf(a).localeCompare(nameOf(b), 'es')
 
-// Only the assignments that give an access: an active member on an active unit.
+// Only the accesses that count: an active member on an active unit.
 export function activeHolders(holders: readonly Holder[], activeUnitIds: ReadonlySet<string>) {
   return holders.filter((holder) => holder.status === 'active' && activeUnitIds.has(holder.unitId))
 }
 
-export function assignmentsOf(holders: readonly Holder[]): Assignment[] {
+export function memberAccessesOf(holders: readonly Holder[]): MemberAccess[] {
   return holders.map(({ memberId, roleKey, unitPath }) => ({ memberId, roleKey, unitPath }))
 }
 

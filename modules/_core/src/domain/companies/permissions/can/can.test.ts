@@ -18,11 +18,11 @@ import {
 import { branchesOf, can, canInside, holdsAnywhere } from './can'
 
 // Ticket #74: can(permissions, { action, unitPath }), whether a member may do an action on a unit, from their
-// assignments already loaded. The union of what each assignment's role grants on the unit or above it, only on
-// active units, only with an active membership; `company` actions need an assignment on the root,
-// `unit-and-inside` ones an assignment on the unit or above, `inside-only` ones an assignment strictly above.
+// accesses already loaded. The union of what each access's role grants on the unit or above it, only on
+// active units, only with an active membership; `company` actions need an access on the root,
+// `unit-and-inside` ones an access on the unit or above, `inside-only` ones an access strictly above.
 
-// E1, written out from decision 1, not computed: each role assigned on the root (R), on Sede Norte (N) and on
+// E1, written out from decision 1, not computed: each role held on the root (R), on Sede Norte (N) and on
 // Almacén Norte (A), and for each action the units among R, N, A and Sede Sur (S) where it is allowed. A dot is
 // a unit where it is not.
 const MATRIX = `
@@ -40,7 +40,7 @@ core.company.delete      RNAS     ....     ....     ....     ....     ....     .
 const PLACES = { R: ROOT, N: SEDE_NORTE, A: ALMACEN_NORTE, S: SEDE_SUR } as const
 const LETTERS = ['R', 'N', 'A', 'S'] as const
 
-type Cell = { roleKey: string; assignedOn: string; action: string; unit: string; allowed: boolean }
+type Cell = { roleKey: string; heldOn: string; action: string; unit: string; allowed: boolean }
 
 // Every cell of the grid: 4 roles × 3 places × 8 actions × 4 units.
 function cells(): Cell[] {
@@ -56,7 +56,7 @@ function cells(): Cell[] {
         LETTERS.forEach((letter, position) => {
           result.push({
             roleKey,
-            assignedOn: PLACES[at as keyof typeof PLACES],
+            heldOn: PLACES[at as keyof typeof PLACES],
             action,
             unit: PLACES[letter],
             allowed: marks[index]?.[position] === letter,
@@ -84,8 +84,8 @@ describe('can(): the approved matrix', () => {
 
   it('@id:companies-74-1 each role, on the root, Sede Norte and Almacén Norte, allows what the matrix says and nothing more', () => {
     const wrong = cells().filter(
-      ({ roleKey, assignedOn, action, unit, allowed }) =>
-        can(permissionsOf([on(roleKey, assignedOn)]), {
+      ({ roleKey, heldOn, action, unit, allowed }) =>
+        can(permissionsOf([on(roleKey, heldOn)]), {
           action: actionByKey(action),
           unitPath: unit,
         }) !== allowed,
@@ -102,7 +102,7 @@ describe('can(): the approved matrix', () => {
     expect(can(owner, { action: ACTIONS.unitsManage, unitPath: SEDE_NORTE })).toBe(true)
   })
 
-  it('a role key that is no system role grants nothing, and no assignment is no access', () => {
+  it('a role key that is no system role grants nothing, and neither does having no access', () => {
     for (const action of ALL_ACTIONS) {
       expect(can(permissionsOf([on('auditor', ROOT)]), { action, unitPath: SEDE_NORTE })).toBe(
         false,
@@ -154,7 +154,7 @@ describe('can(): the scope of each action', () => {
       expect(can(admin, { action, unitPath: ROOT })).toBe(false)
   })
 
-  it('inside-only never reaches the assignment’s own unit, even for the owner of the root', () => {
+  it('inside-only never reaches the access’s own unit, even for the owner of the root', () => {
     expect(
       can(permissionsOf([on('owner', ROOT)]), { action: ACTIONS.unitsManage, unitPath: ROOT }),
     ).toBe(false)
@@ -166,7 +166,7 @@ describe('can(): the scope of each action', () => {
     ).toBe(false)
   })
 
-  it('a company action needs an assignment on the root, whatever the role holds below', () => {
+  it('a company action needs an access on the root, whatever the role holds below', () => {
     const belowEverywhere = permissionsOf([
       on('owner', SEDE_NORTE),
       on('admin', SEDE_SUR),
@@ -182,7 +182,7 @@ describe('can(): the scope of each action', () => {
       expect(can(belowEverywhere, { action, unitPath: ROOT })).toBe(false)
   })
 
-  it('a sibling whose id is a prefix of the assignment’s is not inside it', () => {
+  it('a sibling whose id is a prefix of the access’s is not inside it', () => {
     expect(
       can(permissionsOf([on('admin', S)]), { action: ACTIONS.membersView, unitPath: SEDE_NORTE }),
     ).toBe(false)
@@ -208,7 +208,7 @@ describe('can(): union, inactive units and the membership', () => {
         expect(can(both, { action, unitPath })).toBe(false)
   })
 
-  it('the order of the assignments changes nothing', () => {
+  it('the order of the accesses changes nothing', () => {
     const one = permissionsOf([on('viewer', ROOT), on('admin', SEDE_SUR)])
     const other = permissionsOf([on('admin', SEDE_SUR), on('viewer', ROOT)])
 
@@ -225,7 +225,7 @@ describe('can(): union, inactive units and the membership', () => {
         expect(can(admin, { action, unitPath })).toBe(false)
   })
 
-  it('an inactive assignment takes nothing from an active one', () => {
+  it('an inactive access takes nothing from an active one', () => {
     const permissions = permissionsOf([off('admin', SEDE_NORTE), on('admin', ROOT)])
 
     expect(can(permissions, { action: ACTIONS.membersView, unitPath: ALMACEN_NORTE })).toBe(true)
@@ -288,7 +288,7 @@ describe('canInside, holdsAnywhere and branchesOf', () => {
     )
   })
 
-  it('holdsAnywhere: an assignment on an inactive unit holds nothing', () => {
+  it('holdsAnywhere: an access on an inactive unit holds nothing', () => {
     expect(holdsAnywhere(permissionsOf([off('admin', SEDE_NORTE)]), ACTIONS.membersView)).toBe(
       false,
     )

@@ -1,14 +1,14 @@
 import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
 import {
-  type Assignment,
   adminsOf,
+  type MemberAccess,
   peopleCount,
 } from '#domain/companies/units/unit-access/unit-access'
 import { kindOf } from '#domain/companies/units/unit-kind/unit-kind'
 import { isInside, isRootPath, pathOf } from '#domain/companies/units/unit-tree/unit-tree'
 import { memberAccessRepo } from '../_repo/member-access.d1.repo'
 import type { unitTreeRepo } from '../_repo/units/unit-tree.d1.repo'
-import { activeHolders, assignmentsOf, type Holder, namesOf } from './units.unit-people.logic'
+import { activeHolders, type Holder, memberAccessesOf, namesOf } from './units.unit-people.logic'
 import {
   type Company,
   manageInside,
@@ -44,7 +44,7 @@ export type UnitRow = {
 
 export type Tree = { units: Unit[]; holders: Holder[] }
 
-// The company's whole tree and every assignment in it, in one batch.
+// The company's whole tree and every access in it, in one batch.
 export async function readTree(env: GlobalDbEnv, company: Company): Promise<Tree> {
   const { tenantId, shardId } = company
 
@@ -81,21 +81,22 @@ function inTreeOrder(units: readonly Unit[]): Unit[] {
 type RowContext = {
   company: Company
   scope: Scope
-  assignments: readonly Assignment[]
+  accesses: readonly MemberAccess[]
   names: ReadonlyMap<string, string>
   unitNames: ReadonlyMap<string, string>
 }
 
 const ADMIN_ROLES: readonly string[] = ['owner', 'admin']
 
-// The name of the nearest unit above `path` with an administrator assigned on it, when none is on the unit itself.
+// The name of the nearest unit above `path` with an administrator on it, when none is on the unit itself.
 function adminSource(
   path: string,
-  { assignments, unitNames }: Pick<RowContext, 'assignments' | 'unitNames'>,
+  { accesses, unitNames }: Pick<RowContext, 'accesses' | 'unitNames'>,
 ): string | undefined {
-  const admin = (row: Assignment) => ADMIN_ROLES.includes(row.roleKey) && !isRootPath(row.unitPath)
-  if (assignments.some((row) => admin(row) && row.unitPath === path)) return undefined
-  const above = assignments
+  const admin = (row: MemberAccess) =>
+    ADMIN_ROLES.includes(row.roleKey) && !isRootPath(row.unitPath)
+  if (accesses.some((row) => admin(row) && row.unitPath === path)) return undefined
+  const above = accesses
     .filter((row) => admin(row) && isInside(path, row.unitPath))
     .map((row) => row.unitPath)
     .sort((a, b) => b.length - a.length)[0]
@@ -103,7 +104,7 @@ function adminSource(
   return above === undefined ? undefined : unitNames.get(above)
 }
 
-function rowOf(unit: Unit, { company, scope, assignments, names, unitNames }: RowContext): UnitRow {
+function rowOf(unit: Unit, { company, scope, accesses, names, unitNames }: RowContext): UnitRow {
   const isRoot = unit.parentId === null
   const row: UnitRow = {
     id: unit.id,
@@ -119,15 +120,15 @@ function rowOf(unit: Unit, { company, scope, assignments, names, unitNames }: Ro
     manageInside: scope.allows(manageInside(unit.path)),
   }
   if (!scope.allows(seePeople(unit.path))) return row
-  const admins = adminsOf(unit.path, assignments)
+  const admins = adminsOf(unit.path, accesses)
     .map((memberId) => ({ name: names.get(memberId) ?? '' }))
     .sort((a, b) => a.name.localeCompare(b.name, 'es'))
 
-  const adminFrom = adminSource(unit.path, { assignments, unitNames })
+  const adminFrom = adminSource(unit.path, { accesses, unitNames })
 
   return {
     ...row,
-    people: peopleCount(unit.path, assignments),
+    people: peopleCount(unit.path, accesses),
     admins,
     hasAdmin: admins.length > 0,
     ...(adminFrom !== undefined && { adminFrom }),
@@ -142,7 +143,7 @@ export function rowsOf(tree: Tree, { company, scope }: { company: Company; scope
   const context = {
     company,
     scope,
-    assignments: assignmentsOf(holders),
+    accesses: memberAccessesOf(holders),
     names: namesOf(holders),
     unitNames,
   }

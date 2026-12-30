@@ -27,7 +27,7 @@ const refuse = (code: MemberRemovalRefusal): MemberRemovalVerdict => ({ ok: fals
 
 // The company's root, read from the actor's own accesses: every unit's path starts with it. None without accesses.
 function rootOf(actor: Actor): string[] {
-  const [first] = actor.permissions.assignments
+  const [first] = actor.permissions.accesses
   const rootId = first && pathIds(first.reach.path)[0]
   return rootId === undefined ? [] : [pathOf('', rootId)]
 }
