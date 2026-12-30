@@ -120,6 +120,8 @@ export function createConsole({ out = process.stdout, now = Date.now } = {}) {
     /** What goes before the summary. `ms`: what the whole run took. */
     finished: ({ done, all, ms }) => part(`Terminados ${done}/${all} (${duration(ms)})`),
     title: (text) => print(paint(text, BOLD)),
+    /** Of which ticket is what comes below: in grey, as it only places it. */
+    origin: note,
     /** The steps in their two groups: the one that is not being done now goes in grey. */
     steps({ building, delivery, isDelivering }) {
       const groups = isDelivering
@@ -149,11 +151,11 @@ export function createConsole({ out = process.stdout, now = Date.now } = {}) {
       timed(`✓ ${which}${time}`)
       gap()
     },
-    /** The agent has finished its steps. `since`: when the ticket began. */
-    codeDone(since) {
-      const [time, long] = [timeOf(new Date(now())), duration(now() - since)]
+    /** The agent has finished its steps. `ms`: what the ticket has taken until now. */
+    codeDone(ms) {
+      const time = timeOf(new Date(now()))
       gap()
-      this.entry(`${time} ✓ Código terminado (${long}) · empieza la entrega`)
+      this.entry(`${time} ✓ Código terminado (${duration(ms)}) · empieza la entrega`)
       gap()
     },
     /** Begins a phase, or ends the last with null, and gives the name of the one before. */

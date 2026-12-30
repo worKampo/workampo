@@ -22,6 +22,17 @@ const RESOLVE = `mutation ($id: ID!) {
 const machineToken = () =>
   readFileSync(join(homedir(), '.workampo', 'agent-pr-token'), 'utf8').trim()
 
+/** A ticket as `pnpm go` uses it. Its title goes to the console, so it carries no control codes. */
+export const ticketOf = (issue, blockers) => ({
+  number: issue.number,
+  title: issue.title.replace(/\p{Cc}/gu, ' '),
+  url: issue.html_url,
+  state: issue.state,
+  body: issue.body ?? '',
+  labels: issue.labels.map((label) => label.name),
+  blockedBy: blockers.filter((b) => b.state === 'open').map((b) => b.number),
+})
+
 export function createGitHub({ repository, agentsApp }) {
   const { api, list, text, graphql } = createClient(repository)
   const app = `${agentsApp.name}[bot]`
@@ -32,16 +43,7 @@ export function createGitHub({ repository, agentsApp }) {
     if (issue.pull_request) throw new Error(`#${number} es una PR, no un ticket.`)
     const blockers =
       issue.state === 'open' ? await list(`issues/${number}/dependencies/blocked_by`) : []
-    return {
-      number,
-      title: issue.title,
-      url: issue.html_url,
-      state: issue.state,
-      closedAt: issue.closed_at,
-      body: issue.body ?? '',
-      labels: issue.labels.map((label) => label.name),
-      blockedBy: blockers.filter((b) => b.state === 'open').map((b) => b.number),
-    }
+    return ticketOf(issue, blockers)
   }
   return {
     /** The tickets of a request in their order, read again each time: a PRD can change halfway. */

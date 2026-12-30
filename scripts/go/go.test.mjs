@@ -1,7 +1,16 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { createConsole } from './console/console.mjs'
+import { ticketOf } from './go.github.mjs'
 import { pastResults, runQueue, tidy } from './go.mjs'
-import { headOf, insertAfter, nextTicket, parseArgs, readQueue, writeQueue } from './go.queue.mjs'
+import {
+  insertAfter,
+  nextTicket,
+  parseArgs,
+  readQueue,
+  showStart,
+  writeQueue,
+} from './go.queue.mjs'
 
 const ticket = (number, more) => ({
   ...{ number, title: `T${number}`, state: 'open', labels: [], body: '', blockedBy: [] },
@@ -19,12 +28,48 @@ test('an order is a ticket, a list or a PRD, and the queue file gives back the s
   assert.equal(readQueue(''), null)
 })
 
-test('a run begins with its tickets, only those that are left', () => {
-  const request = { tickets: [408, 732] }
-  assert.equal(headOf(request, [408, 732]), 'Tickets #408 #732')
-  assert.equal(headOf(request, [732]), 'Ticket #732')
-  assert.equal(headOf(request, []), 'Tickets #408 #732')
-  assert.equal(headOf({ prd: 11 }, [408]), 'PRD #11')
+/** What the console says as a run of these tickets begins, those in `closed` being done. */
+async function begun({ request, closed = [], titles = {}, out }) {
+  let shown = ''
+  const view = createConsole({ out: { write: (text) => (shown += text), ...out } })
+  view.log('worKampo')
+  const all = (request.tickets ?? [1, 2]).map((number) => {
+    const state = closed.includes(number) ? 'closed' : 'open'
+    return ticket(number, { state, title: titles[number] ?? `T${number}` })
+  })
+  const gh = {
+    tickets: async () => all,
+    talk: async () => ({ own: { body: commentOf({ status: 'hecho' }) } }),
+  }
+  showStart(view, { request, ...(await pastResults({ request, gh })) })
+  return shown.replace('worKampo\n', '')
+}
+
+test('E1: a list begins with all its tickets, and those done are marked when it goes on', async () => {
+  const request = { tickets: [1, 2, 3, 4] }
+  const list = '\nTickets\n[ ] #1 T1\n[ ] #2 T2\n[ ] #3 T3\n[ ] #4 T4\n'
+  assert.equal(await begun({ request }), list)
+  const again = list.replace('[ ] #1', '[✓] #1').replace('[ ] #2', '[✓] #2')
+  assert.equal(await begun({ request, closed: [1, 2] }), again)
+})
+
+test('E2: one ticket has no list, and a PRD begins with its name', async () => {
+  assert.equal(await begun({ request: { tickets: [1] } }), 'Ticket #1\n')
+  assert.equal(await begun({ request: { prd: 11 }, closed: [1] }), 'PRD #11\n✓ #1 hecho\n')
+})
+
+test('a title longer than the console goes on below, with its words whole', async () => {
+  const titles = { 1: 'Ayuda: el buscador, en la portada' }
+  const shown = await begun({
+    ...{ request: { tickets: [1, 2] }, titles },
+    out: { isTTY: true, columns: 26 },
+  })
+  assert.ok(shown.includes('\n[ ] #1 Ayuda: el\n    buscador, en la\n    portada\n'), shown)
+})
+
+test('a title cannot give orders to the console', () => {
+  const issue = { number: 1, title: 'One\x1b[2J\x9b2J two', state: 'open', labels: [] }
+  assert.equal(ticketOf(issue, []).title, 'One [2J 2J two')
 })
 
 test('the next ticket is the first that can be done, and the others say why not', () => {

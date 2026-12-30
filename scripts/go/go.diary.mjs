@@ -1,6 +1,8 @@
 // The ticket's one comment: its state, its plan and its diary, the same text the console shows.
 // The agent writes only two local files; the times and the GitHub writes are ours.
 import { hideNoEntra } from '../lib/no-entra/no-entra.mjs'
+import { openClock } from './go.clock.mjs'
+import { createIntro } from './go.intro.mjs'
 import { agentPlan, countSteps, fullPlan, planText } from './steps/steps.count.mjs'
 import { trackSteps } from './steps/steps.track.mjs'
 
@@ -45,37 +47,6 @@ export function renderComment({ state, plan, entries }) {
 export const isGoComment = (comment, app) =>
   comment.user?.login === app && MARKER.test(comment.body ?? '')
 
-// What the ticket is about and its plan, once each and before any line of the diary.
-function createIntro({ files, view, count, state }) {
-  const shown = {}
-  /** Shows what is new, and gives the steps as they are now. */
-  return () => {
-    const steps = count()
-    // With its plan the first step begins: until then it was only being prepared.
-    if (steps.all && state.status === 'preparando') {
-      state.status = 'construyendo'
-      view.rename('Construyendo')
-    }
-    const block = (title, text) => {
-      if (!text || shown[title]) return
-      shown[title] = true
-      view.gap()
-      view.title(title)
-      view.log(text.replace(/\n\s*\n\s*\n/g, '\n\n'))
-      view.gap()
-    }
-    block('De qué trata', files.read('about.md').trim())
-    block('Plan', steps.text?.intro)
-    if (steps.text && !shown.steps) {
-      shown.steps = true
-      view.gap()
-      view.steps({ ...steps.text, isDelivering: steps.isCodeDone })
-      view.gap()
-    }
-    return steps
-  }
-}
-
 // The diaries from before said it as «Paso 2 de 5».
 const isStep = (entry, number) => new RegExp(`^[▶▷] Paso ${number}(?:/| de )`).test(textOf(entry))
 
@@ -84,6 +55,7 @@ export async function openDiary({ gh, ticket, own, branch, files, folder, view, 
   const kept = own && parseComment(own.body)
   const start = { status: 'empieza', branch, interventions: 0, since: now(), settled: 0 }
   const state = kept?.state ?? start
+  const clock = openClock({ state, files, now, savedAt: own?.updated_at })
   const entries = kept?.entries ?? []
   // The entries whose ■ the person already knows of. It is saved, so that a cut loses none.
   state.settled ??= entries.length
@@ -171,15 +143,19 @@ export async function openDiary({ gh, ticket, own, branch, files, folder, view, 
     done = steps.done
     if (closed.length) close(closed)
     if (steps.isCodeDone && !isCodeDone) {
-      view.codeDone(new Date(state.since))
+      view.codeDone(clock.worked())
       view.rename('Preparando la entrega')
     }
     // An undone commit opens its step again: it is being built, not delivered.
     if (!steps.isCodeDone && isCodeDone) view.rename('Construyendo')
     isCodeDone = steps.isCodeDone
     if (isNext) beginStep(steps.next, steps.all)
-    const body = renderComment({ state, plan: steps.plan, entries })
-    if (body !== saved) id = await gh.saveComment({ number: ticket.number, id, body })
+    const render = () => renderComment({ state, plan: steps.plan, entries })
+    // That time goes by is no reason to write: what was worked goes with the next change.
+    if (render() === saved) return
+    clock.save()
+    const body = render()
+    id = await gh.saveComment({ number: ticket.number, id, body })
     saved = body
   }
   // What a cut left unsent is sent; from here on a repeated line is a new one.
@@ -193,5 +169,5 @@ export async function openDiary({ gh, ticket, own, branch, files, folder, view, 
     files.remove('diary.md')
     known = new Set()
   }
-  return { state, entries, blocked, blockedBefore, stop, begin, add, sync }
+  return { state, entries, clock, blocked, blockedBefore, stop, begin, add, sync }
 }

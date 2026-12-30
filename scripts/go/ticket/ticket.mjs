@@ -1,6 +1,7 @@
 // One ticket, from its text to staging. Every step first looks at what is already there (the
 // branch, the PR, CI, the merge), so starting and resuming are the same road.
 import { fixBody, fixTitle, forceTitle, isGoodTitle } from '../../git/message/message.mjs'
+import { duration } from '../console/console.line.mjs'
 import { slug } from '../folder/folder.mjs'
 import { openDiary, withMark } from '../go.diary.mjs'
 import { counted, INTERVENTIONS } from '../go.summary.mjs'
@@ -10,7 +11,9 @@ import { planSteps } from '../steps/steps.mjs'
 import { Stop } from './ticket.errors.mjs'
 import { attendPr, isDeployed, repair, update } from './ticket.merge.mjs'
 import { buildPrompt, titlePrompt } from './ticket.prompts.mjs'
-import { fix, MINUTE, say, stopIfBlocked, TRIES, work } from './ticket.work.mjs'
+import { fix, say, stopIfBlocked, TRIES, work } from './ticket.work.mjs'
+
+const nameOf = ({ number, title }) => `#${number} ${title}`
 
 function missing({ files, folder }) {
   const { steps, all, next } = planSteps(files.read('plan.md'))
@@ -93,11 +96,8 @@ async function resume({ gh, state, folder, ticket }) {
   if (!state.merged) folder.checkout(state.branch, ticket.number)
 }
 
-function total({ state, diary, now, ticket }) {
-  // One that the deploy closed ended then, however late it is told.
-  const end = ticket.closedAt ? new Date(ticket.closedAt) : now()
-  const minutes = Math.round((end - new Date(state.since)) / MINUTE)
-  const time = `${Math.floor(minutes / 60)} h ${minutes % 60} min`
+function total({ state, diary }) {
+  const time = duration(diary.clock.worked())
   const decisions = counted(withMark(diary.entries, '◆').length, ['decisión', 'decisiones'])
   const interventions = counted(state.interventions, INTERVENTIONS)
   return `Total: ${time} · ${decisions} para revisar · ${interventions}`
@@ -136,6 +136,7 @@ async function drive(job) {
   await noticeWorking(job)
   await say(job, { mark: '✓', text: `Funciona en staging. ${total(job)}`, status: 'hecho' })
   view.gap()
+  view.origin(nameOf(ticket))
   view.log(tryText(job))
   await gh.close(ticket.number)
   folder.updateMain()
@@ -146,7 +147,7 @@ export async function doTicket(context) {
   const { ticket, folder, gh, view, place } = context
   if (place?.all > 1) view.place(place)
   else view.gap()
-  view.title(`#${ticket.number} ${ticket.title}`)
+  view.title(nameOf(ticket))
   const files = folder.files(ticket.number)
   const { own, notes } = await gh.talk(ticket.number)
   files.write('issue.md', [`# ${ticket.title}`, ticket.body, ...notes].join('\n\n---\n\n'))
@@ -160,6 +161,8 @@ export async function doTicket(context) {
     const more = { rest: Number(files.read('rest')), decisions: withMark(entries, '◆') }
     return { outcome, why, interventions: state.interventions, ...more }
   }
+  // Before anything is sent to GitHub: with the network down, that can take minutes.
+  diary.clock.start()
   await diary.begin()
   const job = { ...context, files, diary, state }
   try {
@@ -180,5 +183,7 @@ export async function doTicket(context) {
     await diary.sync()
     await noticeStopped(job, error)
     return end(error.isQueue ? 'broken' : 'skipped', error.message)
+  } finally {
+    diary.clock.stop()
   }
 }

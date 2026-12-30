@@ -25,9 +25,9 @@ const isUnended = async (state, gh) =>
   state.status !== 'hecho' && Boolean(state.merged || (state.pr && (await gh.pr(state.pr)).merged))
 
 /**
- * What `pnpm go` did before in this request, as each ticket's comment tells it: { past, unended,
- * left }. `unended` are the numbers of those merged that the deploy closed before they were ended
- * here, and `left` those and the open ones.
+ * What `pnpm go` did before in this request, as each ticket's comment tells it: { tickets, past,
+ * unended, left }. `tickets` are all of them, `unended` the numbers of those merged that the deploy
+ * closed before they were ended here, and `left` those and the open ones.
  */
 export async function pastResults({ request, gh }) {
   const tickets = await gh.tickets(request)
@@ -45,6 +45,7 @@ export async function pastResults({ request, gh }) {
   const unended = all.filter((t) => t.isUnended).map((t) => t.result.number)
   const isLeft = (t) => t.state === 'open' || unended.includes(t.number)
   return {
+    tickets,
     past: all.filter((t) => !t.isUnended).map((t) => t.result),
     unended,
     left: tickets.filter(isLeft).map((t) => t.number),
@@ -168,8 +169,9 @@ async function main() {
     runAgent({ prompt, line: config.go.agent, cwd: dir, onStart, view }).finally(() => {
       agentPid = null
     })
-  const { past, unended, left } = await pastResults({ request, gh })
-  log(queue.headOf(request, left))
+  const before = await pastResults({ request, gh })
+  const { past, unended } = before
+  queue.showStart(view, { request, ...before })
   const [last] = await gh.deploys()
   if (last?.conclusion === 'failure') view.entry('! El último despliegue a staging falló')
   await tidy({ gh, folder, view, unended })
@@ -178,7 +180,6 @@ async function main() {
   const person = { account, findings, staging: config.environments.stg.url }
   const context = { gh, folder, person, runAgent: agent, view, sleep, now: () => new Date() }
   const start = (what) => doTicket({ ...context, ...what }).finally(() => stopAgentServer(dir))
-  for (const { number } of past) view.entry(`✓ #${number} hecho`)
   const end = await runQueue({ request, gh, start, past, unended, onChange: save })
   summarize(view, { end, ms: Date.now() - startedAt })
   if (end.failure) process.exitCode = 1

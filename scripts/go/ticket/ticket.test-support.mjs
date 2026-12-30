@@ -127,7 +127,7 @@ export function world({
   const sleep = async (ms) => {
     if (ms >= 60_000) time += ms
   }
-  const out = { write: (text) => (shown += text) }
+  const out = { isTTY: more.isTTY, write: (text) => (shown += text) }
   const run = () =>
     doTicket({
       ...{ gh, folder, runAgent, decisions: [], now, sleep },
