@@ -53,8 +53,9 @@
     "updated": "Actualitzat el {{date}}",
     "version": "Versió {{version}}",
     "in_this_document": "En aquest document",
-    "previous": "Versions anteriors: {{versions}}. Quan canvia alguna cosa important, et demanem que ho acceptis de nou en entrar.",
-    "no_previous": "cap encara"
+    "previous": "Versions anteriors: {{versions}}.",
+    "no_previous": "cap encara",
+    "accept_again": "Quan canvia alguna cosa important, et demanem que ho acceptis de nou en entrar."
   },
   "backoffice": {
     "title": "Ajuda del backoffice",

@@ -23,6 +23,9 @@ const t = helpTexts[lang].legal
 const { Content, headings } = await render(text.entry)
 const sections = readingSections(text.entry, headings)
 const earlier = previous.length > 0 ? previous.join(', ') : t.no_previous
+// The two texts the sign-in footer says are accepted: only they are asked for again.
+const accepted = text.key === 'terms' || text.key === 'privacy'
+const history = [t.previous.replace('{{versions}}', earlier), ...(accepted ? [t.accept_again] : [])]
 ---
 
 <StarlightPage
@@ -74,7 +77,7 @@ const earlier = previous.length > 0 ? previous.join(', ') : t.no_previous
         <Content />
         <CopyLink slot="copy" lang={lang} describedBy="SECTION" />
       </Text>
-      <p class="previous">{t.previous.replace('{{versions}}', earlier)}</p>
+      <p class="previous">{history.join(' ')}</p>
     </article>
   </Reading>
 </StarlightPage>

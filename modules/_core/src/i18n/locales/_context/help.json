@@ -43,7 +43,8 @@
     "version": "Under the title; version is a year and a month, such as 2027-01.",
     "in_this_document": "Heading of the list of sections.",
     "previous": "Last line of the text; versions is a list such as «2027-01, 2026-12», or no_previous.",
-    "no_previous": "In the middle of the sentence of «previous», in lower case; it agrees with «versions»."
+    "no_previous": "In the middle of the sentence of «previous», in lower case; it agrees with «versions».",
+    "accept_again": "Sentence right after «previous», only in the terms and the privacy policy: the texts accepted when logging in."
   },
   "backoffice": {
     "_screen": "Help of the backoffice, the product team's own tool; only the team opens it. It has the same box to write to support."

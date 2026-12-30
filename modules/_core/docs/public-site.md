@@ -308,7 +308,7 @@ Example: Lo que es de prueba no llega a producción
 
 ### Los textos legales están en `/legal/…`, en el idioma de la persona, cada uno con su estado, su índice y la lista de los demás
 
-Son seis: privacidad, términos, cookies, aviso legal, encargo del tratamiento y subencargados. Cada idioma tiene su dirección fija (`/es/legal/terms/`). Un texto tiene la misma versión y la misma fecha en los tres idiomas, o la web no se construye: nadie acepta algo distinto por leerlo en otro idioma. Al final dice qué versiones hubo antes. El buscador de la ayuda no los encuentra.
+Son seis: privacidad, términos, cookies, aviso legal, encargo del tratamiento y subencargados. Cada idioma tiene su dirección fija (`/es/legal/terms/`). Un texto tiene la misma versión y la misma fecha en los tres idiomas, o la web no se construye: nadie acepta algo distinto por leerlo en otro idioma. Al final dice qué versiones hubo antes; solo los términos y la privacidad, que son los que se aceptan al entrar, dicen también que un cambio importante se vuelve a aceptar. El buscador de la ayuda no los encuentra.
 
 Último ticket: #672
 

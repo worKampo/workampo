@@ -53,8 +53,9 @@
     "updated": "Updated on {{date}}",
     "version": "Version {{version}}",
     "in_this_document": "In this document",
-    "previous": "Earlier versions: {{versions}}. When something important changes, we ask you to accept it again when you log in.",
-    "no_previous": "none yet"
+    "previous": "Earlier versions: {{versions}}.",
+    "no_previous": "none yet",
+    "accept_again": "When something important changes, we ask you to accept it again when you log in."
   },
   "backoffice": {
     "title": "Backoffice help",

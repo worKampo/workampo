@@ -77,6 +77,23 @@ test('@id:public-site-672-3 the icon of a section copies the address of the page
   await expect(page.getByRole('heading', { name: 'Uso aceptable' })).toBeInViewport()
 })
 
+test('only the texts accepted at sign-in say that a change is accepted again', async ({ page }) => {
+  const again =
+    /^Versiones anteriores: [^.]+\. Cuando cambia algo importante, .+ de nuevo al entrar\.$/
+  const alone = /^Versiones anteriores: [^.]+\.$/
+  for (const [text, line] of [
+    ['terms', again],
+    ['privacy', again],
+    ['cookies', alone],
+    ['notice', alone],
+    ['dpa', alone],
+    ['subprocessors', alone],
+  ] as const) {
+    await page.goto(`/es/legal/${text}/`)
+    await expect(page.getByText(/^Versiones anteriores: /), text).toHaveText(line)
+  }
+})
+
 test('the footer of the landing, the help and a legal text leads to the six, in its language', async ({
   page,
 }) => {
