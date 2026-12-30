@@ -9,7 +9,7 @@ const me = vi.hoisted(() => ({
   loading: false,
 }))
 
-vi.mock('@tanstack/react-router', () => ({ useNavigate: () => vi.fn() }))
+vi.mock('@tanstack/react-router', () => ({ useNavigate: () => vi.fn(), useRouter: () => ({}) }))
 vi.mock('@tanstack/react-query', () => ({ useQueryClient: () => ({ getQueryData: vi.fn() }) }))
 vi.mock('#app/use-cases/_shared/api-client-context', () => ({ useApiClient: () => ({}) }))
 vi.mock('#app/use-cases/access/me.hook', () => ({

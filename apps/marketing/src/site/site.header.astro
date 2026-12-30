@@ -1,6 +1,7 @@
 ---
 import { landingTexts } from '@workampo/core/i18n'
 import { APP_NAME, LANGUAGE_NAMES, LANGUAGES, type Language } from '@workampo/i18n'
+import { signInPath } from '../_shared/addresses'
 import Brand from '../_shared/brand/brand.astro'
 import { newsPage } from '../_shared/published-news'
 import { guideOf, isChangelog } from './site.page'
@@ -21,7 +22,7 @@ const current = Astro.url.pathname === help ? 'page' : isGuide || undefined
   <a class="wide" href={help} aria-current={current}>{t.help}</a>
   {news && <a class="wide" href={news} aria-current={isChangelog(Astro.url.pathname) ? 'page' : undefined}>{t.news}</a>}
   <a class="wide" href={`/${lang}/#contacto`}>{t.contact}</a>
-  <a href="/login">{t.sign_in}</a>
+  <a href={signInPath(lang)}>{t.sign_in}</a>
   <select data-language aria-label={t.language}>
     {
       LANGUAGES.map((code) => (
@@ -47,6 +48,7 @@ const current = Astro.url.pathname === help ? 'page' : isGuide || undefined
     align-items: center;
     min-height: 44px;
     font-weight: 500;
+    white-space: nowrap;
 
     &:not(.home):hover {
       color: var(--text);
@@ -90,13 +92,20 @@ const current = Astro.url.pathname === help ? 'page' : isGuide || undefined
     }
   }
 
-  @media (max-width: 360px) {
+  /* «Open app», the longest name of the link, stays in one line. */
+  @media (max-width: 389px) {
     header {
-      gap: 0.75rem;
+      gap: 0.7rem;
     }
 
     select {
-      padding: 0 0.6rem;
+      padding: 0 0.55rem;
+    }
+  }
+
+  @media (max-width: 359px) {
+    .home {
+      font-size: 1rem;
     }
   }
 </style>

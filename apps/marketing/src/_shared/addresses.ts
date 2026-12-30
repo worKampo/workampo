@@ -13,6 +13,9 @@ export type PagePath = '' | 'docs/' | 'docs/bo/' | typeof CHANGELOG_PATH | Guide
 export const guidePath = (key: GuideKey): GuidePath => `docs/${key}/`
 export const legalPath = (key: LegalText): LegalPath => `legal/${key}/`
 
+// The app's sign-in, in the language of the page that links to it (ADR-0047).
+export const signInPath = (language: Language) => `/login?lang=${language}`
+
 // The same page with no language in its address: the Worker answers in the visitor's own.
 const anyLanguage = (path: PagePath) => `/${path.replace(/\/$/, '')}`
 

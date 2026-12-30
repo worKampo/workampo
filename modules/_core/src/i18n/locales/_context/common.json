@@ -8,6 +8,9 @@
   "sign_out": {
     "_screen": "Button that ends the session; the same text wherever it appears."
   },
+  "another_account": {
+    "_screen": "Notice in a tab left open with one account when the person has signed in with another one in another tab: the app has just forgotten the first. {{email}} is the address of the account in use now."
+  },
   "language": {
     "label": "Accessible name of the language picker on the sign-in screens; the options are language names, always written in their own language.",
     "failed": "Error toast when changing the interface language fails, on the sign-in screens and in the user menu.",

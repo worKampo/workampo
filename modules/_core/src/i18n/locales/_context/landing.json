@@ -5,7 +5,7 @@
     "help": "Link to the help; also in the footer, and in the header and footer of the help itself.",
     "news": "Link to the changelog page; also in the footer, and in the header and footer of the help. The same words as the title of that page.",
     "contact": "Link to the contact section of the same page; also in the footer.",
-    "sign_in": "Link to the sign-in card; also in the footer."
+    "sign_in": "Link to the app: to the sign-in card, or straight in when the visitor already has a session, so it promises neither. Also in the footer, and in the header and footer of the other public pages."
   },
   "cover": {
     "_screen": "Cover of the landing: one sentence in two lines over a photo, and the main button. The three title texts read as one sentence.",

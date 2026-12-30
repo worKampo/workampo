@@ -1,4 +1,4 @@
-import { createMemoryHistory } from '@tanstack/react-router'
+import { createMemoryHistory, type HistoryState } from '@tanstack/react-router'
 import { render } from '@testing-library/react'
 import { createApiClient } from '#app/use-cases/_shared/api-client'
 import { createQueryClient } from '#app/use-cases/_shared/query-client/query-client'
@@ -28,8 +28,10 @@ Reflect.deleteProperty(window, 'matchMedia')
 
 // The whole app at `path`, with the API answered by `answer` instead of the network. `version`,
 // `buildDate`, `storage` (sessionStorage), `location` and `timers` play the new-version checks.
+// `state` is what the browser's history keeps of that page across a reload.
 export function renderApp({
   path,
+  state,
   answer,
   version = 'test',
   buildDate,
@@ -42,6 +44,7 @@ export function renderApp({
   helpPublished,
 }: {
   path: string
+  state?: HistoryState
   answer: (request: Request) => Response | Promise<Response>
   version?: string
   buildDate?: string
@@ -61,6 +64,8 @@ export function renderApp({
   })
   // As main.tsx.
   const queryClient = createQueryClient()
+  const history = createMemoryHistory({ initialEntries: [path] })
+  if (state) history.replace(path, state)
   const router = createAppRouter({
     routeTree,
     context: {
@@ -73,7 +78,7 @@ export function renderApp({
       legalPublished,
       ...(helpPublished !== undefined && { helpPublished }),
     },
-    history: createMemoryHistory({ initialEntries: [path] }),
+    history,
   })
   watchSessionExpiry(queryClient, () => router.invalidate())
   render(<AppProviders queryClient={queryClient} apiClient={apiClient} router={router} />)

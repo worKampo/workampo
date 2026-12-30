@@ -190,9 +190,39 @@ Example: Una sesión de más de 30 días ya no vale
   Then vuelvo a /login
 ```
 
-### Las pantallas de entrada son nuestras, sin contraseña y en el idioma elegido o, si no hay, en el del navegador
+### Una pestaña que se quedó con otra cuenta lo nota al volver a ella
 
-Último ticket: #96
+- Al volver a una pestaña o a una ventana de la app se comprueba quién ha entrado. Vale también con dos ventanas a la vista: cuenta pulsar en ella.
+- Si es otra cuenta, la app olvida los datos de la anterior y va a donde se llega al entrar, con el aviso «Ahora estás con otra cuenta: ana@example.com», con el email de la actual, también si la página se recarga entonces por haber una versión nueva. Lo que estaba a medio escribir se pierde: era de la otra cuenta.
+- Lo que se guarda justo al volver espera a esa comprobación, y si es otra cuenta no se guarda. Si en 10 segundos no hay respuesta, falla sin guardarse y se puede volver a intentar.
+- Si es la misma cuenta, no pasa nada. Si no hay sesión, tampoco: la siguiente página pide entrar. En las pantallas de entrada no se comprueba.
+- Usar dos cuentas a la vez en el mismo navegador no se puede.
+
+Último ticket: #778
+
+```gherkin
+@id:access-778-3
+Example: Otra cuenta en otra pestaña
+  Given la app abierta en dos pestañas con la cuenta de Ana
+  When en una salgo y entro con la de Luis, y vuelvo a la otra
+  Then ya no se ven los datos de Ana
+  And un aviso dice que ahora estoy con la cuenta de Luis
+
+@id:access-778-4
+Example: La misma cuenta
+  Given un campo a medio escribir
+  When cambio de pestaña y vuelvo con la misma cuenta
+  Then lo escrito sigue ahí y no sale ningún aviso
+```
+
+### Las pantallas de entrada son nuestras, sin contraseña y en el idioma elegido; si no hay, en el de la página de la que se viene, y si tampoco, en el del navegador
+
+- El orden de toda la app: el idioma de la cuenta, el de la empresa, el elegido antes de entrar, el de la página de la que se viene y el del navegador.
+- Venir de una página no es elegir: no se guarda en la cuenta ni como elegido. Sigue en esa pestaña mientras se entra, también con Google y al recargar, hasta que la cuenta o la empresa digan el suyo.
+- Un idioma que no tenemos, o mal escrito en la dirección, se ignora.
+- La página de una invitación no lo tiene en cuenta, ni las de entrada cuando se va a una.
+
+Último ticket: #778
 
 ```gherkin
 @id:access-96-16
@@ -212,6 +242,18 @@ Example: El smoke de staging entra con un código creado por la API de WorkOS
   Given el smoke de staging crea un código para su usuario con la API de WorkOS
   When lo escribe en la pantalla de código
   Then entra con sesión, sin usar ninguna contraseña
+
+@id:access-778-1
+Example: Entrar en el idioma de la página
+  Given un navegador en inglés que nunca ha elegido idioma en la app
+  When leo la web en español y pulso "Entrar"
+  Then la entrada está en español
+
+@id:access-778-2
+Example: Manda el idioma que ya elegí
+  Given elegí catalán en la entrada
+  When leo la web en español y pulso "Entrar"
+  Then la entrada está en catalán
 ```
 
 ### Elijo el idioma de la interfaz y la app lo recuerda
