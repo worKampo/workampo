@@ -19,7 +19,7 @@ function open({ isTTY = true, columns = 80 } = {}) {
   return {
     view,
     pass: (minutes) => {
-      time += minutes * MINUTE
+      time += Math.round(minutes * MINUTE)
       view.tick()
     },
     // What was written since the last time.
@@ -46,7 +46,7 @@ test('the grey line says the phase and what it does, each with its time, and sta
   view.doing('edita accept-invitation.ts')
   read()
   pass(24)
-  const line = 'Construyendo (24 min) · edita accept-invitation.ts'
+  const line = 'Construyendo (24:00) · edita accept-invitation.ts'
   assert.equal(read(), `${grey('⠙')}\r${drawn(line, '⠙')}`)
   view.entry('01:58 · uno\ndos')
   assert.equal(read(), `${ERASE}01:58 · uno\n      dos\n${drawn(line, '⠙')}`)
@@ -63,21 +63,31 @@ test('each turn writes only the symbol, and the text only when it changes', () =
     assert.equal(read(), `${grey(turn)}\r`)
   }
   pass(1 / 60)
-  assert.equal(read(), `${grey('⠙')}\r${drawn('Revisando (1 s) · lee a.ts (1 s)', '⠙')}`)
+  assert.equal(read(), `${grey('⠙')}\r${drawn('Revisando (0:01) · lee a.ts (0:01)', '⠙')}`)
 })
 
-test('what it does now says its seconds, and the phase only its minutes', () => {
-  const { view, pass, read } = open()
-  view.phase('Revisando')
-  view.doing('lee a.ts', 0)
-  pass(2 + 14 / 60)
-  assert.match(read(), /Revisando \(2 min\) · lee a\.ts \(2 min 14 s\)/)
+test('E3: a time that runs is a clock, and one that has ended has its units', () => {
+  const times = [
+    [5 / 60, '0:05', '5 s'],
+    [4 + 5 / 60, '4:05', '4 min'],
+    [12 + 40 / 60, '12:40', '12 min'],
+    [62 + 40 / 60, '1:02:40', '1 h 2 min'],
+  ]
+  for (const [minutes, running, ended] of times) {
+    const { view, pass, read } = open()
+    view.phase('Revisando')
+    view.doing('lee a.ts', 0)
+    pass(minutes)
+    assert.ok(read().includes(`Revisando (${running}) · lee a.ts (${running})`), running)
+    view.phase(null)
+    assert.ok(read().includes(grey(`Revisando (${ended})`)), ended)
+  }
 })
 
 test('the cursor is hidden while it turns and always comes back', () => {
   const { view, pass, read } = open()
   view.phase('Revisando')
-  assert.equal(read(), `${HIDE}${drawn('Revisando (0 s)')}`)
+  assert.equal(read(), `${HIDE}${drawn('Revisando (0:00)')}`)
   view.phase('Esperando los tests')
   assert.ok(!read().includes(SHOW))
   view.phase(null)
@@ -98,13 +108,13 @@ test('a phase that ends leaves how long it took', () => {
   pass(6)
   read()
   assert.equal(view.phase('Esperando los tests', 'falta e2e'), 'Revisando')
-  const now = drawn('Esperando los tests (0 s) · falta e2e', '⠙')
+  const now = drawn('Esperando los tests (0:00) · falta e2e', '⠙')
   assert.equal(read(), `${ERASE}${grey('Revisando (6 min)')}\n${now}`)
   // The same phase again goes on, with its time.
   pass(65)
   read()
   view.phase('Esperando los tests', 'falta check')
-  assert.equal(read(), drawn('Esperando los tests (1 h 5 min) · falta check', '⠹'))
+  assert.equal(read(), drawn('Esperando los tests (1:05:00) · falta check', '⠹'))
 })
 
 test('a phase that changes its name begins from zero, keeps what it does and leaves no line', () => {
@@ -114,13 +124,13 @@ test('a phase that changes its name begins from zero, keeps what it does and lea
   pass(2)
   read()
   view.rename('Construyendo')
-  assert.equal(read(), drawn('Construyendo (0 s) · escribe el plan (2 min 0 s)', '⠙'))
+  assert.equal(read(), drawn('Construyendo (0:00) · escribe el plan (2:00)', '⠙'))
   // E3: the same from the code to its delivery.
   view.doing('Escribe qué probar', 2 * MINUTE)
   pass(1)
   read()
   view.rename('Preparando la entrega')
-  const line = 'Preparando la entrega (0 s) · Escribe qué probar (1 min 0 s)'
+  const line = 'Preparando la entrega (0:00) · Escribe qué probar (1:00)'
   assert.equal(read(), drawn(line, '⠹'))
 })
 
@@ -142,13 +152,13 @@ test('E2: the grey line is next to the last one in a step, and apart once it clo
   view.phase('Construyendo')
   view.entry('08:16 ▶ Paso 1/5: One')
   view.entry('08:24 ✓ It is done')
-  assert.ok(shown().endsWith('Paso 1/5: One\n08:24 ✓ It is done\n⠋ Construyendo (0 s)'))
+  assert.ok(shown().endsWith('Paso 1/5: One\n08:24 ✓ It is done\n⠋ Construyendo (0:00)'))
   view.closed({ numbers: [1], since: 0 })
-  assert.match(shown(), /✓ Paso 1 terminado \(0 s\)\n\n⠋ Construyendo \(0 s\)$/)
+  assert.match(shown(), /✓ Paso 1 terminado \(0 s\)\n\n⠋ Construyendo \(0:00\)$/)
   pass(0)
   view.gap()
   view.entry('08:25 ▶ Paso 2/5: Two')
-  assert.match(shown(), /terminado \(0 s\)\n\n08:25 ▶ Paso 2\/5: Two\n⠙ Construyendo \(0 s\)$/)
+  assert.match(shown(), /terminado \(0 s\)\n\n08:25 ▶ Paso 2\/5: Two\n⠙ Construyendo \(0:00\)$/)
 })
 
 test('E1: a ticket begins in bold after two blank lines, with one below', () => {
@@ -180,11 +190,11 @@ test('what it does is what is cut, never the phase nor the times', () => {
   view.doing('Prueba los commits de\notras personas', 5 * MINUTE)
   read()
   pass(2 / 3)
-  const line = 'Construyendo (5 min) · Prueba los commit… (40 s)'
+  const line = 'Construyendo (5:40) · Prueba los commits… (0:40)'
   assert.equal(read(), `${grey('⠹')}\r${drawn(line, '⠹')}`)
   // The next one begins from zero, and thinks fits whole.
   view.doing('piensa', (5 + 2 / 3) * MINUTE)
-  assert.equal(read(), drawn('Construyendo (5 min) · piensa (0 s)', '⠹'))
+  assert.equal(read(), drawn('Construyendo (5:40) · piensa (0:00)', '⠹'))
 })
 
 test('without a real console: a line for each phase, another every five minutes, no codes', () => {
@@ -196,7 +206,7 @@ test('without a real console: a line for each phase, another every five minutes,
   view.phase('Revisando')
   view.phase(null)
   assert.deepEqual(read().split('\n'), [
-    ...['Construyendo', 'Construyendo (5 min) · busca', '01:52 ✓ API'],
+    ...['Construyendo', 'Construyendo (5:00) · busca', '01:52 ✓ API'],
     ...['Construyendo (9 min) → Revisando', 'Revisando (0 s)', ''],
   ])
 })

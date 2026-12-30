@@ -17,23 +17,27 @@ export const dayOf = (date) => {
   return date.toLocaleDateString('es', how).replace(/,| de/g, '')
 }
 
-/** 40 s · 24 min · 1 h 5 min */
+/** What has ended: 40 s · 24 min · 1 h 5 min */
 export function duration(ms) {
   const minutes = Math.floor(ms / 60_000)
   if (minutes < 1) return `${Math.floor(ms / 1000)} s`
   return minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h ${minutes % 60} min`
 }
 
-/** 40 s · 2 min 14 s: what changes each second shows that it is alive. */
-const exactDuration = (ms) =>
-  ms < 60_000 ? duration(ms) : `${duration(ms)} ${Math.floor(ms / 1000) % 60} s`
+/** What is still running, as a clock: 0:05 · 12:40 · 1:02:40 */
+function clock(ms) {
+  const seconds = Math.floor(ms / 1000)
+  const [hours, minutes] = [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60]
+  const two = (number) => String(number).padStart(2, '0')
+  return `${hours ? `${hours}:${two(minutes)}` : minutes}:${two(seconds % 60)}`
+}
 
 /** Where it does not fit, what it does is cut: never the phase nor the times. */
 export function statusText({ phase, now }, width = Number.POSITIVE_INFINITY) {
   const { name, since, doing, doingSince } = phase
-  const head = `${name} (${duration(now - since)})`
+  const head = `${name} (${clock(now - since)})`
   if (!doing) return head
-  const time = doingSince === undefined ? '' : ` (${exactDuration(now - doingSince)})`
+  const time = doingSince === undefined ? '' : ` (${clock(now - doingSince)})`
   const what = [...doing.replace(/\p{Cc}/gu, ' ')]
   const room = width - head.length - time.length - ' · '.length
   if (what.length <= room) return `${head} · ${what.join('')}${time}`
