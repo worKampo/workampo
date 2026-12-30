@@ -40,8 +40,19 @@ test('once merged it says that the deploy begins, and it ends counting in singul
   const w = world({ agent: { build: [decide] } })
   await w.run()
   assert.match(w.shown(), /▷ Paso 4\/4: .*\n10:02 Empieza el despliegue a staging\n/)
-  assert.match(w.shown(), /· 1 decisión para revisar · 0 intervenciones\n\nPara probarlo: /)
+  const name = '#412 Aceptar una invitación'
+  const end = `· 1 decisión para revisar · 0 intervenciones\n\n${name}\nPara probarlo: `
+  assert.ok(w.shown().includes(end), w.shown())
   const again = world({ own: w.comment() })
   await again.run()
-  assert.match(again.shown(), /· 1 intervención\n\nNo hay una pantalla/)
+  const without = `· 1 intervención\n\n${name}\nNo hay una pantalla`
+  assert.ok(again.shown().includes(without), again.shown())
+})
+
+test('E4: what to try has its ticket above in grey, and the notice does not repeat it', async () => {
+  const w = world({ isTTY: true })
+  await w.run()
+  const name = '\x1b[90m#412 Aceptar una invitación\x1b[0m'
+  assert.ok(w.shown().includes(`\n\n${name}\nPara probarlo: https://stg.example/team\n`), w.shown())
+  assert.doesNotMatch(w.notices[0].body, /#412/)
 })

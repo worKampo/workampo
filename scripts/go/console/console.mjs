@@ -120,6 +120,8 @@ export function createConsole({ out = process.stdout, now = Date.now } = {}) {
     /** What goes before the summary. `ms`: what the whole run took. */
     finished: ({ done, all, ms }) => part(`Terminados ${done}/${all} (${duration(ms)})`),
     title: (text) => print(paint(text, BOLD)),
+    /** Of which ticket is what comes below: in grey, as it only places it. */
+    origin: note,
     /** The steps in their two groups: the one that is not being done now goes in grey. */
     steps({ building, delivery, isDelivering }) {
       const groups = isDelivering

@@ -12,6 +12,8 @@ import { attendPr, isDeployed, repair, update } from './ticket.merge.mjs'
 import { buildPrompt, titlePrompt } from './ticket.prompts.mjs'
 import { fix, MINUTE, say, stopIfBlocked, TRIES, work } from './ticket.work.mjs'
 
+const nameOf = ({ number, title }) => `#${number} ${title}`
+
 function missing({ files, folder }) {
   const { steps, all, next } = planSteps(files.read('plan.md'))
   if (!all) return 'there is no plan with its steps in plan.md'
@@ -136,6 +138,7 @@ async function drive(job) {
   await noticeWorking(job)
   await say(job, { mark: '✓', text: `Funciona en staging. ${total(job)}`, status: 'hecho' })
   view.gap()
+  view.origin(nameOf(ticket))
   view.log(tryText(job))
   await gh.close(ticket.number)
   folder.updateMain()
@@ -146,7 +149,7 @@ export async function doTicket(context) {
   const { ticket, folder, gh, view, place } = context
   if (place?.all > 1) view.place(place)
   else view.gap()
-  view.title(`#${ticket.number} ${ticket.title}`)
+  view.title(nameOf(ticket))
   const files = folder.files(ticket.number)
   const { own, notes } = await gh.talk(ticket.number)
   files.write('issue.md', [`# ${ticket.title}`, ticket.body, ...notes].join('\n\n---\n\n'))
