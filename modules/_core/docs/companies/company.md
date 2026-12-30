@@ -399,7 +399,7 @@ Example: La empresa tiene su código, distinto del slug
 @id:companies-455-2
 Example: Crear empresa escribe el índice en global y el miembro en su shard
   When creo la empresa "Northwind"
-  Then DB_GLOBAL tiene la empresa y mi fila del índice (core_memberships) con estado activo y rol principal "owner"
+  Then DB_GLOBAL tiene la empresa y mi fila del índice (core_user_membership) con estado activo y rol principal "owner"
   And su shard tiene mi miembro (core_members) con la copia de mi nombre, email, avatar y código
   And la unidad raíz del shard tiene el nombre "Northwind"
   And repetir la creación con la misma clave no duplica nada

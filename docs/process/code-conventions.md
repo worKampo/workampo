@@ -270,7 +270,7 @@ Use one name end to end: living-spec rule (`@id:companies-15-1`) â†’ use case â†
 | JSON | Only for free-form structure; validate with Zod on read and write |
 | Money | `amount_cents` (integer) + `currency` |
 | Emails | Normalized lowercase column with a unique index |
-| Short code | `alt_key`, text `NOT NULL`, stored normalized, on every table whose records have an address of their own ([ADR-0098](../adr/0098-code-conventions-and-api.md) Update 2026-12-19; its format is point 6 of [ADR-0095](../adr/0095-company-people-live-in-their-shard.md)). Unique index `uq_<table>__tenant_id_alt_key`; in `core_users` and `core_companies`, unique without `tenant_id`. The app generates it at random, never sequential, and when the insert collides with the unique index the use case generates another and tries again. It never changes |
+| Short code | `alt_key`, text `NOT NULL`, stored normalized, on every table whose records have an address of their own ([ADR-0098](../adr/0098-code-conventions-and-api.md) Update 2026-12-19; its format is point 6 of [ADR-0095](../adr/0095-company-people-live-in-their-shard.md)). Unique index `uq_<table>__tenant_id_alt_key`; in `core_user` and `core_companies`, unique without `tenant_id`. The app generates it at random, never sequential, and when the insert collides with the unique index the use case generates another and tries again. It never changes |
 | Nulls | `NOT NULL` by default; nullable only if empty means something |
 | Lengths | Validated with Zod |
 

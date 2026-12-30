@@ -22,7 +22,7 @@ Adding sharding later is expensive; having the mechanism from the start means it
 
 ## Updates
 
-- 2026-12-19 (the person, 2026-12-13, ticket 455: «sí, de acuerdo con todo, fíjalo en el ADR»): which tables go to which side of the line is [ADR-0095](0095-company-people-live-in-their-shard.md): a company's people live in its shard (`core_members`), and `DB_GLOBAL` keeps the person (`core_users`) and an index of their companies (`core_memberships`). A list reads one database.
+- 2026-12-19 (the person, 2026-12-13, ticket 455: «sí, de acuerdo con todo, fíjalo en el ADR»): which tables go to which side of the line is [ADR-0095](0095-company-people-live-in-their-shard.md): a company's people live in its shard (`core_members`), and `DB_GLOBAL` keeps the person (`core_user`) and an index of their companies (`core_user_membership`). A list reads one database.
 
 ## Consequences
 
