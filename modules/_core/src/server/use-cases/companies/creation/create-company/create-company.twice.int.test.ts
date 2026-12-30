@@ -47,9 +47,7 @@ describe('POST /api/companies when the same slug or request arrives twice', () =
     // The shard batch never landed: only the global rows stay.
     await env.DB_SHARD_1.batch([
       env.DB_SHARD_1.prepare('DELETE FROM core_assignments WHERE tenant_id = ?').bind(first.id),
-      env.DB_SHARD_1.prepare('DELETE FROM core_company_profiles WHERE tenant_id = ?').bind(
-        first.id,
-      ),
+      env.DB_SHARD_1.prepare('DELETE FROM core_company_config WHERE tenant_id = ?').bind(first.id),
       env.DB_SHARD_1.prepare('DELETE FROM core_units WHERE tenant_id = ?').bind(first.id),
     ])
     expect(await shardRows(first.id)).toEqual({ units: 0, assignments: 0, profiles: 0 })

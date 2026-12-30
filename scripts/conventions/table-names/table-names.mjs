@@ -18,7 +18,6 @@ export const PLURAL_TABLES = [
   'core_members',
   'core_units',
   'core_assignments',
-  'core_company_profiles',
   'core_audit_event_units',
 ]
 

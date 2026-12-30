@@ -8,7 +8,7 @@ related: [10, 27, 48, 50, 54, 56, 65, 72, 77, 88, 98, 100]
 
 ## Context
 
-[ADR-0010](0010-shard-1-from-v1.md) puts each company's own data in a shard and allows no join or foreign key across databases. Today `DB_GLOBAL` holds `core_user`, `core_user_identity`, `core_user_session`, `core_shard`, `core_company`, `core_members`, `core_company_contact` and `core_company_creation_request`; shard 1 holds `core_units`, `core_assignments` and `core_company_profiles`.
+[ADR-0010](0010-shard-1-from-v1.md) puts each company's own data in a shard and allows no join or foreign key across databases. Today `DB_GLOBAL` holds `core_user`, `core_user_identity`, `core_user_session`, `core_shard`, `core_company`, `core_members`, `core_company_contact` and `core_company_creation_request`; shard 1 holds `core_units`, `core_assignments` and `core_company_config`.
 
 The Team list (ticket 410) searches and sorts by name and email (`DB_GLOBAL`) and filters by unit (the shard). Across two databases that is two queries joined in code, which breaks pagination: a page of 50 sorted on one side and filtered on the other cannot be asked of either database. The same happens in the access log (75), invitations (411) and any list that shows people with their accesses. The API list contract (394) does not cover it.
 

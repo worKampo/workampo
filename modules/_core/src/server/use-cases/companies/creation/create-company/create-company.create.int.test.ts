@@ -113,7 +113,7 @@ describe('POST /api/companies', () => {
 
     expect(
       await env.DB_SHARD_1.prepare(
-        'SELECT default_language FROM core_company_profiles WHERE tenant_id = ?',
+        'SELECT default_language FROM core_company_config WHERE tenant_id = ?',
       )
         .bind(company.id)
         .first(),

@@ -116,7 +116,7 @@ export const assignments = sqliteTable(
 )
 
 export const companyProfiles = sqliteTable(
-  'core_company_profiles',
+  'core_company_config',
   {
     tenantId: text().primaryKey(),
     defaultLanguage: text({ enum: ['en', 'es', 'ca'] }).notNull(),

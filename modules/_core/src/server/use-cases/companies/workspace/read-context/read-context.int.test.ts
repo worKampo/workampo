@@ -81,7 +81,7 @@ async function addChildUnit(company: Company) {
 // The shard batch never landed: only the global rows stay, the shard member included in what is lost.
 async function loseShardPart(company: Company) {
   await env.DB_SHARD_1.batch(
-    ['core_assignments', 'core_company_profiles', 'core_members', 'core_units'].map((table) =>
+    ['core_assignments', 'core_company_config', 'core_members', 'core_units'].map((table) =>
       env.DB_SHARD_1.prepare(`DELETE FROM ${table} WHERE tenant_id = ?`).bind(company.id),
     ),
   )
@@ -90,7 +90,7 @@ async function loseShardPart(company: Company) {
 // The same lost batch, but the shard member stays behind, as the acceptance scenario leaves it.
 async function loseShardPartKeepingMembers(company: Company) {
   await env.DB_SHARD_1.batch(
-    ['core_assignments', 'core_company_profiles', 'core_units'].map((table) =>
+    ['core_assignments', 'core_company_config', 'core_units'].map((table) =>
       env.DB_SHARD_1.prepare(`DELETE FROM ${table} WHERE tenant_id = ?`).bind(company.id),
     ),
   )
@@ -98,7 +98,7 @@ async function loseShardPartKeepingMembers(company: Company) {
 
 async function shardRows(company: Company) {
   return env.DB_SHARD_1.prepare(
-    'SELECT (SELECT COUNT(*) FROM core_units WHERE tenant_id = ?1) AS units, (SELECT COUNT(*) FROM core_assignments WHERE tenant_id = ?1) AS assignments, (SELECT COUNT(*) FROM core_company_profiles WHERE tenant_id = ?1) AS profiles',
+    'SELECT (SELECT COUNT(*) FROM core_units WHERE tenant_id = ?1) AS units, (SELECT COUNT(*) FROM core_assignments WHERE tenant_id = ?1) AS assignments, (SELECT COUNT(*) FROM core_company_config WHERE tenant_id = ?1) AS profiles',
   )
     .bind(company.id)
     .first()

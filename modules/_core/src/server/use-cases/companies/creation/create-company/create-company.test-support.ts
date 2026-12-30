@@ -69,7 +69,7 @@ export async function expectProblem(
 
 // Rows of `table` whose `column` is `value`, in the database that holds the table.
 export async function count(table: string, [column, value]: [string, unknown]) {
-  const db = ['core_units', 'core_assignments', 'core_company_profiles'].includes(table)
+  const db = ['core_units', 'core_assignments', 'core_company_config'].includes(table)
     ? env.DB_SHARD_1
     : env.DB_GLOBAL
   const row = await db
@@ -87,7 +87,7 @@ export async function shardRows(tenantId: string) {
   return {
     units: await count('core_units', ['tenant_id', tenantId]),
     assignments: await count('core_assignments', ['tenant_id', tenantId]),
-    profiles: await count('core_company_profiles', ['tenant_id', tenantId]),
+    profiles: await count('core_company_config', ['tenant_id', tenantId]),
   }
 }
 

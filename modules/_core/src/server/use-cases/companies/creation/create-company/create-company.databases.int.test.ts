@@ -186,7 +186,7 @@ describe('POST /api/companies writes the index in DB_GLOBAL and the member in it
     const company = await create(token, { body, key })
     const [index] = (await indexRows(company.id)).results
     await env.DB_SHARD_1.batch(
-      ['core_assignments', 'core_company_profiles', 'core_members', 'core_units'].map((table) =>
+      ['core_assignments', 'core_company_config', 'core_members', 'core_units'].map((table) =>
         env.DB_SHARD_1.prepare(`DELETE FROM ${table} WHERE tenant_id = ?`).bind(company.id),
       ),
     )
@@ -290,7 +290,7 @@ describe('POST /api/companies gives the company its code', () => {
     const body = { slug: newSlug() }
     const company = await createWithCode(token, { body, key })
     await env.DB_SHARD_1.batch(
-      ['core_assignments', 'core_company_profiles', 'core_members', 'core_units'].map((table) =>
+      ['core_assignments', 'core_company_config', 'core_members', 'core_units'].map((table) =>
         env.DB_SHARD_1.prepare(`DELETE FROM ${table} WHERE tenant_id = ?`).bind(company.id),
       ),
     )

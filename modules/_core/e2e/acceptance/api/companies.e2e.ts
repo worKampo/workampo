@@ -172,7 +172,7 @@ test('@id:companies-90-7 the chosen language is the company default', async () =
   expect(
     await sql(
       'shard-1-local',
-      `SELECT default_language FROM core_company_profiles WHERE tenant_id = '${company.id}'`,
+      `SELECT default_language FROM core_company_config WHERE tenant_id = '${company.id}'`,
     ),
   ).toEqual([{ default_language: 'es' }])
 })
@@ -231,7 +231,7 @@ test('@id:companies-90-11 sending the same request again completes a half-create
   // The shard part never landed: only the global rows stay.
   await sql(
     'shard-1-local',
-    `DELETE FROM core_assignments WHERE tenant_id = '${company.id}'; DELETE FROM core_company_profiles WHERE tenant_id = '${company.id}'; DELETE FROM core_units WHERE tenant_id = '${company.id}'`,
+    `DELETE FROM core_assignments WHERE tenant_id = '${company.id}'; DELETE FROM core_company_config WHERE tenant_id = '${company.id}'; DELETE FROM core_units WHERE tenant_id = '${company.id}'`,
   )
   const again = await createCompany(api, { body, key })
 
@@ -239,7 +239,7 @@ test('@id:companies-90-11 sending the same request again completes a half-create
   expect(await (await api.get(`/api/t/${body.slug}/`)).json()).toMatchObject({ role: 'owner' })
   const counts = await sql<{ n: number }>(
     'shard-1-local',
-    `SELECT (SELECT COUNT(*) FROM core_units WHERE tenant_id = '${company.id}') + (SELECT COUNT(*) FROM core_assignments WHERE tenant_id = '${company.id}') + (SELECT COUNT(*) FROM core_company_profiles WHERE tenant_id = '${company.id}') AS n`,
+    `SELECT (SELECT COUNT(*) FROM core_units WHERE tenant_id = '${company.id}') + (SELECT COUNT(*) FROM core_assignments WHERE tenant_id = '${company.id}') + (SELECT COUNT(*) FROM core_company_config WHERE tenant_id = '${company.id}') AS n`,
   )
   expect(counts).toEqual([{ n: 3 }])
 })
@@ -251,7 +251,7 @@ test('@id:companies-161-1 opening a half-created company completes it for its cr
   const company = await createCompany(api, { body })
   await sql(
     'shard-1-local',
-    `DELETE FROM core_assignments WHERE tenant_id = '${company.id}'; DELETE FROM core_company_profiles WHERE tenant_id = '${company.id}'; DELETE FROM core_units WHERE tenant_id = '${company.id}'`,
+    `DELETE FROM core_assignments WHERE tenant_id = '${company.id}'; DELETE FROM core_company_config WHERE tenant_id = '${company.id}'; DELETE FROM core_units WHERE tenant_id = '${company.id}'`,
   )
 
   const opened = await api.get(`/api/t/${body.slug}/`)
