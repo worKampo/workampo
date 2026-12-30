@@ -13,7 +13,7 @@ If you have been invited to a company, you have a link that only works for your 
 3. Write the code that arrives in your email.
 4. If it is your first time, write your name: this is how the rest of the team will see you.
 
-If you had already signed in with that email, you only need to press **Accept invitation**. The company is added to the ones you had.
+If you are already signed in with that email, you only need to press **Accept invitation**. The company is added to the ones you had.
 
 > Opening the link accepts nothing: until you accept it, the invitation is still pending.
 

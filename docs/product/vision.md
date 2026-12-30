@@ -45,7 +45,7 @@ Lo imprescindible para abrir el producto al primer cliente real. Vive en el mile
 |---|---|
 | **MVP fase 1** | Lo básico: empresa, estructura, equipo y ajustes, con la estructura del código, el harness y los patrones de la app (PRD #71, #379, #602, #380, #381, #11 y #382) |
 | **MVP fase 2** | El primer módulo de negocio, **Ganado**: un PRD base y después PRD subordinados. Empieza con un debate amplio con la persona, sigue con el slicing en PRD por temas y cada PRD se trocea en tickets (PRD #475 y #478 a #483) |
-| **MVP fase 3** | Lo que falta antes del piloto: backoffice, login propio, borrado y derechos de datos, copias y salida a producción (PRD #14, #474, #16, #17 y #383). La web, la ayuda y los textos legales (PRD #15) ya están hechos |
+| **MVP fase 3** | Lo que falta antes del piloto: backoffice, login propio, borrado y derechos de datos, copias y salida a producción (PRD #14, #474, #16, #17 y #383). La web, la ayuda y las páginas legales (PRD #15) ya están hechas; falta el contenido definitivo de los seis textos legales, que siguen en borrador y no salen en producción |
 | **Piloto** | El primer cliente real, sin cobrarle, después de las tres fases. Con él llegan el dominio propio y lo de pago ([ADR-0100](../adr/0100-identity-and-data-residency.md)); hasta entonces, todo a 0 € en `workers.dev` |
 | **Lanzamiento** | Clientes que pagan |
 
@@ -77,7 +77,7 @@ El orden de la tabla es el de la cadena de «blocked by» entre PRD en GitHub, y
 | 18 | **Backups and recovery** (PRD #17) | Entero |
 | 19 | **Salida a producción** (PRD #383) | Entero: observación, deploy robusto, E2E obligatorio, repaso de seguridad, la deuda marcada y consolidar ADR y docs |
 
-Hecho: **Access and first company** (PRD #10) y **Marketing site, help and legal** (PRD #15: landing, ayuda y textos legales). Permanente, sin orden ni cierre: **Mantenimiento** (PRD #384), donde entra lo urgente (un fallo en producción, un hallazgo de una revisión) sin esperar a ningún PRD.
+Hecho: **Access and first company** (PRD #10) y **Marketing site, help and legal** (PRD #15: landing, ayuda y páginas legales, con sus textos aún en borrador). Permanente, sin orden ni cierre: **Mantenimiento** (PRD #384), donde entra lo urgente (un fallo en producción, un hallazgo de una revisión) sin esperar a ningún PRD.
 
 De plataforma entran los casos límite del despliegue y de la ventana de observación (#36), las alertas de Sentry (#48) y el check de palabras de cierre con `verify` sin credenciales (#57). En Post-MVP: Plans and billing (#13), Company public site (#12), el resto de Staff backoffice (#377, lo que no está en la tabla de arriba), Global templates (#21), lo técnico que no es importante ahora, en Diferido técnico (#390: las mejoras del proceso #18, #19, #20, #27, #32, #34, la guía de marca fuera del código #60 y los spikes #22 y #24), y el spike #25. La lista viva es el milestone [Post-MVP](https://github.com/worKampo/workampo/milestone/2).
 
@@ -87,7 +87,7 @@ Sin fechas comprometidas. El orden es el de la cadena de PRD de GitHub ([ADR-009
 
 Columna "Dominios": specs vivas que toca el PRD (`access`, `companies`, `billing`, `public-site`); "(apoyo)" marca etiquetas que solo filtran el tablero (`platform`, `content`, `backoffice`), sin spec viva ([ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md)).
 
-Hecho: **Working foundation** (PRD #4), cerrado el 2026-11-20; **Access and first company** (PRD #10); **Marketing site, help and legal** (PRD #15).
+Hecho: **Working foundation** (PRD #4), cerrado el 2026-11-20; **Access and first company** (PRD #10); **Marketing site, help and legal** (PRD #15), con los textos legales aún en borrador.
 
 ### Now (MVP, en orden)
 | # | PRD | Problema que resuelve | Dominios |

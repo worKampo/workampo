@@ -13,7 +13,7 @@ Si te han invitado a una empresa, tienes un enlace que solo vale para tu email. 
 3. Escribe el código que te llega al email.
 4. Si es tu primera vez, escribe tu nombre: así te verá el resto del equipo.
 
-Si ya habías entrado con ese email, solo tienes que pulsar **Aceptar invitación**. La empresa se añade a las que ya tenías.
+Si ya tienes la sesión abierta con ese email, solo tienes que pulsar **Aceptar invitación**. La empresa se añade a las que ya tenías.
 
 > Abrir el enlace no acepta nada: hasta que no lo aceptas, la invitación sigue pendiente.
 

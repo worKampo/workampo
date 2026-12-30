@@ -13,7 +13,7 @@ Si t’han convidat a una empresa, tens un enllaç que només val per al teu cor
 3. Escriu el codi que t’arriba al correu.
 4. Si és la primera vegada, escriu el teu nom: així et veurà la resta de l’equip.
 
-Si ja havies entrat amb aquest correu, només has de prémer **Accepta la invitació**. L’empresa s’afegeix a les que ja tenies.
+Si ja tens la sessió oberta amb aquest correu, només has de prémer **Accepta la invitació**. L’empresa s’afegeix a les que ja tenies.
 
 > Obrir l’enllaç no accepta res: fins que no l’acceptes, la invitació continua pendent.
 

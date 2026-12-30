@@ -298,6 +298,11 @@ test('@id:public-site-779-4 «next» and «previous» go through every published
     for (const guide of beside) await expect(around.filter({ hasText: guide })).toBeVisible()
     if (at < GUIDES.length - 1) await around.last().click()
   }
+
+  for (const name of GUIDES.slice(0, -1).reverse()) {
+    await around.first().click()
+    await expect(title(page, name)).toBeVisible()
+  }
 })
 
 test('@id:public-site-438-7 «Ajuda» of the Catalan landing leads to the help in Catalan, and its logo back', async ({
