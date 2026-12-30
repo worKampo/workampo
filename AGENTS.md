@@ -21,7 +21,9 @@ A ticket is a GitHub issue of `worKampo/workampo`. The person says in a console 
 
 Two folders: the main one, always a clean `master`, and `ticket`, the only one where anything is built.
 
-In a conversation with the person, what is agreed is written in the ticket or the prototype, and a ticket under way is not touched: a new idea is another ticket. A ticket is ready when it says what changes, has examples of its rules, links its approved screen, has no open doubt and fits in one PR.
+In a conversation with the person, what is agreed is written in the ticket or the prototype, and a ticket under way is not touched: a new idea is another ticket. A ticket is ready when it says what changes, has examples of its rules, links its approved screen and has no open doubt.
+
+Design the whole before splitting it. The first ticket is the smallest thing someone can already use, and each next one adds one capability; never split by layers. A ticket is one PR and one deploy: as a guide, 3 to 5 steps and up to about 60 files. Two small pieces of the same screen go together if they fit in that.
 
 ## A ticket
 
@@ -49,7 +51,7 @@ Ya se puede aceptar una invitación con varios accesos.
 ◆ La invitación vale aunque quien la envió ya no esté
 ```
 
-**Titles**, the same in a commit and in a PR: `type(area): what changes`, in English, 72 characters at most, in lower case after the colon (`API` and names keep their capitals), with no full stop.
+**Titles**, the same in commit and PR: `type(area): what changes`, in English, 72 characters at most, in lower case after the colon (`API` and names keep their capitals), with no full stop.
 
 **A doubt never waits: decide and go on.** Take the most logical option; between two alike, the easiest to undo. Note it if it would be noticed using the app or is costly to undo.
 
