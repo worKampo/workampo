@@ -215,7 +215,7 @@ A file is not named only by its kind when that name repeats in other folders: `s
 | API routes | plural, kebab-case ([API URLs and contracts](#api-urls-and-contracts-adr-0098)) | `POST /api/t/:slug/invitations/:id/resend` |
 | Error codes | `domain.reason` | `companies.invitation_expired` |
 | Permission keys | `<module>.<resource>.<verb>`, immutable once stored ([ADR-0072](../adr/0072-organization-units-and-scoped-roles.md) Update 2026-12-01) | `core.members.invite` |
-| Backfills | `<date>-<table>-<change>` in `packages/db/backfills/`, kebab-case ([backfills](../procedures/backfills.md)) | `2026-12-19-companies-alt-key.mjs` |
+| Backfills | `<date>-<table>-<change>` in `packages/db/backfills/`, kebab-case ([backfills](../procedures/backfills.md)) | `2027-01-15-member-email-normalized.mjs` |
 | i18n keys | `domain.screen.element` | `companies.members.invite_button` |
 | Analytics events | `object_action` | `member_invited` |
 | Env vars, bindings | `UPPER_SNAKE_CASE` | `DB_GLOBAL` |
@@ -247,7 +247,7 @@ Use one name end to end: living-spec rule (`@id:companies-15-1`) â†’ use case â†
 
 - `tenant_id` on every company table; indexes on company tables start with `tenant_id`.
 - Name the table by its glossary concept, after its module's prefix (`core_` for the core, `<id>_` for a module, [ADR-0097](../adr/0097-modules-code-and-seams.md)): a membership is not `core_company_user`. A name exists in only one database.
-- **No table name carries a plural** (the person, 2026-12-24), not even the last word of a compound: name it by what one row is. A technical link without a name of its own is `<entity>_<entity>`. `pnpm check:repo` rejects a plural ([`scripts/conventions/table-names/`](../../scripts/conventions/table-names/table-names.mjs)); its closed list of exceptions only shrinks, and keeps just `core_members`, the legacy table of `DB_GLOBAL`, until ticket 558 drops it ([ADR-0098](../adr/0098-code-conventions-and-api.md), Update of 2026-12-30).
+- **No table name carries a plural** (the person, 2026-12-24), not even the last word of a compound: name it by what one row is. A technical link without a name of its own is `<entity>_<entity>`. `pnpm check:repo` rejects a plural ([`scripts/conventions/table-names/`](../../scripts/conventions/table-names/table-names.mjs)), with no exceptions ([ADR-0098](../adr/0098-code-conventions-and-api.md), Update of 2026-12-31).
 - How a table's name starts and ends (the person, 2026-12-24):
   - A table that makes no sense without its owner starts with the owner's name: `core_member_access`, `core_company_contact`.
   - What is understood alone has its own name: `core_view`, `core_staff`, `core_invitation` (when someone is invited there is no member yet, only an email).
@@ -274,6 +274,7 @@ Use one name end to end: living-spec rule (`@id:companies-15-1`) â†’ use case â†
 | Nulls | `NOT NULL` by default; nullable only if empty means something |
 | Lengths | Validated with Zod |
 
+- `CHECK`s: `<table>_<column>` (`core_member_access_role_key`); `pnpm check:repo` rejects one that does not start with the name of its table.
 - Indexes: `idx_<table>__<columns>`, `uq_<table>__<columns>`; index every reference column; uniqueness per company where it applies.
 - Concurrency: a `version` integer on whatever is edited on screen; write with `WHERE version = ?` and warn the user if nothing updates. Until `version` is built, before the first Ganado endpoint that edits a record (note 548), the last write wins and an edit without `version` is not a finding; the change that builds it goes back and applies it to every edit that lacks it (the person, 2026-12-23).
 - Deletion: real delete by default, with its `core_audit_event` row (saved views have none). Soft delete only where the product offers undo or restore, as a `status` value (`archived` / `deleted` + `deleted_at`); the repo filters it by default, unique indexes are partial, a Workflow purges after N days.

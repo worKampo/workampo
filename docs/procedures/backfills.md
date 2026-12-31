@@ -4,7 +4,7 @@ Fill or transform existing data in batches, any environment, production included
 
 ## Writing one
 
-A module in `packages/db/backfills/<date>-<table>-<change>.ts` (or `.mjs`; `2026-12-19-companies-alt-key`), first line `// ticket: #N`:
+A module in `packages/db/backfills/<date>-<table>-<change>.ts` (or `.mjs`; `2027-01-15-member-email-normalized`), first line `// ticket: #N`:
 
 ```ts
 import { sqlLiteral } from '../../../scripts/db/d1.mjs'
@@ -23,8 +23,8 @@ export function apply(rows: { id: string; email: string }[]) {
 ```
 
 - Idempotent: running it twice changes nothing the second time (filter on what is still to do).
-- Order: a backfill that needs the data another one writes says so in its header comment, and runs after it. Backfills of one change that run as a set list the whole order in each header, e.g. the five of 2026-12-19: `users-alt-key`, `companies-alt-key`, `members-to-memberships`, `members-to-shards`, `memberships-main-role`.
-- A data migration that copies rows the previous version of the Worker still writes gets a backfill with the same copy, so the rows written between the migration and the deploy (or during a rollback) are copied by a rerun: `packages/db/backfills/2026-12-19-members-to-memberships.mjs` repeats migration `global.d1/0025`.
+- Order: a backfill that needs the data another one writes says so in its header comment, and runs after it. Backfills of one change that run as a set list the whole order in each header.
+- A data migration that copies rows the previous version of the Worker still writes gets a backfill with the same copy, so the rows written between the migration and the deploy (or during a rollback) are copied by a rerun.
 - Every value from a row goes through `sqlLiteral`.
 - Mind D1 Free limits: 100,000 rows written per day across the account.
 - A runnable example: `scripts/db/fixtures/example-backfill.mjs`, used by `scripts/db/backfill/backfill.test.mjs`.
@@ -38,7 +38,7 @@ An optional `export const source = 'global' // or 'shard'` names where `select` 
 - `select(limit, after, binding)` gets as third argument the binding name of the pair's shard (the target's when the target is a shard, the source's when only the source is one), so a select on `DB_GLOBAL` keeps the rows of that shard: `JOIN core_shard s ON s.id = c.shard_id WHERE s.binding_name = ${sqlLiteral(binding)}`.
 - The cursor belongs to the source of each run, so `--after` needs a single run.
 - `select` cannot filter on what the target still lacks: `apply` does (`ON CONFLICT DO NOTHING`, `WHERE … IS NULL`), so a rerun selects again but writes nothing.
-- Examples: `packages/db/backfills/2026-12-19-members-to-shards.mjs` (global to shards) and `2026-12-19-memberships-main-role.mjs` (shards to global).
+- A runnable example, global to shards: `scripts/db/fixtures/cross-database-backfill.mjs`.
 
 ## Running
 
