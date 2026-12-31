@@ -93,4 +93,16 @@ describe('CopyLine', () => {
     fireEvent.click(button)
     expect(onCopy).toHaveBeenCalledOnce()
   })
+
+  it('a link is there to be copied: its button is always in sight, with the chain', () => {
+    render(
+      <CopyLine link label="Copiar dirección" onCopy={() => undefined}>
+        app.test/c/northwind
+      </CopyLine>,
+    )
+
+    const button = screen.getByRole('button', { name: 'Copiar dirección' })
+    expect(button.closest('.opacity-0')).toBeNull()
+    expect(button.querySelector('rect')).toBeNull()
+  })
 })

@@ -1,8 +1,15 @@
 {
   "company_home": {
-    "title": "Bienvenido a {{name}}",
-    "addresses": "Tus direcciones",
-    "app_address": "App"
+    "greeting": "Hola, {{name}}",
+    "greeting_no_name": "Hola",
+    "owner_of_all": "{{role}} de toda la empresa",
+    "role_in_all": "{{role}} en toda la empresa",
+    "role_in": "{{role}} en <name>{{unit}}</name>",
+    "more": "y {{count}} más",
+    "role_tooltip": "Qué puede hacer cada rol",
+    "address": "Tu dirección",
+    "app_address": "App",
+    "copy_address": "Copiar dirección"
   },
   "page_not_found": {
     "title": "No encontramos esta página",

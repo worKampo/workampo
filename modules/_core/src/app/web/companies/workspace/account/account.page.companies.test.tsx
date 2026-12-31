@@ -1,8 +1,10 @@
 // @vitest-environment-options {"jsdom":{"url":"https://app.test/"}}
+
 import { cleanup, configure, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { initI18n } from '../../../_shared/i18n/i18n'
+import { homeOf } from '../../../_shared/testing/_shared/home-of'
 import { problem, renderApp } from '../../../_shared/testing/_shared/render-app'
 import { warmAppBeforeAll } from '../../../_shared/testing/_shared/warm-app'
 import { companiesAnswer, languageApi } from '../workspace.route.test-support'
@@ -59,7 +61,7 @@ describe('Mi cuenta: my companies', () => {
     expect(within(acme as HTMLElement).getByText('Miembro')).toBeTruthy()
     expect(within(northwind as HTMLElement).getByText('Propietario')).toBeTruthy()
     await userEvent.click(companies.getByRole('link', { name: 'Northwind' }))
-    expect(await screen.findByText('Bienvenido a Northwind Logistics')).toBeTruthy()
+    expect(await homeOf('Northwind Logistics')).toBeTruthy()
     expect(router.state.location.pathname).toBe('/c/northwind')
   })
 

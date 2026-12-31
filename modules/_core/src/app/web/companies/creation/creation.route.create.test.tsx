@@ -2,6 +2,7 @@ import { cleanup, configure, screen, waitFor, within } from '@testing-library/re
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { initI18n } from '../../_shared/i18n/i18n'
+import { homeOf } from '../../_shared/testing/_shared/home-of'
 import { problem, renderApp } from '../../_shared/testing/_shared/render-app'
 import { warmAppBeforeAll } from '../../_shared/testing/_shared/warm-app'
 import {
@@ -41,7 +42,7 @@ describe('creating a company', () => {
     expect(await screen.findByText(/^Disponible/)).toBeTruthy()
     await userEvent.click(createButton())
 
-    expect(await screen.findByText('Bienvenido a Northwind Logistics')).toBeTruthy()
+    expect(await homeOf('Northwind Logistics')).toBeTruthy()
     expect(router.state.location.pathname).toMatch(/^\/c\/northwind-logistics\/?$/)
     expect(created).toHaveLength(1)
     expect(created[0]?.key).toMatch(/^[0-9a-f-]{36}$/)

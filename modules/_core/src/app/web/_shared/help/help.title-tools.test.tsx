@@ -24,7 +24,7 @@ afterEach(cleanup)
 const published = { helpPublished: true }
 const unpublished = { helpPublished: false }
 
-const HOME = 'Bienvenido a Northwind Logistics'
+const HOME = 'Hola, Ana'
 const helpLink = () => screen.getByRole('link', { name: HELP_LABEL })
 const noTools = () => {
   expect(screen.queryByRole('button', { name: COPY_LABEL })).toBeNull()

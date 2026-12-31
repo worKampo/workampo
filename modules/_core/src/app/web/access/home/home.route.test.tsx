@@ -1,8 +1,10 @@
 // @vitest-environment-options {"jsdom":{"url":"https://app.test/"}}
 // jsdom keeps a __Host- cookie only on an https page; on http it drops it without a word.
+
 import { cleanup, configure, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { initI18n } from '../../_shared/i18n/i18n'
+import { homeOf } from '../../_shared/testing/_shared/home-of'
 import { problem, renderApp } from '../../_shared/testing/_shared/render-app'
 import { warmAppBeforeAll } from '../../_shared/testing/_shared/warm-app'
 
@@ -49,7 +51,7 @@ describe('the start, /home', () => {
       answer: homeApi([company('Northwind', 'northwind')]),
     })
 
-    expect(await screen.findByText('Bienvenido a Northwind')).toBeTruthy()
+    expect(await homeOf('Northwind')).toBeTruthy()
     expect(router.state.location.pathname).toMatch(/^\/c\/northwind\/?$/)
   })
 

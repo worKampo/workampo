@@ -1,9 +1,11 @@
 // @vitest-environment-options {"jsdom":{"url":"https://app.test/"}}
+
 import { cleanup, configure, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { companyContextQueryKey } from '#app/use-cases/companies/_api/query-keys'
 import { initI18n } from '../../../../_shared/i18n/i18n'
+import { homeOf } from '../../../../_shared/testing/_shared/home-of'
 import { problem } from '../../../../_shared/testing/_shared/render-app'
 import { warmAppBeforeAll } from '../../../../_shared/testing/_shared/warm-app'
 import { openSettings } from '../settings.page.test-support'
@@ -97,7 +99,7 @@ describe('Empresa › Ajustes: the default language', () => {
     await waitFor(async () => expect(await isMarked('English')).toBe(true))
     await router.navigate({ to: '/c/$slug', params: { slug: 'northwind' } })
 
-    expect(await screen.findByText('Bienvenido a Northwind Logistics')).toBeTruthy()
+    expect(await homeOf('Northwind Logistics')).toBeTruthy()
     expect(document.documentElement.lang).toBe('es')
   })
 
@@ -137,7 +139,7 @@ describe('Empresa › Ajustes: the default language', () => {
 
     await userEvent.click(await option('English'))
     await router.navigate({ to: '/c/$slug', params: { slug: 'sol-bakery' } })
-    expect(await screen.findByText('Bienvenido a Sol Bakery')).toBeTruthy()
+    expect(await homeOf('Sol Bakery')).toBeTruthy()
     saving.release()
     await waitFor(() => expect(company.defaultLanguage).toBe('en'))
     await settle()
@@ -153,7 +155,7 @@ describe('Empresa › Ajustes: the default language', () => {
     await userEvent.click(await option('Català'))
     await waitFor(async () => expect(await isMarked('Català')).toBe(true))
     await router.navigate({ to: '/c/$slug', params: { slug: 'sol-bakery' } })
-    expect(await screen.findByText('Bienvenido a Sol Bakery')).toBeTruthy()
+    expect(await homeOf('Sol Bakery')).toBeTruthy()
     loading.release()
     await settle()
 

@@ -31,7 +31,7 @@ Example: Crear la primera empresa lleva a su página de inicio
   When pulso "Crear empresa", escribo el nombre "Northwind Logistics" y pulso "Crear empresa"
   Then se crea la empresa con la dirección /c/northwind-logistics
   And soy su propietario y su contacto principal
-  And llego a /c/northwind-logistics y veo "Bienvenido a Northwind Logistics"
+  And llego a /c/northwind-logistics y su inicio me saluda por mi nombre
 ```
 
 #### La URL de la empresa se propone desde el nombre y tiene que ser válida, no reservada y libre

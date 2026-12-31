@@ -1,3 +1,4 @@
+export { PillLink } from './_shared/pill-link'
 export { RiskyAction } from './_shared/risky-action'
 export { Button, buttonClassName } from './button/button'
 export { CopyButton } from './copy-button/copy-button'

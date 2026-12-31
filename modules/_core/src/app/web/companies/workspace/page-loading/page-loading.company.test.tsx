@@ -1,10 +1,12 @@
 // @vitest-environment-options {"jsdom":{"url":"https://app.test/"}}
+
 import type { AnyRoute } from '@tanstack/react-router'
 import { cleanup, configure, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { initI18n } from '../../../_shared/i18n/i18n'
 import { PageLoading } from '../../../_shared/router/page-loading/page-loading.routes'
+import { homeOf } from '../../../_shared/testing/_shared/home-of'
 import { renderApp } from '../../../_shared/testing/_shared/render-app'
 import { warmAppBeforeAll } from '../../../_shared/testing/_shared/warm-app'
 import { teamApi } from '../team/team.page.test-support'
@@ -220,7 +222,7 @@ describe('changing page inside a company', () => {
     expect(screen.queryByRole('button', { name: /Northwind Logistics/ })).toBeNull()
     open()
 
-    expect(await screen.findByText('Bienvenido a Clínica Norte')).toBeTruthy()
+    expect(await homeOf('Clínica Norte')).toBeTruthy()
     expect(menu()).toBeTruthy()
     expect(loading()).toBeNull()
   })

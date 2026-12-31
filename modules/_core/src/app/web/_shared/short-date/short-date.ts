@@ -76,6 +76,15 @@ export function nearDay(date: Date, { language, now }: { language: string; now: 
   return `${words}, ${day}`
 }
 
+// Today over the greeting of a home, in full and with no year: «Lunes, 14 de diciembre».
+export const longDay = (date: Date, language: string) =>
+  capital(
+    new Intl.DateTimeFormat(language, { weekday: 'long', day: 'numeric', month: 'long' }).format(
+      date,
+    ),
+    language,
+  )
+
 // The day alone, always with its year: «2 mar 2026».
 export const mediumDate = (date: Date, language: string) =>
   new Intl.DateTimeFormat(language, { dateStyle: 'medium' }).format(date)

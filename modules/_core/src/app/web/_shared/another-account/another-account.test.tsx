@@ -2,6 +2,7 @@ import { act, cleanup, configure, screen, waitFor } from '@testing-library/react
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { initI18n } from '../i18n/i18n'
+import { homeOf } from '../testing/_shared/home-of'
 import {
   memoryStorage,
   problem,
@@ -75,12 +76,12 @@ describe('a tab of another account', () => {
     async ({ comeBack }) => {
       const { session, answer } = sharedSession(ANA)
       const { router } = renderApp({ path: '/c/northwind', answer })
-      await screen.findByText('Bienvenido a Northwind')
+      await homeOf('Northwind')
       session.account = LUIS
 
       comeBack()
 
-      expect(await screen.findByText('Bienvenido a Sol Bakery')).toBeTruthy()
+      expect(await homeOf('Sol Bakery')).toBeTruthy()
       expect(router.state.location.pathname).toMatch(/^\/c\/sol\/?$/)
       expect(await screen.findByText('Ahora estás con otra cuenta: luis@example.com')).toBeTruthy()
       expect(document.body.textContent).not.toContain('Northwind')
@@ -105,14 +106,14 @@ describe('a tab of another account', () => {
       return response
     }
     renderApp({ path: '/c/northwind', answer: slow })
-    await screen.findByText('Bienvenido a Northwind')
+    await homeOf('Northwind')
     session.account = LUIS
     returnByFocus()
     await waitFor(() => expect(isLuisLanding).toBe(true))
 
     session.account = { id: 'u3', email: 'eva@example.com', name: 'Eva', companies: { mar: 'Mar' } }
     returnByFocus()
-    expect(await screen.findByText('Bienvenido a Mar')).toBeTruthy()
+    expect(await homeOf('Mar')).toBeTruthy()
     release()
     await act(() => new Promise((resolve) => setTimeout(resolve, 100)))
 
@@ -126,7 +127,7 @@ describe('a tab of another account', () => {
     const { location, assigned } = recordingLocation()
     const served = servedVersion(answer, () => ({ 'X-App-Version': '9f8e7d6c5b4a' }))
     renderApp({ path: '/c/northwind', answer: served, version: 'a1b2c3d4e5f6', storage, location })
-    await screen.findByText('Bienvenido a Northwind')
+    await homeOf('Northwind')
     session.account = LUIS
 
     returnByFocus()
@@ -136,11 +137,11 @@ describe('a tab of another account', () => {
     const updated = { path: '/home', answer: served, version: '9f8e7d6c5b4a', storage }
     renderApp(updated)
     expect(await screen.findByText('Ahora estás con otra cuenta: luis@example.com')).toBeTruthy()
-    expect(await screen.findByText('Bienvenido a Sol Bakery')).toBeTruthy()
+    expect(await homeOf('Sol Bakery')).toBeTruthy()
     cleanup()
 
     renderApp(updated)
-    await screen.findByText('Bienvenido a Sol Bakery')
+    await homeOf('Sol Bakery')
     await act(() => new Promise((resolve) => setTimeout(resolve, 100)))
     expect(notice()).toBeNull()
   })

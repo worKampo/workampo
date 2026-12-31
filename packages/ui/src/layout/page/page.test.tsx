@@ -4,9 +4,9 @@ import { TitleToolsProvider } from '../title-tools/title-tools.provider'
 import { Page } from './page'
 
 it('Page titles its content with an h1 that follows the text direction and wraps long names', () => {
-  render(<Page title="Bienvenido a Northwind">content</Page>)
+  render(<Page title="Hola, Ana">content</Page>)
 
-  const title = screen.getByRole('heading', { level: 1, name: 'Bienvenido a Northwind' })
+  const title = screen.getByRole('heading', { level: 1, name: 'Hola, Ana' })
 
   expect(title.getAttribute('dir')).toBe('auto')
   expect(title.className).toContain('wrap-anywhere')
@@ -17,11 +17,11 @@ it('Page titles its content with an h1 that follows the text direction and wraps
 it('@id:companies-359-1 E1 Page keeps its h1 named by the title alone with the tools beside it', () => {
   render(
     <TitleToolsProvider value={{ copy: { label: 'Copiar enlace', onCopy: () => undefined } }}>
-      <Page title="Bienvenido a Northwind">content</Page>
+      <Page title="Hola, Ana">content</Page>
     </TitleToolsProvider>,
   )
 
-  expect(screen.getByRole('heading', { level: 1, name: 'Bienvenido a Northwind' })).toBeTruthy()
+  expect(screen.getByRole('heading', { level: 1, name: 'Hola, Ana' })).toBeTruthy()
   expect(screen.getByRole('button', { name: 'Copiar enlace' })).toBeTruthy()
 })
 
@@ -56,4 +56,16 @@ it('Page lets the actions wrap onto their own row by default', () => {
   expect(head).toContain('flex-wrap')
   // On touch the actions go under the title.
   expect(head).toContain('pointer-coarse:flex-col')
+})
+
+it('a home says the day over its title and the role under it', () => {
+  render(
+    <Page over="Lunes, 14 de diciembre" title="Hola, Ana" under={<a href="/roles">Propietario</a>}>
+      content
+    </Page>,
+  )
+
+  const head = document.querySelector('[data-slot="page-head"]')
+  expect(head?.textContent).toBe('Lunes, 14 de diciembreHola, AnaPropietario')
+  expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Hola, Ana')
 })

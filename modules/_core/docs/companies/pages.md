@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Lo que todas las páginas de la app hacen igual, sea cual sea su tema: copiar su enlace, abrir la ayuda y recordar en la dirección qué tienes abierto. También las pantallas de fuera de una empresa y las que avisan de que algo ha ido mal.
+El saludo del inicio, y lo que todas las páginas de la app hacen igual, sea cual sea su tema: copiar su enlace, abrir la ayuda y recordar en la dirección qué tienes abierto. También las pantallas de fuera de una empresa y las que avisan de que algo ha ido mal.
 
 Lo nota cualquiera que use worKampo, esté o no en una empresa.
 
@@ -16,6 +16,55 @@ Antes de leer las reglas:
 El menú lateral está en [el menú](menu.md); el teclado y la carga, en [ir de una página a otra](navigation.md), y lo que se ve al no tener permiso, en [permisos](permissions.md).
 
 ## Rules
+
+### El inicio
+
+#### El inicio de una empresa me saluda por mi nombre y dice el día y mi rol
+
+- El día es el de mi dispositivo, en el idioma de la app. De mi nombre sale solo la primera palabra.
+- El rol lleva a la página de [roles](roles.md). Con varios accesos dice el de la empresa entera, si lo tengo, o el más fuerte, y cuántos más tengo. Los accesos en unidades desactivadas no cuentan.
+- La pestaña del navegador sigue diciendo «Inicio» y la empresa.
+
+Último ticket: #770
+
+```gherkin
+@id:companies-770-1
+Example: El saludo de quien es propietario
+  Given me llamo Ana Ruiz, soy propietario de "Northwind Logistics" y hoy es 14 de diciembre
+  When abro el inicio
+  Then leo "Lunes, 14 de diciembre", "Hola, Ana" y "Propietario de toda la empresa"
+
+@id:companies-770-2
+Example: El rol dice en qué unidad es
+  Given mi único acceso es Administrador en Sede Norte
+  When abro el inicio
+  Then leo "Administrador en Sede Norte", y al pulsarlo llego a Roles
+
+@id:companies-770-3
+Example: Una cuenta sin nombre
+  Given mi cuenta no tiene nombre
+  When abro el inicio
+  Then leo "Hola"
+
+@id:companies-770-4
+Example: Varios accesos
+  Given soy Miembro en Almacén Norte y Lector en Sede Sur
+  When abro el inicio
+  Then leo "Miembro en Almacén Norte y 1 más"
+```
+
+#### La dirección de la empresa se copia desde su tarjeta del inicio
+
+Último ticket: #770
+
+```gherkin
+@id:companies-770-5
+Example: Copiar la dirección
+  Given estoy en el inicio de mi empresa
+  When pulso el botón de copiar de "Tu dirección"
+  Then se copia la dirección de la app de la empresa, entera
+  And sale el aviso «Enlace copiado»
+```
 
 ### Copiar un enlace o un dato
 

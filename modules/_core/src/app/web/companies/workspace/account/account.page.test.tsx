@@ -1,8 +1,10 @@
 // @vitest-environment-options {"jsdom":{"url":"https://app.test/"}}
+
 import { cleanup, configure, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { initI18n } from '../../../_shared/i18n/i18n'
+import { homeOf } from '../../../_shared/testing/_shared/home-of'
 import { renderApp } from '../../../_shared/testing/_shared/render-app'
 import { warmAppBeforeAll } from '../../../_shared/testing/_shared/warm-app'
 import { ANA, languageApi, NORTHWIND, openAccountMenu } from '../workspace.route.test-support'
@@ -66,7 +68,7 @@ describe('Mi cuenta', () => {
     expect(menu.querySelector('[aria-current]')).toBeNull()
     await router.navigate({ to: '/c/$slug', params: { slug: 'northwind' } })
 
-    expect(await screen.findByText('Bienvenido a Northwind Logistics')).toBeTruthy()
+    expect(await homeOf('Northwind Logistics')).toBeTruthy()
     expect(within(menu).queryByText('Mi cuenta')).toBeNull()
   })
 })

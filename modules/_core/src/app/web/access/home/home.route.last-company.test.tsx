@@ -1,6 +1,7 @@
-import { cleanup, configure, screen, waitFor } from '@testing-library/react'
+import { cleanup, configure, screen } from '@testing-library/react'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { initI18n } from '../../_shared/i18n/i18n'
+import { homeOf } from '../../_shared/testing/_shared/home-of'
 import { problem, renderApp } from '../../_shared/testing/_shared/render-app'
 import { warmAppBeforeAll } from '../../_shared/testing/_shared/warm-app'
 
@@ -56,7 +57,7 @@ function api({
 // Opens the company at its address, as a direct link does, and leaves the page.
 async function open(company: Company, answer = api()) {
   renderApp({ path: `/c/${company.slug}`, answer })
-  await screen.findByText(`Bienvenido a ${company.name}`)
+  await homeOf(company.name)
   cleanup()
 }
 
@@ -72,20 +73,20 @@ describe('the start, /home, with several companies', () => {
 
     const { router } = renderApp({ path: '/home', answer: api() })
 
-    expect(await screen.findByText('Bienvenido a Sol Bakery')).toBeTruthy()
+    expect(await homeOf('Sol Bakery')).toBeTruthy()
     expect(router.state.location.pathname).toMatch(/^\/c\/sol-bakery\/?$/)
   })
 
   it('@id:companies-730-1 changing company without leaving the app counts as opening it', async () => {
     const { router } = renderApp({ path: '/c/northwind', answer: api() })
-    await screen.findByText('Bienvenido a Northwind Logistics')
+    await homeOf('Northwind Logistics')
     await router.navigate({ to: '/c/$slug', params: { slug: 'sol-bakery' } })
-    await screen.findByText('Bienvenido a Sol Bakery')
+    await homeOf('Sol Bakery')
     cleanup()
 
     renderApp({ path: '/home', answer: api() })
 
-    expect(await screen.findByText('Bienvenido a Sol Bakery')).toBeTruthy()
+    expect(await homeOf('Sol Bakery')).toBeTruthy()
   })
 
   it('keeps only the code of the company, neither its name nor its address', async () => {
@@ -125,7 +126,7 @@ describe('the start, /home, with several companies', () => {
   it('@id:companies-730-3 a company that closes while the app is open leads to the picker', async () => {
     const closed: Company[] = []
     const { router } = renderApp({ path: '/c/sol-bakery', answer: api({ closed }) })
-    await screen.findByText('Bienvenido a Sol Bakery')
+    await homeOf('Sol Bakery')
     closed.push(SOL)
 
     await router.navigate({ to: '/home' })
@@ -167,6 +168,6 @@ describe('the start, /home, with several companies', () => {
 
     renderApp({ path: '/login?returnTo=/', answer: api() })
 
-    await waitFor(() => expect(screen.getByText('Bienvenido a Sol Bakery')).toBeTruthy())
+    await homeOf('Sol Bakery')
   })
 })

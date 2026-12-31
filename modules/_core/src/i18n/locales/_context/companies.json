@@ -1,9 +1,16 @@
 {
   "company_home": {
-    "_screen": "The first screen inside a company: a welcome with the company name.",
-    "title": "Heading of the company home; {{name}} is the full company name, rendered as plain text.",
-    "addresses": "Heading of the card listing the addresses where the company is reached.",
-    "app_address": "Label of the row with the address of the app; a product word, usually left as is."
+    "_screen": "The first screen inside a company: the day, a greeting to the person, their role and the address of the company.",
+    "greeting": "Heading of the company home: a greeting to the person; {{name}} is only their first name, rendered as plain text.",
+    "greeting_no_name": "The same greeting when the account has no name yet.",
+    "owner_of_all": "Small line under the greeting for the owner: their role, {{role}} (Owner), and that it reaches the whole company.",
+    "role_in_all": "The same line for any other role held in the whole company; {{role}} is its name (Administrator, Member…).",
+    "role_in": "The same line for a role held in one unit of the company; {{unit}} is the name of the unit: keep <name>…</name> around it.",
+    "more": "Goes right after that line when the person has more accesses in the company; {{count}} is how many more, 1 or higher.",
+    "role_tooltip": "Tooltip of that line, which leads to the page of the roles.",
+    "address": "Heading of the card with the address where the company is reached.",
+    "app_address": "Label of the row with the address of the app; a product word, usually left as is.",
+    "copy_address": "Name and tooltip of the button that copies that address."
   },
   "page_not_found": {
     "_screen": "Shown to a member inside a company when the address under the company does not match any page.",

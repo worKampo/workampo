@@ -49,7 +49,7 @@ export function shellApi({
   }
 }
 
-export const HOME = 'Bienvenido a Northwind Logistics'
+export const HOME = 'Hola, Ana'
 // The key of the menu's memory in the browser for Ana in Northwind (ticket #446).
 export const MENU_KEY = 'workampo:menu:app:northwind:u1'
 export const OLD_SIDEBAR_KEY = 'workampo:sidebar'
@@ -57,7 +57,7 @@ export const NORTHWIND = { name: 'Northwind Logistics', slug: 'northwind', role:
 
 export async function openHome(answer = shellApi()) {
   const rendered = renderApp({ path: '/c/northwind', answer })
-  await screen.findByText(HOME)
+  await screen.findByText(/^Hola/, { selector: 'h1' })
   return rendered
 }
 
