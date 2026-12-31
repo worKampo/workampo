@@ -73,6 +73,8 @@
   },
   "events": {
     "company_created": "Va crear l'empresa",
+    "company_renamed": "Va canviar el nom de l’empresa",
+    "company_language_changed": "Va canviar l’idioma per defecte",
     "owner_assigned": "Va assignar el propietari",
     "member_invited": "Va convidar",
     "invitation_renewed": "Va renovar la invitació",
@@ -125,6 +127,7 @@
     "by_support": "Ho va fer el suport de {{appName}}. Cada acció del suport queda aquí amb la seva data; qui ho va fer i per què consten al suport.",
     "fields": {
       "name": "Nom",
+      "language": "Idioma per defecte",
       "kind": "Tipus",
       "parent": "Dins de",
       "status": "Estat",
@@ -142,6 +145,8 @@
     },
     "sentences": {
       "company_created": "Va crear l’empresa {{company}}.",
+      "company_renamed": "Va canviar el nom de l’empresa de {{before}} a {{after}}.",
+      "company_language_changed": "Va canviar l’idioma per defecte de {{before}} a {{after}}.",
       "owner_assigned": "{{person}} va quedar com a propietari de l’empresa.",
       "access_given": "Va donar accés a {{person}} com a {{role}} a {{unit}}.",
       "access_changed": "Va canviar el rol de {{person}} a {{unit}} de {{before}} a {{after}}.",

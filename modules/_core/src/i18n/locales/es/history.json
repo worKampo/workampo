@@ -73,6 +73,8 @@
   },
   "events": {
     "company_created": "Creó la empresa",
+    "company_renamed": "Cambió el nombre de la empresa",
+    "company_language_changed": "Cambió el idioma por defecto",
     "owner_assigned": "Asignó el propietario",
     "member_invited": "Invitó",
     "invitation_renewed": "Renovó la invitación",
@@ -125,6 +127,7 @@
     "by_support": "Lo hizo el soporte de {{appName}}. Cada acción del soporte queda aquí con su fecha; quién lo hizo y por qué constan en el soporte.",
     "fields": {
       "name": "Nombre",
+      "language": "Idioma por defecto",
       "kind": "Tipo",
       "parent": "Dentro de",
       "status": "Estado",
@@ -142,6 +145,8 @@
     },
     "sentences": {
       "company_created": "Creó la empresa {{company}}.",
+      "company_renamed": "Cambió el nombre de la empresa de {{before}} a {{after}}.",
+      "company_language_changed": "Cambió el idioma por defecto de {{before}} a {{after}}.",
       "owner_assigned": "{{person}} quedó como propietario de la empresa.",
       "access_given": "Dio acceso a {{person}} como {{role}} en {{unit}}.",
       "access_changed": "Cambió el rol de {{person}} en {{unit}} de {{before}} a {{after}}.",
