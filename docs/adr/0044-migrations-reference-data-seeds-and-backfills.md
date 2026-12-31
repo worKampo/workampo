@@ -44,3 +44,4 @@ See Decision.
 ## Updates
 
 - 2026-11-23 (the person, ticket 135): the seed format ("In TypeScript on the same Drizzle schema") is superseded by [ADR-0074](0074-seeds-in-sql.md): seeds are SQL. The other seed rules stand.
+- 2026-12-31 (the person, ticket 804: «Sí, apruébalo»): **while there are no customers, a deploy may rebuild an environment's databases** when the migration history started again ([ADR-0033](0033-expand-contract-migrations.md), Update of the same date). It deletes everything stored there, applies the migrations with their reference data and, in staging only, the seeds: production never gets them. So the person's own-use data in staging lasts until the next manual reset or the next restart of the history. It ends before the first customer.

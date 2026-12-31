@@ -3,9 +3,11 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { parse } from 'yaml'
 import { main, ROOT } from '../_shared/d1.mjs'
 
 export const EXCEPTION = 'ADR-0033 exception'
+export const RESTART = 'ADR-0033 restart'
 const TICKET = /^-- ticket: #(\d+)\s*$/
 const CONTRACT = /^-- contract: (#\d+|ADR-0033 exception)\s*$/
 // SQLite quotes an identifier with backticks, double quotes or brackets; a schema may precede it.
@@ -40,11 +42,19 @@ const RENAME_TABLE = new RegExp(`ALTER\\s+TABLE\\s+${NAME}\\s+RENAME\\s+TO\\s+${
 const table = (name) => name.replace(/^[`"[]|[`"\]]$/g, '').replace(/^__new_/, '')
 const namesOf = (regex, sql) => [...sql.matchAll(regex)].map((match) => table(match[1]))
 
-// Only this marker grants it: every Update names its own ticket, so a bare "ticket N" would not do.
-export function exceptionGranted(adr0033, ticket) {
+// Only its marker grants it: every Update names its own ticket, so a bare "ticket N" would not do.
+const granted = (marker) => (adr0033, ticket) => {
   const updates = adr0033.split(/^## /m).find((section) => /^Updates\s*\n/.test(section))
-  return updates !== undefined && new RegExp(`${EXCEPTION}: ticket ${ticket}\\b`).test(updates)
+  return updates !== undefined && new RegExp(`${marker}: ticket ${ticket}\\b`).test(updates)
 }
+
+export const exceptionGranted = granted(EXCEPTION)
+
+const restartMarked = granted(RESTART)
+
+/** Whether this ticket may delete the migrations and write them again: its marker, and no customers. */
+export const restartGranted = ({ adr0033, project }, ticket) =>
+  parse(project)?.customers === false && restartMarked(adr0033, ticket)
 
 // The comment lines before the first statement; blank lines may separate them.
 export function headersOf(text) {

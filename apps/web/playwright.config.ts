@@ -48,6 +48,7 @@ export default defineConfig({
     webServer: {
       command: [
         `cd ${API}`,
+        `node ../../scripts/db/local-data/local-data.mjs --persist-to ${PERSIST}`,
         `wrangler d1 migrations apply global-local --local --persist-to ${PERSIST}`,
         `wrangler d1 migrations apply shard-1-local --local --persist-to ${PERSIST}`,
         `node ../../scripts/db/seed/seed.mjs --persist-to ${PERSIST}`,
@@ -56,7 +57,8 @@ export default defineConfig({
       url: `${LOCAL_URL}/health`,
       ignoreHTTPSErrors: true,
       reuseExistingServer: false,
-      timeout: 120_000,
+      // Data made from zero applies every migration: some minutes on a slow disk.
+      timeout: 420_000,
     },
   }),
 })

@@ -24,6 +24,14 @@ test('requires the three environments', () => {
   assert.ok(validate(valid.replace(/^ {2}stg:[\s\S]*?(?=^ {2}prod:)/m, '')).length)
 })
 
+test('requires whether there are customers, as true or false', () => {
+  for (const line of ['', 'customers:', 'customers: "false"', 'customers: no one'])
+    assert.ok(
+      validate(valid.replace(/^customers: .*$/m, line)).some((e) => e.startsWith('customers')),
+      line,
+    )
+})
+
 test('rejects a token hidden with YAML escapes', () => {
   const escaped = [...`ghp_${'a'.repeat(36)}`]
     .map((c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`)

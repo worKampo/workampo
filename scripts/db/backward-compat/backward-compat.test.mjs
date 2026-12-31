@@ -84,6 +84,28 @@ test('new migrations all with the ADR-0033 exception skip it with a notice', asy
     )
 })
 
+test('a restart its base grants skips it with a notice, only on its ticket and taking one away', () => {
+  const plan = (options) =>
+    compatPlan([`${GLOBAL}/0000_create_user.sql`], {
+      readText: () => '-- ticket: #805\nCREATE TABLE `user` (id text);',
+      baseAdr0033: '## Updates\n\n- In force: `ADR-0033 restart: ticket 805`.\n',
+      baseProject: 'customers: false',
+      branchTicket: 805,
+      removes: true,
+      ...options,
+    })
+
+  assert.equal(plan().action, 'skip')
+  assert.match(plan().reason, /ADR-0033 restart/)
+  for (const options of [
+    { branchTicket: 300 },
+    { baseAdr0033: GRANTED },
+    { baseProject: 'customers: true' },
+    { removes: false },
+  ])
+    assert.deepEqual(plan(options), { action: 'run' })
+})
+
 test('new migrations without the exception run the compat test', async () => {
   const texts = {
     [`${GLOBAL}/0012_add_users_title.sql`]: '-- ticket: #60\nALTER TABLE `users` ADD `t` text;',

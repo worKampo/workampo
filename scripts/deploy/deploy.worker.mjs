@@ -4,7 +4,8 @@ import { readdirSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parsePrNumber } from '../smoke/smoke.verification-comment.mjs'
-import { assertMinClientVersion, d1Databases } from './deploy.wrangler-config.mjs'
+import { migrateDatabases } from './deploy.databases.mjs'
+import { assertMinClientVersion } from './deploy.wrangler-config.mjs'
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url))
 const SENTRY_URL = 'https://de.sentry.io'
@@ -33,8 +34,7 @@ export function deployWorker({ worker, env, sha, message, spa }, io) {
     },
   })
 
-  for (const db of d1Databases(config, env))
-    wrangler(['d1', 'migrations', 'apply', db, '--env', env, '--remote'])
+  migrateDatabases({ config, env }, { ...io, wrangler })
 
   // --upload-source-maps only makes the dry run write the .map files; nothing is uploaded.
   wrangler(['deploy', '--dry-run', '--env', env, '--outdir', 'dist', '--upload-source-maps'])
