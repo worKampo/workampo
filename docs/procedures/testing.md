@@ -19,7 +19,7 @@ The rest goes in the fastest test that can see it:
 | What the server answers and saves: a status, a code, a limit, an expiry | An integration test (`*.int.test.ts`), beside the use case |
 | A rule with no screen nor database | A unit test, beside its file |
 
-Before writing a journey, look for the example's `@id` in the other tests: if one already checks the same, there is no journey. Before removing one, open the test that covers it and add to it whatever it lacks; every example stays cited by at least one test. The journeys of permissions and of one company not seeing another stay, even if a faster test checks them too.
+Before writing a journey, look for a faster test that already checks the same: if there is one, there is no journey. The example's `@id` helps to find it, but [citing it is optional](living-specs.md). Before removing one, open the test that covers it and add to it whatever it lacks; every example stays covered by at least one test. The journeys of permissions and of one company not seeing another stay, even if a faster test checks them too.
 
 ## Where they go
 
