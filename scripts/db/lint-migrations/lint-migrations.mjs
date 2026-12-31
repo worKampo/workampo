@@ -3,6 +3,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { parse } from 'yaml'
 import { main, ROOT } from '../_shared/d1.mjs'
 
 export const EXCEPTION = 'ADR-0033 exception'
@@ -49,8 +50,11 @@ const granted = (marker) => (adr0033, ticket) => {
 
 export const exceptionGranted = granted(EXCEPTION)
 
-/** Whether this ticket may delete the migrations and write them again from scratch. */
-export const restartGranted = granted(RESTART)
+const restartMarked = granted(RESTART)
+
+/** Whether this ticket may delete the migrations and write them again: its marker, and no customers. */
+export const restartGranted = ({ adr0033, project }, ticket) =>
+  parse(project)?.customers === false && restartMarked(adr0033, ticket)
 
 // The comment lines before the first statement; blank lines may separate them.
 export function headersOf(text) {

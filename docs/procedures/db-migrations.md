@@ -37,8 +37,8 @@ The backward-compatibility test checks out the merge base in a temporary git wor
 
 ## Starting the history again
 
-Only while there are no customers (`customers: false` in `project.yaml`), and only the ticket `N` that the "Updates" of ADR-0033 on `master` name with the marker `ADR-0033 restart: ticket N`.
+Only while there are no customers (`customers: false` in `project.yaml` on `master`), and only the ticket `N` that the "Updates" of ADR-0033 on `master` name with the marker `ADR-0033 restart: ticket N`.
 
-- Its PR may delete, rename and rewrite the migrations. At least one old name must go away: a database is known to be of the old history because it has applied a migration that is not in the repo. With only edits, no database would notice, so the check refuses them.
+- Its PR may delete and rename the migrations and add new ones, but never edit one under its name: what is written again takes a new name. A database is known to be of the old history because it has applied a migration that is not in the repo; one that applied the edited file would not notice, so the check refuses it.
 - Deploying it deletes everything in that environment and rebuilds it: [deploy runbook](../runbooks/deploy.md#rebuilding-the-databases).
 - In local, `pnpm dev` and the browser journeys do the same with their own data, without `--fresh`, and say so in one line. This also happens when the data comes from another branch with migrations this one does not have.

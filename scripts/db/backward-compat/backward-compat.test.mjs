@@ -89,6 +89,7 @@ test('a restart its base grants skips it with a notice, only on its ticket and t
     compatPlan([`${GLOBAL}/0000_create_user.sql`], {
       readText: () => '-- ticket: #805\nCREATE TABLE `user` (id text);',
       baseAdr0033: '## Updates\n\n- In force: `ADR-0033 restart: ticket 805`.\n',
+      baseProject: 'customers: false',
       branchTicket: 805,
       removes: true,
       ...options,
@@ -96,7 +97,12 @@ test('a restart its base grants skips it with a notice, only on its ticket and t
 
   assert.equal(plan().action, 'skip')
   assert.match(plan().reason, /ADR-0033 restart/)
-  for (const options of [{ branchTicket: 300 }, { baseAdr0033: GRANTED }, { removes: false }])
+  for (const options of [
+    { branchTicket: 300 },
+    { baseAdr0033: GRANTED },
+    { baseProject: 'customers: true' },
+    { removes: false },
+  ])
     assert.deepEqual(plan(options), { action: 'run' })
 })
 

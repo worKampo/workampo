@@ -28,11 +28,12 @@ export function newMigrations(entries) {
 
 // Skips only for the base's grant to this branch's own ticket; anything else runs the test, so it
 // fails closed even outside `check:ci`.
-export function compatPlan(files, { readText, baseAdr0033, branchTicket, removes = false }) {
+export function compatPlan(files, options) {
+  const { readText, baseAdr0033, baseProject, branchTicket, removes = false } = options
   if (!files.length)
     return { action: 'skip', reason: 'No new migration: backward compatibility skipped.' }
   // The databases are rebuilt, and the previous code cannot work with them.
-  if (removes && restartGranted(baseAdr0033, branchTicket))
+  if (removes && restartGranted({ adr0033: baseAdr0033, project: baseProject }, branchTicket))
     return {
       action: 'skip',
       reason: `Backward compatibility skipped by the ${RESTART} of ticket ${branchTicket}: the previous code does not work with the new databases.`,
@@ -175,6 +176,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
       removes: removesMigration(entries),
       readText: (file) => readFileSync(join(ROOT, file), 'utf8'),
       baseAdr0033: run('git', ['show', `${base}:docs/adr/0033-expand-contract-migrations.md`]),
+      baseProject: run('git', ['show', `${base}:project.yaml`]),
       branchTicket: branchTicket(branch),
     })
     if (plan.action === 'skip') return console.log(plan.reason)

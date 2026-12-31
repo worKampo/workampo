@@ -31,8 +31,9 @@ function contractOf(file, text) {
   return contract && { file, contract, ticket: ticket && Number(ticket) }
 }
 
-// Read from the base: a PR cannot grant itself an exception or a restart by editing ADR-0033.
-const baseAdr = (ctx) => ctx.git(['show', `${ctx.env.BASE_SHA}:${ADR_0033}`])
+// Read from the base: a PR cannot grant itself an exception or a restart by editing these files.
+const baseFile = (ctx, path) => ctx.git(['show', `${ctx.env.BASE_SHA}:${path}`])
+const baseAdr = (ctx) => baseFile(ctx, ADR_0033)
 
 function exceptionErrors({ file, ticket }, ctx) {
   if (ticket !== ctx.ticket)
@@ -42,9 +43,20 @@ function exceptionErrors({ file, ticket }, ctx) {
     : [`${file}: master's ADR-0033 grants no "${EXCEPTION}: ticket ${ticket}"`]
 }
 
-// Only edited, with every name still there, no deploy would notice it: that is never a restart.
 const isRestart = (entries, ctx) =>
-  removesMigration(entries) && restartGranted(baseAdr(ctx), ctx.ticket)
+  removesMigration(entries) &&
+  restartGranted({ adr0033: baseAdr(ctx), project: baseFile(ctx, 'project.yaml') }, ctx.ticket)
+
+// Not even a restart edits one under its name: a database that applied it would not notice.
+function editErrors(entries, ctx) {
+  const allowed = isRestart(entries, ctx) ? 'ADR' : 'A'
+  return entries
+    .filter(({ status }) => !allowed.includes(status))
+    .map(
+      ({ paths }) =>
+        `${paths[0]}: a migration on master is never edited, deleted or renamed. Only a restart may delete or rename it, never edit it under its name: master needs "${RESTART}: ticket ${ctx.ticket}" in ADR-0033 and "customers: false" in project.yaml`,
+    )
+}
 
 // The staging job closes with the workflow token, `pnpm go` with the agents' App,
 // and the person by hand; on a public repo anyone else may open and close an issue.
@@ -71,14 +83,6 @@ function releaseErrors({ file, contract }, ctx) {
 
 export function check(ctx) {
   const entries = ctx.nameStatus().filter(({ paths }) => paths.some(isMigration))
-  const edited = entries.filter(({ status }) => status !== 'A')
-  const edits = isRestart(entries, ctx)
-    ? []
-    : edited.map(
-        ({ paths }) =>
-          `${paths[0]}: a migration on master is never edited, deleted or renamed, unless master's ADR-0033 grants "${RESTART}: ticket ${ctx.ticket}" and one goes away`,
-      )
-
   const contracts = entries
     .filter(({ status }) => status === 'A')
     .flatMap(({ paths: [file] }) => contractOf(file, ctx.showFile(file) ?? '') || [])
@@ -88,5 +92,5 @@ export function check(ctx) {
       return []
     })
 
-  return [...edits, ...contracts]
+  return [...editErrors(entries, ctx), ...contracts]
 }
