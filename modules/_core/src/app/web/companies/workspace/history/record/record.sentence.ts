@@ -86,6 +86,11 @@ export function sentenceOf(t: T, entry: HistoryEntry): string {
       })
     case 'core.members.owner_assigned':
       return t('record.sentences.owner_assigned', { person: about })
+    case 'core.members.ownership_transferred':
+      return t('record.sentences.ownership_transferred', {
+        before: before('owner'),
+        after: after('owner'),
+      })
     case 'core.members.removed':
       return t('record.sentences.member_removed', { person: about })
     case 'core.units.created':

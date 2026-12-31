@@ -23,8 +23,12 @@ const EVENTS = {
   removed: coreAuditEvents['core.members.access_removed'],
 }
 
-// What changes the access of a person in a unit, so any of them is a later change of the others' datum.
-export const ACCESS_ACTIONS = Object.values(EVENTS).map(({ key }) => key)
+// What changes the access of a person in a unit, so any of them is a later change of the others' datum. Receiving the
+// ownership changes the one on the whole company.
+export const ACCESS_ACTIONS = [
+  ...Object.values(EVENTS),
+  coreAuditEvents['core.members.ownership_transferred'],
+].map(({ key }) => key)
 
 type AccessWrite = {
   tenantId: string

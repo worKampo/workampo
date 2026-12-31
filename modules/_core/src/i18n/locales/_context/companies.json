@@ -27,6 +27,7 @@
     "no_access": "The person is a member but none of their accesses is on a unit that is on (deactivated, or none given yet), so the company opens nothing for them; say so plainly and without blaming them. The page names the company itself.",
     "access_own": "Giving, changing or removing an access is refused because the access is the person's own: nobody touches their own accesses.",
     "access_owner": "Giving, changing or removing an access is refused because it is the owner's (or gives the owner role): the owner's accesses change only when ownership is transferred.",
+    "receiver_unavailable": "Transferring the ownership of the company is refused because the chosen person is no longer an active administrator of the whole company. Shown in the dialog, whose list is read again to choose someone else.",
     "role_not_held": "Giving or changing an access is refused because the role holds a permission the person does not have in that unit; never blame them.",
     "last_access": "Removing an access is refused because it is the only one the person has left; taking the person out of the company is another action.",
     "member_leaving": "Inviting someone is refused because they were just removed and their removal is still being finished; they can be invited again shortly. Do not give a time.",

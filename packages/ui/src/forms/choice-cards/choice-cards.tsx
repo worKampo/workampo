@@ -1,7 +1,15 @@
 import { type ReactNode, useId } from 'react'
+import { cx } from '../../_shared/cx'
 
-// `aside`: something to press about the option (what it means, in full), at the end of its card. It never chooses it.
-export type ChoiceCard = { value: string; label: string; description?: string; aside?: ReactNode }
+export type ChoiceCard = {
+  value: string
+  label: string
+  description?: string
+  // Something to look at between the radio and the name: the avatar, when the options are people.
+  leading?: ReactNode
+  // Something to press about the option (what it means, in full), at the end of its card. It never chooses it.
+  aside?: ReactNode
+}
 
 // docs/design/components.md, "Choice card": one of a few options, each with a line that says what it means. Native radios, so
 // the arrows and Tab work by themselves; each is named by its label and described by its line.
@@ -29,7 +37,12 @@ export function ChoiceCards({
           key={option.value}
           className="flex items-start rounded-xl border border-border bg-surface has-checked:border-text has-checked:ring-1 has-checked:ring-text has-input-focus-visible:outline-2 has-input-focus-visible:outline-offset-2 has-input-focus-visible:outline-ui"
         >
-          <label className="flex min-w-0 grow cursor-pointer items-start gap-2.5 p-3">
+          <label
+            className={cx(
+              'flex min-w-0 grow cursor-pointer gap-2.5 p-3',
+              option.leading ? 'items-center' : 'items-start',
+            )}
+          >
             <input
               type="radio"
               name={id}
@@ -38,9 +51,13 @@ export function ChoiceCards({
               aria-labelledby={`${id}-${index}`}
               aria-describedby={option.description && `${id}-${index}-text`}
               onChange={() => onValueChange(option.value)}
-              className="mt-0.5 size-4 shrink-0 cursor-pointer accent-ui focus:outline-none"
+              className={cx(
+                'size-4 shrink-0 cursor-pointer accent-ui focus:outline-none',
+                !option.leading && 'mt-0.5',
+              )}
             />
-            <span className="flex min-w-0 flex-col">
+            {option.leading}
+            <span className="flex min-w-0 flex-col [overflow-wrap:anywhere]">
               <span id={`${id}-${index}`} className="text-body font-medium text-text">
                 {option.label}
               </span>

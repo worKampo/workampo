@@ -24,6 +24,11 @@ export const coreAuditEvents = /* @__PURE__ */ defineAuditEvents('core', {
     textKey: 'history:events.owner_assigned',
     undo: { from: 'nowhere', because: 'a company always has its owner' },
   },
+  'core.members.ownership_transferred': {
+    target: 'member',
+    textKey: 'history:events.ownership_transferred',
+    undo: { from: 'nowhere', because: 'the new owner may give it back' },
+  },
   'core.members.invited': {
     target: 'member',
     textKey: 'history:events.member_invited',

@@ -86,7 +86,7 @@ it('leaves alone a removal of a moment ago, which may still be under way', async
   expect(await membershipOf(marta.memberId)).toMatchObject({ status: 'leaving' })
 })
 
-it('never touches who holds the ownership', async () => {
+it('@id:companies-360-8 never removes who holds the ownership, and lets them in again', async () => {
   const { company, owner } = await northwindWithPeople()
   const membership = await env.DB_GLOBAL.prepare(
     "UPDATE core_user_membership SET status = 'leaving' WHERE tenant_id = ? AND user_id = ? RETURNING id",
@@ -99,6 +99,7 @@ it('never touches who holds the ownership', async () => {
 
   expect(await shardMemberOf(company, memberId)).toMatchObject({ status: 'active' })
   expect(await accessesOf(company, memberId)).toHaveLength(1)
+  expect(await membershipOf(memberId)).toMatchObject({ status: 'active' })
 })
 
 it('one that fails does not stop the others nor the cron, and says nothing of who', async () => {

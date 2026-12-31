@@ -5,6 +5,10 @@ export const membersQueryKeys = (slug: string) => ['companies', 'members', slug]
 export const membersQueryKey = (slug: string, query: ListQuery) =>
   [...membersQueryKeys(slug), query] as const
 
+// Who may receive the company from its owner.
+export const ownerCandidatesQueryKey = (slug: string) =>
+  ['companies', 'owner-candidates', slug] as const
+
 // The record of an invitation, by the code its address carries, and how many people can still be invited.
 export const invitationQueryKeys = (slug: string) => ['companies', 'invitation', slug] as const
 export const invitationQueryKey = (slug: string, altKey: string) =>

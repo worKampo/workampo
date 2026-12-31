@@ -7,6 +7,7 @@ import { useCompanyContext } from '#app/use-cases/companies/workspace/read-conte
 import { useDocumentTitle } from '../../../_shared/document-title/document-title'
 import { CompanyName } from './_shared/company-name'
 import { DefaultLanguage } from './default-language/default-language'
+import { Ownership } from './ownership/ownership'
 
 const settingsRoute = getRouteApi('/c/$slug/settings')
 
@@ -21,12 +22,15 @@ export function SettingsPage() {
   return (
     <Page title={title}>
       {company && (
-        <EditSurface type="settings">
-          <CardList>
-            <CompanyName slug={slug} name={company.name} />
-            <DefaultLanguage slug={slug} language={company.defaultLanguage} />
-          </CardList>
-        </EditSurface>
+        <>
+          <EditSurface type="settings">
+            <CardList>
+              <CompanyName slug={slug} name={company.name} />
+              <DefaultLanguage slug={slug} language={company.defaultLanguage} />
+            </CardList>
+          </EditSurface>
+          <Ownership slug={slug} company={company} />
+        </>
       )}
     </Page>
   )

@@ -149,6 +149,12 @@ describe('shardMemberRepo.setLeaving', () => {
       )
         .bind(LATER, company.id, ana.memberId)
         .run(),
+    'her role changed at the same instant': async ({ company, ana }: Situation) =>
+      env.DB_SHARD_1.prepare(
+        "UPDATE core_member_access SET role_key = 'admin' WHERE tenant_id = ? AND member_id = ?",
+      )
+        .bind(company.id, ana.memberId)
+        .run(),
     'her unit moved': async ({ company, tree }: Situation) =>
       env.DB_SHARD_1.prepare('UPDATE core_unit SET path = ? WHERE tenant_id = ? AND id = ?')
         .bind(`${tree.sedeSur.path}${tree.sedeNorte.id}/`, company.id, tree.sedeNorte.id)

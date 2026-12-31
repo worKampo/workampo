@@ -45,6 +45,7 @@ import { gzipSync } from 'node:zlib'
 // Ticket 778 raised both for the watch that notices, on returning to a tab, that another account signed in, with its notice in `common` in the three languages, and for the language of the page that links to sign-in; the watch must be there from the start, and /login gets with it the shell's memory it clears; its notice outlives the load of a new version, and the code screen reads that language on a reload (/login 204,484 and the shell 167,270; budgets 202,700 and 166,100 before).
 // Ticket 778's review raised both for the limit on how long that watch waits for an answer, and for forgetting the language of the page when the account menu saves another one (/login 204,822 and the shell 167,628; budgets 204,600 and 167,400 before).
 // Ticket 303 raised both for the company settings page: its route and menu entry with their names in the three languages, and the default language a company had when the app was loaded, kept so nobody changes language while they work; the page, its calls and its texts (`settings` namespace) load only when opened (/login 205,447 and the shell 168,220; budgets 204,900 and 167,700 before).
+// Ticket 360 raised both for the error text of whoever can no longer receive the ownership in `companies`, in the three languages, and the names of the new pieces in the entry; the dialog, its calls and its texts load only with Ajustes (/login 205,513 and the shell 168,394; budgets 205,500 and 168,300 before).
 // A screen as the web's build manifest names it: relative to apps/web.
 const fromWeb = (path) => posix.relative('apps/web', path)
 
@@ -53,7 +54,7 @@ export const BUDGETS = [
     name: '/login',
     screen: fromWeb('modules/_core/src/app/web/access/sign-in/login/login.page.tsx'),
     namespaces: ['common', 'access'],
-    maxBytes: 205_500,
+    maxBytes: 205_600,
   },
   {
     name: 'signed-in shell',
@@ -62,7 +63,7 @@ export const BUDGETS = [
       'modules/_core/src/app/web/companies/selection/company-picker/company-picker.page.tsx',
     ),
     namespaces: ['common', 'access', 'companies'],
-    maxBytes: 168_300,
+    maxBytes: 168_500,
   },
 ]
 

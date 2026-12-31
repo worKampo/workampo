@@ -20,5 +20,27 @@
     "help": "Para los miembros que no han elegido idioma",
     "saved": "Idioma por defecto guardado",
     "failed": "No se ha podido guardar el idioma por defecto"
+  },
+  "transfer": {
+    "risky": "Acciones de riesgo",
+    "ask": "Transferir la propiedad…",
+    "title": "Transferir la propiedad",
+    "close": "Cerrar",
+    "label": "Nuevo propietario (administradores actuales)",
+    "with_email": "{{email}} · Administrador",
+    "admin": "Administrador",
+    "notice": "Pasas a ser administrador de {{company}}. El nuevo propietario puede cambiar tu rol.",
+    "cancel": "Cancelar",
+    "submit": "Transferir la propiedad",
+    "submit_to": "Transferir a {{name}}",
+    "loading": "Cargando los administradores",
+    "load_error": "No se han podido cargar los administradores.",
+    "load_error_detail": "La propiedad sigue siendo tuya.",
+    "nobody": "Solo un administrador de toda la empresa puede recibir la propiedad, y ahora no hay ninguno. Haz administrador a alguien desde Equipo y vuelve aquí.",
+    "team": "Ir a Equipo",
+    "done": "{{name}} es ahora el propietario. Tú eres administrador.",
+    "unavailable": "{{name}} ya no puede recibir la propiedad.",
+    "not_owner": "Ya no eres el propietario de {{company}}.",
+    "offline": "Sin conexión: no se ha podido confirmar si la propiedad ha cambiado. Recarga la página antes de volver a intentarlo."
   }
 }

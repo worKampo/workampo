@@ -1,5 +1,12 @@
 import { expect, test } from '@playwright/test'
 import { openOwnCompany } from './company-shell/company-shell.test-support'
+import {
+  addPerson,
+  LOCAL_ONLY,
+  northwindTree,
+  signInAs,
+} from './company-team/company-team.test-support'
+import { isStaging } from './structure.test-support'
 
 test.use({ locale: 'es-ES' })
 
@@ -41,4 +48,41 @@ test('@id:companies-303-1 @id:companies-303-6 @id:companies-303-7 the owner chan
   await page.reload()
   await expect(page.getByRole('radio', { name: 'English' })).toBeChecked()
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+})
+
+// Ticket #360: from the button to what each of the two has afterwards. Its other states are proved next to the page.
+test('@id:companies-360-1 @id:companies-360-2 @id:companies-360-6 the owner gives the company to an administrator, who can then give it to someone else', async ({
+  page,
+}) => {
+  test.skip(isStaging, LOCAL_ONLY)
+  test.slow() // Three accounts.
+  const { company, tree } = await northwindTree(page)
+  const luis = await addPerson(company, { name: 'Luis Pérez', role: 'admin', unitId: company.id })
+  await addPerson(company, { name: 'Marta Gil', role: 'admin', unitId: tree.sedeNorte })
+  const settings = `/c/${company.slug}/settings`
+  const ask = page.getByRole('button', { name: 'Transferir la propiedad…' })
+  const dialog = page.getByRole('dialog', { name: 'Transferir la propiedad' })
+  const name = page.getByRole('textbox', { name: 'Nombre de la empresa' })
+
+  await page.goto(settings)
+  await ask.click()
+  await expect(dialog.getByRole('radio')).toHaveCount(1)
+  await dialog.getByText('Luis Pérez').click()
+  await dialog.getByRole('button', { name: 'Transferir a Luis' }).click()
+
+  await expect(
+    page.getByText('Luis Pérez es ahora el propietario. Tú eres administrador.'),
+  ).toBeVisible()
+  await expect(dialog).toBeHidden()
+  await expect(ask).toBeHidden()
+  await page.reload()
+  await expect(name).toBeVisible()
+  await expect(ask).toBeHidden()
+  await page.goto(`/c/${company.slug}/history`)
+  await expect(page.getByText('Pasó la propiedad').first()).toBeVisible()
+
+  await signInAs(page, luis.email)
+  await page.goto(settings)
+  await ask.click()
+  await expect(dialog.getByRole('radio', { name: 'Ana', exact: true })).toBeVisible()
 })

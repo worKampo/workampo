@@ -39,6 +39,7 @@ const ACTIONS = [
   'renew',
   'cancel',
   'remove',
+  'transfer',
 ]
 const PARAM_EXCEPTIONS = [':slug', ':token', ':provider']
 const SEGMENT = /^([a-z0-9]+(-[a-z0-9]+)*|:[a-z][a-zA-Z]*)$/
