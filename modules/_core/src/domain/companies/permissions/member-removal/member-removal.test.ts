@@ -14,7 +14,11 @@ import {
 } from '../_shared/permissions.test-support'
 import type { Actor } from '../access-change/access-change'
 import type { MemberAccess } from '../can/can'
-import { checkMemberRemoval as check, type MemberRemovalTarget } from './member-removal'
+import {
+  checkMemberRemoval as check,
+  checkMemberLeaving,
+  type MemberRemovalTarget,
+} from './member-removal'
 
 // Ticket #594: checkMemberRemoval(actor, target), who may remove a person from the company, for removeMember
 // (and #414) to use. The same rules as removing each of their accesses (E13–E15), nothing new: nobody removes
@@ -45,6 +49,13 @@ const ana = (accessPaths: readonly string[]): MemberRemovalTarget => ({
 })
 
 const refused = (code: string) => ({ ok: false, code })
+
+describe('checkMemberLeaving', () => {
+  it('anyone leaves but the owner', () => {
+    expect(checkMemberLeaving({ isOwner: false })).toEqual({ ok: true })
+    expect(checkMemberLeaving({ isOwner: true })).toEqual(refused('companies.access_owner'))
+  })
+})
 
 describe('checkMemberRemoval', () => {
   it('nobody removes themselves, not even the owner', () => {

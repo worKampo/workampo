@@ -28,16 +28,19 @@ function openOwnership({
   people = [LUIS, MARTA],
   transfer,
   list,
+  path = '/c/northwind/settings',
 }: Partial<{
   role: string
   people: (typeof LUIS | typeof MARTA)[]
   transfer: Answer
   list: Answer
+  path: string
 }> = {}) {
   const asked: unknown[] = []
   const candidates = { items: people }
   const page = openSettings({
     role,
+    path,
     other: async (request) => {
       const { pathname } = new URL(request.url)
       if (pathname === '/api/t/northwind/owner-candidates')
@@ -149,6 +152,27 @@ describe('Empresa › Ajustes: giving the company to someone else', () => {
       inDialog().getByRole<HTMLButtonElement>('button', { name: 'Transferir la propiedad' })
         .disabled,
     ).toBe(true)
+  })
+})
+
+describe('Empresa › Ajustes: coming from «Transferir la propiedad» of Mi cuenta', () => {
+  const FROM_ACCOUNT = '/c/northwind/settings?transfer=1'
+
+  it('@id:access-768-2 opens the dialog once: neither closing it nor a reload asks again', async () => {
+    const { router } = openOwnership({ path: FROM_ACCOUNT })
+
+    expect(await screen.findByRole('dialog', { name: 'Transferir la propiedad' })).toBeTruthy()
+    await waitFor(() => expect(router.state.location.href).toBe('/c/northwind/settings'))
+    await userEvent.click(inDialog().getByRole('button', { name: 'Cancelar' }))
+
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(await button()).toBeTruthy()
+  })
+
+  it('says it when the company is someone else’s by then', async () => {
+    openOwnership({ path: FROM_ACCOUNT, role: 'admin' })
+
+    await expectNotOwner()
   })
 })
 

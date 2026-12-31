@@ -1,3 +1,4 @@
+import { useNavigate, useSearch } from '@tanstack/react-router'
 import { RiskyAction, RiskyActions } from '@workampo/ui/actions'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -14,6 +15,16 @@ export function Ownership({ slug, company }: { slug: string; company: Company })
   const toast = useToast()
   const [open, setOpen] = useState(false)
   const [notice, setNotice] = useState<Message | null>(null)
+  // «Transferir la propiedad» of Mi cuenta comes with the dialog asked in the address (#768). It is asked once: Back and a
+  // reload find the page without it.
+  const navigate = useNavigate()
+  const search: Record<string, unknown> = useSearch({ strict: false })
+  const isAsked = search.transfer !== undefined
+  useEffect(() => {
+    if (!isAsked) return
+    setOpen(true)
+    void navigate({ to: '.', replace: true, search: {} as never })
+  }, [isAsked, navigate])
   const isOwner = company.role === 'owner'
   const isAsking = open && isOwner
   // Once the dialog is gone: a toast raised inside a modal that closes at once is lost with it.

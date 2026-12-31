@@ -4,6 +4,7 @@ import { ownershipIndexRepo } from '../../_repo/ownership-index.d1.repo'
 import { reconcileCopies } from '../../copies/_shared/copies.test-support'
 import { membershipOf } from '../../members/_shared/members.test-support'
 import { northwindWithPeople } from '../../members/_shared/northwind.test-support'
+import { removeMember } from '../../members/remove-member/remove-member.logic'
 import { addMember, ownCompany } from '../../units/units.test-support'
 import { transferOwnership } from './transfer-ownership.logic'
 import { mainContactsOf, ownersOf, transfer } from './transfer-ownership.test-support'
@@ -109,6 +110,23 @@ it('the daily cron does not undo a transfer made after it read the shard', async
   expect(await membershipOf(rosa.memberId)).toMatchObject({ main_role: 'owner' })
   expect(await membershipOf(owner.memberId)).toMatchObject({ main_role: 'admin' })
 })
+
+// The transfer took its date before the removal read the shard, which still had the old owner.
+it.each(['before', 'after'])(
+  'someone removed during a transfer does not bring the old owner back: DB_GLOBAL written %s them',
+  async (order) => {
+    const { company, asOwner, owner, rosa, luis } = await northwindWithPeople()
+    const at = await instant()
+    const passed = { tenantId: company.id, from: owner.userId, to: rosa.userId, by: owner.userId }
+    const follow = () => ownershipIndexRepo(env).follow({ ...passed, at })
+    const removal = { company: asOwner, memberId: luis.memberId }
+
+    await removeMember(order === 'before' ? beforeGlobalBatch(follow) : env, removal)
+    if (order === 'after') await follow()
+
+    expect(await mainContactsOf(company)).toEqual([rosa.userId])
+  },
+)
 
 // Now, with whatever comes next at a later millisecond.
 async function instant() {

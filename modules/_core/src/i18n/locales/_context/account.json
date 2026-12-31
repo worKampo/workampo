@@ -15,5 +15,16 @@
     "none": "In place of the list, when the person is in no company.",
     "load_error": "First sentence of the notice when the list could not be loaded, in bold.",
     "load_error_detail": "Second sentence of that notice: nothing is lost, only this list failed."
+  },
+  "leaving": {
+    "_screen": "Leaving a company oneself: a button at the end of each company of the list, and the question it asks. {{company}} is its name.",
+    "ask": "Button at the end of a company's row; it asks first.",
+    "ask_of": "Accessible name of that button; it starts with the text of «ask».",
+    "owner": "In the row of a company the person owns, in place of the way to leave it.",
+    "transfer": "Button of that row, to the dialog of the same name in the settings of that company.",
+    "transfer_of": "Accessible name of that button; it starts with the text of «transfer».",
+    "confirm": "The red button that leaves the company.",
+    "done": "Toast once out.",
+    "offline": "Toast when there was no answer: the person may be out already. The question stays open, and confirming again is safe."
   }
 }

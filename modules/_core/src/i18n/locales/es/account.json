@@ -16,5 +16,18 @@
     "loading": "Cargando tus empresas",
     "load_error": "No se han podido cargar tus empresas.",
     "load_error_detail": "Sigues estando en ellas; solo ha fallado esta lista."
+  },
+  "leaving": {
+    "ask": "Salir",
+    "ask_of": "Salir de {{company}}",
+    "owner": "Para salir, pasa antes la propiedad a otra persona.",
+    "transfer": "Transferir la propiedad",
+    "transfer_of": "Transferir la propiedad de {{company}}",
+    "title": "¿Salir de {{company}}?",
+    "text": "Pierdes el acceso al instante. Tu cuenta y tus otras empresas no cambian. Para volver, alguien de la empresa tendrá que invitarte otra vez.",
+    "cancel": "Cancelar",
+    "confirm": "Salir de la empresa",
+    "done": "Has salido de {{company}}",
+    "offline": "Sin conexión: no se ha podido confirmar si has salido. Vuelve a intentarlo."
   }
 }

@@ -28,6 +28,7 @@
     "access_own": "Giving, changing or removing an access is refused because the access is the person's own: nobody touches their own accesses.",
     "access_owner": "Giving, changing or removing an access is refused because it is the owner's (or gives the owner role): the owner's accesses change only when ownership is transferred.",
     "receiver_unavailable": "Transferring the ownership of the company is refused because the chosen person is no longer an active administrator of the whole company. Shown in the dialog, whose list is read again to choose someone else.",
+    "leaving_interrupted": "Leaving a company did not happen because someone was changing the person's accesses at the same time: they are still in it. Toast over the question, which stays open to confirm again.",
     "role_not_held": "Giving or changing an access is refused because the role holds a permission the person does not have in that unit; never blame them.",
     "last_access": "Removing an access is refused because it is the only one the person has left; taking the person out of the company is another action.",
     "member_leaving": "Inviting someone is refused because they were just removed and their removal is still being finished; they can be invited again shortly. Do not give a time.",

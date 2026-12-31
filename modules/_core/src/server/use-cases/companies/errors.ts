@@ -22,6 +22,7 @@ const COMPANIES_ERROR_STATUS: Record<CompaniesErrorCode, number> = {
   'companies.access_own': 403,
   'companies.access_owner': 403,
   'companies.receiver_unavailable': 409,
+  'companies.leaving_interrupted': 409,
   'companies.role_not_held': 403,
   'companies.last_access': 409,
   'companies.member_leaving': 409,

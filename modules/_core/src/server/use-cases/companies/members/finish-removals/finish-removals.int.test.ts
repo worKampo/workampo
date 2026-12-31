@@ -16,6 +16,7 @@ import {
   shardMemberWriteFails,
 } from '../_shared/members.test-support'
 import { northwindWithPeople } from '../_shared/northwind.test-support'
+import { leaveCompany } from '../leave-company/leave-company.logic'
 import { removeMember, removePerson } from '../remove-member/remove-member.logic'
 import { finishRemovals } from './finish-removals.logic'
 
@@ -75,6 +76,23 @@ it('ends one the shard never got to know, and leaves its entry by who removed th
     actor_id: owner.userId,
     target_id: marta.userId,
   })
+})
+
+it('ends the leaving of who left on their own, and the history says they left', async () => {
+  const { company, marta } = await northwindWithPeople()
+  await expect(
+    leaveCompany(shardMemberWriteFails('update'), await as(company, marta)),
+  ).rejects.toThrow()
+
+  await finishRemovals(env, inAnHour())
+
+  expect(await membershipOf(marta.memberId)).toBeNull()
+  const entries = await entriesOf(company.id)
+  expect(onlyEntry(entries, 'core.members.left')).toMatchObject({
+    actor_id: marta.userId,
+    target_id: marta.userId,
+  })
+  expect(entries.map(({ action }) => action)).not.toContain('core.members.removed')
 })
 
 it('leaves alone a removal of a moment ago, which may still be under way', async () => {

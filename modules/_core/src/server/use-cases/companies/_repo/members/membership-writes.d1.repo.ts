@@ -2,6 +2,7 @@ import { globalDb } from '@workampo/server/db/d1-global-db'
 import { and, eq, isNotNull, isNull, lt, ne, or, sql } from 'drizzle-orm'
 import { companies } from '#server/db/schema/global.d1'
 import { memberships } from '#server/db/schema/global-memberships.d1'
+import { mainContactHandover } from '../ownership-index.d1.repo'
 
 type MembershipKey = { id: string; tenantId: string }
 
@@ -42,15 +43,30 @@ export function membershipWritesRepo(env: { DB_GLOBAL: D1Database }) {
           .returning({ id: memberships.id })
       ).length > 0,
 
-    // The membership on its way out: from then on it lets the person in nowhere.
-    setLeaving: async ({ at, by, ...key }: MembershipKey & Stamp) =>
-      (
-        await db
-          .update(memberships)
-          .set({ status: 'leaving', updatedAt: at, updatedBy: by })
-          .where(and(ofCompany(key), ne(memberships.status, 'leaving')))
-          .returning({ id: memberships.id })
-      ).length > 0,
+    // The membership on its way out: from then on it lets the person in nowhere. In the same operation, if
+    // they still are the main contact, it passes to who the shard said owns the company at `readAt`: nobody leaves while
+    // being it (ADR-0072 point 11), not even who passed the ownership and still was (#768).
+    setLeaving: async ({
+      at,
+      by,
+      handover,
+      ...key
+    }: MembershipKey &
+      Stamp & { handover?: { from: string; to: string; readAt: string } | undefined }) => {
+      const leave = db
+        .update(memberships)
+        .set({ status: 'leaving', updatedAt: at, updatedBy: by })
+        .where(and(ofCompany(key), ne(memberships.status, 'leaving')))
+        .returning({ id: memberships.id })
+      if (!handover) return (await leave).length > 0
+
+      const [left] = await db.batch([
+        leave,
+        ...mainContactHandover(db, { tenantId: key.tenantId, ...handover }),
+      ])
+
+      return left.length > 0
+    },
 
     // Undoes a setLeaving whose removal could not go on (what its rules read changed meanwhile): back to `status`,
     // only while the membership still carries that same instant and author.

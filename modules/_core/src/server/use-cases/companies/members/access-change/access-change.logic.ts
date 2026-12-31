@@ -117,13 +117,16 @@ export function requireHeld(
 }
 
 // A change whose write found the access or the unit changed since its read is read and decided once more; after
-// that, as if what it was asked about did not exist.
-export async function retried<T>(attempt: (isFirst: boolean) => Promise<T | false>): Promise<T> {
+// that, as if what it was asked about did not exist, unless `code` says otherwise.
+export async function retried<T>(
+  attempt: (isFirst: boolean) => Promise<T | false>,
+  code: CompaniesError['code'] = 'companies.not_found',
+): Promise<T> {
   for (let count = 0; count < ATTEMPTS; count++) {
     const done = await attempt(count === 0)
     if (done !== false) return done
   }
-  throw new CompaniesError('companies.not_found')
+  throw new CompaniesError(code)
 }
 
 // A role the shard cannot store is one nobody holds: the rules refuse it, as they refuse any unknown role.

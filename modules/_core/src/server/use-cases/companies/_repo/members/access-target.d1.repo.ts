@@ -54,9 +54,9 @@ export async function accessTargetRepo(env: { DB_GLOBAL: D1Database }, shardId: 
     },
 
     // What removing a member reads before the rules decide (#594): the member, undefined when not of the company,
-    // and the role and unit of every access they hold, in one batch.
+    // the role and unit of every access they hold, and who owns the company, in one batch.
     readMember: async ({ tenantId, memberId }: { tenantId: string; memberId: string }) => {
-      const [member, accesses] = await db.batch([
+      const [member, accesses, owners] = await db.batch([
         db
           .select({ id: members.id, userId: members.userId, status: members.status })
           .from(members)
@@ -72,9 +72,23 @@ export async function accessTargetRepo(env: { DB_GLOBAL: D1Database }, shardId: 
           .from(memberAccesses)
           .innerJoin(units, and(eq(units.id, memberAccesses.unitId), eq(units.tenantId, tenantId)))
           .where(and(eq(memberAccesses.tenantId, tenantId), eq(memberAccesses.memberId, memberId))),
+        db
+          .select({ userId: members.userId })
+          .from(memberAccesses)
+          .innerJoin(
+            members,
+            and(eq(members.id, memberAccesses.memberId), eq(members.tenantId, tenantId)),
+          )
+          .where(
+            and(
+              eq(memberAccesses.tenantId, tenantId),
+              eq(memberAccesses.unitId, tenantId),
+              eq(memberAccesses.roleKey, 'owner'),
+            ),
+          ),
       ])
 
-      return { member: member[0], accesses }
+      return { member: member[0], accesses, ownerId: owners[0]?.userId }
     },
   }
 }

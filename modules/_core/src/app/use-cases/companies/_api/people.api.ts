@@ -18,6 +18,11 @@ export async function removePerson(client: ApiClient, { slug, userId }: Who) {
   )
 }
 
+// Whoever asks leaves the company.
+export async function leaveCompany(client: ApiClient, slug: string) {
+  await send(() => client.api.t[':slug'].leave.$post({ param: { slug } }))
+}
+
 // A key per attempt, so a retry of the same attempt cannot give it twice.
 export async function giveAccess(
   client: ApiClient,

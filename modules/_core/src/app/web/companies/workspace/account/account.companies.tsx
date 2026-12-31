@@ -8,11 +8,13 @@ import { PageSection } from '../../../_shared/layout/_shared/page-section'
 import { Row } from '../../../_shared/layout/_shared/row'
 import { LoadError } from '../../../_shared/load-error'
 import { RecordSkeleton } from '../../../_shared/record/_shared/record-skeleton'
-import { CompanyRowLink } from '../../_shared/company-row-link'
 import { useCompanyPicker } from '../../selection/company-picker/company-picker.hook'
 import { useRetry } from '../_shared/retry.hook'
 import { useSeeMore } from '../_shared/see-more.hook'
 import { WorkspaceIcons } from '../_shared/workspace-icons'
+import { AccountCompany } from './account.company'
+import { LeaveDialog } from './account.leave-dialog'
+import { useLeaving } from './account.leaving.hook'
 
 const FIRST = 5
 
@@ -24,6 +26,7 @@ export function AccountCompanies() {
   const { companies } = useCompanyPicker(i18n.language)
   const { all, seeMore, list } = useSeeMore(FIRST)
   const retry = useRetry(query, () => list.current?.querySelector('a'))
+  const leaving = useLeaving(companies)
   const visible = all ? companies : companies?.slice(0, FIRST)
   const hidden = (companies?.length ?? 0) - (visible?.length ?? 0)
 
@@ -56,17 +59,21 @@ export function AccountCompanies() {
       {visible && visible.length > 0 && (
         <CardList ref={list}>
           {visible.map((company) => (
-            <li key={company.slug}>
-              <CompanyRowLink
-                company={company}
-                // Whoever only has accesses below the company has no role in it.
-                subtitle={
-                  company.role ? t(`companies:shell.roles.${company.role}`) : `/c/${company.slug}`
-                }
-              />
-            </li>
+            <AccountCompany
+              key={company.slug}
+              company={company}
+              onLeave={() => leaving.ask(company)}
+            />
           ))}
         </CardList>
+      )}
+      {leaving.asked && (
+        <LeaveDialog
+          company={leaving.asked.name}
+          busy={leaving.isPending}
+          onCancel={leaving.cancel}
+          onConfirm={() => void leaving.confirm()}
+        />
       )}
       {hidden > 0 && (
         <Row>

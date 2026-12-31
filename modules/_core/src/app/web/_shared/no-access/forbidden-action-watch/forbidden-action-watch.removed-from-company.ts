@@ -3,7 +3,9 @@ import type { RegisteredRouter } from '@tanstack/react-router'
 import { ApiError } from '#app/use-cases/_shared/api-error/api-error'
 import {
   companyContextQueryKey,
+  companyLeavingQueryKey,
   companyLeftQueryKey,
+  myCompaniesQueryPrefix,
 } from '#app/use-cases/companies/_api/query-keys'
 
 const isNotFound = (error: unknown): error is ApiError =>
@@ -26,6 +28,9 @@ export async function leaveIfRemoved(queryClient: QueryClient, router: Registere
     await queryClient.refetchQueries({ queryKey }, { cancelRefetch: false })
   const error = errorOf()
   if (!isNotFound(error)) return
+  // They are leaving it themselves: Mi cuenta ends it, with its answer or once the list no longer has the company.
+  if (queryClient.getQueryData(companyLeavingQueryKey(slug)))
+    return queryClient.invalidateQueries({ queryKey: myCompaniesQueryPrefix })
 
   queryClient.setQueryData(
     companyLeftQueryKey(slug),

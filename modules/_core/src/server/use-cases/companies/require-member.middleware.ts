@@ -32,25 +32,31 @@ type Caller = { company: Company; userId: string; requestId: string }
 // Runs after requireSession. Every refusal is the same 404, so a caller cannot tell a foreign company from a missing one.
 // Two reads (#591): the index in DB_GLOBAL finds the company and its shard; then one batch in the shard reads the
 // member, the source of its status, which must be there and active too (ADR-0095 point 9), with its accesses.
-export const requireMember = createMiddleware<{
-  Bindings: AppEnv['Bindings']
-  Variables: AppEnv['Variables'] & SessionVariables & CompanyVariables
-}>(async (c, next) => {
-  const slug = resolveTenant(c.req.url, {
-    mode: c.var.env.TENANT_ROUTING,
-    hostSuffix: c.var.env.TENANT_HOST_SUFFIX,
-  })
-  const { userId } = c.var.session
-  const company = slug ? await memberRepo(c.env).findActiveMembership({ slug, userId }) : undefined
-  if (!company) throw new CompaniesError('companies.not_found')
+const guard = ({ needsAccess }: { needsAccess: boolean }) =>
+  createMiddleware<{
+    Bindings: AppEnv['Bindings']
+    Variables: AppEnv['Variables'] & SessionVariables & CompanyVariables
+  }>(async (c, next) => {
+    const slug = resolveTenant(c.req.url, {
+      mode: c.var.env.TENANT_ROUTING,
+      hostSuffix: c.var.env.TENANT_HOST_SUFFIX,
+    })
+    const { userId } = c.var.session
+    const company = slug
+      ? await memberRepo(c.env).findActiveMembership({ slug, userId })
+      : undefined
+    if (!company) throw new CompaniesError('companies.not_found')
 
-  c.set(
-    'permissions',
-    await requirePermissions(c.env, { company, userId, requestId: requestIdOf(c) }),
-  )
-  c.set('company', company)
-  await next()
-})
+    const caller = { company, userId, requestId: requestIdOf(c) }
+    c.set('permissions', await requirePermissions(c.env, { ...caller, needsAccess }))
+    c.set('company', company)
+    await next()
+  })
+
+export const requireMember = guard({ needsAccess: true })
+
+// Also lets in a member with no access on a unit that is on, for what is theirs and not the company's: leaving it (#768).
+export const requireAnyMember = guard({ needsAccess: false })
 
 // The permissions of the active member the index pointed at, or undefined.
 async function activePermissions(
@@ -72,12 +78,15 @@ async function activePermissions(
 // A member is let in while one of their accesses is on a unit that is on. With none, 403 with the company's
 // name, so the page can say they no longer have access there. A company with no root is half created: it keeps
 // its own path.
-async function requirePermissions(env: GlobalDbEnv, caller: Caller) {
+async function requirePermissions(
+  env: GlobalDbEnv,
+  { needsAccess, ...caller }: Caller & { needsAccess: boolean },
+) {
   const { company } = caller
   const hasRoot = async () => (await unitRepo(env, company.shardId)).hasRoot(company.tenantId)
   const permissions =
     (await activePermissions(env, caller)) ?? (await completed(env, { ...caller, hasRoot }))
-  if (hasAccess(permissions.accesses) || !(await hasRoot())) return permissions
+  if (!needsAccess || hasAccess(permissions.accesses) || !(await hasRoot())) return permissions
   // The root, the creator's member and access are written in one batch: a root seen now that was not there
   // at the first read brings the access with it, so the refusal reads once more.
   const again = await activePermissions(env, caller)
