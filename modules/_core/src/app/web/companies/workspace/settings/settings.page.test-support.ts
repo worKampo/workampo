@@ -3,6 +3,20 @@ import { ANA, NORTHWIND } from '../workspace.route.test-support'
 
 type Sent = Record<string, string>
 
+// Two companies, so the menu has its switcher.
+const myCompanies = ({ name, role }: { name: string; role: string | null }) => ({
+  items: [
+    { name, slug: 'northwind', url: 'https://app.test/c/northwind/', role },
+    {
+      name: 'Sol Bakery',
+      slug: 'sol-bakery',
+      url: 'https://app.test/c/sol-bakery/',
+      role: 'member',
+    },
+  ],
+  total: 2,
+})
+
 // Ana in Northwind, whose name and default language change as the API would. `language` is the one of her account and
 // `patch` answers the change instead, to make it fail or wait. `company` is what the API holds: a test may change it as
 // someone else would.
@@ -23,6 +37,7 @@ export function openSettings({
   const answer = async (request: Request) => {
     const { pathname } = new URL(request.url)
     if (pathname === '/api/me') return Response.json({ ...ANA, language })
+    if (pathname === '/api/companies') return Response.json(myCompanies(company))
     if (pathname !== '/api/t/northwind/')
       return problem({ status: 404, code: 'companies.not_found' })
     if (request.method !== 'PATCH') return Response.json(company)

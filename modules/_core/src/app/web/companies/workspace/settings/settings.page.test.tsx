@@ -5,6 +5,7 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { initI18n } from '../../../_shared/i18n/i18n'
 import { problem } from '../../../_shared/testing/_shared/render-app'
 import { warmAppBeforeAll } from '../../../_shared/testing/_shared/warm-app'
+import { companyButton, openSwitcher } from '../workspace.route.switcher.test-support'
 import { openSettings } from './settings.page.test-support'
 
 configure({ asyncUtilTimeout: 5000 })
@@ -42,6 +43,19 @@ describe('Empresa › Ajustes: the name', () => {
     expect((await nameField()).value).toBe('Northwind Group')
     expect(router.state.location.pathname).toBe('/c/northwind/settings')
     expect(document.title).toBe('Ajustes de Empresa · Northwind Group · worKampo')
+  })
+
+  it('@id:companies-303-1 the company switcher, already loaded, says the new name too', async () => {
+    openSettings()
+    // It is a button only once the list of companies has arrived, with the old name.
+    await companyButton(/Northwind Logistics/)
+
+    await write('Contoso Group{Enter}')
+    await screen.findByText('Nombre guardado')
+    const { menu } = await openSwitcher(/Contoso Group/)
+
+    expect(await within(menu).findByRole('menuitemradio', { name: /Contoso Group/ })).toBeTruthy()
+    expect(within(menu).queryByRole('menuitemradio', { name: /Northwind Logistics/ })).toBeNull()
   })
 
   it('@id:companies-303-2 Esc brings back the saved one and saves nothing', async () => {
