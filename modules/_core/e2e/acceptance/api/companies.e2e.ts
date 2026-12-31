@@ -97,6 +97,7 @@ test('@id:companies-90-1 creating a company makes me its owner and main contact'
     slug,
     altKey: company.altKey,
     role: 'owner',
+    access: { role: 'owner', unit: null, more: 0 },
     defaultLanguage: 'es',
     seesPeople: true,
   })

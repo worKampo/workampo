@@ -1,6 +1,6 @@
 import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
 import { holdsAnywhere, type MemberPermissions } from '#domain/companies/permissions/can/can'
-import { strongestRole } from '#domain/companies/roles/strongest-role/strongest-role'
+import { mainAccess } from '#domain/companies/roles/main-access/main-access'
 import { coreModule } from '#module'
 import { companyProfileRepo } from '../../_repo/company-profile.d1.repo'
 import { memberAccessRepo } from '../../_repo/member-access.d1.repo'
@@ -43,8 +43,13 @@ async function contextOf(
   { company, permissions }: { company: Company; permissions: MemberPermissions },
 ) {
   const { tenantId, slug, name, altKey, shardId, memberId } = company
-  const role = await roleOf(env, { tenantId, shardId, memberId })
-  if (role === undefined) return undefined
+  // On the root it is the role of the whole company; a member whose accesses all lie below it enters with no role in
+  // it (null). With no access on an active unit there is no context.
+  // shortcut: until can() in PRD #71
+  const accesses = await memberAccessRepo(env, shardId)
+  const access = mainAccess(await accesses.ofMember({ tenantId, memberId }))
+  if (!access) return undefined
+  const role = access.unit === null ? access.role : null
 
   const defaultLanguage = await (await companyProfileRepo(env, shardId)).findDefaultLanguage(
     tenantId,
@@ -55,24 +60,5 @@ async function contextOf(
   const seesPeople =
     role === 'owner' || holdsAnywhere(permissions, coreModule.actions['core.members.view'])
 
-  return { name, slug, altKey, role, defaultLanguage, seesPeople }
-}
-
-// The strongest role on the root, whose id is the company's id: the role of the whole company. A member
-// whose accesses all lie below the root enters with none (null); one with no access on an active unit
-// is undefined.
-async function roleOf(
-  env: GlobalDbEnv,
-  { tenantId, shardId, memberId }: { tenantId: string; shardId: string; memberId: string },
-) {
-  const repo = await memberAccessRepo(env, shardId)
-  const held = await repo.rolesOnUnit({ tenantId, memberId, unitId: tenantId })
-  // shortcut: until can() in PRD #71
-  const role = strongestRole(held.map(({ roleKey }) => roleKey))
-  if (role) return role
-  const below = (await repo.ofMember({ tenantId, memberId })).filter(
-    ({ unitIsActive }) => unitIsActive,
-  )
-
-  return strongestRole(below.map(({ roleKey }) => roleKey)) ? null : undefined
+  return { name, slug, altKey, role, access, defaultLanguage, seesPeople }
 }

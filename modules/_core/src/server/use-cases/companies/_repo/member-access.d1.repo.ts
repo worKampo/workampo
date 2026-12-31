@@ -62,12 +62,13 @@ export async function memberAccessRepo(env: { DB_GLOBAL: D1Database }, shardId: 
   }
 
   return {
-    // The member's accesses in the company, each with its unit's path and state, in one query.
+    // The member's accesses in the company, each with its unit's name, path and state, in one query.
     ofMember: ({ tenantId, memberId }: { tenantId: string; memberId: string }) =>
       db
         .select({
           roleKey: memberAccesses.roleKey,
           unitId: memberAccesses.unitId,
+          unitName: units.name,
           unitPath: units.path,
           unitIsActive: units.isActive,
         })
@@ -99,28 +100,6 @@ export async function memberAccessRepo(env: { DB_GLOBAL: D1Database }, shardId: 
 
       return { units: tree, holders: held }
     },
-
-    // At most one row: one access per person and unit (#591).
-    rolesOnUnit: ({
-      tenantId,
-      memberId,
-      unitId,
-    }: {
-      tenantId: string
-      memberId: string
-      unitId: string
-    }) =>
-      db
-        .select({ roleKey: memberAccesses.roleKey })
-        .from(memberAccesses)
-        .where(
-          and(
-            eq(memberAccesses.tenantId, tenantId),
-            eq(memberAccesses.memberId, memberId),
-            eq(memberAccesses.unitId, unitId),
-          ),
-        )
-        .all(),
 
     // The role keys of each membership on its company's root unit, whose id is the company's id. A member
     // id belongs to one company, and each row comes back with its own pair, so no row crosses companies.

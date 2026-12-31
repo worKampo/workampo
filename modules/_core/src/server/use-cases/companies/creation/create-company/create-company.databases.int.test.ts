@@ -229,6 +229,7 @@ describe('POST /api/companies gives the company its code', () => {
       slug: company.slug,
       altKey: company.altKey,
       role: 'owner',
+      access: { role: 'owner', unit: null, more: 0 },
       seesPeople: true,
       defaultLanguage: valid.defaultLanguage,
     })

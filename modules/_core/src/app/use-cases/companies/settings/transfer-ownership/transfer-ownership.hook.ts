@@ -31,7 +31,12 @@ export function useTransferOwnership(slug: string) {
       await queryClient.cancelQueries({ queryKey: context })
       queryClient.setQueryData<Context>(
         context,
-        (company) => company && { ...company, role: 'admin' },
+        (company) =>
+          company && {
+            ...company,
+            role: 'admin',
+            access: { ...company.access, role: 'admin', unit: null },
+          },
       )
       for (const queryKey of [
         myCompaniesQueryPrefix,
