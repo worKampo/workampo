@@ -1,0 +1,47 @@
+import { type QueryClient, useMutation, useQueryClient } from '@tanstack/react-query'
+import { useApiClient } from '../../../_shared/api-client-context'
+import { type CompanyChange, type getCompanyContext, updateCompany } from '../../_api/companies.api'
+import { historyQueryKeys, latestChangesQueryPrefix } from '../../_api/history-query-keys'
+import {
+  companyContextQueryKey,
+  myCompaniesQueryPrefix,
+  openedLanguageQueryKey,
+} from '../../_api/query-keys'
+import { unitsQueryKey } from '../../_api/unit-query-keys'
+
+type Context = Awaited<ReturnType<typeof getCompanyContext>>
+
+// Changes one datum of the company. One at a time and in order, so of two quick choices the last one stays.
+export function useUpdateCompany(slug: string) {
+  const client = useApiClient()
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    scope: { id: `company-settings ${slug}` },
+    mutationFn: (input: CompanyChange) => updateCompany(client, { slug, input }),
+    onSuccess: (saved) => keepInCompany(queryClient, { slug, saved }),
+  })
+}
+
+// The menu and the page say it at once; the lists that show it are asked for again when they are seen. An older answer
+// of the context still on its way would bring the previous value back.
+async function keepInCompany(
+  queryClient: QueryClient,
+  { slug, saved }: { slug: string; saved: Awaited<ReturnType<typeof updateCompany>> },
+) {
+  const context = companyContextQueryKey(slug)
+  await queryClient.cancelQueries({ queryKey: context })
+  queryClient.setQueryData<Context>(context, (company) => company && { ...company, ...saved })
+  // Whoever changes it does see it at once.
+  if ('defaultLanguage' in saved) {
+    queryClient.setQueryData(openedLanguageQueryKey(slug), saved.defaultLanguage)
+  }
+  for (const queryKey of [
+    myCompaniesQueryPrefix,
+    unitsQueryKey(slug),
+    historyQueryKeys(slug),
+    latestChangesQueryPrefix(slug),
+  ]) {
+    void queryClient.invalidateQueries({ queryKey })
+  }
+}

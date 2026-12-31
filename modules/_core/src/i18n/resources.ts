@@ -8,6 +8,7 @@ import caHistory from './locales/ca/history.json' with { type: 'json' }
 import caInvite from './locales/ca/invite.json' with { type: 'json' }
 import caLists from './locales/ca/lists.json' with { type: 'json' }
 import caRoles from './locales/ca/roles.json' with { type: 'json' }
+import caSettings from './locales/ca/settings.json' with { type: 'json' }
 import caStructure from './locales/ca/structure.json' with { type: 'json' }
 import caTeam from './locales/ca/team.json' with { type: 'json' }
 import enAccess from './locales/en/access.json' with { type: 'json' }
@@ -19,6 +20,7 @@ import enHistory from './locales/en/history.json' with { type: 'json' }
 import enInvite from './locales/en/invite.json' with { type: 'json' }
 import enLists from './locales/en/lists.json' with { type: 'json' }
 import enRoles from './locales/en/roles.json' with { type: 'json' }
+import enSettings from './locales/en/settings.json' with { type: 'json' }
 import enStructure from './locales/en/structure.json' with { type: 'json' }
 import enTeam from './locales/en/team.json' with { type: 'json' }
 import esAccess from './locales/es/access.json' with { type: 'json' }
@@ -30,6 +32,7 @@ import esHistory from './locales/es/history.json' with { type: 'json' }
 import esInvite from './locales/es/invite.json' with { type: 'json' }
 import esLists from './locales/es/lists.json' with { type: 'json' }
 import esRoles from './locales/es/roles.json' with { type: 'json' }
+import esSettings from './locales/es/settings.json' with { type: 'json' }
 import esStructure from './locales/es/structure.json' with { type: 'json' }
 import esTeam from './locales/es/team.json' with { type: 'json' }
 
@@ -46,6 +49,7 @@ export const resources = {
     invite: enInvite,
     lists: enLists,
     roles: enRoles,
+    settings: enSettings,
     structure: enStructure,
     team: enTeam,
   },
@@ -59,6 +63,7 @@ export const resources = {
     invite: esInvite,
     lists: esLists,
     roles: esRoles,
+    settings: esSettings,
     structure: esStructure,
     team: esTeam,
   },
@@ -72,6 +77,7 @@ export const resources = {
     invite: caInvite,
     lists: caLists,
     roles: caRoles,
+    settings: caSettings,
     structure: caStructure,
     team: caTeam,
   },

@@ -474,3 +474,4 @@ Example: El nombre y el logo de la empresa llegan a su unidad raíz
 - Iniciar sesión: [`access`](../access.md).
 - Entrar en una empresa por una invitación: [invitation-link.md](invitation-link.md).
 - Cambiar de empresa desde dentro: [menu.md](menu.md).
+- Cambiar su nombre o su idioma por defecto: [settings.md](settings.md).

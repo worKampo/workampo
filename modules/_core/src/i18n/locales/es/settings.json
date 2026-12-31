@@ -1,0 +1,24 @@
+{
+  "page": {
+    "title": "Ajustes de Empresa"
+  },
+  "name": {
+    "label": "Nombre de la empresa",
+    "help": "Lo ve tu equipo.",
+    "edit": "Editar el nombre de la empresa",
+    "hint": "Enter guarda, Esc deja lo que había",
+    "done": "Guardado",
+    "save": "Guardar",
+    "discard": "Descartar cambios",
+    "saved": "Nombre guardado",
+    "required": "Escribe el nombre de la empresa.",
+    "too_long": "El nombre tiene más de 80 caracteres.",
+    "invalid": "El nombre tiene caracteres que no se pueden usar."
+  },
+  "language": {
+    "label": "Idioma por defecto",
+    "help": "Para los miembros que no han elegido idioma",
+    "saved": "Idioma por defecto guardado",
+    "failed": "No se ha podido guardar el idioma por defecto"
+  }
+}

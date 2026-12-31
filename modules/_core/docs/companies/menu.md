@@ -35,7 +35,7 @@ Example: El inicio muestra el menú con la empresa sola e «Inicio» arriba como
 @id:companies-92-2
 Example: El menú no muestra lo que aún no existe
   Given abro el inicio de mi empresa
-  Then no veo notificaciones, búsqueda, "Página pública", "Ajustes", uso del plan, prueba ni "Ayuda"
+  Then no veo notificaciones, búsqueda, "Página pública", uso del plan, prueba ni "Ayuda"
 
 @id:companies-92-3
 Example: «Tus direcciones» muestra solo la dirección de la app
@@ -308,4 +308,4 @@ Example: Solo lo que puedo abrir
 
 - El idioma, el tema y «Sobre worKampo»: [pages.md](pages.md).
 - La pantalla para elegir empresa al entrar: [company.md](company.md).
-- A quién le salen Equipo, Roles e Historial: [members.md](members.md), [roles.md](roles.md) y [history.md](history.md).
+- A quién le salen Equipo, Roles, Historial y Ajustes: [members.md](members.md), [roles.md](roles.md), [history.md](history.md) y [settings.md](settings.md).

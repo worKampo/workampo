@@ -296,6 +296,27 @@ describe('the record of an entry', () => {
   })
 })
 
+it('@id:companies-303-7 a change of the default language names both languages, with nothing to undo', async () => {
+  const change = entry(1, {
+    action: 'core.company.language_changed',
+    area: 'core.company',
+    target: { type: 'company', id: 'c1', name: 'Northwind Logistics' },
+    changes: [{ field: 'language', type: 'text', before: 'es', after: 'en' }],
+    units: [ROOT],
+  })
+  open(recordsApi({ items: [change] }), '?entry=e1')
+
+  const drawer = await record()
+
+  expect(within(drawer).getByRole('heading', { level: 2 }).textContent).toBe(
+    'Cambió el idioma por defecto',
+  )
+  expect(await within(drawer).findByText('Idioma por defecto')).toBeTruthy()
+  expect(within(drawer).getByText('Español')).toBeTruthy()
+  expect(within(drawer).getByText('English')).toBeTruthy()
+  expect(within(drawer).queryByRole('button', { name: 'Deshacer' })).toBeNull()
+})
+
 // Ticket #597: the record leads to the history of its person or unit, each from an icon beside its datum (#662).
 describe('the links to more changes of a record', () => {
   const removal = (person_: Record<string, unknown>, units: Record<string, unknown>[]) =>

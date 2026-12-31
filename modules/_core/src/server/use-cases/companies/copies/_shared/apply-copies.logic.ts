@@ -1,11 +1,11 @@
 import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
 import type { CompanyCopy, CopyMessage, PersonCopy } from '#domain/companies/copy-message'
+import { rootCopyRepo } from '../../_repo/root-copy.d1.repo'
 import { shardMemberRepo } from '../../_repo/shard-member.d1.repo'
-import { unitRepo } from '../../_repo/unit.d1.repo'
 
-// Writes the copies of one shard: a person's in their members there, a company's in its root unit. Each
-// write is guarded by the date (only a newer change writes) and names its person or company, so a copy
-// never touches another one's rows (ADR-0096). Throws for a shard that does not exist.
+// Writes the copies of one shard: a person's in their members there, a company's in its root unit, with the history
+// entry of its change of name. Each write is guarded by the date (only a newer change writes) and names its person or
+// company, so a copy never touches another one's rows (ADR-0096). Throws for a shard that does not exist.
 export async function applyShardCopies(
   env: GlobalDbEnv,
   { shardId, copies }: { shardId: string; copies: readonly CopyMessage[] },
@@ -18,7 +18,7 @@ export async function applyShardCopies(
   )
 
   if (people.length) await (await shardMemberRepo(env, shardId)).applyPersonCopies(people)
-  if (companies.length) await (await unitRepo(env, shardId)).applyRootCopies(companies)
+  if (companies.length) await (await rootCopyRepo(env, shardId)).apply(companies)
 }
 
 // The copies grouped by the shard they name.

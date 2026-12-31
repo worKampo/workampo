@@ -101,6 +101,7 @@ describe('the «Empresa» section of the menu', () => {
       'Equipo',
       'Roles',
       'Historial',
+      'Ajustes',
     ])
   })
 

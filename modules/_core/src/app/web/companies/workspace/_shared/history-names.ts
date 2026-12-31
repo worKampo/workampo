@@ -1,3 +1,4 @@
+import { LANGUAGE_NAMES } from '@workampo/i18n'
 import type { TFunction } from 'i18next'
 import type { HistoryEntry } from '#app/use-cases/companies/history/_shared/history.types'
 import type { AuditUndo } from '#domain/_shared/audit-event/audit-event'
@@ -50,6 +51,12 @@ export function personText(t: T, person: { name: string | null; state: string })
 export function unitText(t: T, unit: Unit): string {
   return unit.isRoot ? t('where.company') : (unit.name ?? t('target.unnamed_unit'))
 }
+
+// A language by its own name; one this version of the web does not have, by its code.
+export const languageText = (language: string): string =>
+  Object.hasOwn(LANGUAGE_NAMES, language)
+    ? LANGUAGE_NAMES[language as keyof typeof LANGUAGE_NAMES]
+    : language
 
 // Who or what the change is about: a person, a unit or the company.
 export function targetText(t: T, target: HistoryEntry['target']): string {

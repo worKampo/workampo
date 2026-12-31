@@ -36,7 +36,7 @@ const COMPANY_ENTRY_ORDER = [
 ] as const
 
 // Estructura is open to every role (what a role cannot change it only reads), also a member with access only
-// below the company (role null). So is Roles (ticket #408). Equipo opens for whoever sees the people of some unit (ticket #410). Historial is the owners' and the administrators' of the whole company (ticket #462):
+// below the company (role null). So is Roles (ticket #408). Equipo opens for whoever sees the people of some unit (ticket #410). Historial and Ajustes are the owners' and the administrators' of the whole company (tickets #462, #303):
 // who only administers a unit has no role here. A section with no page the person can open draws nothing.
 const companyEntries: CompanyEntry[] = [
   {
@@ -61,6 +61,13 @@ const companyEntries: CompanyEntry[] = [
     key: 'history',
     label: 'shell.pages.history',
     to: '/c/$slug/history',
+    canOpen: ({ role }) => role === 'owner' || role === 'admin',
+  },
+  {
+    key: 'settings',
+    label: 'shell.pages.settings',
+    recentLabel: 'shell.pages.settings_recent',
+    to: '/c/$slug/settings',
     canOpen: ({ role }) => role === 'owner' || role === 'admin',
   },
 ]

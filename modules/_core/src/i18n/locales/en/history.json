@@ -73,6 +73,8 @@
   },
   "events": {
     "company_created": "Created the company",
+    "company_renamed": "Changed the company's name",
+    "company_language_changed": "Changed the default language",
     "owner_assigned": "Assigned the owner",
     "member_invited": "Invited",
     "invitation_renewed": "Renewed the invitation",
@@ -125,6 +127,7 @@
     "by_support": "{{appName}} support did it. Every support action is kept here with its date; who did it and why are on record with support.",
     "fields": {
       "name": "Name",
+      "language": "Default language",
       "kind": "Type",
       "parent": "Inside",
       "status": "Status",
@@ -142,6 +145,8 @@
     },
     "sentences": {
       "company_created": "Created the company {{company}}.",
+      "company_renamed": "Changed the company's name from {{before}} to {{after}}.",
+      "company_language_changed": "Changed the default language from {{before}} to {{after}}.",
       "owner_assigned": "{{person}} became the owner of the company.",
       "access_given": "Gave {{person}} access as {{role}} in {{unit}}.",
       "access_changed": "Changed the role of {{person}} in {{unit}} from {{before}} to {{after}}.",

@@ -1,6 +1,7 @@
 import type { HistoryEntry } from '#app/use-cases/companies/history/_shared/history.types'
 import {
   entryText,
+  languageText,
   personText,
   type T,
   targetText,
@@ -76,6 +77,13 @@ export function sentenceOf(t: T, entry: HistoryEntry): string {
   switch (action) {
     case 'core.company.created':
       return t('record.sentences.company_created', { company: after('name') })
+    case 'core.company.renamed':
+      return t('record.sentences.company_renamed', { before: before('name'), after: after('name') })
+    case 'core.company.language_changed':
+      return t('record.sentences.company_language_changed', {
+        before: languageText(before('language')),
+        after: languageText(after('language')),
+      })
     case 'core.members.owner_assigned':
       return t('record.sentences.owner_assigned', { person: about })
     case 'core.members.removed':

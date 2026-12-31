@@ -106,7 +106,9 @@
       "structure": "Estructura",
       "team": "Equipo",
       "roles": "Roles",
-      "history": "Historial"
+      "history": "Historial",
+      "settings": "Ajustes",
+      "settings_recent": "Ajustes de Empresa"
     }
   }
 }

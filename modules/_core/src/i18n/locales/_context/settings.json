@@ -1,0 +1,14 @@
+{
+  "page": {
+    "_screen": "Empresa › Ajustes: the company settings, for its owner and the administrators of the whole company.",
+    "title": "Title of the page and of the browser tab. It says its section because each module has a settings page too; the menu says only «Settings»."
+  },
+  "name": {
+    "_screen": "The field with the name of the company, which saves by itself. edit: tooltip of its pencil. hint: read by a screen reader. done: accessible name of the check shown for a moment. save and discard: the names of its two buttons. saved: the toast.",
+    "required": "The field was left empty.",
+    "invalid": "It has invisible control characters, usually pasted."
+  },
+  "language": {
+    "_screen": "The language the app shows to the members who have not chosen one in their account. It saves when an option is chosen: saved and failed are its toasts; failed goes beside a «Retry» button."
+  }
+}

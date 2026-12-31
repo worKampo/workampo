@@ -30,6 +30,16 @@ describe('what happened, in a sentence', () => {
       'Creó la empresa Northwind.',
     ],
     [
+      'core.company.renamed',
+      [change('name', { before: 'Northwind', after: 'Northwind Logistics' })],
+      'Cambió el nombre de la empresa de Northwind a Northwind Logistics.',
+    ],
+    [
+      'core.company.language_changed',
+      [change('language', { before: 'es', after: 'en' })],
+      'Cambió el idioma por defecto de Español a English.',
+    ],
+    [
       'core.units.created',
       [change('name', { after: 'Finanzas' }), change('kind', { after: 'Equipo' })],
       'Creó la unidad Finanzas (Equipo).',

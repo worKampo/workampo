@@ -1,4 +1,8 @@
-import { type CopiesEnv, sendPersonCopies } from './copies/send-copies/send-copies.logic'
+import {
+  type CopiesEnv,
+  reportSendFailed,
+  sendPersonCopies,
+} from './copies/send-copies/send-copies.logic'
 
 export type { CopiesEnv }
 
@@ -10,12 +14,6 @@ export async function sendPersonCopiesOrReport(env: CopiesEnv, userId: string) {
   try {
     await sendPersonCopies(env, userId)
   } catch (error) {
-    console.error(
-      JSON.stringify({
-        event: 'copies.send_failed',
-        kind: 'person',
-        error: error instanceof Error ? error.name : 'unknown',
-      }),
-    )
+    reportSendFailed('person', error)
   }
 }

@@ -19,6 +19,15 @@ const personCopySchema = z.object({
   changedAt,
 })
 
+// A change of name that the company's history has to tell. The name is in DB_GLOBAL and the history in the shard, so the
+// entry travels with the copy, already with its id: a repeated message never writes it twice.
+const companyRenameSchema = z.object({
+  entryId: id,
+  before: z.string(),
+  userId: id,
+  requestId: id,
+})
+
 const companyCopySchema = z.object({
   kind: z.literal('company'),
   shardId: id,
@@ -26,12 +35,14 @@ const companyCopySchema = z.object({
   name: z.string().min(1),
   logoKey: z.string().nullable(),
   changedAt,
+  renamed: companyRenameSchema.optional(),
 })
 
 const copyMessageSchema = z.discriminatedUnion('kind', [personCopySchema, companyCopySchema])
 
 export type PersonCopy = z.infer<typeof personCopySchema>
 export type CompanyCopy = z.infer<typeof companyCopySchema>
+export type CompanyRename = z.infer<typeof companyRenameSchema>
 export type CopyMessage = z.infer<typeof copyMessageSchema>
 
 // Throws on a body that is not a copy message; the error names no value of the body.

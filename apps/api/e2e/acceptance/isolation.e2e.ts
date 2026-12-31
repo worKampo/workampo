@@ -228,6 +228,7 @@ test('@id:companies-74-21 an admin only of Sede Norte gets nobody of Sede Sur, A
     }: { unit: string; other: string; marks: { move: string; deactivate: string } },
   ): object | undefined =>
     (<Record<string, object>>{
+      'PATCH /api/t/:slug/': { name: `Otra ${random()}` },
       'POST /api/t/:slug/units': { parentId: unit, name: `Fuera ${random()}`, kind: 'Área' },
       'PATCH /api/t/:slug/units/:id': { name: `Otra ${random()}` },
       'POST /api/t/:slug/units/:id/move': { parentId: other, previewMark: marks.move },

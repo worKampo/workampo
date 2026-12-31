@@ -127,7 +127,7 @@ describe('the company home', () => {
   it('@id:access-91-1 a company subpage that does not exist yet shows a page not-found state that leads back to the company', async () => {
     const asked: string[] = []
     const { router } = renderApp({
-      path: '/c/northwind/settings',
+      path: '/c/northwind/reports',
       answer: workspaceApi({ northwind: 'Northwind Logistics' }, asked),
     })
 
@@ -136,7 +136,7 @@ describe('the company home', () => {
       screen.getByText('La dirección puede estar mal escrita o la página se ha movido.'),
     ).toBeTruthy()
     expect(screen.queryByText('No encontramos esta empresa')).toBeNull()
-    expect(router.state.location.pathname).toBe('/c/northwind/settings')
+    expect(router.state.location.pathname).toBe('/c/northwind/reports')
     expect(asked).toContain('/api/me')
 
     await userEvent.click(screen.getByRole('link', { name: 'Volver a Northwind Logistics' }))
