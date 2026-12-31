@@ -6,11 +6,11 @@ import { useTranslation } from 'react-i18next'
 import { useApiClient } from '#app/use-cases/_shared/api-client-context'
 import { meQueryOptions, useMe } from '#app/use-cases/access/me.hook'
 import { useUpdateMe } from '#app/use-cases/access/session/update-me/update-me.hook'
-import { loadLanguage } from '../i18n/i18n'
-import { forgetPageLanguage } from '../i18n/i18n.page-language'
 import { useToast } from '../toast/toast'
+import { loadLanguage } from './i18n'
+import { forgetPageLanguage } from './i18n.page-language'
 
-// With a session the choice goes only to the account, never to the cookie. All or nothing: the
+// The user menu and Mi cuenta. With a session the choice goes only to the account, never to the cookie. All or nothing: the
 // texts load and the account saves before the app switches; a failure goes back to the previous option.
 export function useLanguageChoice() {
   const { t, i18n } = useTranslation('common')

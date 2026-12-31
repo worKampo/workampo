@@ -18,9 +18,9 @@ import { useTranslation } from 'react-i18next'
 import { errorKeyOf } from '#app/use-cases/_shared/error-key/error-key'
 import { useMe } from '#app/use-cases/access/me.hook'
 import type { useSignOut } from '#app/use-cases/access/session/sign-out/sign-out.hook'
+import { useLanguageChoice } from '../i18n/i18n.language-choice.hook'
 import { type Theme, useTheme } from '../theme/theme.hook'
 import { useToast } from '../toast/toast'
-import { useLanguageChoice } from './account-menu.language-choice.hook'
 
 const THEMES = ['light', 'dark', 'system'] as const
 const THEME_ICONS = { light: 'sun', dark: 'moon', system: 'monitor' } as const

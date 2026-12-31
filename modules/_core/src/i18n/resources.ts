@@ -1,5 +1,6 @@
 import type { Language } from '@workampo/i18n'
 import caAccess from './locales/ca/access.json' with { type: 'json' }
+import caAccount from './locales/ca/account.json' with { type: 'json' }
 import caApi from './locales/ca/api.json' with { type: 'json' }
 import caCommon from './locales/ca/common.json' with { type: 'json' }
 import caCompanies from './locales/ca/companies.json' with { type: 'json' }
@@ -12,6 +13,7 @@ import caSettings from './locales/ca/settings.json' with { type: 'json' }
 import caStructure from './locales/ca/structure.json' with { type: 'json' }
 import caTeam from './locales/ca/team.json' with { type: 'json' }
 import enAccess from './locales/en/access.json' with { type: 'json' }
+import enAccount from './locales/en/account.json' with { type: 'json' }
 import enApi from './locales/en/api.json' with { type: 'json' }
 import enCommon from './locales/en/common.json' with { type: 'json' }
 import enCompanies from './locales/en/companies.json' with { type: 'json' }
@@ -24,6 +26,7 @@ import enSettings from './locales/en/settings.json' with { type: 'json' }
 import enStructure from './locales/en/structure.json' with { type: 'json' }
 import enTeam from './locales/en/team.json' with { type: 'json' }
 import esAccess from './locales/es/access.json' with { type: 'json' }
+import esAccount from './locales/es/account.json' with { type: 'json' }
 import esApi from './locales/es/api.json' with { type: 'json' }
 import esCommon from './locales/es/common.json' with { type: 'json' }
 import esCompanies from './locales/es/companies.json' with { type: 'json' }
@@ -41,6 +44,7 @@ import esTeam from './locales/es/team.json' with { type: 'json' }
 export const resources = {
   en: {
     access: enAccess,
+    account: enAccount,
     api: enApi,
     common: enCommon,
     companies: enCompanies,
@@ -55,6 +59,7 @@ export const resources = {
   },
   es: {
     access: esAccess,
+    account: esAccount,
     api: esApi,
     common: esCommon,
     companies: esCompanies,
@@ -69,6 +74,7 @@ export const resources = {
   },
   ca: {
     access: caAccess,
+    account: caAccount,
     api: caApi,
     common: caCommon,
     companies: caCompanies,

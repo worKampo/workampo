@@ -170,6 +170,19 @@ const settingsRoute = createRoute({
   ),
 )
 
+// Mi cuenta is of the person, so every role opens it and the menu of the company marks no page. It shows only what the
+// company's own route already loaded.
+const accountRoute = createRoute({
+  getParentRoute: () => companyRoute,
+  path: 'account',
+  staticData: { help: 'account' },
+  loader: () => loadTexts('account'),
+}).lazy(() =>
+  import('./account/account.page').then(({ AccountPage }) =>
+    createLazyRoute('/c/$slug/account')({ component: AccountPage }),
+  ),
+)
+
 // Subpages that do not exist yet sit under the guard, so a link to one survives signing in; the
 // index route outranks this splat for the company home itself.
 const companySubpageRoute = createRoute({
@@ -191,6 +204,7 @@ export const workspaceRoute = companyRoute.addChildren(
     rolesRoute,
     historyRoute,
     settingsRoute,
+    accountRoute,
     companySubpageRoute,
   ]),
 )

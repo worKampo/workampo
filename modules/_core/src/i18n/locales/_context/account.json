@@ -1,0 +1,11 @@
+{
+  "profile": {
+    "_screen": "My account: the page of the person, not of the company. Its title is «My account», the same text as in the user menu. This part shows who they are.",
+    "email": "Label over the email address the person signs in with; it cannot be changed here.",
+    "managed": "Under the email: it is changed where the person signs in (Google, for instance), not in this app."
+  },
+  "preferences": {
+    "_screen": "The second part of My account.",
+    "language_help": "Under «Language», beside the options: which language it is. «The one of the app and of the emails you receive»."
+  }
+}
