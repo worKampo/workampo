@@ -14,6 +14,7 @@ const FIELD = 'input:not([type="hidden"]), textarea, select, [contenteditable]'
 export function PlainDialog({
   title,
   closeLabel,
+  staysOpen = false,
   aside,
   actions,
   onCancel,
@@ -23,6 +24,8 @@ export function PlainDialog({
   title: string
   // With it, a × beside the title does what Esc does.
   closeLabel?: string | undefined
+  // A click outside never closes it, whatever it holds at the moment (its choices may still be loading).
+  staysOpen?: boolean
   // At the other end of the actions: a way to somewhere else, which does not answer the question.
   aside?: ReactNode
   actions: ReactNode
@@ -62,7 +65,8 @@ export function PlainDialog({
         pressedOutside.current = event.target === event.currentTarget
       }}
       onClick={(event) => {
-        if (!closeLabel || !pressedOutside.current || event.target !== event.currentTarget) return
+        if (!closeLabel || staysOpen) return
+        if (!pressedOutside.current || event.target !== event.currentTarget) return
         if (!event.currentTarget.querySelector(FIELD)) onCancel()
       }}
       ref={(node) => {

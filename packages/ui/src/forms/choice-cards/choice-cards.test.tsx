@@ -47,6 +47,23 @@ it('#732 pressing what a card has at its end does not choose it', () => {
   expect(radio('Administrador').checked).toBe(false)
 })
 
+it('#360 what goes before the name is not part of it, and chooses the card too', () => {
+  const chosen: string[] = []
+  render(
+    <ChoiceCards
+      label="Nuevo propietario"
+      options={[{ value: 'luis', label: 'Luis Pérez', leading: <span>LP</span> }]}
+      value=""
+      onValueChange={(value) => chosen.push(value)}
+    />,
+  )
+
+  fireEvent.click(screen.getByText('LP'))
+
+  expect(radio('Luis Pérez').checked).toBe(false)
+  expect(chosen).toEqual(['luis'])
+})
+
 it('#411 pressing anywhere on a card chooses it', () => {
   render(<Probe />)
 

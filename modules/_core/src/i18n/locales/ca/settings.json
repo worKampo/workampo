@@ -20,5 +20,27 @@
     "help": "Per als membres que no han triat idioma",
     "saved": "Idioma per defecte desat",
     "failed": "No s’ha pogut desar l’idioma per defecte"
+  },
+  "transfer": {
+    "risky": "Accions de risc",
+    "ask": "Passa la propietat…",
+    "title": "Passa la propietat",
+    "close": "Tanca",
+    "label": "Nou propietari (administradors actuals)",
+    "with_email": "{{email}} · Administrador",
+    "admin": "Administrador",
+    "notice": "Passes a ser administrador de {{company}}. El nou propietari pot canviar el teu rol.",
+    "cancel": "Cancel·la",
+    "submit": "Passa la propietat",
+    "submit_to": "Passa-la a {{name}}",
+    "loading": "S’estan carregant els administradors",
+    "load_error": "No s’han pogut carregar els administradors.",
+    "load_error_detail": "La propietat continua sent teva.",
+    "nobody": "Només un administrador de tota l’empresa pot rebre la propietat, i ara no n’hi ha cap. Fes administrador algú des d’Equip i torna aquí.",
+    "team": "Ves a Equip",
+    "done": "{{name}} és ara el propietari. Tu ets administrador.",
+    "unavailable": "{{name}} ja no pot rebre la propietat.",
+    "not_owner": "Ja no ets el propietari de {{company}}.",
+    "offline": "Sense connexió: no s’ha pogut passar la propietat. Torna-ho a provar."
   }
 }

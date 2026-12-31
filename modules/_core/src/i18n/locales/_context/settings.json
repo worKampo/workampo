@@ -10,5 +10,19 @@
   },
   "language": {
     "_screen": "The language the app shows to the members who have not chosen one in their account. It saves when an option is chosen: saved and failed are its toasts; failed goes beside a «Retry» button."
+  },
+  "transfer": {
+    "_screen": "The owner gives the ownership of the company to one of its administrators. risky: accessible name of the row of buttons at the end of the page. ask: its button, which opens the dialog called title. close: tooltip of the ×.",
+    "label": "Over the list of people to choose from.",
+    "with_email": "Under the name of each person: their email and their role.",
+    "admin": "Instead of with_email when the person has no name and the email is already above.",
+    "notice": "What happens to whoever reads it, the owner until now.",
+    "submit": "The button before anyone is chosen; it is disabled.",
+    "submit_to": "The same button with someone chosen. {{name}} is a first name or an email.",
+    "nobody": "Instead of the list, when there is nobody to choose. «Team» is the page Company › Team, where team leads.",
+    "done": "A toast. {{name}} is a full name or an email.",
+    "unavailable": "In the dialog: the person chosen stopped being an administrator meanwhile. {{name}} is a full name or an email.",
+    "not_owner": "A toast: the ownership had already gone to someone else.",
+    "offline": "A toast."
   }
 }

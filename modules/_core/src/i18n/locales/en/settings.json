@@ -20,5 +20,27 @@
     "help": "For members who have not chosen a language",
     "saved": "Default language saved",
     "failed": "The default language could not be saved"
+  },
+  "transfer": {
+    "risky": "Risky actions",
+    "ask": "Transfer the ownership…",
+    "title": "Transfer the ownership",
+    "close": "Close",
+    "label": "New owner (current administrators)",
+    "with_email": "{{email}} · Administrator",
+    "admin": "Administrator",
+    "notice": "You become an administrator of {{company}}. The new owner can change your role.",
+    "cancel": "Cancel",
+    "submit": "Transfer the ownership",
+    "submit_to": "Transfer to {{name}}",
+    "loading": "Loading the administrators",
+    "load_error": "The administrators could not be loaded.",
+    "load_error_detail": "The ownership is still yours.",
+    "nobody": "Only an administrator of the whole company can receive the ownership, and there is none now. Make someone an administrator in Team and come back here.",
+    "team": "Go to Team",
+    "done": "{{name}} is now the owner. You are an administrator.",
+    "unavailable": "{{name}} can no longer receive the ownership.",
+    "not_owner": "You are no longer the owner of {{company}}.",
+    "offline": "You are offline: the ownership could not be transferred. Try again."
   }
 }
