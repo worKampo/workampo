@@ -24,7 +24,7 @@ export async function openInvite(page: Page, slug: string) {
   return drawer
 }
 
-export const emailsField = (drawer: Locator) =>
+const emailsField = (drawer: Locator) =>
   drawer.getByRole('textbox', { name: 'Direcciones de email' })
 
 // The tag of an address, by the button that takes it away.

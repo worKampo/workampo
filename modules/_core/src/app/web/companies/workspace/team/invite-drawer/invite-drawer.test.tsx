@@ -67,10 +67,12 @@ describe('Invitar miembros', () => {
     const { drawer, field, sent } = await openForm()
 
     await userEvent.type(field, 'yo@test.example')
-    expect(drawer.queryByRole('button', { name: 'Quitar yo@test.example' })).toBeNull()
+    expect((field as HTMLInputElement).value).toBe('yo@test.example')
+    expect(drawer.queryByRole('button', { name: /^Quitar .*@/ })).toBeNull()
 
     await userEvent.type(field, '{Enter}')
     expect(drawer.getByRole('button', { name: 'Quitar yo@test.example' })).toBeTruthy()
+    expect((field as HTMLInputElement).value).toBe('')
     expect(document.activeElement).toBe(field)
     expect(sent).toEqual([])
   })
@@ -81,8 +83,11 @@ describe('Invitar miembros', () => {
 
     await userEvent.paste('p1@test.example p2@test.example; p3')
 
+    expect(drawer.getByRole('button', { name: 'Quitar p1@test.example' })).toBeTruthy()
+    expect(drawer.getByRole('button', { name: 'Quitar p2@test.example' })).toBeTruthy()
     expect(drawer.getAllByRole('button', { name: /^Quitar / })).toHaveLength(2)
     expect((field as HTMLInputElement).value).toBe('p3')
+    expect(document.activeElement).toBe(field)
   })
 
   it('counts the ones that are addresses and says how many it leaves out', async () => {
@@ -101,7 +106,10 @@ describe('Invitar miembros', () => {
     const icon = drawer.getByRole('button', { name: 'Qué puede hacer un Administrador' })
 
     await userEvent.click(icon)
-    const dialog = within(await screen.findByRole('dialog', { name: /^Qué puede hacer/ }))
+    const dialog = within(
+      await screen.findByRole('dialog', { name: 'Qué puede hacer un Administrador' }),
+    )
+    expect(await dialog.findByRole('region', { name: 'Estructura' })).toBeTruthy()
     await userEvent.click(dialog.getAllByRole('button', { name: 'Cerrar' })[0] as Element)
 
     await waitFor(() => expect(document.activeElement).toBe(icon))
@@ -168,6 +176,22 @@ describe('Invitar miembros', () => {
     await userEvent.click(drawer.getByRole('button', { name: 'Quitar eva@example.com' }))
     expect(drawer.queryByText(/Esta persona ya está en la empresa\./)).toBeNull()
     expect(sent).toHaveLength(1)
+  })
+
+  it('@id:companies-411-13 someone still leaving the company says so, and their address stays', async () => {
+    const { drawer, field } = await openForm({
+      answer: () => refusal([{ pointer: '/items/0/email', code: 'companies.member_leaving' }]),
+    })
+    await userEvent.type(field, 'eva@example.com,')
+    await userEvent.click(drawer.getByRole('button', { name: 'Crear 1 invitación' }))
+
+    expect(
+      await drawer.findByText(
+        /Esta persona aún está saliendo de la empresa\. Podrás invitarla de nuevo en un rato\./,
+      ),
+    ).toBeTruthy()
+    expect(drawer.getByRole('button', { name: 'Quitar eva@example.com' })).toBeTruthy()
+    expect(drawer.queryByText(/invitación creada/)).toBeNull()
   })
 
   it('@id:companies-411-33 a retry of the same people sends the same key, and of others a new one', async () => {
@@ -244,6 +268,7 @@ describe('Invitar miembros', () => {
 
     expect(await drawer.findByText(/invitar hasta 40 personas cada hora/)).toBeTruthy()
     expect(drawer.getByRole('button', { name: 'Quitar eva@example.com' })).toBeTruthy()
+    expect(drawer.queryByText(/invitación creada/)).toBeNull()
   })
 
   it('@id:companies-411-5 who administers a unit may choose only it and what is inside', async () => {

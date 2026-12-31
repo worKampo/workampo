@@ -1,12 +1,10 @@
 import { expect, type Locator, type Page, test } from '@playwright/test'
-import { sql } from '../company-history/company-history.test-support'
 import { isStaging } from '../structure.test-support'
 import {
   createButton,
   downloadButton,
   downloadedLinks,
   emailFor,
-  emailsField,
   fillInvite,
   handOff,
   invitationsOf,
@@ -14,7 +12,6 @@ import {
   role,
   tag,
 } from './company-team.invite.test-support'
-import { reachInvitationLimit } from './company-team.limit.test-support'
 import {
   addPerson,
   LOCAL_ONLY,
@@ -72,26 +69,6 @@ test('@id:companies-411-1 inviting two people ends on the CSV of their links, an
     await expect(personRow(page, email)).toContainText('Pendiente')
     await expect(personRow(page, email)).toContainText('Caduca en 7 días')
   }
-})
-
-test('@id:companies-732-2 reading what a role can do keeps the role chosen and the emails written', async ({
-  page,
-}) => {
-  const { company } = await northwindTree(page)
-  const emails = [emailFor('ana'), emailFor('luis')]
-  const drawer = await openInvite(page, company.slug)
-  await fillInvite(drawer, { emails })
-  const icon = drawer.getByRole('button', { name: 'Qué puede hacer un Administrador' })
-
-  await icon.click()
-  const dialog = page.getByRole('dialog', { name: 'Qué puede hacer un Administrador' })
-  await expect(dialog.getByRole('region', { name: 'Estructura' })).toBeVisible()
-  await page.keyboard.press('Escape')
-
-  await expect(dialog).toBeHidden()
-  await expect(icon).toBeFocused()
-  await expect(role(drawer, 'Miembro')).toBeChecked()
-  for (const email of emails) await expect(tag(drawer, email)).toBeVisible()
 })
 
 test('@id:companies-411-14 inviting one person shows the message to send by hand, and the CSV too', async ({
@@ -165,92 +142,6 @@ test('@id:companies-411-2 addresses that cannot be invited say why, and nothing 
 
   await expect(drawer).toContainText('1 invitación creada.')
   expect(await invitationsOf(page, company)).toHaveLength(2)
-})
-
-test('@id:companies-411-13 someone still leaving the company cannot be invited yet', async ({
-  page,
-}) => {
-  test.skip(isStaging, LOCAL_ONLY)
-  test.slow()
-  const { company, tree } = await northwindTree(page)
-  const { email, userId } = await addPerson(company, {
-    name: 'Ana Prado',
-    role: 'member',
-    unitId: tree.sedeNorte,
-  })
-  // Still leaving: both databases say so until the cleanup ends (#594).
-  const leaving = `SET status = 'leaving' WHERE tenant_id = '${company.id}' AND user_id = '${userId}'`
-  await sql(`UPDATE core_user_membership ${leaving}`, 'global-local')
-  await sql(`UPDATE core_member ${leaving}`)
-  const drawer = await openInvite(page, company.slug)
-  await fillInvite(drawer, { emails: [email] })
-
-  await createButton(drawer, 1).click()
-
-  await expect(
-    drawer.getByText(
-      'Esta persona aún está saliendo de la empresa. Podrás invitarla de nuevo en un rato.',
-    ),
-  ).toBeVisible()
-  await expect(tag(drawer, email)).toBeVisible()
-  expect(await invitationsOf(page, company)).toHaveLength(0)
-})
-
-test('@id:companies-411-7 over the limit of the company, the notice says how many and how often, and the addresses stay', async ({
-  page,
-}) => {
-  test.skip(isStaging, LOCAL_ONLY)
-  test.slow()
-  const { company } = await northwindTree(page)
-  const email = emailFor('ana')
-  const drawer = await openInvite(page, company.slug)
-  await fillInvite(drawer, { emails: [email] })
-  // Reached while the form is open: the server's refusal is what decides.
-  await reachInvitationLimit(company)
-
-  await createButton(drawer, 1).click()
-
-  await expect(drawer).toContainText(/invitar hasta [\d.]+ personas cada (\d+ )?(minutos?|horas?)/)
-  await expect(tag(drawer, email)).toBeVisible()
-  await expect(drawer).not.toContainText('invitación creada')
-  expect(await invitationsOf(page, company)).toHaveLength(0)
-})
-
-test('@id:companies-411-11 writing adds nothing until Enter', async ({ page }) => {
-  const { company } = await northwindTree(page)
-  const drawer = await openInvite(page, company.slug)
-  const field = emailsField(drawer)
-
-  await field.pressSequentially('yo@test.example')
-
-  await expect(field).toHaveValue('yo@test.example')
-  await expect(drawer.getByRole('button', { name: /^Quitar .*@/ })).toHaveCount(0)
-
-  await field.press('Enter')
-
-  await expect(tag(drawer, 'yo@test.example')).toBeVisible()
-  await expect(field).toHaveValue('')
-  await expect(field).toBeFocused()
-})
-
-test('@id:companies-411-12 pasting several addresses tags the complete ones and leaves the last in the field', async ({
-  page,
-  context,
-}) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
-  const { company } = await northwindTree(page)
-  const drawer = await openInvite(page, company.slug)
-  const field = emailsField(drawer)
-  await page.evaluate(() => navigator.clipboard.writeText('p1@test.example p2@test.example; p3'))
-  await field.focus()
-
-  await field.press('ControlOrMeta+v')
-
-  await expect(tag(drawer, 'p1@test.example')).toBeVisible()
-  await expect(tag(drawer, 'p2@test.example')).toBeVisible()
-  await expect(drawer.getByRole('button', { name: /^Quitar p/ })).toHaveCount(2)
-  await expect(field).toHaveValue('p3')
-  await expect(field).toBeFocused()
 })
 
 test('@id:companies-411-5 an administrator of Sede Norte is offered only it, what it has inside and the roles to invite with', async ({
