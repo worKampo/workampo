@@ -4,6 +4,13 @@ import { companyAddressQueryOptions } from '#app/use-cases/companies/creation/ad
 import { rootRoute } from '../../_shared/router/_shared/root-route'
 import { syncLanguage } from '../../access/language'
 
+declare module '@tanstack/react-router' {
+  // Mi cuenta led to creating a company, so its way back is there: inside the company of `slug`, or outside any.
+  interface HistoryState {
+    fromAccount?: { slug?: string | undefined }
+  }
+}
+
 export const newCompanyRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/companies/new',

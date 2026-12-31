@@ -480,4 +480,4 @@ Example: Con la única unidad de mi acceso desactivada, la empresa me dice que y
 - Quitar a alguien de la empresa: [members.md](members.md).
 - Quién puede invitar, cambiar la estructura o leer el historial: [invitations.md](invitations.md), [units.md](units.md) e [history.md](history.md).
 - Mi rol en «Mis empresas»: [company.md](company.md).
-- Los permisos del soporte de worKampo: [`access`](../access.md).
+- Los permisos del soporte de worKampo: [`access`](../access/README.md).

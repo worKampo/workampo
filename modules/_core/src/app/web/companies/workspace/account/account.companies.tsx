@@ -1,4 +1,4 @@
-import { Link } from '@tanstack/react-router'
+import { Link, useParams } from '@tanstack/react-router'
 import { Button, buttonClassName } from '@workampo/ui/actions'
 import { CardList, Text } from '@workampo/ui/content'
 import { Tooltip } from '@workampo/ui/overlays'
@@ -19,6 +19,7 @@ const FIRST = 5
 // My companies, as «Elige una empresa» reads them, and where whoever already has one creates another.
 export function AccountCompanies() {
   const { t, i18n } = useTranslation(['account', 'companies'])
+  const { slug } = useParams({ strict: false })
   const query = useMyCompanies()
   const { companies } = useCompanyPicker(i18n.language)
   const { all, seeMore, list } = useSeeMore(FIRST)
@@ -33,6 +34,7 @@ export function AccountCompanies() {
         <Tooltip content={t('companies.create_other')} hideOnTouch>
           <Link
             to="/companies/new"
+            state={{ fromAccount: { slug } }}
             aria-label={t('companies.create_other')}
             className={buttonClassName({ variant: 'secondary', size: 'icon' })}
           >

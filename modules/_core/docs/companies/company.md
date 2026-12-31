@@ -277,9 +277,11 @@ Example: Otra cuenta en el mismo navegador
   Then veo «Elige una empresa»
 ```
 
-#### En el selector elijo una de mis empresas o creo otra, y solo cuentan mis membresías activas
+#### El selector es solo para elegir una de mis empresas, y solo cuentan mis membresías activas
 
-Último ticket: #447
+Crear otra está en [Mi cuenta](../access/account.md). Solo a quien no está en ninguna, que lo vería vacío, le ofrece crear la suya.
+
+Último ticket: #769
 
 ```gherkin
 @id:companies-91-4
@@ -289,11 +291,18 @@ Example: Elegir una empresa lleva a ella
   Then llego a /c/sol-bakery
 
 @id:companies-91-5
-Example: Desde el selector creo otra empresa con el enlace del pie y puedo volver
-  Given estoy en el selector
-  When pulso el enlace "Crear otra empresa", al pie de la lista
-  Then llego al formulario de crear empresa
-  And "Volver a mis empresas" me devuelve al selector
+Example: El selector no ofrece crear otra empresa
+  Given estoy en dos empresas
+  When abro el selector
+  Then solo veo mis empresas, sin "Crear otra empresa"
+  When abro crear empresa por su dirección
+  Then "Volver a mis empresas" me devuelve al selector
+
+@id:companies-769-1
+Example: El selector de quien no está en ninguna empresa
+  Given no estoy en ninguna empresa
+  When abro el selector
+  Then veo "No estás en ninguna empresa" y "Crear empresa"
 
 @id:companies-91-6
 Example: Una membresía suspendida no aparece ni abre la empresa
@@ -471,7 +480,7 @@ Example: El nombre y el logo de la empresa llegan a su unidad raíz
 
 ## Out of scope
 
-- Iniciar sesión: [`access`](../access.md).
+- Iniciar sesión: [`access`](../access/README.md).
 - Entrar en una empresa por una invitación: [invitation-link.md](invitation-link.md).
 - Cambiar de empresa desde dentro: [menu.md](menu.md).
 - Cambiar su nombre o su idioma por defecto: [settings.md](settings.md).

@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { buttonClassName } from '@workampo/ui/actions'
-import { CardList } from '@workampo/ui/content'
+import { CardList, Text } from '@workampo/ui/content'
 import { CardScreen } from '@workampo/ui/layout'
 import { useTranslation } from 'react-i18next'
 import { useAccountSignOut } from '../../../_shared/account-menu/account-menu.account-sign-out.hook'
@@ -23,28 +23,39 @@ export function CompanyPickerPage() {
       actions={<CardScreenAccount signOut={signOut} />}
       legal={legal}
     >
-      <CardList>
-        {companies?.map(({ role, ...company }) => {
-          const address = `/c/${company.slug}`
+      {companies?.length === 0 && (
+        // The one who has none is not choosing: without this the screen would lead nowhere.
+        <>
+          <Text tone="muted">{t('company_picker.none')}</Text>
+          <Link to="/companies/new" className={buttonClassName()}>
+            {t('company_picker.create')}
+          </Link>
+        </>
+      )}
+      {companies && companies.length > 0 && (
+        <CardList>
+          {companies.map(({ role, ...company }) => {
+            const address = `/c/${company.slug}`
 
-          return (
-            <li key={company.slug}>
-              <CompanyRowLink
-                company={company}
-                // A role that did not arrive (a company half created) leaves only the address.
-                subtitle={
-                  role
-                    ? t('company_picker.role_address', { role: t(`shell.roles.${role}`), address })
-                    : address
-                }
-              />
-            </li>
-          )
-        })}
-      </CardList>
-      <Link to="/companies/new" className={buttonClassName({ variant: 'ghost' })}>
-        {t('company_picker.create_other')}
-      </Link>
+            return (
+              <li key={company.slug}>
+                <CompanyRowLink
+                  company={company}
+                  // A role that did not arrive (a company half created) leaves only the address.
+                  subtitle={
+                    role
+                      ? t('company_picker.role_address', {
+                          role: t(`shell.roles.${role}`),
+                          address,
+                        })
+                      : address
+                  }
+                />
+              </li>
+            )
+          })}
+        </CardList>
+      )}
     </CardScreen>
   )
 }

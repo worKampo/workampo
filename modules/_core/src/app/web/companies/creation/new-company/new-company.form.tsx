@@ -1,5 +1,5 @@
-import { Link, useNavigate } from '@tanstack/react-router'
-import { Button, buttonClassName } from '@workampo/ui/actions'
+import { useNavigate } from '@tanstack/react-router'
+import { Button } from '@workampo/ui/actions'
 import { Banner } from '@workampo/ui/feedback'
 import { Field, Form, FormActions, Input, Segmented } from '@workampo/ui/forms'
 import { Controller, useWatch } from 'react-hook-form'
@@ -8,6 +8,7 @@ import { useCompanyAddress } from '#app/use-cases/companies/creation/address/add
 import { SLUG_MAX } from '#domain/_shared/slug/slug'
 import { LANGUAGE_OPTIONS } from '../../../_shared/i18n/i18n.language-options'
 import { inAppPath } from '../../../_shared/router/in-app-path/in-app-path'
+import { NewCompanyBackLink } from './new-company.back-link'
 import { useNewCompanyPage } from './new-company.hook'
 
 const SLUG_MESSAGES = {
@@ -111,9 +112,7 @@ export function NewCompanyForm() {
         </Field>
       )}
       <FormActions>
-        <Link to="/companies" className={buttonClassName({ variant: 'secondary' })}>
-          {t('new_company.back_to_companies')}
-        </Link>
+        <NewCompanyBackLink />
         {/* Not disabled: a disabled button drops the focus; the hook ignores a second submit. */}
         <Button
           type="submit"

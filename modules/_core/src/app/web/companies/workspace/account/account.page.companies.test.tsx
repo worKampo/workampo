@@ -85,6 +85,35 @@ describe('Mi cuenta: my companies', () => {
     expect(companies.queryByRole('button')).toBeNull()
   })
 
+  it.each([INSIDE, '/account'])(
+    '@id:access-769-3 the «+» of %s leads to creating a company, and back without creating it',
+    async (path) => {
+      const { router } = openAccount({ mine: [company('Northwind')], path })
+      const companies = await section()
+
+      await userEvent.click(companies.getByRole('link', { name: 'Crear otra empresa' }))
+
+      const back = await screen.findByRole('link', { name: 'Volver a Mi cuenta' })
+      expect(router.state.location.pathname).toBe('/companies/new')
+      expect(screen.queryByRole('link', { name: 'Volver a mis empresas' })).toBeNull()
+      await userEvent.click(back)
+      expect(await screen.findByRole('heading', { level: 1, name: 'Mi cuenta' })).toBeTruthy()
+      expect(router.state.location.pathname).toBe(path)
+    },
+  )
+
+  it('@id:access-769-3 the way back is still there when creating a company is reloaded', async () => {
+    renderApp({
+      path: '/companies/new',
+      state: { fromAccount: { slug: 'northwind' } },
+      answer: accountApi(() => companiesAnswer([company('Northwind')])),
+    })
+
+    const back = await screen.findByRole('link', { name: 'Volver a Mi cuenta' })
+
+    expect(back.getAttribute('href')).toBe(INSIDE)
+  })
+
   it('@id:access-769-5 a company where I only have access to a part says its address, not a role', async () => {
     openAccount({ mine: [company('Acme', null)] })
     const companies = await section()
