@@ -76,6 +76,7 @@
     "company_renamed": "Cambió el nombre de la empresa",
     "company_language_changed": "Cambió el idioma por defecto",
     "owner_assigned": "Asignó el propietario",
+    "ownership_transferred": "Pasó la propiedad",
     "member_invited": "Invitó",
     "invitation_renewed": "Renovó la invitación",
     "invitation_cancelled": "Canceló la invitación",

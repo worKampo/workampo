@@ -29,6 +29,7 @@
     "no_access": "You no longer have access to this company.",
     "access_own": "You cannot give, change or remove your own accesses.",
     "access_owner": "The owner's accesses only change when ownership passes to someone else.",
+    "receiver_unavailable": "This person can no longer receive the ownership. Choose someone else.",
     "role_not_held": "You cannot give a role with permissions you do not have in that unit.",
     "last_access": "This is their only access. To take everything away, remove the person from the company.",
     "member_leaving": "This person is still leaving the company. You can invite them again in a while.",

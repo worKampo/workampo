@@ -75,6 +75,21 @@ export function membershipWritesRepo(env: { DB_GLOBAL: D1Database }) {
           .returning({ id: memberships.id })
       ).length > 0,
 
+    // Whether the person is in the company and not on their way out.
+    isActive: async ({ tenantId, userId }: { tenantId: string; userId: string }) =>
+      (
+        await db
+          .select({ id: memberships.id })
+          .from(memberships)
+          .where(
+            and(
+              eq(memberships.tenantId, tenantId),
+              eq(memberships.userId, userId),
+              eq(memberships.status, 'active'),
+            ),
+          )
+      ).length > 0,
+
     // When and by whom the membership started leaving (#594: the cleanup deletes only what was created before
     // that instant); undefined when it is not leaving, or gone.
     leaving: (key: MembershipKey): Promise<Stamp | undefined> =>

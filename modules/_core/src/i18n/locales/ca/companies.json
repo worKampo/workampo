@@ -29,6 +29,7 @@
     "no_access": "Ja no tens accés a aquesta empresa.",
     "access_own": "No pots donar, canviar ni treure els teus propis accessos.",
     "access_owner": "Els accessos del propietari només canvien en passar la propietat.",
+    "receiver_unavailable": "Aquesta persona ja no pot rebre la propietat. Tria'n una altra.",
     "role_not_held": "No pots donar un rol amb permisos que tu no tens en aquesta unitat.",
     "last_access": "És el seu únic accés. Per treure-li-ho tot, treu la persona de l'empresa.",
     "member_leaving": "Aquesta persona encara està sortint de l'empresa. La podràs tornar a convidar d'aquí a una estona.",
