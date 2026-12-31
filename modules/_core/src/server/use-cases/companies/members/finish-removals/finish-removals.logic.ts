@@ -34,14 +34,25 @@ export async function finishRemovals(env: GlobalDbEnv, now: Date) {
 type Removal = { tenantId: string; shardId: string; memberId: string; at: string; by: string }
 
 // A shard that never got to know leaves its entry in the history now, dated when the person was removed. The one who
-// holds the ownership is never touched, whatever DB_GLOBAL says.
+// holds the ownership is never removed, whatever DB_GLOBAL says: they received it while a removal that then broke was
+// starting (#360), so DB_GLOBAL goes back to letting them in.
 async function finish(env: GlobalDbEnv, removal: Removal) {
   const { tenantId, shardId, memberId, at, by } = removal
   const { member, accesses } = await (await accessTargetRepo(env, shardId)).readMember({
     tenantId,
     memberId,
   })
-  if (accesses.some(({ roleKey }) => roleKey === OWNER)) return
+  if (accesses.some(({ roleKey }) => roleKey === OWNER)) {
+    if (member && member.status !== 'leaving')
+      await membershipWritesRepo(env).restore({
+        id: memberId,
+        tenantId,
+        at,
+        by,
+        status: member.status,
+      })
+    return
+  }
   if (member && member.status !== 'leaving') {
     const isLeaving = await (await shardMemberWritesRepo(env, shardId)).setLeaving({
       tenantId,

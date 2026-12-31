@@ -1,7 +1,4 @@
 import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
-import { can } from '#domain/companies/permissions/can/can'
-import { pathOf } from '#domain/companies/units/unit-tree/unit-tree'
-import { coreModule } from '#module'
 import type { AuditActor } from '../../../_shared/_repo/audit-event.d1.repo'
 import {
   type ChangeLimit,
@@ -9,9 +6,11 @@ import {
 } from '../../../_shared/rate-limit/company-change/company-change'
 import { membershipWritesRepo } from '../../_repo/members/membership-writes.d1.repo'
 import { ownershipRepo } from '../../_repo/members/ownership.d1.repo'
+import { ownershipIndexRepo } from '../../_repo/ownership-index.d1.repo'
 import { CompaniesError } from '../../errors'
 import type { Caller } from '../../members/access-change/access-change.logic'
 import { now } from '../../units/units.unit-scope.logic'
+import { requireTransfer } from '../_shared/require-transfer'
 
 // The owner passes the company to one of its administrators and stays as one.
 export async function transferOwnership(
@@ -19,9 +18,7 @@ export async function transferOwnership(
   { company: caller, to }: { company: Caller; to: string },
 ) {
   const { company, permissions, userId, requestId, limit } = caller
-  const action = coreModule.actions['core.company.transfer']
-  if (!can(permissions, { action, unitPath: pathOf('', company.tenantId) }))
-    throw new CompaniesError('companies.forbidden')
+  requireTransfer(permissions, company.tenantId)
 
   await passOwnership(env, { company, from: userId, to, by: { userId, requestId }, limit })
 }
@@ -56,5 +53,22 @@ export async function passOwnership(
   if (!mayReceive) throw await refusal()
 
   await countChange(env, { tenantId, area: 'accesses', limit })
-  if (!(await ownership.pass({ tenantId, from, to, at: now(), by }))) throw await refusal()
+  const at = now()
+  if (!(await ownership.pass({ tenantId, from, to, at, by }))) throw await refusal()
+
+  // The ownership has passed already, so a failure here is no error for whoever asked: the daily cron puts DB_GLOBAL
+  // right, from the owner the shard has (reconcile-shard.logic.ts).
+  await ownershipIndexRepo(env)
+    .follow({ tenantId, from, to, at, by: by.userId })
+    .catch(reportUnfollowed)
+}
+
+// Only that it happened: never who it was about.
+function reportUnfollowed(error: unknown) {
+  console.error(
+    JSON.stringify({
+      event: 'companies.ownership_index_behind',
+      error: error instanceof Error ? error.name : 'unknown',
+    }),
+  )
 }
