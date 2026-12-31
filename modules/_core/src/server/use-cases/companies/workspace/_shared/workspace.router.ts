@@ -14,6 +14,7 @@ import { removeAccessRoute } from '../../members/remove-access/remove-access.rou
 import { removeMemberRoute } from '../../members/remove-member/remove-member.route'
 import { requireMember } from '../../require-member.middleware'
 import { listRolesRoute } from '../../roles/list-roles/list-roles.route'
+import { listOwnerCandidatesRoute } from '../../settings/list-owner-candidates/list-owner-candidates.route'
 import { transferOwnershipRoute } from '../../settings/transfer-ownership/transfer-ownership.route'
 import { updateCompanyRoute } from '../../settings/update-company/update-company.route'
 import { unitsRouter } from '../../units/units.router'
@@ -25,6 +26,7 @@ export const workspaceRouter = new Hono<AppEnv>()
   .use(requireSession, requireMember)
   .route('/', readContextRoute)
   .route('/', updateCompanyRoute)
+  .route('/', listOwnerCandidatesRoute)
   .route('/', transferOwnershipRoute)
   .route('/', unitsRouter)
   .route('/', viewsRouter)

@@ -2,9 +2,9 @@
 
 ## Purpose
 
-Empresa › Ajustes es la página donde se cambian los datos de la empresa: su nombre y su idioma por defecto. Aquí está quién la abre, qué se cambia en ella y a quién le llega.
+Empresa › Ajustes es la página donde se cambian los datos de la empresa: su nombre y su idioma por defecto. Desde ella, el Propietario pasa la empresa a otra persona. Aquí está quién la abre, qué se cambia en ella y a quién le llega.
 
-La usan el Propietario y los administradores de toda la empresa. Lo que cambian lo ven todas las personas de la empresa.
+La usan el Propietario y los administradores de toda la empresa. El nombre y el idioma que cambian los ven todas las personas de la empresa.
 
 Antes de leer las reglas:
 
@@ -107,6 +107,87 @@ Example: Sin conexión
   Given no hay conexión
   When elijo otro idioma
   Then sigue marcado el anterior y el aviso lo dice, con "Reintentar"
+```
+
+### La propiedad
+
+#### Solo el Propietario pasa la propiedad, y solo a un administrador de toda la empresa
+
+- Al final de Ajustes, él tiene el botón «Transferir la propiedad…». Los demás no lo ven, y su petición se rechaza.
+- El diálogo lista a los administradores de toda la empresa, con su email. Quien lo es solo de una unidad no sale, ni quien está desactivado o saliendo de la empresa.
+- El botón se activa al elegir a alguien, y dice a quién: «Transferir a Luis». No hay que escribir nada. Pulsar fuera no cierra el diálogo.
+- Si no hay ninguno, el diálogo lo dice y ofrece «Ir a Equipo».
+- Quien puede recibirla se comprueba otra vez al hacerlo. Si ya no puede, no cambia nada: el diálogo lo dice y la lista se actualiza.
+
+Último ticket: #360
+
+```gherkin
+@id:companies-360-2
+Example: Un administrador de una sola unidad no puede recibirla
+  Given "Ana" es administradora solo de "Sede Norte"
+  When abro "Transferir la propiedad…"
+  Then "Ana" no está en la lista
+  And una petición que le pasa la propiedad se rechaza sin cambiar nada
+
+@id:companies-360-3
+Example: Sin administradores
+  Given la empresa no tiene administradores de toda la empresa
+  When abro "Transferir la propiedad…"
+  Then dice que solo uno de ellos puede recibir la propiedad y ofrece "Ir a Equipo"
+
+@id:companies-360-4
+Example: Un administrador no la pasa
+  Given soy administrador, no propietario
+  Then no veo "Transferir la propiedad…"
+  And una petición que la transfiere se rechaza sin cambiar nada
+
+@id:companies-360-5
+Example: Deja de ser administrador mientras decido
+  Given tengo el diálogo abierto con "Luis" elegido
+  And mientras tanto "Luis" deja de ser administrador de toda la empresa
+  When pulso "Transferir a Luis"
+  Then no cambia nada, el diálogo dice que ya no puede recibirla y la lista se actualiza
+```
+
+#### Al pasarla, los dos cambian de rol a la vez: la empresa nunca queda sin propietario ni con dos
+
+- Quien la recibe pasa a Propietario y quien la pasa, a Administrador de toda la empresa. Los demás accesos de los dos no cambian.
+- Vale desde lo siguiente que haga cada uno, sin volver a entrar.
+- De dos transferencias a la vez, una vale y la otra se rechaza. Si a la vez están quitando a quien la recibe, o la recibe y sigue dentro, o sale y el Propietario no cambia.
+- El cambio y su entrada en el historial se guardan a la vez. La entrada dice quién lo hizo, quién era el propietario y quién lo es ahora. No lleva «Deshacer»: el nuevo propietario puede devolverla.
+- El contacto principal de la empresa pasa también al nuevo propietario. Si eso falla, la propiedad ya ha pasado y el contacto se corrige con el repaso diario.
+
+Último ticket: #360
+
+```gherkin
+@id:companies-360-1
+Example: Pasar la propiedad
+  Given soy el propietario y "Luis" es administrador de toda la empresa
+  When abro "Transferir la propiedad…", elijo a "Luis" y pulso "Transferir a Luis"
+  Then un aviso dice que "Luis" es ahora el propietario y yo, administrador
+  And "Transferir la propiedad…" desaparece de mi página de Ajustes
+
+@id:companies-360-6
+Example: Queda en el historial y cambia el contacto principal
+  Given he pasado la propiedad a "Luis"
+  Then Empresa › Historial tiene la entrada, con quién, a quién y cuándo
+  And "Luis" es también el contacto principal de la empresa
+
+@id:companies-360-7
+Example: Dos transferencias a la vez
+  Given dos peticiones a la vez pasan la propiedad a personas distintas
+  Then solo una vale y la empresa tiene un único propietario
+
+@id:companies-360-8
+Example: Lo están quitando a la vez
+  Given un administrador está quitando a "Luis" mientras yo le paso la propiedad
+  Then o "Luis" es el propietario y sigue dentro, o sale y el propietario sigo siendo yo
+
+@id:companies-360-9
+Example: Falló el contacto principal
+  Given la propiedad pasó a "Luis" pero falló el cambio del contacto principal
+  When pasa el repaso diario
+  Then "Luis" es el único contacto principal de la empresa
 ```
 
 ## Terms

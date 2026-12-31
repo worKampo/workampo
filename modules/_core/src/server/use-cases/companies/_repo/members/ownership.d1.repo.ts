@@ -1,4 +1,5 @@
 import { newId } from '@workampo/server/crypto/uuid'
+import { foldedColumn } from '@workampo/server/db/d1-fold-sql'
 import { and, eq, inArray, type SQL, sql } from 'drizzle-orm'
 import { coreAuditEvents } from '#module'
 import { memberAccesses, members } from '#server/db/schema/shard.d1'
@@ -44,6 +45,25 @@ export async function ownershipRepo(env: { DB_GLOBAL: D1Database }, shardId: str
 
     // An administrator of the whole company, active in it.
     mayReceive: (person: PersonKey) => isThere(mayReceive(person)),
+
+    // Everyone who may receive it, by name, or by email who has none.
+    candidates: (tenantId: string) =>
+      db
+        .select({ userId: members.userId, name: members.name, email: members.email })
+        .from(memberAccesses)
+        .innerJoin(
+          members,
+          and(eq(members.id, memberAccesses.memberId), eq(members.tenantId, tenantId)),
+        )
+        .where(
+          and(
+            eq(memberAccesses.tenantId, tenantId),
+            eq(memberAccesses.unitId, tenantId),
+            eq(memberAccesses.roleKey, 'admin'),
+            eq(members.status, 'active'),
+          ),
+        )
+        .orderBy(foldedColumn(sql`coalesce(${members.name}, ${members.email})`), members.userId),
 
     // Swaps the two roles with their entry in the history, only while `from` still owns the company and `to` may still
     // receive it: both or neither, so there is always one owner. Both accesses take a new date, which is what a

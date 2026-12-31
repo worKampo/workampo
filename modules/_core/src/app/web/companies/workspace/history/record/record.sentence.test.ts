@@ -78,6 +78,15 @@ describe('what happened, in a sentence', () => {
       'Marc Puig quedó como propietario de la empresa.',
     )
   })
+
+  it('@id:companies-360-6 says who the owner was and who it is now', () => {
+    const person = (name: string) => ({ userId: `u-${name}`, name, state: 'member' })
+    const target = { type: 'member', ...person('Luis Pérez') }
+    const changes = [change('owner', { before: person('Ana Ruiz'), after: person('Luis Pérez') })]
+    expect(said({ action: 'core.members.ownership_transferred', target, changes })).toBe(
+      'Pasó la propiedad de la empresa de Ana Ruiz a Luis Pérez.',
+    )
+  })
 })
 
 const undoes = { id: 'e0', actor: { userId: 'u-Marc', name: 'Marc Puig', state: 'member' } }

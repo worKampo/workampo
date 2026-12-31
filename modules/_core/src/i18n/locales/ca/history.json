@@ -149,6 +149,7 @@
       "company_renamed": "Va canviar el nom de l’empresa de {{before}} a {{after}}.",
       "company_language_changed": "Va canviar l’idioma per defecte de {{before}} a {{after}}.",
       "owner_assigned": "{{person}} va quedar com a propietari de l’empresa.",
+      "ownership_transferred": "Va passar la propietat de l’empresa de {{before}} a {{after}}.",
       "access_given": "Va donar accés a {{person}} com a {{role}} a {{unit}}.",
       "access_changed": "Va canviar el rol de {{person}} a {{unit}} de {{before}} a {{after}}.",
       "access_removed": "Va treure a {{person}} l'accés de {{role}} a {{unit}}.",

@@ -149,6 +149,7 @@
       "company_renamed": "Changed the company's name from {{before}} to {{after}}.",
       "company_language_changed": "Changed the default language from {{before}} to {{after}}.",
       "owner_assigned": "{{person}} became the owner of the company.",
+      "ownership_transferred": "Transferred the ownership of the company from {{before}} to {{after}}.",
       "access_given": "Gave {{person}} access as {{role}} in {{unit}}.",
       "access_changed": "Changed the role of {{person}} in {{unit}} from {{before}} to {{after}}.",
       "access_removed": "Removed the {{role}} access of {{person}} in {{unit}}.",
