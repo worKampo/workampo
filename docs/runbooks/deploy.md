@@ -57,13 +57,24 @@ Without `SENTRY_AUTH_TOKEN` the deploy still works and logs that the source maps
 3. Builds the deploy message: `#<PR> <short sha>` (the PR number comes from the `(#N)` at the end of the commit subject), or just the short SHA.
 4. For each Worker:
    1. Builds the workspace packages it depends on (`turbo run build --filter <worker>^...`), such as `apps/web`, which the `app` Worker serves as Static Assets. A failed build stops the deploy before any migration.
-   1. Applies D1 migrations to every database of `env.<env>.d1_databases` (`wrangler d1 migrations apply <db> --env <env> --remote`), before the new code ([ADR-0033](../adr/0033-expand-contract-migrations.md)). With no migrations it is a no-op.
+   1. Applies D1 migrations to every database of `env.<env>.d1_databases` (`wrangler d1 migrations apply <db> --env <env> --remote`), before the new code ([ADR-0033](../adr/0033-expand-contract-migrations.md)). With no migrations it is a no-op. When the migration history started again, it rebuilds them instead, or stops ([below](#rebuilding-the-databases)).
    2. `wrangler deploy --dry-run --outdir dist --upload-source-maps` builds the bundle and writes the `.map` files.
    3. With `SENTRY_AUTH_TOKEN`: `sentry-cli sourcemaps inject` and `sourcemaps upload --release <sha>` to `https://de.sentry.io` (EU region). The release is the full SHA.
    4. Deletes every `.map` from `dist`.
    5. `wrangler deploy dist/index.js --no-bundle --env <env> --tag <sha> --var GIT_SHA:<sha> --var APP_VERSION:<hash> --var APP_BUILD_DATE:<date> --message "<message>"`: it deploys the bundle Sentry knows, not a rebuild. The SPA hash and date are computed once before the builds and also reach the web build; an invalid one, or a `MIN_CLIENT_VERSION` later than the date, stops the deploy before any migration.
 
 The SHA in `/health` comes from the deploy tag (`CF_VERSION_METADATA.tag`); if the tag is empty, `/health` and the Sentry release use the `GIT_SHA` var that every deploy also sets, so the contract holds either way.
+
+### Rebuilding the databases
+
+While there are no customers, a ticket ADR-0033 names may write the migrations again from scratch ([ADR-0033](../adr/0033-expand-contract-migrations.md), Update of 2026-12-31). The deploy notices it alone:
+
+1. Before touching any database, it reads which migrations each one of the environment has applied. If all of them are in the repo, it only applies the new ones, as always.
+2. If one has a migration that is not in the repo, it needs `customers: false` in `project.yaml`. With `true`, or without the value, it stops there: nothing deleted, nothing published.
+3. It rebuilds **every** database of the environment, since the global one and the shards name each other. The log says which migration was missing and how many rows each table had. Then it drops the tables, applies the migrations and, in staging only, the seeds.
+4. While it lasts, the first database holds an empty table, `rebuild_pending`. If the deploy is cut halfway, that table makes the next one rebuild everything again: run the deploy again and it finishes.
+
+From the drop until the new code is published, that environment does not work. What the rows were cannot be brought back from the log, only with D1's Time Travel. KV, the queues and the WorkOS accounts are not touched.
 
 ## Read what is deployed
 

@@ -19,6 +19,7 @@ export const schema = z
   .object({
     name: z.string(),
     brand: z.string(),
+    customers: z.boolean(),
     github: z.object({
       organization: z.string(),
       repository: z.string().regex(/^[\w-]+\/[\w.-]+$/),

@@ -3,6 +3,10 @@
 name: workampo
 brand: worKampo
 
+# Whether there are customers. Only while it is `false` may a deploy delete and rebuild databases whose
+# migration history started again (ADR-0033). `true` before the first customer (ADR-0092, point 7).
+customers: false
+
 github:
   organization: worKampo
   repository: worKampo/workampo
