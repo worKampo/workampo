@@ -11,9 +11,16 @@ const GAPS = {
 }
 
 // Items one under another; it may shrink inside a row, so long names wrap instead of widening the page.
+// `grow`: it takes the room its row has left.
 export function Stack({
   gap = 'none',
+  grow = false,
   ...props
-}: ComponentProps<'div'> & { gap?: keyof typeof GAPS }) {
-  return <div className={`flex min-w-0 flex-col wrap-anywhere ${GAPS[gap]}`} {...props} />
+}: ComponentProps<'div'> & { gap?: keyof typeof GAPS; grow?: boolean }) {
+  return (
+    <div
+      className={`flex min-w-0 flex-col wrap-anywhere ${GAPS[gap]} ${grow ? 'grow' : ''}`}
+      {...props}
+    />
+  )
 }

@@ -1,0 +1,24 @@
+{
+  "page": {
+    "title": "Company settings"
+  },
+  "name": {
+    "label": "Company name",
+    "help": "Your team sees it.",
+    "edit": "Edit the company name",
+    "hint": "Enter saves, Esc keeps what was there",
+    "done": "Saved",
+    "save": "Save",
+    "discard": "Discard changes",
+    "saved": "Name saved",
+    "required": "Write the company name.",
+    "too_long": "The name is longer than 80 characters.",
+    "invalid": "The name has characters that cannot be used."
+  },
+  "language": {
+    "label": "Default language",
+    "help": "For members who have not chosen a language",
+    "saved": "Default language saved",
+    "failed": "The default language could not be saved"
+  }
+}

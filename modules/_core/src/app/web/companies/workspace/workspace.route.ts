@@ -1,66 +1,7 @@
-import { createLazyRoute, createRoute, notFound, redirect } from '@tanstack/react-router'
-import { lazy } from 'react'
-import { errorKeyOf } from '#app/use-cases/_shared/error-key/error-key'
-import { meQueryOptions, replaceSession } from '#app/use-cases/access/me.hook'
-import { companyLeftQueryKey } from '#app/use-cases/companies/_api/query-keys'
-import { companyContextQueryOptions } from '#app/use-cases/companies/workspace/read-context/read-context.hook'
+import { createLazyRoute, createRoute } from '@tanstack/react-router'
 import { loadTexts } from '../../_shared/i18n/i18n'
-import { RouteLoader, rootRoute } from '../../_shared/router/_shared/root-route'
-import {
-  loadPageLoading,
-  withPageLoading,
-} from '../../_shared/router/page-loading/page-loading.routes'
-import { syncLanguage } from '../../access/language'
-
-// Loaded only when a 403 comes: the signed-in shell's initial JS has a budget.
-const CompanyForbidden = lazy(() =>
-  import('./company-shell/_shared/company-forbidden.page').then(({ CompanyForbidden }) => ({
-    default: CompanyForbidden,
-  })),
-)
-
-const companyRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: '/c/$slug',
-  pendingComponent: RouteLoader,
-  pendingMs: 300,
-  // The 403 of any page of the company names it and goes to its home (ticket #103).
-  staticData: { forbidden: CompanyForbidden },
-  // No session, no app: after signing in the person comes back to the page they asked for
-  // (@id:companies-90-13, @id:access-91-1).
-  beforeLoad: async ({ context, location }) => {
-    const me = await context.queryClient.ensureQueryData(meQueryOptions(context.apiClient))
-    if (!me) throw redirect({ to: '/login', search: { returnTo: location.href } })
-  },
-  // Loaded here rather than on mount: the router fetches once, while the page's query would retry a 404.
-  // The language is synced here, not in beforeLoad, because the company default arrives with the context.
-  loader: async ({ context, params, location }) => {
-    try {
-      const company = await context.queryClient.ensureQueryData(
-        companyContextQueryOptions(context.apiClient, params.slug),
-      )
-      const me = await context.queryClient.ensureQueryData(meQueryOptions(context.apiClient))
-      await syncLanguage(context, { me, companyDefault: company.defaultLanguage })
-    } catch (error) {
-      // Removed while they had it open, the page says so with the company's name (@id:companies-414-2).
-      if (errorKeyOf(error) === 'companies:errors.not_found')
-        throw context.queryClient.getQueryData(companyLeftQueryKey(params.slug)) ?? notFound()
-      // The session expired while me was still cached: the guard let the person in.
-      if (errorKeyOf(error) === 'access:errors.unauthenticated') {
-        await replaceSession(context.queryClient, null)
-        throw redirect({ to: '/login', search: { returnTo: location.href } })
-      }
-      throw error
-    }
-  },
-}).lazy(async () => {
-  const [{ CompanyShell }] = await Promise.all([
-    import('./company-shell/company-shell.page'),
-    loadPageLoading(),
-  ])
-
-  return createLazyRoute('/c/$slug')({ component: CompanyShell })
-})
+import { withPageLoading } from '../../_shared/router/page-loading/page-loading.routes'
+import { companyRoute } from './company-shell/company-shell.route'
 
 const companyHomeRoute = createRoute({ getParentRoute: () => companyRoute, path: '/' }).lazy(() =>
   import('./company-home/company-home.page').then(({ CompanyHomePage }) =>
@@ -173,6 +114,25 @@ const rolesRoute = createRoute({
   ),
 )
 
+// Ajustes has no list, so it waits as a title and a card. Only for whoever changes the company; the others get the 403 page.
+const settingsRoute = createRoute({
+  getParentRoute: () => companyRoute,
+  path: 'settings',
+  staticData: { help: 'settings' },
+  loader: async ({ context, params }) => {
+    await Promise.all([
+      loadTexts('settings'),
+      import('./settings/settings.loader').then(({ loadSettings }) =>
+        loadSettings(context, params.slug),
+      ),
+    ])
+  },
+}).lazy(() =>
+  import('./settings/settings.page').then(({ SettingsPage }) =>
+    createLazyRoute('/c/$slug/settings')({ component: SettingsPage }),
+  ),
+)
+
 // Subpages that do not exist yet sit under the guard, so a link to one survives signing in; the
 // index route outranks this splat for the company home itself.
 const companySubpageRoute = createRoute({
@@ -193,6 +153,7 @@ export const workspaceRoute = companyRoute.addChildren(
     teamRoute,
     rolesRoute,
     historyRoute,
+    settingsRoute,
     companySubpageRoute,
   ]),
 )

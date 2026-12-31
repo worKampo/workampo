@@ -100,6 +100,7 @@ describe('appHelpKeys', () => {
       'roles/member',
       'roles/owner',
       'roles/viewer',
+      'settings',
       'structure',
       'team',
     ])

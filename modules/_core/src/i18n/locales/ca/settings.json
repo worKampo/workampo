@@ -1,0 +1,24 @@
+{
+  "page": {
+    "title": "Configuració d’Empresa"
+  },
+  "name": {
+    "label": "Nom de l’empresa",
+    "help": "El veu el teu equip.",
+    "edit": "Edita el nom de l’empresa",
+    "hint": "Enter desa, Esc deixa el que hi havia",
+    "done": "Desat",
+    "save": "Desa",
+    "discard": "Descarta els canvis",
+    "saved": "Nom desat",
+    "required": "Escriu el nom de l’empresa.",
+    "too_long": "El nom té més de 80 caràcters.",
+    "invalid": "El nom té caràcters que no es poden fer servir."
+  },
+  "language": {
+    "label": "Idioma per defecte",
+    "help": "Per als membres que no han triat idioma",
+    "saved": "Idioma per defecte desat",
+    "failed": "No s’ha pogut desar l’idioma per defecte"
+  }
+}

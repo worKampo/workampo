@@ -1,3 +1,4 @@
+import type { Language } from '@workampo/i18n'
 import { type ListQuery, listQueryParams } from '@workampo/protocol/list-query'
 import type { z } from 'zod'
 import type { makeCreateCompanySchema } from '#domain/companies/creation/create-company/create-company'
@@ -32,10 +33,24 @@ export async function getCompanyAddress(client: ApiClient) {
   return await response.json()
 }
 
+// hc drops the route's trailing slash under its typed `index` key; the empty key keeps it.
+const companyRoute = (client: ApiClient) =>
+  (client.api.t[':slug'] as unknown as Record<'', SlugRoute['index']>)['']
+
 export async function getCompanyContext(client: ApiClient, slug: string) {
-  // hc drops the route's trailing slash under its typed `index` key; the empty key keeps it.
-  const route = (client.api.t[':slug'] as unknown as Record<'', SlugRoute['index']>)['']
-  const response = await send(() => route.$get({ param: { slug } }))
+  const response = await send(() => companyRoute(client).$get({ param: { slug } }))
+
+  return await response.json()
+}
+
+export type CompanyChange = { name: string } | { defaultLanguage: Language }
+
+// One datum at a time: it answers the datum as it was saved.
+export async function updateCompany(
+  client: ApiClient,
+  { slug, input }: { slug: string; input: CompanyChange },
+) {
+  const response = await send(() => companyRoute(client).$patch({ param: { slug }, json: input }))
 
   return await response.json()
 }

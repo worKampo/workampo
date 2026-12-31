@@ -331,7 +331,7 @@ describe('the company shell', () => {
   })
 
   it('@id:companies-92-10 a subpage that does not exist is inside the shell, with nothing current and its own title', async () => {
-    renderApp({ path: '/c/northwind/settings', answer: shellApi() })
+    renderApp({ path: '/c/northwind/reports', answer: shellApi() })
 
     expect(await screen.findByRole('heading', { name: 'No encontramos esta página' })).toBeTruthy()
     expect(screen.getAllByRole('navigation').length).toBeGreaterThan(0)
