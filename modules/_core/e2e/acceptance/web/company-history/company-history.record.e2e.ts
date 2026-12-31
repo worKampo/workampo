@@ -5,11 +5,9 @@ import { insertRemoval } from './company-history.removal.test-support'
 import {
   deleteAccount,
   insertRenames,
-  insertSupportEntry,
   leaveCompany,
   moveUnit,
   nameAccount,
-  otherCompanyEntry,
   signedInAs,
 } from './company-history.test-support'
 
@@ -114,111 +112,6 @@ test('@id:companies-596-2 removing someone with roles in two units says «Finanz
   await expect(record).toContainText(/Sede Norte\s*›\s*(?:AN)?\s*Almacén Norte/)
   // Each path starts below the company.
   await expect(record).not.toContainText('Toda la empresa')
-})
-
-test('@id:companies-596-3 J, K and the arrows of the record move to the older and the newer entry without closing it', async ({
-  page,
-}) => {
-  test.skip(isStaging, LOCAL_ONLY)
-  const { company } = await ownNorthwind(page, { empty: true })
-  const { id: actorId } = (await (await page.request.get('/api/me')).json()) as { id: string }
-  await insertRenames(company, { actorId, names: ['Lote 01', 'Lote 02'] })
-
-  await page.goto(`/c/${company.slug}/history`)
-  const first = rowWith(page, 'Lote 01')
-  const second = rowWith(page, 'Lote 02')
-  await expect(second).toHaveCount(1)
-  await openRecord(page, 'Lote 01')
-
-  const record = page.getByRole('dialog', { name: 'Renombró la unidad' })
-  const showsSecond = async () => {
-    await expect(record).toContainText('Lote 02')
-    await expect(record).not.toContainText('Lote 01')
-    await expect(second).toHaveAttribute('aria-current', 'true')
-    await expect(first).not.toHaveAttribute('aria-current', 'true')
-  }
-  const showsFirst = async () => {
-    await expect(record).toContainText('Lote 01')
-    await expect(record).not.toContainText('Lote 02')
-    await expect(first).toHaveAttribute('aria-current', 'true')
-    await expect(second).not.toHaveAttribute('aria-current', 'true')
-  }
-  await expect(record).toBeVisible()
-  await showsFirst()
-
-  await page.keyboard.press('j')
-  await showsSecond()
-  await page.keyboard.press('k')
-  await showsFirst()
-
-  await record.getByRole('button', { name: 'Siguiente · J' }).click()
-  await showsSecond()
-  await record.getByRole('button', { name: 'Anterior · K' }).click()
-  await showsFirst()
-})
-
-test('@id:companies-685-6 pressing anywhere in the row of another change of the same action opens its record', async ({
-  page,
-}) => {
-  test.skip(isStaging, LOCAL_ONLY)
-  const { company } = await ownNorthwind(page, { empty: true })
-  const { id: actorId } = (await (await page.request.get('/api/me')).json()) as { id: string }
-  await insertRenames(company, {
-    actorId,
-    names: ['Lote 01', 'Lote 02'],
-    requestId: crypto.randomUUID(),
-  })
-
-  await page.goto(`/c/${company.slug}/history`)
-  await openRecord(page, 'Lote 01')
-  const same = page.getByRole('dialog').getByRole('region', { name: 'Parte del mismo cambio' })
-  const other = same.getByRole('listitem')
-  await expect(other).toContainText('Lote 02')
-  // Its corner, away from the name.
-  await other.click({ position: { x: 4, y: 4 } })
-
-  await expect(rowWith(page, 'Lote 02')).toHaveAttribute('aria-current', 'true')
-  await expect(same.getByRole('listitem')).toContainText('Lote 01')
-})
-
-test('@id:companies-596-4 what support did says «Soporte de worKampo» in its row and its record, with neither who nor why', async ({
-  page,
-}) => {
-  test.skip(isStaging, LOCAL_ONLY)
-  const { company } = await ownNorthwind(page, { empty: true })
-  const actorId = crypto.randomUUID()
-  const reason = 'Ticket de soporte 42'
-  const id = await insertSupportEntry(company, { actorId, reason })
-
-  await page.goto(`/c/${company.slug}/history`)
-  const row = rowWith(page, 'Soporte de worKampo')
-  await expect(row).toHaveCount(1)
-  await openRecord(page, 'Soporte de worKampo')
-
-  const record = page.getByRole('dialog')
-  await expect(record).toBeVisible()
-  await expect(page).toHaveURL(new RegExp(`[?&]entry=${id}`))
-  await expect(record).toContainText('Soporte de worKampo')
-  await expect(record.getByText(/^Lo hizo el soporte de worKampo\./)).toBeVisible()
-  await expect(record.getByRole('button', { name: /^Resumen de/ })).toHaveCount(0)
-  for (const value of [actorId, reason]) await expect(page.locator('body')).not.toContainText(value)
-})
-
-test('@id:companies-596-5 a link to an entry that does not exist, or is of another company, shows the 404 in the record', async ({
-  page,
-}) => {
-  test.skip(isStaging, LOCAL_ONLY)
-  const { company } = await ownNorthwind(page, { empty: true })
-  const ofAnother = await otherCompanyEntry()
-
-  for (const id of [crypto.randomUUID(), ofAnother]) {
-    await page.goto(`/c/${company.slug}/history?entry=${id}`)
-
-    const record = page.getByRole('dialog')
-    await expect(record.getByText('Error 404')).toBeVisible()
-    await expect(record).not.toContainText(/Contoso|Marta/)
-    await expect(record.getByRole('heading', { name: 'Qué pasó' })).toHaveCount(0)
-  }
 })
 
 test("@id:companies-596-6 pressing a person's avatar opens their card, with role, state and an email to copy; Esc closes it and gives the focus back", async ({

@@ -62,15 +62,6 @@ export async function withDetail(page: Page, show: () => Promise<unknown>) {
   await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => setTimeout(done, 0))))
 }
 
-// Presses «Deshacer» of the record and returns once the server has undone: the button goes before that.
-export async function pressUndo(page: Page) {
-  const undone = page.waitForResponse(
-    (response) => response.request().method() === 'POST' && response.url().endsWith('/undo'),
-  )
-  await undoButton(page).click()
-  expect((await undone).status()).toBe(200)
-}
-
 // Opens the record of the only row with these texts, by «Cuándo», a cell with nothing of its own to press.
 export async function openEntry(page: Page, ...texts: [string, ...string[]]) {
   const row = rowsWith(page, ...texts)
