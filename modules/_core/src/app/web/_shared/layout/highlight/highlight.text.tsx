@@ -1,4 +1,4 @@
-import { splitMatch } from '../highlight/highlight'
+import { splitMatch } from './highlight'
 
 // A name with the part the person searched marked (`<mark>`, `--info` at 20 %, as the mockup does).
 export function HighlightedText({ text, query }: { text: string; query: string }) {

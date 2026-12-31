@@ -304,6 +304,54 @@ Example: El documento declara el idioma de la app
   Then el documento declara lang="es"
 ```
 
+### «Mi cuenta» es la página de la persona dentro de una empresa: su email, que no se cambia aquí, y su idioma
+
+- Se abre desde el menú de usuario, en `/c/<empresa>/account`, y la abre cualquier miembro, con cualquier rol y aunque solo tenga acceso a una unidad.
+- Es de la persona, no de la empresa: lleva el menú de la empresa sin ninguna página marcada, y no sale ni en él ni en «Recientes».
+- El idioma es el mismo que el del menú de usuario y los dos dicen siempre lo mismo. Al elegirlo cambia la app sin recargar y no sale ningún aviso; si no se guarda, vuelve el anterior y el aviso deja reintentar. Si se eligen dos seguidos, queda el último.
+
+Último ticket: #325
+
+```gherkin
+@id:access-325-1
+Example: Abrir Mi cuenta desde el menú de usuario
+  Given estoy dentro de una empresa
+  When abro mi menú de usuario y elijo "Mi cuenta"
+  Then llego a Mi cuenta y el menú se cierra; en el móvil, también el menú lateral
+
+@id:access-325-2
+Example: Mi email no se cambia aquí
+  Given estoy en Mi cuenta
+  Then veo mi email, que no se puede cambiar, con "Lo gestiona tu proveedor de acceso"
+
+@id:access-325-3
+Example: Cambiar el idioma en Mi cuenta
+  Given estoy en Mi cuenta con la app en español
+  When elijo "EN"
+  Then la app pasa a inglés sin recargar y el menú de usuario también marca "EN"
+  And sigue en inglés cuando entro desde otro navegador
+
+@id:access-325-4
+Example: Cualquier rol abre Mi cuenta
+  Given soy lector solo de "Sede Sur"
+  When abro Mi cuenta
+  Then veo mi email y mi idioma
+
+@id:access-325-5
+Example: Mi cuenta no es una página de la empresa
+  Given estoy en Mi cuenta
+  Then ninguna página del menú lateral está marcada
+  And "Mi cuenta" no sale en "Recientes"
+
+@id:access-325-6
+Example: Un idioma que no se guarda
+  Given estoy en Mi cuenta con la app en español
+  And guardar el idioma falla
+  When elijo "EN"
+  Then la app sigue en español con "ES" marcado
+  And veo un aviso con "Reintentar", que vuelve a pedir el inglés
+```
+
 ### Las pantallas de entrada tienen una barra arriba con el logo a la izquierda y el idioma a la derecha, la tarjeta en el centro y un pie legal
 
 En el pie, los términos y la privacidad enlazan a su texto, en otra pestaña, cuando [está publicado](public-site.md).

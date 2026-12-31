@@ -1,0 +1,11 @@
+{
+  "profile": {
+    "title": "Perfil",
+    "email": "Email",
+    "managed": "Lo gestiona tu proveedor de acceso"
+  },
+  "preferences": {
+    "title": "Preferencias",
+    "language_help": "El de la app y los emails que recibes"
+  }
+}

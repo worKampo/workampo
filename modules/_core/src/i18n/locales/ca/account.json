@@ -1,0 +1,11 @@
+{
+  "profile": {
+    "title": "Perfil",
+    "email": "Correu",
+    "managed": "El gestiona el teu proveïdor d’accés"
+  },
+  "preferences": {
+    "title": "Preferències",
+    "language_help": "El de l’app i dels correus que reps"
+  }
+}

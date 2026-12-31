@@ -9,8 +9,16 @@ const me = vi.hoisted(() => ({
   loading: false,
 }))
 
-vi.mock('@tanstack/react-router', () => ({ useNavigate: () => vi.fn(), useRouter: () => ({}) }))
-vi.mock('@tanstack/react-query', () => ({ useQueryClient: () => ({ getQueryData: vi.fn() }) }))
+vi.mock('@tanstack/react-router', () => ({
+  createLink: (link: unknown) => link,
+  useNavigate: () => vi.fn(),
+  useRouter: () => ({}),
+}))
+vi.mock('@tanstack/react-query', () => ({
+  skipToken: Symbol('skip'),
+  useQuery: () => ({ data: undefined }),
+  useQueryClient: () => ({ getQueryData: vi.fn() }),
+}))
 vi.mock('#app/use-cases/_shared/api-client-context', () => ({ useApiClient: () => ({}) }))
 vi.mock('#app/use-cases/access/me.hook', () => ({
   meQueryOptions: () => ({ queryKey: ['me'] }),
@@ -96,7 +104,7 @@ describe('the account menu', () => {
 
   it('in the shell it keeps «Mi cuenta»', async () => {
     me.value = { ...me.value, name: 'Ana' }
-    const menu = await openMenu({})
+    const menu = await openMenu({ slug: 'northwind' })
 
     expect(within(menu).getByText(/Mi cuenta/)).toBeTruthy()
   })

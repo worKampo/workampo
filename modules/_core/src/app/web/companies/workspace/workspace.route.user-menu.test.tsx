@@ -72,7 +72,7 @@ describe('the user menu of #279', () => {
     }
   }
 
-  it('@id:companies-92-5 shows the header, «Mi cuenta» disabled, language, theme and «Cerrar sesión», in that order', async () => {
+  it('@id:companies-92-5 shows the header, «Mi cuenta», language, theme and «Cerrar sesión», in that order', async () => {
     stubSystem()
     await openHome(shellApi({ name: 'Ana Pérez' }))
 
@@ -83,9 +83,8 @@ describe('the user menu of #279', () => {
     expect(within(menu).getByText('ana@example.com').getAttribute('dir')).toBe('auto')
     expect(within(menu).queryByRole('menuitem', { name: /Ana Pérez/ })).toBeNull()
     const account = within(menu).getByRole('menuitem', { name: /Mi cuenta/ })
-    expect(account.getAttribute('aria-disabled')).toBe('true')
-    expect(account.textContent).toContain('Próximamente')
-    expect(account.getAttribute('href')).toBeNull()
+    expect(account.textContent).toBe('Mi cuenta')
+    expect(account.getAttribute('href')).toBe('/c/northwind/account')
     const language = within(menu).getByRole('group', { name: 'Idioma' })
     const theme = within(menu).getByRole('group', { name: 'Tema' })
     const signOut = within(menu).getByRole('menuitem', { name: 'Cerrar sesión' })
@@ -104,6 +103,43 @@ describe('the user menu of #279', () => {
       'false',
       'true',
     ])
+  })
+
+  it.each([
+    { how: 'a click', choose: (item: HTMLElement) => userEvent.click(item) },
+    {
+      how: 'Enter',
+      choose: (item: HTMLElement) => {
+        item.focus()
+        return userEvent.keyboard('{Enter}')
+      },
+    },
+  ])(
+    '@id:access-325-1 «Mi cuenta» opens my account with $how, and the menu closes',
+    async ({ choose }) => {
+      stubSystem()
+      const { router } = await openHome(languageApi())
+      const { menu } = await openAccountMenu(/Ana/)
+
+      await choose(within(menu).getByRole('menuitem', { name: 'Mi cuenta' }))
+
+      expect(await screen.findByRole('heading', { level: 1, name: 'Mi cuenta' })).toBeTruthy()
+      expect(router.state.location.pathname).toBe('/c/northwind/account')
+      expect(screen.queryByRole('menu')).toBeNull()
+    },
+  )
+
+  it('@id:access-325-1 on a phone «Mi cuenta» closes the side menu too', async () => {
+    stubSystem()
+    await openHome(languageApi())
+    await userEvent.click(screen.getByRole('button', { name: 'Abrir menú' }))
+    const side = await screen.findByRole('dialog', { name: 'Menú' })
+    await userEvent.click(within(side).getByRole('button', { name: /Ana/ }))
+
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Mi cuenta' }))
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Mi cuenta' })).toBeTruthy()
+    expect(screen.queryByRole('dialog', { name: 'Menú' })).toBeNull()
   })
 
   it('@id:companies-279-1 «CA» switches to Catalan with the menu open and the focus on it', async () => {

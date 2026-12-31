@@ -1,7 +1,7 @@
-import { useNavigate } from '@tanstack/react-router'
+import { createLink, useNavigate } from '@tanstack/react-router'
 import { LANGUAGE_NAMES, LANGUAGES } from '@workampo/i18n'
 import { Avatar } from '@workampo/ui/content'
-import { AccountBarButton, AccountBarSlot, UserButton } from '@workampo/ui/layout'
+import { AccountBarButton, AccountBarSlot, AccountLink, UserButton } from '@workampo/ui/layout'
 import {
   Menu,
   MenuContent,
@@ -11,31 +11,33 @@ import {
   MenuRadioGroup,
   MenuRadioItem,
   MenuSeparator,
-  MenuTag,
   MenuTrigger,
 } from '@workampo/ui/overlays'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { errorKeyOf } from '#app/use-cases/_shared/error-key/error-key'
 import { useMe } from '#app/use-cases/access/me.hook'
 import type { useSignOut } from '#app/use-cases/access/session/sign-out/sign-out.hook'
+import { useLanguageChoice } from '../i18n/i18n.language-choice.hook'
 import { type Theme, useTheme } from '../theme/theme.hook'
 import { useToast } from '../toast/toast'
-import { useLanguageChoice } from './account-menu.language-choice.hook'
+
+const RouterAccountLink = createLink(AccountLink)
 
 const THEMES = ['light', 'dark', 'system'] as const
 const THEME_ICONS = { light: 'sun', dark: 'moon', system: 'monitor' } as const
 
-// In the shell (sidebar or side menu, which owns the sign-out) it is the sidebar button with «Mi cuenta».
+// In the shell (sidebar or side menu, which owns the sign-out) it is the sidebar button with «Mi cuenta», which opens inside the company of `slug`.
 // `bar` is the card screens' account button at the end of the top bar: its menu opens downwards, with no «Mi cuenta» (no company there).
 export function AccountMenu({
   signOut,
   bar = false,
-  myAccount = !bar,
+  slug,
   roleIn,
 }: {
   signOut: ReturnType<typeof useSignOut>
   bar?: boolean
-  myAccount?: boolean
+  slug?: string
   roleIn?: string
 }) {
   const { t, i18n } = useTranslation(['companies', 'access', 'api', 'common'])
@@ -43,6 +45,7 @@ export function AccountMenu({
   const toast = useToast()
   const { data: me } = useMe()
   const language = useLanguageChoice()
+  const [open, setOpen] = useState(false)
 
   if (!me) return bar ? <AccountBarSlot /> : null
 
@@ -50,7 +53,7 @@ export function AccountMenu({
   const avatar = <Avatar kind="person" name={name} />
 
   return (
-    <Menu>
+    <Menu open={open} onOpenChange={setOpen}>
       <MenuTrigger asChild>
         {bar ? (
           <AccountBarButton
@@ -76,13 +79,16 @@ export function AccountMenu({
           {name}
         </MenuHeader>
         <MenuSeparator />
-        {myAccount && (
+        {slug && (
           <>
-            <MenuItem disabled>
-              <MenuIcon name="person" />
+            {/* The router prevents the click, which skips the menu's own close. */}
+            <RouterAccountLink
+              to="/c/$slug/account"
+              params={{ slug }}
+              onClick={() => setOpen(false)}
+            >
               {t('companies:shell.account.my_account')}
-              <MenuTag>{t('companies:shell.about.soon')}</MenuTag>
-            </MenuItem>
+            </RouterAccountLink>
             <MenuSeparator />
           </>
         )}

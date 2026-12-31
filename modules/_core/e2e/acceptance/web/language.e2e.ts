@@ -126,7 +126,7 @@ test('@id:access-94-2 the language chosen before signing in is saved to that acc
 test.describe('with the browser in Spanish', () => {
   test.use({ locale: 'es-ES' })
 
-  test('@id:access-94-3 «English» in the user menu switches the app and follows me to another browser', async ({
+  test('@id:access-94-3 @id:access-325-3 «English» in the user menu switches the app, «My account» too, and follows me to another browser', async ({
     page,
     browser,
   }) => {
@@ -149,6 +149,12 @@ test.describe('with the browser in Spanish', () => {
     await expect(english).toBeFocused()
     await expect(page.getByRole('menuitem', { name: 'Sign out' })).toBeVisible()
     await expect(page.getByRole('heading', { name: `Welcome to ${COMPANY}` })).toBeVisible()
+
+    // With the keyboard the menu closes and the focus goes to the page, which marks the same language.
+    await page.getByRole('menuitem', { name: 'My account' }).press('Enter')
+    await expect(page.getByRole('heading', { level: 1, name: 'My account' })).toBeFocused()
+    await expect(page.getByRole('menu')).toHaveCount(0)
+    await expect(languageOption(page, 'English')).toHaveAttribute('aria-checked', 'true')
 
     // Neither this browser nor the company's default asks for English: only the account can.
     const other = await newPage(browser, 'es-ES')

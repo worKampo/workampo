@@ -188,6 +188,8 @@ Example: La comprobación de la ayuda ve los drawers
 
 ### El menú de usuario
 
+Dentro de una empresa lleva además a «Mi cuenta», que está en [`access`](../access.md).
+
 #### En mi menú de usuario cambio el idioma y el tema en una línea cada uno, y los avisos de esos cambios salen fuera del menú
 
 Último ticket: #279
