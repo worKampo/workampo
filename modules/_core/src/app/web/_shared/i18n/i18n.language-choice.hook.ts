@@ -1,6 +1,7 @@
 import { skipToken, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useRouter } from '@tanstack/react-router'
 import type { Language } from '@workampo/i18n'
+import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useApiClient } from '#app/use-cases/_shared/api-client-context'
 import { CHOSEN_LANGUAGE_QUERY_KEY } from '#app/use-cases/access/_api/query-keys'
@@ -25,6 +26,9 @@ export function useLanguageChoice() {
     queryFn: skipToken,
   })
 
+  // After a failed save the server may have another language than the account kept here: the next one is always sent.
+  const isAccountUnsure = useRef(false)
+
   // Read when needed, not from the render: the toast's «Reintentar» keeps an old `choose`.
   const account = () => queryClient.getQueryData(meKey)
   const chosen = () => queryClient.getQueryData<Language | null>(CHOSEN_LANGUAGE_QUERY_KEY)
@@ -36,7 +40,12 @@ export function useLanguageChoice() {
       await loadLanguage(language)
       // Another one chosen while the texts loaded: this one is never sent.
       if (chosen() !== language) return false
-      if (language !== account()?.language) await updateMe.mutateAsync({ language })
+      if (isAccountUnsure.current || language !== account()?.language) {
+        // Until it answers: a save whose answer is lost may have been done.
+        isAccountUnsure.current = true
+        await updateMe.mutateAsync({ language })
+        isAccountUnsure.current = false
+      }
       // The account says its own from now on: signing out goes to the sign-in with no guard in between.
       forgetPageLanguage(router.options.context.browser.storage)
       return true

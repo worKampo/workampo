@@ -126,7 +126,7 @@ test('@id:access-94-2 the language chosen before signing in is saved to that acc
 test.describe('with the browser in Spanish', () => {
   test.use({ locale: 'es-ES' })
 
-  test('@id:access-94-3 «English» in the user menu switches the app and follows me to another browser', async ({
+  test('@id:access-94-3 @id:access-325-3 «English» in the user menu switches the app, «My account» too, and follows me to another browser', async ({
     page,
     browser,
   }) => {
@@ -150,48 +150,18 @@ test.describe('with the browser in Spanish', () => {
     await expect(page.getByRole('menuitem', { name: 'Sign out' })).toBeVisible()
     await expect(page.getByRole('heading', { name: `Welcome to ${COMPANY}` })).toBeVisible()
 
+    // With the keyboard the menu closes and the focus goes to the page, which marks the same language.
+    await page.getByRole('menuitem', { name: 'My account' }).press('Enter')
+    await expect(page.getByRole('heading', { level: 1, name: 'My account' })).toBeFocused()
+    await expect(page.getByRole('menu')).toHaveCount(0)
+    await expect(languageOption(page, 'English')).toHaveAttribute('aria-checked', 'true')
+
     // Neither this browser nor the company's default asks for English: only the account can.
     const other = await newPage(browser, 'es-ES')
     await signInWithCode(other, email)
     await other.goto(`/c/${slug}`)
     await expect(other.getByRole('heading', { name: `Welcome to ${COMPANY}` })).toBeVisible()
     await expect(other.locator('html')).toHaveAttribute('lang', 'en')
-    await other.context().close()
-  })
-
-  test('@id:access-325-3 «EN» in «Mi cuenta», opened from the user menu, switches the app and follows me to another browser', async ({
-    page,
-    browser,
-  }) => {
-    const email = newEmail()
-    await signInWithCode(page, email)
-    const slug = await createCompany(page.request, 'es')
-    await page.goto(`/c/${slug}`)
-    await page.getByRole('button', { name: /E2E/ }).click()
-    await page.getByRole('menuitem', { name: 'Mi cuenta' }).press('Enter')
-    const title = page.getByRole('heading', { level: 1, name: 'Mi cuenta' })
-    await expect(title).toBeFocused()
-    await expect(page.getByRole('menu')).toHaveCount(0)
-    await expect(page.getByRole('main').getByText(email)).toBeVisible()
-
-    const [saved] = await Promise.all([
-      page.waitForResponse(isPatchOfMe),
-      languageOption(page, 'English').click(),
-    ])
-
-    expect(saved.status()).toBe(200)
-    await expect(page.getByRole('heading', { level: 1, name: 'My account' })).toBeVisible()
-    await expect(languageOption(page, 'English')).toHaveAttribute('aria-checked', 'true')
-    await page.getByRole('button', { name: /E2E/ }).click()
-    await expect(page.getByRole('menuitemradio', { name: 'English' })).toHaveAttribute(
-      'aria-checked',
-      'true',
-    )
-
-    const other = await newPage(browser, 'es-ES')
-    await signInWithCode(other, email)
-    await other.goto(`/c/${slug}/account`)
-    await expect(other.getByRole('heading', { level: 1, name: 'My account' })).toBeVisible()
     await other.context().close()
   })
 })

@@ -117,7 +117,7 @@ describe('Mi cuenta: the language', () => {
   async function openSavingEnglish(
     answer = (body: { language: string }) => Response.json({ ...ANA, ...body }),
   ) {
-    let release = () => {}
+    let answerEnglish = (_response: Response) => {}
     const sent: unknown[] = []
     renderApp({
       path: PATH,
@@ -127,7 +127,7 @@ describe('Mi cuenta: the language', () => {
         patch: (body) =>
           body.language === 'en'
             ? new Promise((resolve) => {
-                release = () => resolve(Response.json({ ...ANA, ...body }))
+                answerEnglish = resolve
               })
             : answer(body),
       }),
@@ -135,7 +135,10 @@ describe('Mi cuenta: the language', () => {
     await userEvent.click(await option('English'))
     await waitFor(() => expect(sent).toHaveLength(1))
 
-    return { sent, release: () => release() }
+    return {
+      sent,
+      release: (response = Response.json({ ...ANA, language: 'en' })) => answerEnglish(response),
+    }
   }
 
   const chooseHere = async (name: string) => userEvent.click(await option(name))
@@ -164,6 +167,19 @@ describe('Mi cuenta: the language', () => {
       expect(document.documentElement.lang).toBe(language)
     },
   )
+
+  // The server may have saved «EN» even so: the account the app remembers cannot tell.
+  it('@id:access-325-3 «Español» chosen while «EN» saves is sent even if the answer of «EN» is lost', async () => {
+    const { sent, release } = await openSavingEnglish()
+
+    await chooseHere('Español')
+    release(Response.error())
+
+    await waitFor(() => expect(sent).toEqual([{ language: 'en' }, { language: 'es' }]))
+    await waitFor(async () => expect((await option('Español')).ariaBusy).not.toBe('true'))
+    expect(await isMarked('Español')).toBe(true)
+    expect(screen.queryByRole('alert', { hidden: true })).toBeNull()
+  })
 
   it('@id:access-325-6 when the last of two is not saved, the app is in the one that was', async () => {
     const { release } = await openSavingEnglish(() => new Response('down', { status: 503 }))
