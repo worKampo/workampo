@@ -2,7 +2,7 @@ import { globalDb } from '@workampo/server/db/d1-global-db'
 import { and, eq, isNotNull, isNull, lt, ne, or, sql } from 'drizzle-orm'
 import { companies } from '#server/db/schema/global.d1'
 import { memberships } from '#server/db/schema/global-memberships.d1'
-import { mainContactWrites } from '../ownership-index.d1.repo'
+import { mainContactHandover } from '../ownership-index.d1.repo'
 
 type MembershipKey = { id: string; tenantId: string }
 
@@ -43,26 +43,26 @@ export function membershipWritesRepo(env: { DB_GLOBAL: D1Database }) {
           .returning({ id: memberships.id })
       ).length > 0,
 
-    // The membership on its way out: from then on it lets the person in nowhere. In the same operation `owner`, who the
-    // shard said owns the company at `readAt`, is left as its only main contact: nobody leaves while being it (ADR-0072
-    // point 11), not even who passed the ownership and still was (#768).
+    // The membership on its way out: from then on it lets the person in nowhere. In the same operation, if
+    // they still are the main contact, it passes to who the shard said owns the company at `readAt`: nobody leaves while
+    // being it (ADR-0072 point 11), not even who passed the ownership and still was (#768).
     setLeaving: async ({
       at,
       by,
-      owner,
+      handover,
       ...key
-    }: MembershipKey & Stamp & { owner?: { userId: string; readAt: string } | undefined }) => {
+    }: MembershipKey &
+      Stamp & { handover?: { from: string; to: string; readAt: string } | undefined }) => {
       const leave = db
         .update(memberships)
         .set({ status: 'leaving', updatedAt: at, updatedBy: by })
         .where(and(ofCompany(key), ne(memberships.status, 'leaving')))
         .returning({ id: memberships.id })
-      if (!owner) return (await leave).length > 0
+      if (!handover) return (await leave).length > 0
 
-      const { userId, readAt } = owner
       const [left] = await db.batch([
         leave,
-        ...mainContactWrites(db, { tenantId: key.tenantId, userId, at: readAt }),
+        ...mainContactHandover(db, { tenantId: key.tenantId, ...handover }),
       ])
 
       return left.length > 0

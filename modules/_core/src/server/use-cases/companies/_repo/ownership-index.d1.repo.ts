@@ -39,6 +39,32 @@ export const mainContactWrites = (
       }),
   ] as const
 
+type Handover = { tenantId: string; from: string; to: string; readAt: string }
+
+// The main contact passes from whoever leaves to the owner the shard had at `readAt`, for the batch of whoever writes
+// it; nothing when they are not the contact. It keeps its date: a transfer under way when the shard was read, whose
+// date may be older than `readAt`, still puts its new owner.
+export const mainContactHandover = (
+  db: ReturnType<typeof globalDb>,
+  { tenantId, from, to, readAt }: Handover,
+) => {
+  const theirs = and(
+    eq(companyContacts.tenantId, tenantId),
+    eq(companyContacts.topic, TOPIC),
+    eq(companyContacts.userId, from),
+    lte(companyContacts.createdAt, readAt),
+  )
+  const row = { tenantId, topic: TOPIC, userId: to, createdAt: sql`${companyContacts.createdAt}` }
+
+  return [
+    db
+      .insert(companyContacts)
+      .select(sql`${selectRow(companyContacts, row)} FROM ${companyContacts} WHERE ${theirs}`)
+      .onConflictDoNothing(),
+    db.delete(companyContacts).where(theirs),
+  ] as const
+}
+
 // What DB_GLOBAL keeps of the ownership of a company, which its shard decides.
 export function ownershipIndexRepo(env: { DB_GLOBAL: D1Database }) {
   const db = globalDb(env)

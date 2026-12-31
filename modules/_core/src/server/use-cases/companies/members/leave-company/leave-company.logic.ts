@@ -13,6 +13,8 @@ export async function leaveCompany(env: GlobalDbEnv, company: Caller) {
     // A half-created company has no owner yet: only who created it is in, and will be.
     check: ({ isOwner, hasOwner }) => checkMemberLeaving({ isOwner: isOwner || !hasOwner }),
     isCounted: false,
+    // Never the 404, which tells whoever leaves that they are already out.
+    interrupted: 'companies.leaving_interrupted',
   })
   await finishNow(env, { company, memberId })
 }

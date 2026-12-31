@@ -76,15 +76,19 @@ const RUNS = new Set(['run', 'all', 'raw', 'first'])
 
 // `env` for a use case, whose shard runs `meanwhile` once, right before the first statement whose SQL
 // matches `write`, alone or in a batch: what a concurrent request does between the use case's reads and
-// its write, every time in that order.
-export function raceBefore(write: RegExp, meanwhile: () => Promise<unknown>): typeof env {
+// its write, every time in that order. With `times`, before each of that many.
+export function raceBefore(
+  before: RegExp | { write: RegExp; times: number },
+  meanwhile: () => Promise<unknown>,
+): typeof env {
+  const { write, times } = before instanceof RegExp ? { write: before, times: 1 } : before
   const shard = env.DB_SHARD_1
   const real = new WeakMap<object, D1PreparedStatement>()
   const queries = new WeakMap<object, string>()
-  let pending = true
+  let left = times
   const interleave = async (query: string) => {
-    if (!pending || !write.test(query)) return
-    pending = false
+    if (left === 0 || !write.test(query)) return
+    left--
     await meanwhile()
   }
   const wrap = (statement: D1PreparedStatement, query: string): D1PreparedStatement => {

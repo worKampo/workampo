@@ -22,14 +22,18 @@ import {
   mainContactsOf,
   transfer,
 } from '../../settings/transfer-ownership/transfer-ownership.test-support'
+import { raceBefore } from '../../units/units.shard.test-support'
 import { addMember, type Company, insertUnit, unitsApi } from '../../units/units.test-support'
 import {
   allAccesses,
+  as,
+  insertAccess,
   membershipOf,
   shardMemberOf,
   shardMemberWriteFails,
 } from '../_shared/members.test-support'
 import { northwindWithPeople } from '../_shared/northwind.test-support'
+import { leaveCompany } from './leave-company.logic'
 
 // Ticket #768: leaving a company oneself. It is the removal of #414, whose steps are tested in remove-member.
 
@@ -194,6 +198,28 @@ describe('leaving a company', () => {
     expect((await leave({ token: rosa.token, company })).status).toBe(204)
 
     expect(await mainContactsOf(company)).toEqual([owner.userId])
+  })
+
+  it('accesses that change under both attempts leave them in, and it does not say that they are out', async () => {
+    const { company, tree, luis } = await northwindWithPeople()
+    const units = [tree.almacenNorte.id, tree.sedeSur.id]
+    const given = () =>
+      insertAccess(company, {
+        memberId: luis.memberId,
+        roleKey: 'viewer',
+        unitId: units.pop() ?? '',
+        createdAt: new Date().toISOString(),
+      })
+    const raced = raceBefore({ write: /^update "core_member"/i, times: 2 }, given)
+
+    await expect(leaveCompany(raced, await as(company, luis))).rejects.toMatchObject({
+      status: 409,
+      code: 'companies.leaving_interrupted',
+    })
+
+    expect(await membershipOf(luis.memberId)).toMatchObject({ status: 'active' })
+    expect(await shardMemberOf(company, luis.memberId)).toMatchObject({ status: 'active' })
+    expect((await leave({ token: luis.token, company })).status).toBe(204)
   })
 
   it('does not spend the removals of the company', async () => {

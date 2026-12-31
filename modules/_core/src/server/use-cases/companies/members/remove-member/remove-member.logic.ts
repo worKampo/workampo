@@ -66,6 +66,8 @@ type Start = Removal & {
   check: (target: MemberRemovalTarget & { hasOwner: boolean }) => MemberRemovalVerdict
   // Whether it spends one of the company's removals.
   isCounted: boolean
+  // What it answers when the accesses change under both attempts; without it, not found.
+  interrupted?: CompaniesError['code']
 }
 
 // What removing someone and leaving (#768) share. The rules first, from one read of the shard, then the two writes,
@@ -78,7 +80,7 @@ type Start = Removal & {
 // reads the instant of a removal already started.
 export async function startRemoval(
   env: GlobalDbEnv,
-  { company, memberId, check, isCounted }: Start,
+  { company, memberId, check, isCounted, interrupted }: Start,
 ) {
   const { tenantId, shardId } = company.company
   const memberships = membershipWritesRepo(env)
@@ -87,12 +89,14 @@ export async function startRemoval(
     const readAt = now()
     const read = await (await accessTargetRepo(env, shardId)).readMember({ tenantId, memberId })
     if (read.member === undefined) throw new CompaniesError('companies.not_found')
-    const owner = read.ownerId === undefined ? undefined : { userId: read.ownerId, readAt }
+    const { ownerId } = read
+    const handover =
+      ownerId === undefined ? undefined : { from: read.member.userId, to: ownerId, readAt }
     const verdict = check({
       memberId,
       isOwner: read.accesses.some((access) => access.roleKey === OWNER),
       accessPaths: read.accesses.map((access) => access.unitPath),
-      hasOwner: owner !== undefined,
+      hasOwner: ownerId !== undefined,
     })
     if (!verdict.ok) throw new CompaniesError(verdict.code)
 
@@ -101,7 +105,7 @@ export async function startRemoval(
       await countChange(env, { tenantId, area: 'removals', limit: company.limit })
     const key = { tenantId, id: memberId }
     const stamp = { at: now(), by: company.userId }
-    const wrote = await memberships.setLeaving({ ...key, ...stamp, owner })
+    const wrote = await memberships.setLeaving({ ...key, ...stamp, handover })
     const leaving = wrote ? stamp : ((await memberships.leaving(key)) ?? stamp)
     const isLeaving = await shard.setLeaving({
       tenantId,
@@ -115,7 +119,7 @@ export async function startRemoval(
     if (wrote && read.member.status !== 'leaving')
       await memberships.restore({ ...key, ...stamp, status: read.member.status })
     return false
-  })
+  }, interrupted)
 }
 
 // The cleanup of someone leaving, from the instant DB_GLOBAL says they started: nothing when they are not leaving
