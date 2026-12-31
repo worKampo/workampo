@@ -147,6 +147,76 @@ Example: Acceso solo en una parte de la empresa
   Then la fila de "Acme" lleva su dirección en lugar de un rol
 ```
 
+### Cualquiera sale de una empresa desde «Mi cuenta», menos su propietario
+
+- Cada empresa tiene «Salir», que pregunta antes; no hay nada que escribir. Al confirmar se pierde el acceso al instante. La sesión y las otras empresas siguen igual, y para volver hace falta otra invitación.
+- Sale cualquiera, sea cual sea su rol y aunque su única unidad esté desactivada. Solo sale uno mismo: a los demás se les quita desde Equipo, y ahí nadie se quita a sí mismo.
+- El propietario no sale: su fila lo explica y lleva a «Transferir la propiedad», que se abre en los Ajustes de esa empresa, una sola vez.
+- Si es la empresa que está abierta, me quedo en Mi cuenta, ya sin su menú. En las otras pestañas que la tenían abierta sale «Ya no estás en …».
+- Sin conexión, la pregunta sigue abierta. Si ya había salido y se perdió la respuesta, volver a confirmar lo da por hecho.
+- Nadie se va siendo el contacto principal: pasa al propietario en la misma operación. Las invitaciones que envió no cambian.
+- Queda en el historial como «Salió de la empresa», con los accesos perdidos y sin «Deshacer». Si la limpieza se corta, la termina el cron diario, como al [quitar a alguien](../companies/members.md#quitar-a-alguien). No cuenta para el tope de quitar personas.
+
+Último ticket: #768
+
+```gherkin
+@id:access-768-1
+Example: Salir de una empresa
+  Given estoy en "Acme" y en "Northwind Logistics"
+  When pulso "Salir" en "Acme" y confirmo con "Salir de la empresa"
+  Then su fila desaparece y veo "Has salido de Acme"
+  And ya no puedo entrar en "Acme", y en "Northwind Logistics" sigo con la misma sesión
+
+@id:access-768-2
+Example: El propietario no sale
+  Given soy propietario de "Acme"
+  When abro Mi cuenta
+  Then su fila dice "Para salir, pasa antes la propiedad a otra persona." y tiene "Transferir la propiedad", que abre ese diálogo en los Ajustes de "Acme"
+  And si pido salir a la API recibo 403 y no cambia nada
+
+@id:access-768-3
+Example: Salir de la empresa que tengo abierta
+  Given abrí Mi cuenta desde "Acme"
+  When salgo de "Acme"
+  Then sigo en Mi cuenta, sin el menú de "Acme"
+
+@id:access-768-4
+Example: Salir queda en el historial
+  Given "Ana" ha salido de "Acme"
+  When el propietario abre el historial
+  Then ve "Salió de la empresa", con los accesos que perdió y sin "Deshacer"
+
+@id:access-768-5
+Example: Volver a una empresa de la que salí
+  Given salí de "Acme" y me invitan otra vez
+  When acepto la invitación
+  Then solo tengo los accesos de esa invitación
+
+@id:access-768-6
+Example: Otra pestaña con la empresa abierta
+  Given tengo "Acme" abierta en otra pestaña
+  When salgo de "Acme" y sigo en esa pestaña
+  Then veo "Ya no estás en Acme"
+
+@id:access-768-7
+Example: Salir sin conexión
+  Given no tengo conexión
+  When confirmo que salgo de "Acme"
+  Then la pregunta sigue abierta para volver a intentarlo
+
+@id:access-768-8
+Example: Salí, pero la respuesta no llegó
+  Given salí de "Acme" y se perdió la respuesta
+  When confirmo otra vez
+  Then veo "Has salido de Acme"
+
+@id:access-768-9
+Example: Salir con mi única unidad desactivada
+  Given solo tengo acceso en "Sede Norte" de "Acme", que está desactivada
+  When salgo de "Acme"
+  Then dejo de estar en ella
+```
+
 ### «Mi cuenta» se abre también sin ninguna empresa abierta, en `/account`
 
 Es el mismo contenido, sin menú lateral y con la barra de arriba de «Elige una empresa». Lleva a ella el menú de usuario de las pantallas sin empresa, y la abre también quien no está en ninguna.

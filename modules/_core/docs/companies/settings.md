@@ -113,7 +113,7 @@ Example: Sin conexión
 
 #### Solo el Propietario pasa la propiedad, y solo a un administrador de toda la empresa
 
-- Al final de Ajustes, él tiene el botón «Transferir la propiedad…». Los demás no lo ven, y su petición se rechaza.
+- Al final de Ajustes, él tiene el botón «Transferir la propiedad…»; desde su fila de [«Mi cuenta»](../access/account.md) se llega aquí con el diálogo ya abierto. Los demás no lo ven, y su petición se rechaza.
 - El diálogo lista a los administradores de toda la empresa, con su email. Quien lo es solo de una unidad no sale, ni quien está desactivado o saliendo de la empresa.
 - El botón se activa al elegir a alguien, y dice a quién: «Transferir a Luis». No hay que escribir nada. Pulsar fuera no cierra el diálogo.
 - Si no hay ninguno, el diálogo lo dice y ofrece «Ir a Equipo».
