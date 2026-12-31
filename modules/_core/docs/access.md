@@ -304,9 +304,9 @@ Example: El documento declara el idioma de la app
   Then el documento declara lang="es"
 ```
 
-### «Mi cuenta» es la página de la persona dentro de una empresa: su email, que no se cambia aquí, y su idioma
+### «Mi cuenta» es la página de la persona: su email, que no se cambia aquí, y su idioma
 
-- Se abre desde el menú de usuario, en `/c/<empresa>/account`, y la abre cualquier miembro, con cualquier rol y aunque solo tenga acceso a una unidad.
+- Se abre desde el menú de usuario. Dentro de una empresa vive en `/c/<empresa>/account`, y la abre cualquier miembro, con cualquier rol y aunque solo tenga acceso a una unidad.
 - Es de la persona, no de la empresa: lleva el menú de la empresa sin ninguna página marcada, y no sale ni en él ni en «Recientes».
 - El idioma es el mismo que el del menú de usuario y los dos dicen siempre lo mismo. Al elegirlo cambia la app sin recargar y no sale ningún aviso; si no se guarda, vuelve el anterior y el aviso deja reintentar. Si se eligen dos seguidos, queda el último.
 
@@ -379,6 +379,26 @@ Example: Acceso solo en una parte de la empresa
   Given solo tengo acceso en "Sede Norte" de "Acme"
   When abro Mi cuenta
   Then la fila de "Acme" lleva su dirección en lugar de un rol
+```
+
+### «Mi cuenta» se abre también sin ninguna empresa abierta, en `/account`
+
+Es el mismo contenido, sin menú lateral y con la barra de arriba de «Elige una empresa». Lleva a ella el menú de usuario de las pantallas sin empresa, y la abre también quien no está en ninguna.
+
+Último ticket: #769
+
+```gherkin
+@id:access-769-4
+Example: Abrir Mi cuenta desde «Elige una empresa»
+  Given estoy en dos empresas y acabo de entrar
+  When abro mi menú de usuario y elijo "Mi cuenta"
+  Then llego a Mi cuenta sin entrar en ninguna empresa
+
+@id:access-769-6
+Example: Mi cuenta sin ninguna empresa
+  Given no estoy en ninguna empresa
+  When abro /account
+  Then veo mi email y mi idioma, "No estás en ninguna empresa" y el "+"
 ```
 
 ### Las pantallas de entrada tienen una barra arriba con el logo a la izquierda y el idioma a la derecha, la tarjeta en el centro y un pie legal

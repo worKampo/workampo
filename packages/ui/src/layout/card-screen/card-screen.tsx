@@ -1,7 +1,7 @@
 import { type ReactNode, useEffect, useRef } from 'react'
 import { cx } from '../../_shared/cx'
-import { Logo } from '../../brand/logo/logo'
 import { Card } from '../../content/card/card'
+import { BarFrame } from '../_shared/bar-frame'
 import { TitleRow } from '../_shared/title-row'
 
 // docs/design/components.md, "Card screen": a top bar (logo, actions), the card centred in the middle
@@ -57,11 +57,7 @@ export function CardScreen({
   )
 
   return (
-    <div className="flex min-h-screen flex-col bg-chrome">
-      <header className="flex h-14 shrink-0 items-center justify-between gap-3 px-4 sm:h-18 sm:px-6">
-        {brand ?? <Logo />}
-        {actions}
-      </header>
+    <BarFrame brand={brand} actions={actions} legal={legal}>
       <main className="flex flex-1 flex-col items-center justify-center-safe px-4 pt-2 pb-6 sm:pt-4 sm:pb-8">
         <Card className="relative flex w-full max-w-sm flex-col gap-5 p-5">
           <TitleRow
@@ -73,9 +69,6 @@ export function CardScreen({
           {children}
         </Card>
       </main>
-      <footer className="px-6 pt-4 pb-6 text-center text-xs/[18px] text-balance text-text-2">
-        {legal}
-      </footer>
-    </div>
+    </BarFrame>
   )
 }

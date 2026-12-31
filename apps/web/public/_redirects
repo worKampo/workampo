@@ -3,6 +3,7 @@
 /home /spa 200
 /login /spa 200
 /login/* /spa 200
+/account /spa 200
 /companies /spa 200
 /companies/* /spa 200
 /c/* /spa 200

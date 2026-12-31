@@ -49,7 +49,7 @@ async function openMenu(props: object) {
 }
 
 describe('the account menu', () => {
-  it('@id:companies-280-1 in the top bar it opens downwards, with email, language, theme and sign-out but no «Mi cuenta»', async () => {
+  it('@id:companies-280-1 in the top bar it opens downwards, with email, «Mi cuenta», language, theme and sign-out', async () => {
     me.value = { ...me.value, name: 'Ana' }
     const menu = await openMenu(inBar)
 
@@ -59,7 +59,7 @@ describe('the account menu', () => {
     expect(within(menu).getByRole('group', { name: 'Idioma' })).toBeTruthy()
     expect(within(menu).getByRole('group', { name: 'Tema' })).toBeTruthy()
     expect(within(menu).getByRole('menuitem', { name: 'Cerrar sesión' })).toBeTruthy()
-    expect(within(menu).queryByText(/Mi cuenta/)).toBeNull()
+    expect(within(menu).getByRole('menuitem', { name: 'Mi cuenta' })).toBeTruthy()
   })
 
   it('@id:companies-313-3 in the top bar the trigger shows who signed in: avatar, name and email, 44 px high', async () => {

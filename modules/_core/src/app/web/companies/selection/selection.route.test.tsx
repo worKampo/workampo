@@ -177,7 +177,7 @@ describe('the company picker, /companies', () => {
     expect(screen.getByRole('main').contains(avatar)).toBe(false)
   })
 
-  it('@id:companies-280-1 the avatar opens the user menu downwards, with the email, language, theme and «Cerrar sesión», without «Mi cuenta»', async () => {
+  it('@id:companies-280-1 the avatar opens the user menu downwards, with the email, «Mi cuenta», language, theme and «Cerrar sesión»', async () => {
     renderApp({ path: '/companies', answer: pickerApi() })
 
     await userEvent.click(await avatarOf(/ana@example\.com/))
@@ -188,7 +188,21 @@ describe('the company picker, /companies', () => {
     expect(within(menu).getByRole('group', { name: 'Idioma' })).toBeTruthy()
     expect(within(menu).getByRole('group', { name: 'Tema' })).toBeTruthy()
     expect(within(menu).getByRole('menuitem', { name: 'Cerrar sesión' })).toBeTruthy()
-    expect(within(menu).queryByText(/Mi cuenta/)).toBeNull()
+    expect(within(menu).getByRole('menuitem', { name: 'Mi cuenta' })).toBeTruthy()
+  })
+
+  it('@id:access-769-4 «Mi cuenta» of the account menu opens it without entering any company', async () => {
+    const { router } = renderApp({ path: '/companies', answer: pickerApi() })
+    await userEvent.click(await avatarOf(/ana@example\.com/))
+
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Mi cuenta' }))
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Mi cuenta' })).toBeTruthy()
+    expect(router.state.location.pathname).toBe('/account')
+    expect(screen.queryByRole('menu')).toBeNull()
+    // No side menu: the bar of these screens.
+    expect(screen.queryByRole('navigation')).toBeNull()
+    expect(await avatarOf(/ana@example\.com/)).toBeTruthy()
   })
 
   it('@id:companies-280-1 an account without a name shows its email only, once, in the menu header', async () => {

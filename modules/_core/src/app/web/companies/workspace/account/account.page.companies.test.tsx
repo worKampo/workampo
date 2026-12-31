@@ -3,7 +3,7 @@ import { cleanup, configure, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { initI18n } from '../../../_shared/i18n/i18n'
-import { renderApp } from '../../../_shared/testing/_shared/render-app'
+import { problem, renderApp } from '../../../_shared/testing/_shared/render-app'
 import { warmAppBeforeAll } from '../../../_shared/testing/_shared/warm-app'
 import { companiesAnswer, languageApi } from '../workspace.route.test-support'
 
@@ -91,6 +91,32 @@ describe('Mi cuenta: my companies', () => {
 
     expect(companies.getByText('/c/acme')).toBeTruthy()
     expect(companies.queryByText(/Propietario|Administrador|Miembro|Lector/)).toBeNull()
+  })
+
+  it('@id:access-769-6 in no company, outside any: my email, my language, that I am in none and the «+»', async () => {
+    openAccount({ mine: [], path: '/account' })
+    const companies = await section()
+
+    expect(companies.getByText('No estás en ninguna empresa')).toBeTruthy()
+    expect(companies.queryByRole('list')).toBeNull()
+    expect(companies.getByRole('link', { name: 'Crear otra empresa' }).getAttribute('href')).toBe(
+      '/companies/new',
+    )
+    const profile = within(screen.getByRole('region', { name: 'Perfil' }))
+    expect(profile.getByText('ana@example.com')).toBeTruthy()
+    expect(screen.getByRole('radio', { name: 'Español' }).getAttribute('aria-checked')).toBe('true')
+    expect(document.title).toBe('Mi cuenta · worKampo')
+  })
+
+  it('@id:access-769-6 without a session /account leads to /login and back to it', async () => {
+    const { router } = renderApp({
+      path: '/account',
+      answer: () => problem({ status: 401, code: 'access.unauthenticated' }),
+    })
+
+    expect(await screen.findByRole('button', { name: 'Continuar' })).toBeTruthy()
+    expect(router.state.location.pathname).toBe('/login')
+    expect(router.state.location.search).toEqual({ returnTo: '/account' })
   })
 
   it('a list that fails leaves the email and the language, and is asked for again', async () => {
