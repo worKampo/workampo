@@ -100,10 +100,18 @@ export function languageApi({
     }
     if (pathname === '/api/me') return Response.json({ ...ANA, language })
     if (pathname === '/api/t/northwind/') return Response.json({ ...NORTHWIND, defaultLanguage })
+    if (pathname === '/api/companies') return companiesAnswer([NORTHWIND])
 
     return problem({ status: 404, code: 'companies.not_found' })
   }
 }
+
+// My companies as the API lists them; `role` is null when I only have accesses below the company.
+export const companiesAnswer = (mine: { name: string; slug: string; role: string | null }[]) =>
+  Response.json({
+    items: mine.map((one) => ({ ...one, url: `${window.location.origin}/c/${one.slug}/` })),
+    total: mine.length,
+  })
 
 export const ANA = { id: 'u1', email: 'ana@example.com', name: 'Ana' }
 

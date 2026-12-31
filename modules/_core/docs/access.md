@@ -352,6 +352,35 @@ Example: Un idioma que no se guarda
   And veo un aviso con "Reintentar", que vuelve a pedir el inglés
 ```
 
+### «Mi cuenta» enseña mis empresas con mi rol en cada una, entra en ellas y crea otra
+
+- Son las mismas de «Elige una empresa», en el mismo orden. Se ven cinco, y «Ver N más» enseña el resto en la misma lista.
+- Quien solo tiene acceso en una parte de la empresa no tiene un rol de toda ella: su fila lleva la dirección.
+- Si la lista no se puede cargar, solo lo dice ella y deja reintentar: el email y el idioma siguen ahí.
+
+Último ticket: #769
+
+```gherkin
+@id:access-769-1
+Example: Mis empresas, con mi rol
+  Given soy propietario de "Acme" y miembro de "Northwind Logistics"
+  When abro Mi cuenta
+  Then "Empresas" enseña las dos, con "Propietario" y "Miembro"
+  And al pulsar una entro en ella
+
+@id:access-769-2
+Example: Más de cinco empresas
+  Given estoy en siete empresas
+  When abro Mi cuenta
+  Then veo cinco y "Ver 2 más", que enseña el resto en la misma lista
+
+@id:access-769-5
+Example: Acceso solo en una parte de la empresa
+  Given solo tengo acceso en "Sede Norte" de "Acme"
+  When abro Mi cuenta
+  Then la fila de "Acme" lleva su dirección en lugar de un rol
+```
+
 ### Las pantallas de entrada tienen una barra arriba con el logo a la izquierda y el idioma a la derecha, la tarjeta en el centro y un pie legal
 
 En el pie, los términos y la privacidad enlazan a su texto, en otra pestaña, cuando [está publicado](public-site.md).

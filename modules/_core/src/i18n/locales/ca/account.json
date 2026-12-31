@@ -7,5 +7,14 @@
   "preferences": {
     "title": "Preferències",
     "language_help": "El de l’app i dels correus que reps"
+  },
+  "companies": {
+    "title": "Empreses",
+    "create_other": "Crear una altra empresa",
+    "see_more": "Mostra’n {{count}} més",
+    "none": "No ets a cap empresa",
+    "loading": "Carregant les teves empreses",
+    "load_error": "No s’han pogut carregar les teves empreses.",
+    "load_error_detail": "Encara hi ets; només ha fallat aquesta llista."
   }
 }

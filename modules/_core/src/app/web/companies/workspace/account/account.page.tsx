@@ -7,6 +7,7 @@ import { useDocumentTitle } from '../../../_shared/document-title/document-title
 import { CardRow } from '../../../_shared/layout/_shared/card-row'
 import { PageSection } from '../../../_shared/layout/_shared/page-section'
 import { Stack } from '../../../_shared/layout/_shared/stack'
+import { AccountCompanies } from './account.companies'
 import { AccountLanguage } from './account.language'
 
 // Mi cuenta: what is of the person, whatever company they are in.
@@ -43,6 +44,7 @@ export function AccountPage() {
                 <AccountLanguage />
               </CardList>
             </PageSection>
+            <AccountCompanies />
           </Stack>
         </EditSurface>
       )}
