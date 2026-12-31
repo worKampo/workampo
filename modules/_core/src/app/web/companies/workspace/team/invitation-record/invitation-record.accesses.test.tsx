@@ -203,16 +203,25 @@ describe('what an invitation gives', () => {
 })
 
 describe('an invitation that can no longer change', () => {
-  it('@id:companies-692-6 accepted meanwhile, nothing is saved, it says so and the record closes', async () => {
+  it('@id:companies-692-6 accepted or cancelled meanwhile, nothing is saved, it says so, the record closes and the list loses it', async () => {
+    let items = [LUCIA, INVITED]
     const { router, given } = await openInvitation({
-      refuse: () => problem({ status: 409, code: 'companies.invitation_invalid' }),
+      list: () => Response.json({ items, total: items.length, counts: {} }),
+      refuse: () => {
+        items = [LUCIA]
+        return problem({ status: 409, code: 'companies.invitation_invalid' })
+      },
       leaves: true,
     })
 
     await userEvent.selectOptions(roleIn(given, 'Sede Norte'), 'Lector')
 
-    expect(await screen.findByText(GONE)).toBeTruthy()
+    const notice = await screen.findByText(GONE)
+    expect(notice.closest('[role="alert"]')).toBeTruthy()
     await waitFor(() => expect(router.state.location.search).not.toHaveProperty('invitation'))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    await waitFor(() => expect(screen.queryByRole('link', { name: 'eva@example.com' })).toBeNull())
+    expect(screen.getByRole('link', { name: 'Lucía' })).toBeTruthy()
   })
 
   it('@id:companies-692-9 expired, it is only read and says to renew its link first', async () => {

@@ -77,6 +77,25 @@ describe('the record of a person', () => {
     expect(router.state.location.search).toMatchObject({ member: 'u-Ana' })
   })
 
+  it('@id:companies-411-15 says who invited them when they joined with an invitation, and nobody when not', async () => {
+    const invitedBy = { userId: 'u-Lucia', name: 'Lucía' }
+    const invited = await openRecord('Ana', {
+      people: { 'u-Ana': () => Response.json(recordOf('Ana', { invitedBy })) },
+    })
+
+    expect(await invited.record.findByText('Se unió')).toBeTruthy()
+    expect(invited.record.getByText('Invitado por')).toBeTruthy()
+    expect(invited.record.getByRole('button', { name: 'Resumen de Lucía' })).toBeTruthy()
+    expect(invited.record.getByRole('link', { name: 'Lucía' })).toBeTruthy()
+    cleanup()
+
+    const { record } = await openRecord('Ana', {
+      people: { 'u-Ana': () => Response.json(recordOf('Ana')) },
+    })
+    expect(await record.findByText('Se unió')).toBeTruthy()
+    expect(record.queryByText('Invitado por')).toBeNull()
+  })
+
   it('@id:companies-685-4 copies the email from beside it, and says so', async () => {
     const writeText = stubClipboard()
     const { record } = await openRecord('Ana', {
