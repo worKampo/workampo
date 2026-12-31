@@ -10,6 +10,7 @@ export type {
 } from './app-shell/company-switcher/company-switcher.types'
 export { AboutButton } from './app-shell/items/_shared/about-button'
 export { AccountBarButton } from './app-shell/items/_shared/account-bar-button'
+export { AccountLink } from './app-shell/items/_shared/account-link'
 export { CompanyLink } from './app-shell/items/_shared/company-link'
 export { HomeLink } from './app-shell/items/_shared/home-link'
 export { NavItem } from './app-shell/items/_shared/nav-item'

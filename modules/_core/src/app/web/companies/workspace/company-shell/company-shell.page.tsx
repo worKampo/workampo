@@ -105,6 +105,7 @@ export function CompanyShell() {
         }
         user={
           <AccountMenu
+            slug={slug}
             signOut={signOut}
             {...(role && { roleIn: t('shell.account.role_in', { role, company: company.name }) })}
           />
