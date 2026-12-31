@@ -17,7 +17,7 @@ For whoever reviews a ticket without having seen it being made: the agent `pnpm 
 
 With nothing to fix, the file says `Sin fallos`. Only `[seguridad]` makes the change be reviewed again.
 
-**It is a problem**: something the ticket asks and does not happen, a rule or an example of the ticket without its test, a bug that loses or shows data, a broken state of the screen (empty, loading, error, phone), a living spec that says something else, or anything of [No entra](#no-entra).
+**It is a problem**: something the ticket asks and does not happen, a rule or an example of the ticket without its test, a bug that loses or shows data, a broken state of the screen (empty, loading, error, phone), a living spec that says something else, a new browser journey that repeats what a faster test already checks ([which deserve one](../procedures/testing.md#what-deserves-a-journey)), or anything of [No entra](#no-entra).
 
 **It is not**: style, names, what the format, the types or the CI already check, generated files, what was wrong before this change, or a decision marked ◆ that you would have taken differently.
 

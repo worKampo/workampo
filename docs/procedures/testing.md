@@ -4,6 +4,23 @@ Strategy and layers: [ADR-0029](../adr/0029-testing-strategy.md).
 
 What gets a test: the business rules, the permissions, the isolation between companies and every bug that is fixed. Not every detail, nor what the types already say. A test may be written before or after its code.
 
+## What deserves a journey
+
+A journey (`*.e2e.ts`) is the slowest test and the one that most often fails for no reason. A new one is only for (the person, 2026-12-30, ticket 693):
+
+- **What someone does from start to end**, across several screens or people: inviting, accepting, changing the accesses, removing a person. One journey for the whole path, not one per example.
+- **What only a browser can show**: measures and what fits on a phone, what is over what, the real clipboard, a download, cookies, the security headers.
+
+The rest goes in the fastest test that can see it:
+
+| What is checked | Where |
+|---|---|
+| A detail of a screen: a text, a notice, what a refusal of the server shows, where the focus goes, a filter, a link and its address | A screen test (`renderApp` with `fakeApi`), beside the screen |
+| What the server answers and saves: a status, a code, a limit, an expiry | An integration test (`*.int.test.ts`), beside the use case |
+| A rule with no screen nor database | A unit test, beside its file |
+
+Before writing a journey, look for the example's `@id` in the other tests: if one already checks the same, there is no journey. Before removing one, open the test that covers it and add to it whatever it lacks; every example stays cited by at least one test. The journeys of permissions and of one company not seeing another stay, even if a faster test checks them too.
+
 ## Where they go
 
 A test lives beside the piece it tests. The journeys in a real browser live in the module they cover, in `modules/<id>/e2e/acceptance/<app>/`: through the pages under `web/`, against the server under `api/`. The apps keep the runners and the suites that cover every module: the isolation suite (`apps/api/e2e/acceptance/isolation.e2e.ts`, over every module's routes) and their system suites (`apps/api/e2e/health.e2e.ts`, `apps/web/e2e/`). What every suite shares (sign-in, codes, cookies) lives in `e2e/support/acceptance-support.ts`. Why: [ADR-0076](../adr/0076-test-placement-after-the-reorganisation.md#updates), [ADR-0097](../adr/0097-modules-code-and-seams.md).
