@@ -32,15 +32,15 @@ export async function shardMemberWritesRepo(env: { DB_GLOBAL: D1Database }, shar
 
   return {
     // The member on its way out, from `at`, with its entry in the history, only while their accesses are still the
-    // ones the rules read (`seen`: the same rows, created at the same instant, on units at the same place). An access
-    // given, changed or moved since writes nothing, so a removal never goes beyond what was allowed (#594). A member
+    // ones the rules read (`seen`: the same rows and roles, created at the same instant, on units at the same place). An
+    // access given, changed or moved since writes nothing, so a removal never goes beyond what was allowed (#594). A member
     // already leaving keeps the instant they started and leaves no other entry. One batch; says whether the member is
     // leaving now: false when what the rules read changed, or the member is gone.
     setLeaving: async ({ userId, at, by, seen, ...key }: Leaving) => {
       // One bound parameter however many accesses (D1 allows 100 per query): the rows as JSON, read by json_each.
-      const asSeen = sql`(${memberAccesses.id}, ${memberAccesses.createdAt}, ${units.path}) in (select
-        json_extract(value, '$[0]'), json_extract(value, '$[1]'), json_extract(value, '$[2]')
-        from json_each(${JSON.stringify(seen.map((access) => [access.id, access.createdAt, access.unitPath]))}))`
+      const asSeen = sql`(${memberAccesses.id}, ${memberAccesses.createdAt}, ${memberAccesses.roleKey}, ${units.path}) in (select
+        json_extract(value, '$[0]'), json_extract(value, '$[1]'), json_extract(value, '$[2]'), json_extract(value, '$[3]')
+        from json_each(${JSON.stringify(seen.map((access) => [access.id, access.createdAt, access.roleKey, access.unitPath]))}))`
       const changed = sql`exists (select 1 from ${memberAccesses} inner join ${units}
         on ${units.tenantId} = ${memberAccesses.tenantId} and ${units.id} = ${memberAccesses.unitId}
         where ${memberAccesses.tenantId} = ${key.tenantId} and ${memberAccesses.memberId} = ${key.memberId} and not ${asSeen})`

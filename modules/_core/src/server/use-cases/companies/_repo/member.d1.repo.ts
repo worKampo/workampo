@@ -1,7 +1,7 @@
 import type { ListQuery } from '@workampo/protocol/list-query'
 import { globalDb } from '@workampo/server/db/d1-global-db'
 import { listOrderBy, listSearch } from '@workampo/server/db/d1-list-sql'
-import { and, count, eq, inArray, ne } from 'drizzle-orm'
+import { and, count, eq, inArray, lte, ne } from 'drizzle-orm'
 import { companies, companyContacts, users } from '#server/db/schema/global.d1'
 import { memberships } from '#server/db/schema/global-memberships.d1'
 import { mainContactWrites } from './ownership-index.d1.repo'
@@ -138,8 +138,9 @@ export function memberRepo(env: { DB_GLOBAL: D1Database }) {
     // The daily reconcile copies the shard member's status and main role into its index row, matched by
     // the shared id and also by company and person, so it never writes another person's row. A membership on its
     // way out is never written back (#594): its removal started in DB_GLOBAL, and the shard follows. Each of `contacts`,
-    // an owner, is left as the only main contact of their company (#360).
-    copyFromShard: async ({ rows, contacts }: ShardCopies) => {
+    // an owner, is left as the only main contact of their company (#360). `readAt` is from before the shard was read:
+    // what was written later may be newer than what the shard said then, and is left for the next run.
+    copyFromShard: async ({ rows, contacts, readAt }: ShardCopies) => {
       const copies = rows.map((row) =>
         db
           .update(memberships)
@@ -150,13 +151,13 @@ export function memberRepo(env: { DB_GLOBAL: D1Database }) {
               eq(memberships.tenantId, row.tenantId),
               eq(memberships.userId, row.userId),
               ne(memberships.status, 'leaving'),
+              lte(memberships.updatedAt, readAt),
             ),
           ),
       )
-      const at = new Date().toISOString()
       const [first, ...rest] = [
         ...copies,
-        ...contacts.flatMap((owner) => mainContactWrites(db, { ...owner, at })),
+        ...contacts.flatMap((owner) => mainContactWrites(db, { ...owner, at: readAt })),
       ]
       if (first) await db.batch([first, ...rest])
     },
@@ -166,6 +167,7 @@ export function memberRepo(env: { DB_GLOBAL: D1Database }) {
 type ShardCopies = {
   rows: readonly IndexCopy[]
   contacts: readonly { tenantId: string; userId: string }[]
+  readAt: string
 }
 
 type IndexCopy = Pick<

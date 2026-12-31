@@ -1,9 +1,10 @@
 import { env } from 'cloudflare:workers'
 import { afterEach, expect, it, vi } from 'vitest'
+import { ownershipIndexRepo } from '../../_repo/ownership-index.d1.repo'
 import { reconcileCopies } from '../../copies/_shared/copies.test-support'
 import { membershipOf } from '../../members/_shared/members.test-support'
 import { northwindWithPeople } from '../../members/_shared/northwind.test-support'
-import { ownCompany } from '../../units/units.test-support'
+import { addMember, ownCompany } from '../../units/units.test-support'
 import { transferOwnership } from './transfer-ownership.logic'
 import { mainContactsOf, ownersOf, transfer } from './transfer-ownership.test-support'
 
@@ -61,6 +62,85 @@ it('@id:companies-360-9 the daily cron also leaves one contact where there were 
   expect(await mainContactsOf(company)).toEqual([owner.userId])
   expect(await mainContactsOf(other.company)).toEqual([other.owner.userId])
 })
+
+it('a transfer that reaches DB_GLOBAL after a later one changes nothing of it', async () => {
+  const { company, owner, rosa } = await northwindWithPeople()
+  const nora = await addMember(company, { name: 'Nora', roles: [{ role: 'admin' }] })
+  await transfer({ ...owner, company }, { userId: rosa.userId })
+  const at = await instant()
+  await transfer({ ...rosa, company }, { userId: nora.userId })
+
+  const first = { tenantId: company.id, from: owner.userId, to: rosa.userId, by: owner.userId }
+  await ownershipIndexRepo(env).follow({ ...first, at })
+
+  expect(await mainContactsOf(company)).toEqual([nora.userId])
+  expect(await membershipOf(rosa.memberId)).toMatchObject({ main_role: 'admin' })
+  expect(await membershipOf(nora.memberId)).toMatchObject({ main_role: 'owner' })
+})
+
+it('nor when the later one gave the company back', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => undefined)
+  const { company, asOwner, owner, rosa } = await northwindWithPeople()
+  await transferOwnership(contactsFail(), { company: asOwner, to: rosa.userId })
+  const at = await instant()
+  await transfer({ ...rosa, company }, { userId: owner.userId })
+
+  const first = { tenantId: company.id, from: owner.userId, to: rosa.userId, by: owner.userId }
+  await ownershipIndexRepo(env).follow({ ...first, at })
+
+  expect(await mainContactsOf(company)).toEqual([owner.userId])
+  expect(await membershipOf(owner.memberId)).toMatchObject({ main_role: 'owner' })
+  expect(await membershipOf(rosa.memberId)).toMatchObject({ main_role: 'admin' })
+})
+
+it('the daily cron does not undo a transfer made after it read the shard', async () => {
+  const { company, owner, rosa } = await northwindWithPeople()
+  const answers: number[] = []
+  // The first batch of DB_GLOBAL is the read that follows the page of members.
+  const raced = beforeGlobalBatch(async () => {
+    await instant()
+    answers.push((await transfer({ ...owner, company }, { userId: rosa.userId })).status)
+  })
+
+  await reconcileCopies(raced)
+
+  expect(answers).toEqual([204])
+  expect(await mainContactsOf(company)).toEqual([rosa.userId])
+  expect(await membershipOf(rosa.memberId)).toMatchObject({ main_role: 'owner' })
+  expect(await membershipOf(owner.memberId)).toMatchObject({ main_role: 'admin' })
+})
+
+// Now, with whatever comes next at a later millisecond.
+async function instant() {
+  const at = new Date().toISOString()
+  await new Promise((resolve) => setTimeout(resolve, 5))
+
+  return at
+}
+
+// `env` whose DB_GLOBAL runs `meanwhile` once, right before its first batch.
+function beforeGlobalBatch(meanwhile: () => Promise<unknown>) {
+  let pending = true
+
+  return {
+    ...env,
+    DB_GLOBAL: new Proxy(env.DB_GLOBAL, {
+      get(target, prop) {
+        if (prop === 'batch')
+          return async (statements: D1PreparedStatement[]) => {
+            const isFirst = pending
+            pending = false
+            if (isFirst) await meanwhile()
+
+            return target.batch(statements)
+          }
+        const value = Reflect.get(target, prop, target)
+
+        return typeof value === 'function' ? value.bind(target) : value
+      },
+    }),
+  }
+}
 
 // `env` whose DB_GLOBAL refuses to write a contact, as a failure between the two databases would.
 const contactsFail = () => ({

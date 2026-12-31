@@ -76,6 +76,7 @@ async function reconcileRoots(env: GlobalDbEnv, { shardId, query }: Page) {
 // differ (the shard is the source). The owner is left as the only main contact of their company, which a transfer
 // writes after the shard (#360). Answers the ids the page read.
 async function reconcileMembers(env: GlobalDbEnv, { shardId, query }: Page) {
+  const readAt = new Date().toISOString()
   const page = await (await shardMemberRepo(env, shardId)).page({ ...query, limit: PAGE })
   const { people, indexRows, contacts } = await memberRepo(env).peopleAndIndexRows({
     userIds: [...new Set(page.map(({ userId }) => userId))],
@@ -120,6 +121,7 @@ async function reconcileMembers(env: GlobalDbEnv, { shardId, query }: Page) {
   await memberRepo(env).copyFromShard({
     rows,
     contacts: owners.filter((owner) => !isOnlyContact(owner, contacts)),
+    readAt,
   })
 
   return page.map(({ id }) => id)
