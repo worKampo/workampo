@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { d1Config } from '../db/_shared/d1.mjs'
 import { deploy, parseArgs } from './deploy.mjs'
 import { affectedWorkers, WORKERS } from './deploy.stale.mjs'
 import { DEPLOYED, fakeIo, SAMPLE_CONFIG, SHA } from './deploy.test-support.mjs'
 import { deployMessage } from './deploy.worker.mjs'
-import { d1Databases } from './deploy.wrangler-config.mjs'
 
 test('refuses without stg or prod', () => {
   assert.throws(() => parseArgs([]), /stg\|prod/)
@@ -35,9 +35,11 @@ test('deploy message carries the PR when the subject names one', () => {
 })
 
 test('lists the D1 databases of one environment from wrangler.jsonc', () => {
-  assert.deepEqual(d1Databases(SAMPLE_CONFIG, 'stg'), ['global-stg', 'shard-1-stg'])
-  assert.deepEqual(d1Databases(SAMPLE_CONFIG, 'prod'), ['global-prod'])
-  assert.throws(() => d1Databases(SAMPLE_CONFIG, 'qa'), /env\.qa/)
+  const namesOf = (env) => d1Config(SAMPLE_CONFIG, env).map((db) => db.database_name)
+
+  assert.deepEqual(namesOf('stg'), ['global-stg', 'shard-1-stg'])
+  assert.deepEqual(namesOf('prod'), ['global-prod'])
+  assert.throws(() => namesOf('qa'), /env\.qa/)
 })
 
 test('docs-only diff deploys nothing', async () => {
@@ -115,9 +117,11 @@ test('a real deploy migrates, builds, strips maps and deploys, always with --env
     current: true,
   })
 
-  const wrangler = calls.filter((c) => c.command === 'wrangler').map((c) => c.args)
+  const all = calls.filter((c) => c.command === 'wrangler').map((c) => c.args)
+  for (const args of all) assert.equal(args[args.indexOf('--env') + 1], 'prod', args.join(' '))
+  // All but what it only reads from the database.
+  const wrangler = all.filter((args) => !args.includes('--json'))
   assert.equal(wrangler.length, 3)
-  for (const args of wrangler) assert.equal(args[args.indexOf('--env') + 1], 'prod', args.join(' '))
   assert.deepEqual(wrangler[0], [
     'd1',
     'migrations',

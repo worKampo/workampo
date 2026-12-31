@@ -48,6 +48,8 @@ export function fakeIo({
     env,
     log: () => {},
     readFile: () => config,
+    migrationFiles: () => [],
+    seedFiles: () => [],
     removeMaps: (dir) => calls.push({ command: 'removeMaps', args: [dir] }),
     assertNoFakeProvider: (dir) => calls.push({ command: 'assertNoFakeProvider', args: [dir] }),
     deployedSha: async () => deployed,
@@ -68,6 +70,8 @@ export function fakeIo({
         const names = args.includes(`...[${SHA}...${tip}]`) ? affectedAfter : affected
         return JSON.stringify({ packages: { items: names.map((name) => ({ name })) } })
       }
+      // A database with no tables yet.
+      if (command === 'wrangler' && args.includes('--json')) return '[{ "results": [] }]'
       return ''
     },
   }

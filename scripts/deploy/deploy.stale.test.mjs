@@ -90,7 +90,7 @@ test('--allow-stale deploys even when a later commit affects a Worker', async ()
     current: false,
   })
   assert.ok(!calls.some((c) => ['ls-remote', 'fetch'].includes(c.args[0])))
-  assert.equal(calls.filter((c) => c.command === 'wrangler').length, 3)
+  assert.equal(deploysOf(calls).length, 2)
 })
 
 const githubOutputOf = async (options, io) => githubOutput(await deploy(options, io))

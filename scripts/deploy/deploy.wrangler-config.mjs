@@ -1,4 +1,4 @@
-// What deploy reads from a Worker's wrangler.jsonc: its D1 databases and the minimum client version.
+// What deploy reads from a Worker's wrangler.jsonc: the minimum client version. Its databases: d1.mjs.
 import { isBuildDate } from '../build/spa-version/spa-version.mjs'
 
 export function stripJsonComments(text) {
@@ -6,12 +6,6 @@ export function stripJsonComments(text) {
     /("(?:\\.|[^"\\])*")|\/\/[^\n]*|\/\*[\s\S]*?\*\//g,
     (_, string) => string ?? '',
   )
-}
-
-export function d1Databases(wranglerJsonc, env) {
-  const block = JSON.parse(stripJsonComments(wranglerJsonc)).env?.[env]
-  if (!block) throw new Error(`wrangler.jsonc has no env.${env} block`)
-  return (block.d1_databases ?? []).map((db) => db.database_name)
 }
 
 // A minimum later than the build would block every client of this very deploy.

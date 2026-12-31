@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { resetStg, wipeSql } from './reset-stg.mjs'
+import { wipeSql } from '../_shared/history.mjs'
+import { resetStg } from './reset-stg.mjs'
 
 const configWith = (prodId) => `{
   "d1_databases": [{ "binding": "DB_GLOBAL", "database_name": "global-local", "database_id": "local-g" }],

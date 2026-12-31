@@ -23,7 +23,10 @@ const BINARIES = {
 export function run(command, args, { cwd = ROOT, env = process.env } = {}) {
   const [file, ...prefix] = BINARIES[command](cwd)
   // Only output we parse is captured; a build shows its log in CI.
-  const isCaptured = command === 'git' || (command === 'turbo' && args[0] === 'ls')
+  const isCaptured =
+    command === 'git' ||
+    (command === 'turbo' && args[0] === 'ls') ||
+    (command === 'wrangler' && args.includes('--json'))
   return execFileSync(file, [...prefix, ...args], {
     cwd,
     env,

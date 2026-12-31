@@ -6,6 +6,7 @@ import { appendFileSync, readFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 import { assertNoFakeProvider } from '../build/no-fake-provider/no-fake-provider.mjs'
 import { buildVersion } from '../build/spa-version/spa-version.mjs'
+import { migrationFiles, seedFiles } from '../db/_shared/d1.mjs'
 import { run } from './deploy.run.mjs'
 import { deployedSha, selectWorkers, staleReason, WORKERS } from './deploy.stale.mjs'
 import { deployMessage, deployWorker, removeMaps } from './deploy.worker.mjs'
@@ -68,6 +69,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     removeMaps,
     assertNoFakeProvider,
     readFile: (path) => readFileSync(path, 'utf8'),
+    migrationFiles,
+    seedFiles,
     env: process.env,
     log: console.log,
   })

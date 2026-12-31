@@ -8,6 +8,7 @@ import { stripJsonComments } from '../../deploy/deploy.wrangler-config.mjs'
 export const ROOT = fileURLToPath(new URL('../../../', import.meta.url))
 export const API_DIR = join(ROOT, 'apps', 'api')
 export const SEED_DIR = join(ROOT, 'packages', 'db', 'seed')
+const MIGRATIONS_DIR = join(ROOT, 'packages', 'db', 'migrations')
 
 // Bindings: DB_GLOBAL, and one DB_SHARD_<n> per shard.
 const KINDS = { global: (binding) => binding === 'DB_GLOBAL', shard: (b) => /^DB_SHARD_/.test(b) }
@@ -23,6 +24,15 @@ export function databaseNames(databases, kind) {
   if (!KINDS[kind]) throw new Error(`Unknown database kind "${kind}": use global or shard`)
   return databases.filter((db) => KINDS[kind](db.binding)).map((db) => db.database_name)
 }
+
+export function kindOf({ binding, database_name: db }) {
+  const kind = Object.keys(KINDS).find((name) => KINDS[name](binding))
+  if (!kind) throw new Error(`${db}: "${binding}" is neither the global database nor a shard`)
+  return kind
+}
+
+export const migrationFiles = (kind) =>
+  readdirSync(join(MIGRATIONS_DIR, `${kind}.d1`)).filter((name) => name.endsWith('.sql'))
 
 export function target(env) {
   return env === 'local' ? ['--local'] : ['--env', env, '--remote']
