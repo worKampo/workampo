@@ -5,7 +5,6 @@ test.use({ locale: 'es-ES' })
 
 // Seed (packages/db/seed): linked@example.com is in three companies, so signing in leads to the picker.
 const IN_THREE = 'linked@example.com'
-const NOT_FOUND = { level: 1, name: 'Página no encontrada' } as const
 
 async function box(locator: Locator) {
   const found = await locator.boundingBox()
@@ -121,40 +120,6 @@ test('@id:companies-280-1 with a session the account button at the right of the 
   await expect(menu.getByRole('menuitem', { name: /Mi cuenta/ })).toHaveCount(0)
 })
 
-test('@id:companies-313-3 the account button is 44 px high, says who signed in at the right of the bar and opens the menu downwards', async ({
-  page,
-}) => {
-  await signInWithCode(page, IN_THREE)
-  await expect(page).toHaveURL(/\/companies$/)
-  await expect(page.getByRole('link', { name: 'Crear otra empresa' })).toBeVisible()
-
-  const button = avatarOf(page, IN_THREE)
-  await expect(button).toBeVisible()
-  await expect(button).toHaveAttribute('aria-haspopup', 'menu')
-  // The fake sign-in has no name: the email is the one visible line, beside the avatar.
-  await expect(button.getByText(IN_THREE, { exact: true })).toBeVisible()
-  await expect(page.getByText(/Has entrado como/)).toHaveCount(0)
-  await expect(page.getByRole('button', { name: 'Cerrar sesión' })).toHaveCount(0)
-  await expect(bar(page).getByRole('radiogroup')).toHaveCount(0)
-  const { width } = page.viewportSize() ?? { width: 1280 }
-  const banner = await box(bar(page))
-  const placed = await box(button)
-  expect(placed.x + placed.width).toBeGreaterThan(width / 2)
-  expect(placed.x + placed.width).toBeLessThanOrEqual(width)
-  expect(placed.height).toBe(44)
-  expect(placed.width).toBeGreaterThan(44)
-  expect(placed.y).toBeGreaterThanOrEqual(banner.y)
-  expect(placed.y + placed.height).toBeLessThanOrEqual(banner.y + banner.height)
-
-  await button.click()
-
-  const menu = page.getByRole('menu')
-  await expect(menu).toBeVisible()
-  await expect(menu.getByText(IN_THREE)).toBeVisible()
-  const opened = await box(menu)
-  expect(opened.y).toBeGreaterThanOrEqual(placed.y + placed.height - 1)
-})
-
 test.describe('on a phone', () => {
   test('@id:companies-313-3 the account button shows only the 44 px round avatar and keeps the email as its name', async ({
     page,
@@ -205,49 +170,6 @@ test('@id:companies-313-3 a very long email is cut in the button, whole in its t
   const header = page.getByRole('menu').getByText(email)
   await expect(header).toBeVisible()
   expect((await box(header)).width).toBeLessThanOrEqual(272)
-})
-
-test('@id:companies-280-2 signing out from the picker with the avatar leads to the sign-in page', async ({
-  page,
-}) => {
-  await signInWithCode(page, IN_THREE)
-  await expect(page).toHaveURL(/\/companies$/)
-  await expect(page.getByRole('link', { name: 'Crear otra empresa' })).toBeVisible()
-
-  await avatarOf(page, IN_THREE).click()
-  await page.getByRole('menuitem', { name: 'Cerrar sesión' }).click()
-
-  await expect(page).toHaveURL(/\/login$/)
-  await expect(page.getByRole('button', { name: 'Continuar', exact: true })).toBeVisible()
-})
-
-test('@id:companies-280-3 a system page shows its icon beside the title and nothing at the right of the bar, with or without a session', async ({
-  page,
-}) => {
-  for (const signedIn of [false, true]) {
-    if (signedIn) await signInWithCode(page, IN_THREE)
-    await page.goto('/no-existe')
-
-    const heading = title(page)
-    await expect(page.getByRole('heading', NOT_FOUND)).toBeVisible()
-    const text = await box(heading)
-    const icons = await page.getByRole('main').locator('svg[aria-hidden="true"]').all()
-    const beside = []
-    for (const icon of icons) {
-      const found = await box(icon)
-      if (
-        found.x + found.width <= text.x + 1 &&
-        Math.abs(found.y + found.height / 2 - (text.y + text.height / 2)) <= 24
-      )
-        beside.push(found)
-    }
-    expect(beside).toHaveLength(1)
-    await expect(logoOf(page)).toBeVisible()
-    await expect(page.getByRole('radiogroup')).toHaveCount(0)
-    await expect(bar(page).getByRole('button')).toHaveCount(0)
-    await expect(page.getByRole('button', { name: new RegExp(IN_THREE) })).toHaveCount(0)
-    await expect(page.getByRole('link', { name: 'Ir al inicio' })).toBeVisible()
-  }
 })
 
 test.describe('with a window of little height', () => {

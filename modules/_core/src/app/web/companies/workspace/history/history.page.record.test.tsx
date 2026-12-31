@@ -102,21 +102,28 @@ describe('the record of an entry', () => {
     // The last one loaded has nothing after.
     const next = within(dialog).getByRole<HTMLButtonElement>('button', { name: 'Siguiente · J' })
     expect(next.disabled).toBe(true)
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Anterior · K' }))
+    // Looked for each time: its tooltip comes with the pointer and draws the button again.
+    const press = (name: string) => userEvent.click(within(dialog).getByRole('button', { name }))
+    await press('Anterior · K')
+    await waitFor(() => expect(dialog.textContent).toContain('Unidad 1'))
+    await press('Siguiente · J')
+    await waitFor(() => expect(dialog.textContent).toContain('Unidad 2'))
+    await press('Anterior · K')
+    await waitFor(() => expect(dialog.textContent).toContain('Unidad 1'))
     fireEvent.keyDown(dialog, { key: 'k' })
     await waitFor(() => expect(dialog.textContent).toContain('Unidad 0'))
 
     expect(router.history.length).toBe(steps)
     expect(router.state.location.search).toMatchObject({ entry: 'e0' })
-    expect((await rows())[0]?.getAttribute('aria-current')).toBe('true')
+    // Its row is the marked one, and no other.
+    const marked = (await rows()).map((row) => row.getAttribute('aria-current') === 'true')
+    expect(marked).toEqual([true, false, false])
   })
 
   it('@id:companies-685-6 the whole row opens it, in the list and in «Parte del mismo cambio», with no underline', async () => {
     const [first, other] = [entry(0), entry(7, { action: 'core.units.moved' })]
-    open(
-      recordsApi({ items: [first], records: { e0: recordOf(first, { sameRequest: [other] }) } }),
-      '?entry=e0',
-    )
+    const records = { e0: recordOf(first, { sameRequest: [other] }), e7: recordOf(other) }
+    const { router } = open(recordsApi({ items: [first], records }), '?entry=e0')
     const dialog = await record()
     const same = await within(dialog).findByRole('link', { name: 'Movió la unidad' })
     const [row] = await rows()
@@ -128,6 +135,11 @@ describe('the record of an entry', () => {
     const around = same.closest('li') as HTMLElement
     expect(around.classList.contains('relative')).toBe(true)
     expect(around.classList.contains('hover:bg-muted')).toBe(true)
+
+    await userEvent.click(same)
+
+    expect(await screen.findByRole('dialog', { name: 'Movió la unidad' })).toBeTruthy()
+    expect(router.state.location.search).toMatchObject({ entry: 'e7' })
   })
 
   it('a link to a record, for another tab, keeps the order and the size of the list', async () => {

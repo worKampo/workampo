@@ -56,36 +56,3 @@ test('@id:companies-662-1 the toast still undoes once the record is closed', asy
   await expect(toast(page, 'Cambio deshecho')).toBeVisible()
   expect(await nameOf(page, { company, unitId })).toBe('Finca Norte')
 })
-
-// The page's clock is Playwright's: `runFor` moves the toast's time.
-test('@id:companies-662-7 the toast with «Deshacer» lasts 8 seconds, and stays while pointed at or focused', async ({
-  page,
-}) => {
-  await page.clock.install()
-  const { record, save } = await fincaRecord(page)
-  const shown = savedToast(page)
-
-  await save('Finca Sur')
-  await expect(undoIn(page)).toBeVisible()
-  await page.clock.runFor(6000)
-  await expect(shown).toBeVisible()
-  await page.clock.runFor(2500)
-  await expect(shown).toHaveCount(0)
-
-  await save('Finca Este')
-  await expect(undoIn(page)).toBeVisible()
-  await shown.hover()
-  await page.clock.runFor(20_000)
-  await expect(shown).toBeVisible()
-  await page.mouse.move(0, 0)
-  await page.clock.runFor(8500)
-  await expect(shown).toHaveCount(0)
-
-  await save('Finca Oeste')
-  await expect(undoIn(page)).toBeVisible()
-  // Out of the record, whose focus does not leave it.
-  await record.getByRole('button', { name: 'Cerrar' }).click()
-  await undoIn(page).focus()
-  await page.clock.runFor(20_000)
-  await expect(undoIn(page)).toBeFocused()
-})

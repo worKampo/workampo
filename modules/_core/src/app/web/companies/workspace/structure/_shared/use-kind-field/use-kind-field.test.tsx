@@ -105,6 +105,17 @@ describe('the type of a unit', () => {
     expect(within(toast as HTMLElement).queryByRole('button', { name: 'Deshacer' })).toBeNull()
   })
 
+  it('@id:companies-613-8 no type at all stays in the field with its error, and is not sent', async () => {
+    const sent = open('almacen')
+    const field = await kindField('Almacén Norte')
+
+    await write(field, '')
+
+    expect(await screen.findByText('Escribe un tipo.')).toBeTruthy()
+    expect(field.value).toBe('')
+    expect(sent).toEqual([])
+  })
+
   it('@id:companies-617-4 «Sede» inside a unit says why it cannot, and is not sent', async () => {
     const sent = open('muelle')
     const field = await kindField('Muelle')

@@ -1,5 +1,5 @@
 import { type APIRequestContext, expect, request } from '@playwright/test'
-import { FAKE_VALID_CODE, newEmail } from '../../../../../../e2e/support/acceptance-support'
+import { FAKE_VALID_CODE } from '../../../../../../e2e/support/acceptance-support'
 import { baseUrl, type Company } from '../structure.test-support'
 
 // Ticket #462, Empresa › Historial. Changes dated in the past, written into the web suite's local shard: no
@@ -31,14 +31,10 @@ export async function sql(
 }
 
 // One «renamed a unit» by `actorId` for each name, a minute apart and the first one the newest. Each name is what
-// its row says under «Dónde». With `requestId` all are of the same request.
+// its row says under «Dónde».
 export async function insertRenames(
   company: Company,
-  {
-    actorId,
-    names,
-    requestId,
-  }: { actorId: string; names: readonly string[]; requestId?: string | undefined },
+  { actorId, names }: { actorId: string; names: readonly string[] },
 ) {
   const entries = names.map((name, index) => ({
     name,
@@ -50,7 +46,7 @@ export async function insertRenames(
     const batch = entries.slice(start, start + BATCH)
     const events = batch.map(
       ({ id, unitId, at }) =>
-        `('${id}', '${company.id}', '${actorId}', 'core.units.renamed', 'unit', '${unitId}', '[]', '[]', '${requestId ?? `request-${id}`}', '${at}')`,
+        `('${id}', '${company.id}', '${actorId}', 'core.units.renamed', 'unit', '${unitId}', '[]', '[]', 'request-${id}', '${at}')`,
     )
     const units = batch.flatMap(({ id, unitId, name, at }) => [
       `('${id}', '${company.id}', '${unitId}', '${name}', 1, '${at}')`,
@@ -75,24 +71,6 @@ export async function signedInAs(email: string) {
   const { id: userId } = (await (await api.get('/api/me')).json()) as { id: string }
 
   return { api, userId }
-}
-
-// Another account with a company of its own, and one real entry of its history.
-export async function otherCompanyEntry() {
-  const { api } = await signedInAs(newEmail())
-  const slug = `e2e-otra-${crypto.randomUUID().slice(0, 8)}`
-  const created = await api.post('/api/companies', {
-    headers: { 'Idempotency-Key': crypto.randomUUID() },
-    data: { name: 'Contoso', slug, defaultLanguage: 'es', userName: 'Marta' },
-  })
-  expect(created.status()).toBe(201)
-  const history = await api.get(`/api/t/${slug}/history`)
-  expect(history.status()).toBe(200)
-  const [entry] = ((await history.json()) as { items: { id: string }[] }).items
-  await api.dispose()
-  if (!entry) throw new Error('the other company has no entry')
-
-  return entry.id
 }
 
 // Moves a unit as the page does: the preview's mark confirms it.
@@ -130,22 +108,6 @@ export const eventValues = (
   `'${id}', '${company.id}', '${actorId}', '${action}', '${target.type}', '${target.id}', '[]', '${JSON.stringify(consequences)}', 'request-${id}', '${new Date(Date.now() - 60_000).toISOString()}'`
 
 export type Consequence = { userId: string; effect: 'gains' | 'loses'; roleKey: string }
-
-// Support entering the company with a reason, in the global database (no backoffice writes it yet). Its id.
-export async function insertSupportEntry(
-  company: Company,
-  { actorId, reason }: { actorId: string; reason: string },
-) {
-  const id = crypto.randomUUID()
-  const target = { type: 'company', id: company.id }
-  const values = eventValues(company, { id, actorId, action: 'core.support.entered', target })
-  await sql(
-    `INSERT INTO core_audit_event_support (${EVENT_COLUMNS}, reason) VALUES (${values}, '${reason}')`,
-    'global-local',
-  )
-
-  return id
-}
 
 // The name the account itself carries, which stays with it after leaving a company.
 export async function nameAccount(userId: string, name: string) {

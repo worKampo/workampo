@@ -98,6 +98,9 @@ describe('the company shell', () => {
     for (const text of [/notificaciones/i, /página pública/i, /ajustes/i, /ayuda/i, /mi cuenta/i])
       expect(screen.queryAllByText(text)).toHaveLength(0)
     expect(screen.queryAllByText(/\bplan\b|prueba/i)).toHaveLength(0)
+    // Nor as an icon alone, which only has a name.
+    for (const role of ['button', 'link'])
+      expect(screen.queryAllByRole(role, { name: /notificaciones/i })).toHaveLength(0)
   })
 
   it('@id:companies-92-3 «Tus direcciones» shows the app address only', async () => {

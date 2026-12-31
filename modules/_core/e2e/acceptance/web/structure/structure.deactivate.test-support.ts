@@ -19,22 +19,6 @@ export async function deactivateBranch(
   expect(response.status()).toBe(200)
 }
 
-// A unit moved through the API as an owner does, with the mark of its own preview.
-export async function moveUnit(
-  api: APIRequestContext,
-  target: { slug: string; id: string; parentId: string },
-) {
-  const preview = await api.get(
-    `/api/t/${target.slug}/units/${target.id}/move-preview?parentId=${target.parentId}`,
-  )
-  expect(preview.status()).toBe(200)
-  const { previewMark } = (await preview.json()) as { previewMark: string }
-  const response = await api.post(`/api/t/${target.slug}/units/${target.id}/move`, {
-    data: { parentId: target.parentId, previewMark },
-  })
-  expect(response.status()).toBe(200)
-}
-
 export async function reactivateUnit(api: APIRequestContext, target: { slug: string; id: string }) {
   const response = await api.post(`/api/t/${target.slug}/units/${target.id}/reactivate`, {
     data: {},

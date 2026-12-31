@@ -6,7 +6,6 @@ export const MOBILE = { width: 375, height: 812 }
 export const RAIL_WIDTH = 64
 
 export const random = () => crypto.randomUUID().slice(0, 8)
-export const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
 export async function createCompany(
   api: APIRequestContext,
@@ -21,11 +20,10 @@ export async function createCompany(
 
 // A new account that owns one company and is inside it, on its home.
 export async function openOwnCompany(page: Page, name = 'Northwind Logistics') {
-  const email = newEmail()
-  await signInWithCode(page, email)
+  await signInWithCode(page, newEmail())
   const slug = `e2e-northwind-${random()}`
   await createCompany(page.request, { name, slug })
   await page.goto(`/c/${slug}`)
   await expect(page.getByRole('heading', { name: `Bienvenido a ${name}` })).toBeVisible()
-  return { email, slug }
+  return { slug }
 }

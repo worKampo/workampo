@@ -2,6 +2,7 @@ import { createRoute } from '@tanstack/react-router'
 import { cleanup, configure, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
+import { meQueryOptions } from '#app/use-cases/access/me.hook'
 import { initI18n } from '../i18n/i18n'
 import { rootRoute } from '../router/_shared/root-route'
 import { problem, renderApp } from '../testing/_shared/render-app'
@@ -111,20 +112,36 @@ describe('the root 404', () => {
     await waitFor(() => expect(router.state.location.pathname).not.toBe('/no-existe'))
   })
 
-  it('@id:companies-280-3 the 404 has its decorative icon in the info colour, only the logo in the bar and the legal footer', async () => {
-    renderApp({ path: '/no-existe', answer: me })
+  it.each([
+    { who: 'with a session', answer: me, email: 'ana@example.com' },
+    {
+      who: 'without one',
+      answer: () => problem({ status: 401, code: 'access.unauthenticated' }),
+      email: undefined,
+    },
+  ])(
+    '@id:companies-280-3 $who the 404 has its decorative icon in the info colour, only the logo in the bar and the legal footer',
+    async ({ answer, email }) => {
+      // The 404 never asks who is there: a page that does goes first, so the session is already loaded.
+      const { router, queryClient } = renderApp({ path: '/companies/new', answer })
+      const { queryKey } = meQueryOptions(router.options.context.apiClient)
+      await waitFor(() => expect(queryClient.getQueryState(queryKey)?.status).toBe('success'))
+      expect(queryClient.getQueryData(queryKey)?.email).toBe(email)
+      router.history.push('/no-existe')
 
-    const heading = await screen.findByRole('heading', NOT_FOUND)
+      const heading = await screen.findByRole('heading', NOT_FOUND)
 
-    const { icon, classes } = statusIcon(heading)
-    expect(icon?.getAttribute('aria-hidden')).toBe('true')
-    expect(classes).toMatch(/info/)
-    expect(classes).not.toMatch(/neg/)
-    // I am signed in here, and the page still offers neither language nor account.
-    expect(screen.queryByRole('combobox')).toBeNull()
-    expect(screen.queryByRole('button', { name: /ana@example\.com/ })).toBeNull()
-    expectBareBarAndFooter()
-  })
+      const { icon, classes } = statusIcon(heading)
+      expect(icon?.getAttribute('aria-hidden')).toBe('true')
+      expect(classes).toMatch(/info/)
+      expect(classes).not.toMatch(/neg/)
+      // Signed in too, the page offers neither language nor account.
+      expect(screen.queryByRole('combobox')).toBeNull()
+      expect(screen.queryByRole('radiogroup')).toBeNull()
+      expect(screen.queryByRole('button', { name: /ana@example\.com/ })).toBeNull()
+      expectBareBarAndFooter()
+    },
+  )
 
   it('X2 «Ir al inicio» is always /, whatever returnTo says', async () => {
     renderApp({ path: '/no-existe?returnTo=https://evil.example', answer: me })

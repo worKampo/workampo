@@ -37,6 +37,39 @@ describe('saving a field of a unit', () => {
       await screen.findByText('Demasiados cambios seguidos. Espera un poco antes de hacer otro.'),
     ).toBeTruthy()
   })
+
+  it('@id:companies-73-7 an empty name or one taken stays in the field with its error, and nothing is saved', async () => {
+    const answer = structureApi()
+    const sent: unknown[] = []
+    renderApp({
+      path: '/c/northwind/structure?unit=almacen',
+      answer: async (request) => {
+        if (request.method !== 'PATCH') return answer(request)
+        sent.push(await request.json())
+
+        return problem({ status: 409, code: 'companies.unit_name_taken' })
+      },
+    })
+    const drawer = await screen.findByRole('dialog', { name: 'Almacén Norte' })
+    const field = within(drawer).getByRole<HTMLInputElement>('textbox', { name: 'Nombre' })
+
+    await userEvent.clear(field)
+    await userEvent.tab()
+
+    await waitFor(() => expect(field.ariaInvalid).toBe('true'))
+    expect(field.value).toBe('')
+    expect(sent).toEqual([])
+
+    await userEvent.type(field, 'Oficina Norte')
+    await userEvent.tab()
+
+    expect(
+      await within(drawer).findByText('Ya hay una unidad con ese nombre en el mismo sitio.'),
+    ).toBeTruthy()
+    expect(field.value).toBe('Oficina Norte')
+    expect(sent).toEqual([{ name: 'Oficina Norte' }])
+    expect(screen.queryByText('Nombre guardado')).toBeNull()
+  })
 })
 
 const HIDDEN = { hidden: true }

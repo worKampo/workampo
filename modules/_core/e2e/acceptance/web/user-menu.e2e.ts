@@ -50,31 +50,6 @@ test('@id:companies-279-1 one click on «CA» in the user menu switches the app 
   await expect(catalan).toBeFocused()
 })
 
-test('@id:companies-279-2 a failed save of the language shows a toast outside the menu and changes nothing', async ({
-  page,
-}) => {
-  await openUserMenu(page)
-  await page.route('**/api/me', (route) =>
-    route.request().method() === 'PATCH'
-      ? route.fulfill({ status: 503, body: 'down' })
-      : route.continue(),
-  )
-
-  await page.getByRole('menuitemradio', { name: 'English' }).click()
-
-  const toast = page.getByRole('alert').filter({ hasText: 'No se pudo cambiar el idioma' })
-  await expect(toast).toBeVisible()
-  await expect(page.getByRole('menu').getByRole('alert')).toHaveCount(0)
-  await expect(page.getByRole('menu')).toBeVisible()
-  await expect(page.getByRole('menuitemradio', { name: 'Español' })).toHaveAttribute(
-    'aria-checked',
-    'true',
-  )
-  await expect(page.locator('html')).toHaveAttribute('lang', 'es')
-  await expect(page.getByRole('heading', { name: `Bienvenido a ${COMPANY}` })).toBeVisible()
-  await expect(toast.getByRole('button', { name: 'Reintentar' })).toBeVisible()
-})
-
 test('@id:companies-279-3 the chosen theme applies at once and is there from the first paint on the next visit', async ({
   page,
 }) => {

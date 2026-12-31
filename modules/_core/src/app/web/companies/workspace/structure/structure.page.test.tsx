@@ -137,6 +137,22 @@ describe('the Estructura page', () => {
     expect(screen.queryByRole('button', { name: /(Plegar|Desplegar) Northwind/ })).toBeNull()
   })
 
+  it('@id:companies-613-3 a search marks what it finds and dims the way to it, which is not counted', async () => {
+    open()
+    await title()
+    await itemOf('Almacén Norte')
+
+    await userEvent.type(screen.getByRole('searchbox'), 'Almacén')
+
+    expect(await screen.findByText('Almacén', { selector: 'mark' })).toBeTruthy()
+    expect((await itemOf('Almacén Norte')).getAttribute('data-anc')).not.toBe('true')
+    expect((await itemOf('Sede Norte')).getAttribute('data-anc')).toBe('true')
+    expect(screen.queryByRole('link', { name: 'Sede Sur' })).toBeNull()
+    expect(within(screen.getByRole('main')).getByText('1 unidad')).toBeTruthy()
+    // @id:companies-613-4: a tree has neither columns nor order to choose, so there is no menu for them.
+    expect(screen.queryByRole('button', { name: 'Opciones de la tabla' })).toBeNull()
+  })
+
   it('opens the create drawer from «Nueva» with the company as the place', async () => {
     open()
     await title()

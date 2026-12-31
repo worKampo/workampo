@@ -5,13 +5,8 @@ import { type APIRequestContext, expect, type Page } from '@playwright/test'
 type Table = 'core.units' | 'core.history'
 type SavedViews = { items: { id: string; name: string }[]; last: string | null; full: boolean }
 
-// More than any cap: filling it always ends.
-const MOST_VIEWS = 100
-
-export const NAME_TAKEN = 'Ya hay una vista con ese nombre'
-
 // The views button, whatever view it names.
-export const viewsButton = (page: Page) => page.getByRole('button', { name: /^(Vistas$|Vista: )/ })
+const viewsButton = (page: Page) => page.getByRole('button', { name: /^(Vistas$|Vista: )/ })
 export const compactViews = (page: Page) =>
   page.getByRole('button', { name: 'Vistas', exact: true })
 export const currentView = (page: Page, name: string) =>
@@ -67,28 +62,4 @@ export async function savedViews(
   expect(response.status()).toBe(200)
 
   return (await response.json()) as SavedViews
-}
-
-export const createView = (
-  api: APIRequestContext,
-  { slug, name }: { slug: string; name: string },
-) =>
-  api.post(`/api/t/${slug}/views`, {
-    headers: { 'Idempotency-Key': crypto.randomUUID() },
-    data: {
-      table: 'core.units',
-      name,
-      state: { q: 'Almacén', sort: 'name', hidden: [], pageSize: 50, f: {} },
-    },
-  })
-
-// Views saved in Estructura until the API says there is no room for another.
-export async function fillViews(api: APIRequestContext, slug: string) {
-  for (let count = 1; count <= MOST_VIEWS; count++) {
-    expect(
-      (await createView(api, { slug, name: `Vista ${String(count).padStart(3, '0')}` })).status(),
-    ).toBe(201)
-    if ((await savedViews(api, { slug, table: 'core.units' })).full) return
-  }
-  throw new Error(`no cap after ${MOST_VIEWS} views`)
 }

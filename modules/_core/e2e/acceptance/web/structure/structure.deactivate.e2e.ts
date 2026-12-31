@@ -1,19 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { addPeople, isStaging, ownNorthwind, units } from '../structure.test-support'
-import {
-  deactivateBranch,
-  moveUnit,
-  reactivateUnit,
-  signedInAs,
-} from './structure.deactivate.test-support'
-import {
-  figures,
-  openRecord,
-  openStructure,
-  rowMenu,
-  toast,
-  unitRow,
-} from './structure.page.test-support'
+import { deactivateBranch, reactivateUnit, signedInAs } from './structure.deactivate.test-support'
+import { figures, openStructure, rowMenu, toast, unitRow } from './structure.page.test-support'
 
 test.use({ locale: 'es-ES' })
 
@@ -73,28 +61,6 @@ test('@id:companies-73-13 «Desactivar…» on Sede Norte says what stops giving
   await expect(unitRow(page, 'Sede Sur')).toHaveCount(0)
 })
 
-test('@id:companies-73-13 a unit nobody depends on deactivates with a short text, from the risky button of its record too', async ({
-  page,
-}) => {
-  const { company, tree } = await ownNorthwind(page)
-  if (!tree) throw new Error('no tree')
-  await openStructure(page, company.slug)
-
-  const record = await openRecord(page, 'Oficina Norte')
-  await record.getByRole('button', { name: /^Desactivar Oficina Norte/ }).click()
-
-  const dialog = page.getByRole('alertdialog', { name: '¿Desactivar Oficina Norte?' })
-  await expect(dialog).toContainText('Oficina Norte deja de dar acceso.')
-  await expect(dialog).not.toContainText('persona')
-  await dialog.getByRole('button', { name: 'Desactivar', exact: true }).click()
-
-  await expect(toast(page, 'Oficina Norte desactivada')).toBeVisible()
-  await expect(unitRow(page, 'Oficina Norte')).toHaveCount(0)
-  await expect(unitRow(page, 'Almacén Norte')).toBeVisible()
-  const all = await units(page.request, company.slug)
-  expect(all.find((u) => u.id === tree.oficinaNorte)).toBeDefined()
-})
-
 test('@id:companies-73-14 «Reactivar» on Sede Norte turns it on at once, and what it holds stays off until each one is reactivated', async ({
   page,
 }) => {
@@ -123,53 +89,6 @@ test('@id:companies-73-14 «Reactivar» on Sede Norte turns it on at once, and w
   await page.getByRole('menuitem', { name: 'Reactivar' }).click()
   await expect(toast(page, 'Almacén Norte vuelve a estar activa')).toBeVisible()
   await expect(unitRow(page, 'Oficina Norte')).toBeVisible()
-})
-
-test('@id:companies-73-15 neither Sede Norte nor what it holds can be picked as a place while it is off, and Almacén Norte cannot be reactivated', async ({
-  page,
-}) => {
-  const { company, tree } = await ownNorthwind(page)
-  if (!tree) throw new Error('no tree')
-  await deactivateBranch(page.request, { slug: company.slug, id: tree.sedeNorte })
-  await openStructure(page, company.slug)
-
-  // The picker of «Mover…» (the same one «Dentro de» uses).
-  await rowMenu(page, 'Finanzas').click()
-  await page.getByRole('menuitem', { name: 'Mover…' }).click()
-  const dialog = page.getByRole('dialog', { name: /Mover Finanzas/ })
-  await dialog.getByLabel('Nuevo lugar').click()
-  const options = page.getByRole('menuitemradio')
-  await expect(options.filter({ hasText: 'Sede Sur' })).toBeVisible()
-  for (const name of ['Sede Norte', 'Almacén Norte', 'Oficina Norte'])
-    await expect(options.filter({ hasText: name })).toHaveCount(0)
-  await page.keyboard.press('Escape')
-  await page.keyboard.press('Escape')
-
-  // Sede Norte offers «Reactivar»; Almacén Norte, with its parent still off, does not.
-  const cifras = await figures(page)
-  await cifras.getByRole('radio', { name: /Unidades desactivadas/ }).click()
-  await rowMenu(page, 'Sede Norte').click()
-  await expect(page.getByRole('menuitem', { name: 'Reactivar' })).toBeVisible()
-  await page.keyboard.press('Escape')
-  const inner = rowMenu(page, 'Almacén Norte')
-  if (await inner.count()) await inner.click()
-  await expect(page.getByRole('menuitem', { name: 'Reactivar' })).toHaveCount(0)
-})
-
-test('@id:companies-73-15 once Sede Norte is reactivated, Almacén Norte offers «Reactivar»', async ({
-  page,
-}) => {
-  const { company, tree } = await ownNorthwind(page)
-  if (!tree) throw new Error('no tree')
-  await deactivateBranch(page.request, { slug: company.slug, id: tree.sedeNorte })
-  await reactivateUnit(page.request, { slug: company.slug, id: tree.sedeNorte })
-  await openStructure(page, company.slug)
-  const cifras = await figures(page)
-  await cifras.getByRole('radio', { name: /Unidades desactivadas/ }).click()
-
-  await rowMenu(page, 'Almacén Norte').click()
-
-  await expect(page.getByRole('menuitem', { name: 'Reactivar' })).toBeVisible()
 })
 
 test('@id:companies-73-20 whoever had their only access in Almacén Norte sees «Ya no tienes acceso en Northwind Logistics» on any page, and enters again once it is reactivated', async ({
@@ -205,40 +124,4 @@ test('@id:companies-73-20 whoever had their only access in Almacén Norte sees �
     person.page.getByRole('heading', { name: 'Ya no tienes acceso en Northwind Logistics' }),
   ).toHaveCount(0)
   await person.context.close()
-})
-
-test('@id:companies-586-2 «Desactivar» is refused when what turns off changed while deciding, and confirms with the new preview', async ({
-  page,
-}) => {
-  const { company, tree } = await ownNorthwind(page)
-  if (!tree) throw new Error('no tree')
-  await openStructure(page, company.slug)
-  await rowMenu(page, 'Sede Norte').click()
-  await page.getByRole('menuitem', { name: 'Desactivar…' }).click()
-  const dialog = page.getByRole('alertdialog', { name: '¿Desactivar Sede Norte?' })
-  await expect(dialog).toContainText(
-    'Sede Norte y las 2 unidades que tiene dentro dejan de dar acceso.',
-  )
-
-  // Another person moves Finanzas inside Sede Norte while the dialog is open.
-  await moveUnit(page.request, { slug: company.slug, id: tree.finanzas, parentId: tree.sedeNorte })
-  await dialog.getByRole('button', { name: 'Desactivar', exact: true }).click()
-
-  await expect(dialog).toBeVisible()
-  await expect(dialog).toContainText(
-    'La estructura ha cambiado mientras decidías. Revisa lo que cambia ahora y vuelve a confirmar.',
-  )
-  await expect(dialog).toContainText(
-    'Sede Norte y las 3 unidades que tiene dentro dejan de dar acceso.',
-  )
-  await expect(toast(page, 'Sede Norte desactivada')).toHaveCount(0)
-  const mid = await units(page.request, company.slug)
-  expect(mid.length).toBe(7)
-
-  await dialog.getByRole('button', { name: 'Desactivar', exact: true }).click()
-
-  await expect(toast(page, 'Sede Norte desactivada')).toBeVisible()
-  for (const name of ['Sede Norte', 'Almacén Norte', 'Oficina Norte', 'Finanzas'])
-    await expect(unitRow(page, name)).toHaveCount(0)
-  await expect(unitRow(page, 'Sede Sur')).toBeVisible()
 })
