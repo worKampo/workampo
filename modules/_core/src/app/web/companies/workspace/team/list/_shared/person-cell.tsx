@@ -1,10 +1,10 @@
 import { Text } from '@workampo/ui/content'
 import { useTranslation } from 'react-i18next'
 import type { MemberRow } from '#app/use-cases/companies/members/list-members/list-members.hook'
-import { HighlightedText } from '../../../../../_shared/layout/_shared/highlighted-text'
 import { NameLink } from '../../../../../_shared/layout/_shared/name-link'
 import { Row } from '../../../../../_shared/layout/_shared/row'
 import { Stack } from '../../../../../_shared/layout/_shared/stack'
+import { HighlightedText } from '../../../../../_shared/layout/highlight/highlight.text'
 import { PersonAvatar } from '../../../_shared/person-avatar'
 import { DeadlineBadge } from '../../_shared/deadline-badge/deadline-badge'
 

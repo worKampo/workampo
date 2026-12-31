@@ -158,6 +158,42 @@ test.describe('with the browser in Spanish', () => {
     await expect(other.locator('html')).toHaveAttribute('lang', 'en')
     await other.context().close()
   })
+
+  test('@id:access-325-3 «EN» in «Mi cuenta», opened from the user menu, switches the app and follows me to another browser', async ({
+    page,
+    browser,
+  }) => {
+    const email = newEmail()
+    await signInWithCode(page, email)
+    const slug = await createCompany(page.request, 'es')
+    await page.goto(`/c/${slug}`)
+    await page.getByRole('button', { name: /E2E/ }).click()
+    await page.getByRole('menuitem', { name: 'Mi cuenta' }).press('Enter')
+    const title = page.getByRole('heading', { level: 1, name: 'Mi cuenta' })
+    await expect(title).toBeFocused()
+    await expect(page.getByRole('menu')).toHaveCount(0)
+    await expect(page.getByRole('main').getByText(email)).toBeVisible()
+
+    const [saved] = await Promise.all([
+      page.waitForResponse(isPatchOfMe),
+      languageOption(page, 'English').click(),
+    ])
+
+    expect(saved.status()).toBe(200)
+    await expect(page.getByRole('heading', { level: 1, name: 'My account' })).toBeVisible()
+    await expect(languageOption(page, 'English')).toHaveAttribute('aria-checked', 'true')
+    await page.getByRole('button', { name: /E2E/ }).click()
+    await expect(page.getByRole('menuitemradio', { name: 'English' })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    )
+
+    const other = await newPage(browser, 'es-ES')
+    await signInWithCode(other, email)
+    await other.goto(`/c/${slug}/account`)
+    await expect(other.getByRole('heading', { level: 1, name: 'My account' })).toBeVisible()
+    await other.context().close()
+  })
 })
 
 test('@id:access-94-4 without a chosen language the company default wins over the browser', async ({
