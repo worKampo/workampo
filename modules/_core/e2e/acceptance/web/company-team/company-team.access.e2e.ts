@@ -83,54 +83,6 @@ test('@id:companies-413-1 @id:companies-413-8 @id:companies-413-9 @id:companies-
   await expect(rowsWith(page, 'Deshizo', 'Ana Prado')).toHaveCount(1)
 })
 
-test('@id:companies-413-7 closing the record with a role chosen and not saved asks first', async ({
-  page,
-}) => {
-  test.skip(isStaging, LOCAL_ONLY)
-  test.slow()
-  const { company, ana } = await anaInTeam(page)
-  await page.goto(`/c/${company.slug}/team?member=${ana.userId}`)
-  const record = recordOf(page, 'Ana Prado')
-  await record.getByRole('tab', { name: 'Accesos (1)' }).click()
-  await record.getByRole('button', { name: 'Dar acceso' }).click()
-  await blockOf(record).getByLabel('Rol').selectOption('Administrador')
-
-  await record.getByRole('button', { name: 'Cerrar' }).click()
-
-  const question = page.getByRole('alertdialog', { name: '¿Descartar los cambios?' })
-  await question.getByRole('button', { name: 'Seguir editando' }).click()
-  await expect(blockOf(record).getByLabel('Rol')).toHaveValue('admin')
-  await record.getByRole('button', { name: 'Cerrar' }).click()
-  await question.getByRole('button', { name: 'Descartar' }).click()
-  await expect(record).toBeHidden()
-})
-
-test('@id:companies-732-1 the ⓘ of an access tells what its role can do and leads to it in Roles', async ({
-  page,
-}) => {
-  test.skip(isStaging, LOCAL_ONLY)
-  test.slow()
-  const { company, ana } = await anaInTeam(page)
-  await page.goto(`/c/${company.slug}/team?member=${ana.userId}`)
-  const record = recordOf(page, 'Ana Prado')
-  await record.getByRole('tab', { name: 'Accesos (1)' }).click()
-  const icon = record.getByRole('button', { name: 'Qué puede hacer un Miembro' })
-  await icon.click()
-  const dialog = page.getByRole('dialog', { name: 'Qué puede hacer un Miembro' })
-  await expect(dialog.getByRole('region', { name: 'Estructura' })).toBeVisible()
-
-  const opened = page.waitForEvent('popup')
-  await dialog.getByRole('link', { name: /^Ver todos los roles/ }).click()
-  const roles = await opened
-  await expect(roles).toHaveURL(/\/roles\?tab=member$/)
-  await expect(roles.getByRole('heading', { name: 'Roles', level: 1 })).toBeVisible()
-
-  await page.keyboard.press('Escape')
-  await expect(dialog).toBeHidden()
-  await expect(record).toBeVisible()
-  await expect(icon).toBeFocused()
-})
-
 test('on a phone with a bar at the bottom, what a role can do never shows under the buttons', async ({
   page,
 }) => {

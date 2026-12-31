@@ -7,7 +7,7 @@ import { initI18n } from '../../../../_shared/i18n/i18n'
 import { problem, renderApp } from '../../../../_shared/testing/_shared/render-app'
 import { warmAppBeforeAll } from '../../../../_shared/testing/_shared/warm-app'
 import { entries, entry, page } from '../../history/history.page.test-support'
-import { ALMACEN, NORTE, notMember, recordOf, teamApi } from '../team.page.test-support'
+import { ALMACEN, ANA, LUCIA, NORTE, notMember, recordOf, teamApi } from '../team.page.test-support'
 
 // Tickets #410 and #685: the record of a person in Empresa › Equipo, in tabs.
 
@@ -69,8 +69,11 @@ describe('the record of a person', () => {
     expect(await record.findByText('Se unió')).toBeTruthy()
     expect(record.getByText('ana@example.com')).toBeTruthy()
     expect(dialog.querySelector('time')?.dateTime).toBe('2026-11-28T09:30:15.000Z')
-    expect(record.queryByRole('textbox')).toBeNull()
-    expect(record.queryByRole('combobox')).toBeNull()
+    for (const role of ['textbox', 'combobox', 'radio', 'switch'])
+      expect(record.queryByRole(role)).toBeNull()
+    expect(
+      record.queryByRole('button', { name: /editar|cambiar|guardar|subir|foto|idioma/i }),
+    ).toBeNull()
     expect(router.state.location.search).toMatchObject({ member: 'u-Ana' })
   })
 
@@ -117,6 +120,8 @@ describe('the record of a person', () => {
     expect(
       record.getByText('La propiedad se pasa a otra persona desde Empresa › Ajustes.'),
     ).toBeTruthy()
+    expect(record.queryByRole('combobox')).toBeNull()
+    expect(record.queryByRole('button', { name: /quitar|cambiar|dar acceso/i })).toBeNull()
   })
 
   it('each access says where, down from the company, and whether another one covers it', async () => {
@@ -312,15 +317,18 @@ describe('the record of a person', () => {
     expect(dialog.textContent).not.toContain('Carla')
   })
 
-  it('@id:companies-410-8 it closes when the reader stops seeing the person, and the list is asked again', async () => {
+  it('@id:companies-410-8 it closes when the reader stops seeing the person, and the list loses them', async () => {
     let isThere = true
-    const asked: URLSearchParams[] = []
     const { router, record } = await openRecord('Ana', {
-      asked,
+      list: () => {
+        const items = isThere ? [LUCIA, ANA] : [LUCIA]
+
+        return Response.json({ items, total: items.length, counts: {} })
+      },
       people: { 'u-Ana': () => (isThere ? Response.json(recordOf('Ana')) : notMember()) },
     })
     await record.findByText('Se unió')
-    const before = asked.length
+    expect(screen.getByRole('link', { name: 'Ana', hidden: true })).toBeTruthy()
     isThere = false
 
     document.dispatchEvent(new Event('visibilitychange', { bubbles: true }))
@@ -328,6 +336,7 @@ describe('the record of a person', () => {
     await waitFor(() => expect(router.state.location.search).not.toHaveProperty('member'))
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
     expect(screen.queryByText('Error 404')).toBeNull()
-    expect(asked.length).toBeGreaterThan(before)
+    await waitFor(() => expect(screen.queryByRole('link', { name: 'Ana' })).toBeNull())
+    expect(screen.getByRole('link', { name: 'Lucía' })).toBeTruthy()
   })
 })
