@@ -22,7 +22,7 @@
     "debt": "node scripts/debt/debt.mjs",
     "check:pr": "node scripts/checks/pr/pr.mjs",
     "docs:screenshots": "node scripts/docs/screenshots/screenshots.mjs",
-    "help:report": "node scripts/report.mjs",
+    "help:report": "node scripts/report/report.mjs",
     "db:seed": "node scripts/db/seed/seed.mjs",
     "db:backfill": "node scripts/db/backfill/backfill.mjs",
     "db:migration:new": "node scripts/db/migration-new/migration-new.mjs",
