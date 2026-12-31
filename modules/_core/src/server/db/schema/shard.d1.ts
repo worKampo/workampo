@@ -84,7 +84,7 @@ export const members = sqliteTable(
     uniqueIndex('uq_core_member__tenant_id_user_id').on(table.tenantId, table.userId),
     uniqueIndex('uq_core_member__tenant_id_alt_key').on(table.tenantId, table.altKey),
     index('idx_core_member__user_id').on(table.userId),
-    check('members_status', sql`${table.status} IN ('active', 'suspended', 'leaving')`),
+    check('core_member_status', sql`${table.status} IN ('active', 'suspended', 'leaving')`),
   ],
 )
 
@@ -109,7 +109,10 @@ export const memberAccesses = sqliteTable(
       table.unitId,
     ),
     index('idx_core_member_access__tenant_id_unit_id').on(table.tenantId, table.unitId),
-    check('assignments_role_key', sql`${table.roleKey} IN ('owner', 'admin', 'member', 'viewer')`),
+    check(
+      'core_member_access_role_key',
+      sql`${table.roleKey} IN ('owner', 'admin', 'member', 'viewer')`,
+    ),
   ],
 )
 
@@ -123,6 +126,9 @@ export const companyProfiles = sqliteTable(
     updatedBy: text().notNull(),
   },
   (table) => [
-    check('company_profiles_default_language', sql`${table.defaultLanguage} IN ('en', 'es', 'ca')`),
+    check(
+      'core_company_config_default_language',
+      sql`${table.defaultLanguage} IN ('en', 'es', 'ca')`,
+    ),
   ],
 )

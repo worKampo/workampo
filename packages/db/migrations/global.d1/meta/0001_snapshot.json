@@ -1,11 +1,11 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "81e07b06-4d84-4bc9-b7b3-b4e2e50fe9da",
-  "prevId": "9161a1c1-41f7-4058-9421-33483f2f6e5a",
+  "id": "61acfb3a-a981-4342-839d-6b3e649d25c5",
+  "prevId": "e5b5247a-5f08-45be-a220-196e6d4ba3a9",
   "tables": {
-    "identities": {
-      "name": "identities",
+    "core_user_identity": {
+      "name": "core_user_identity",
       "columns": {
         "provider": {
           "name": "provider",
@@ -37,39 +37,48 @@
         }
       },
       "indexes": {
-        "idx_identities__user_id": {
-          "name": "idx_identities__user_id",
-          "columns": ["user_id"],
+        "idx_core_user_identity__user_id": {
+          "name": "idx_core_user_identity__user_id",
+          "columns": [
+            "user_id"
+          ],
           "isUnique": false
         }
       },
       "foreignKeys": {
-        "identities_user_id_users_id_fk": {
-          "name": "identities_user_id_users_id_fk",
-          "tableFrom": "identities",
-          "tableTo": "users",
-          "columnsFrom": ["user_id"],
-          "columnsTo": ["id"],
+        "core_user_identity_user_id_core_user_id_fk": {
+          "name": "core_user_identity_user_id_core_user_id_fk",
+          "tableFrom": "core_user_identity",
+          "tableTo": "core_user",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
-        "identities_provider_subject_pk": {
-          "columns": ["provider", "subject"],
-          "name": "identities_provider_subject_pk"
+        "core_user_identity_provider_subject_pk": {
+          "columns": [
+            "provider",
+            "subject"
+          ],
+          "name": "core_user_identity_provider_subject_pk"
         }
       },
       "uniqueConstraints": {},
       "checkConstraints": {
-        "identities_provider": {
-          "name": "identities_provider",
-          "value": "\"identities\".\"provider\" IN ('workos')"
+        "core_user_identity_provider": {
+          "name": "core_user_identity_provider",
+          "value": "\"core_user_identity\".\"provider\" IN ('workos')"
         }
       }
     },
-    "users": {
-      "name": "users",
+    "core_user": {
+      "name": "core_user",
       "columns": {
         "id": {
           "name": "id",
@@ -83,6 +92,34 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true,
+          "autoincrement": false
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "language": {
+          "name": "language",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "alt_key": {
+          "name": "alt_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "avatar_key": {
+          "name": "avatar_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
           "autoincrement": false
         },
         "created_at": {
@@ -101,9 +138,18 @@
         }
       },
       "indexes": {
-        "uq_users__email": {
-          "name": "uq_users__email",
-          "columns": ["email"],
+        "uq_core_user__email": {
+          "name": "uq_core_user__email",
+          "columns": [
+            "email"
+          ],
+          "isUnique": true
+        },
+        "uq_core_user__alt_key": {
+          "name": "uq_core_user__alt_key",
+          "columns": [
+            "alt_key"
+          ],
           "isUnique": true
         }
       },

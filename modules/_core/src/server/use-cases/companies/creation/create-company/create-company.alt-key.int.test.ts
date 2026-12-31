@@ -1,5 +1,6 @@
 import { env } from 'cloudflare:workers'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { racingGlobalDb } from '../../../../db/racing-db.test-support'
 import { type Company, newSession, newSlug, valid } from './create-company.test-support'
 
 // Ticket #455, E5: a company's code is unique among companies; one another company holds is drawn again.
@@ -90,6 +91,42 @@ describe('POST /api/companies, the code of a new company', () => {
     expect(company.altKey).toBe(free)
     expect(await companyAltKey(company.id)).toBe(free)
     expect(await companyAltKey(holder.id)).toBe(taken)
+  })
+
+  it('@id:companies-455-1 a code another company takes at the same moment is refused by the database, and the new company gets another one', async () => {
+    const { token } = await newSession()
+    const holder = await create(token)
+    const [stolen, free] = [freeCode(), freeCode()]
+    draws.scripted.push(stolen, free)
+    draws.count = 0
+    const steal = () =>
+      env.DB_GLOBAL.prepare('UPDATE core_company SET alt_key = ? WHERE id = ?')
+        .bind(stolen, holder.id)
+        .run()
+
+    const response = await post(token, {
+      body: { ...valid, slug: newSlug() },
+      bindings: {
+        ...env,
+        DB_GLOBAL: racingGlobalDb({ isTime: () => draws.count > 0, write: steal }),
+      },
+    })
+
+    expect(response.status).toBe(201)
+    expect(draws.count).toBe(2)
+    expect(await response.json()).toMatchObject({ altKey: free })
+    expect(await companyAltKey(holder.id)).toBe(stolen)
+  })
+
+  it('@id:companies-455-1 the database refuses a second company with the same code', async () => {
+    const { token } = await newSession()
+    const [first, second] = [await create(token), await create(token)]
+
+    await expect(
+      env.DB_GLOBAL.prepare('UPDATE core_company SET alt_key = ? WHERE id = ?')
+        .bind(first.altKey, second.id)
+        .run(),
+    ).rejects.toThrow(/UNIQUE constraint failed: core_company\.alt_key/)
   })
 
   it('@id:companies-455-1 replaying a request keeps the code it gave', async () => {

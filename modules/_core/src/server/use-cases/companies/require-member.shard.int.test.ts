@@ -11,8 +11,7 @@ import { requireMember } from './require-member.middleware'
 
 // Ticket #455, E8 (ADR-0095 point 9): entering a company reads the index (`core_user_membership`, DB_GLOBAL)
 // to find it, then the member in its shard (`core_member`), whose status is the source of truth. Any
-// miss is the one 404 of a company that does not exist. The legacy global `core_members` is read by
-// nothing.
+// miss is the one 404 of a company that does not exist.
 
 const ORIGIN = 'https://app.test'
 
@@ -78,11 +77,6 @@ const setIndexStatus = ({ company, userId }: Where, status: string) =>
   env.DB_GLOBAL.prepare(
     'UPDATE core_user_membership SET status = ? WHERE tenant_id = ? AND user_id = ?',
   )
-    .bind(status, company.id, userId)
-    .run()
-
-const setLegacyStatus = ({ company, userId }: Where, status: string) =>
-  env.DB_GLOBAL.prepare('UPDATE core_members SET status = ? WHERE tenant_id = ? AND user_id = ?')
     .bind(status, company.id, userId)
     .run()
 
@@ -165,21 +159,6 @@ describe('requireMember on the index and the shard member', () => {
     await setIndexStatus(where, 'suspended')
 
     expect(await snapshot(await probe(company.slug, ana.token))).toEqual(missing)
-  })
-
-  it('@id:companies-455-3 the legacy global member is read by nothing: suspended there, I still enter', async () => {
-    const { ana, company, where } = await anaWithCompany()
-    await setLegacyStatus(where, 'suspended')
-
-    const response = await probe(company.slug, ana.token)
-
-    expect(response.status).toBe(200)
-    const index = await env.DB_GLOBAL.prepare(
-      'SELECT id FROM core_user_membership WHERE tenant_id = ? AND user_id = ?',
-    )
-      .bind(company.id, ana.userId)
-      .first<{ id: string }>()
-    expect(await response.json()).toMatchObject({ tenantId: company.id, memberId: index?.id })
   })
 
   it('@id:companies-161-1 a company whose shard part was lost, member included, is completed for its creator and opens', async () => {

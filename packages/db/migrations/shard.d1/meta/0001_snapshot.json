@@ -1,11 +1,11 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "d233e040-59c2-4297-bf1c-760d74ad0f28",
-  "prevId": "88ffb856-249c-4daa-85b9-fa6c90b34daa",
+  "id": "aef1a575-62ca-4f3d-b9dc-b50e79d2291e",
+  "prevId": "63fa3405-f8f8-496f-9777-e9e08a214c26",
   "tables": {
-    "assignments": {
-      "name": "assignments",
+    "core_member": {
+      "name": "core_member",
       "columns": {
         "id": {
           "name": "id",
@@ -21,22 +21,50 @@
           "notNull": true,
           "autoincrement": false
         },
-        "member_id": {
-          "name": "member_id",
+        "user_id": {
+          "name": "user_id",
           "type": "text",
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false
         },
-        "role_key": {
-          "name": "role_key",
+        "status": {
+          "name": "status",
           "type": "text",
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false
         },
-        "unit_id": {
-          "name": "unit_id",
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "email": {
+          "name": "email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "avatar_key": {
+          "name": "avatar_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "alt_key": {
+          "name": "alt_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "copied_at": {
+          "name": "copied_at",
           "type": "text",
           "primaryKey": false,
           "notNull": true,
@@ -48,54 +76,59 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "updated_by": {
+          "name": "updated_by",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
         }
       },
       "indexes": {
-        "uq_assignments__tenant_id_member_id_role_key_unit_id": {
-          "name": "uq_assignments__tenant_id_member_id_role_key_unit_id",
+        "uq_core_member__tenant_id_user_id": {
+          "name": "uq_core_member__tenant_id_user_id",
           "columns": [
             "tenant_id",
-            "member_id",
-            "role_key",
-            "unit_id"
+            "user_id"
           ],
           "isUnique": true
         },
-        "idx_assignments__tenant_id_unit_id": {
-          "name": "idx_assignments__tenant_id_unit_id",
+        "uq_core_member__tenant_id_alt_key": {
+          "name": "uq_core_member__tenant_id_alt_key",
           "columns": [
             "tenant_id",
-            "unit_id"
+            "alt_key"
+          ],
+          "isUnique": true
+        },
+        "idx_core_member__user_id": {
+          "name": "idx_core_member__user_id",
+          "columns": [
+            "user_id"
           ],
           "isUnique": false
         }
       },
-      "foreignKeys": {
-        "assignments_unit_id_units_id_fk": {
-          "name": "assignments_unit_id_units_id_fk",
-          "tableFrom": "assignments",
-          "tableTo": "units",
-          "columnsFrom": [
-            "unit_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        }
-      },
+      "foreignKeys": {},
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "checkConstraints": {
-        "assignments_role_key": {
-          "name": "assignments_role_key",
-          "value": "\"assignments\".\"role_key\" IN ('owner', 'admin', 'member', 'viewer')"
+        "core_member_status": {
+          "name": "core_member_status",
+          "value": "\"core_member\".\"status\" IN ('active', 'suspended', 'leaving')"
         }
       }
     },
-    "units": {
-      "name": "units",
+    "core_unit": {
+      "name": "core_unit",
       "columns": {
         "id": {
           "name": "id",
@@ -174,39 +207,106 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false
+        },
+        "logo_key": {
+          "name": "logo_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "copied_at": {
+          "name": "copied_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "alt_key": {
+          "name": "alt_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "idempotency_key": {
+          "name": "idempotency_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "body_hash": {
+          "name": "body_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "name_key": {
+          "name": "name_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
         }
       },
       "indexes": {
-        "uq_units__tenant_id": {
-          "name": "uq_units__tenant_id",
+        "uq_core_unit__tenant_id": {
+          "name": "uq_core_unit__tenant_id",
           "columns": [
             "tenant_id"
           ],
           "isUnique": true,
-          "where": "\"units\".\"parent_id\" IS NULL"
+          "where": "\"core_unit\".\"parent_id\" IS NULL"
         },
-        "idx_units__tenant_id_path": {
-          "name": "idx_units__tenant_id_path",
+        "idx_core_unit__tenant_id_path": {
+          "name": "idx_core_unit__tenant_id_path",
           "columns": [
             "tenant_id",
             "path"
           ],
           "isUnique": false
         },
-        "idx_units__tenant_id_parent_id": {
-          "name": "idx_units__tenant_id_parent_id",
+        "idx_core_unit__tenant_id_parent_id": {
+          "name": "idx_core_unit__tenant_id_parent_id",
           "columns": [
             "tenant_id",
             "parent_id"
           ],
           "isUnique": false
+        },
+        "idx_core_unit__tenant_id_alt_key": {
+          "name": "idx_core_unit__tenant_id_alt_key",
+          "columns": [
+            "tenant_id",
+            "alt_key"
+          ],
+          "isUnique": false
+        },
+        "idx_core_unit__tenant_id_idempotency_key": {
+          "name": "idx_core_unit__tenant_id_idempotency_key",
+          "columns": [
+            "tenant_id",
+            "idempotency_key"
+          ],
+          "isUnique": false
+        },
+        "idx_core_unit__tenant_id_parent_id_name_key": {
+          "name": "idx_core_unit__tenant_id_parent_id_name_key",
+          "columns": [
+            "tenant_id",
+            "parent_id",
+            "name_key"
+          ],
+          "isUnique": false
         }
       },
       "foreignKeys": {
-        "units_parent_id_units_id_fk": {
-          "name": "units_parent_id_units_id_fk",
-          "tableFrom": "units",
-          "tableTo": "units",
+        "core_unit_parent_id_core_unit_id_fk": {
+          "name": "core_unit_parent_id_core_unit_id_fk",
+          "tableFrom": "core_unit",
+          "tableTo": "core_unit",
           "columnsFrom": [
             "parent_id"
           ],

@@ -5,316 +5,113 @@
     {
       "idx": 0,
       "version": "6",
-      "when": 1795344059605,
-      "tag": "0000_create_users",
+      "when": 1798707412672,
+      "tag": "0000_create_user",
       "breakpoints": true
     },
     {
       "idx": 1,
       "version": "6",
-      "when": 1795344069417,
-      "tag": "0001_create_identities",
+      "when": 1798707413549,
+      "tag": "0001_create_user_identity",
       "breakpoints": true
     },
     {
       "idx": 2,
       "version": "6",
-      "when": 1795344081168,
-      "tag": "0002_create_sessions",
+      "when": 1798707414535,
+      "tag": "0002_create_user_session",
       "breakpoints": true
     },
     {
       "idx": 3,
       "version": "6",
-      "when": 1795344083677,
-      "tag": "0003_create_rate_limit_counters",
+      "when": 1798707416172,
+      "tag": "0003_create_rate_limit_counter",
       "breakpoints": true
     },
     {
       "idx": 4,
       "version": "6",
-      "when": 1795554071572,
-      "tag": "0004_create_shards",
+      "when": 1798707418482,
+      "tag": "0004_create_shard",
       "breakpoints": true
     },
     {
       "idx": 5,
       "version": "6",
-      "when": 1795554081138,
-      "tag": "0005_insert_shard_1",
+      "when": 1798707420993,
+      "tag": "0005_insert_shard",
       "breakpoints": true
     },
     {
       "idx": 6,
       "version": "6",
-      "when": 1795554099431,
-      "tag": "0006_create_companies",
+      "when": 1798707423451,
+      "tag": "0006_create_company",
       "breakpoints": true
     },
     {
       "idx": 7,
       "version": "6",
-      "when": 1795554115130,
-      "tag": "0007_create_members",
+      "when": 1798707428032,
+      "tag": "0007_create_user_membership",
       "breakpoints": true
     },
     {
       "idx": 8,
       "version": "6",
-      "when": 1795554119286,
-      "tag": "0008_create_company_contacts",
+      "when": 1798707433340,
+      "tag": "0008_create_company_contact",
       "breakpoints": true
     },
     {
       "idx": 9,
       "version": "6",
-      "when": 1795554124532,
-      "tag": "0009_create_company_creation_requests",
+      "when": 1798707439192,
+      "tag": "0009_create_company_creation_request",
       "breakpoints": true
     },
     {
       "idx": 10,
       "version": "6",
-      "when": 1795554139257,
-      "tag": "0010_add_users_name",
+      "when": 1798707444986,
+      "tag": "0010_create_dead_letter",
       "breakpoints": true
     },
     {
       "idx": 11,
       "version": "6",
-      "when": 1795869380545,
-      "tag": "0011_add_users_language",
+      "when": 1798707450324,
+      "tag": "0011_create_role",
       "breakpoints": true
     },
     {
       "idx": 12,
       "version": "6",
-      "when": 1796296239286,
-      "tag": "0012_rename_users_to_core_users",
+      "when": 1798707453573,
+      "tag": "0012_insert_role",
       "breakpoints": true
     },
     {
       "idx": 13,
       "version": "6",
-      "when": 1796296240556,
-      "tag": "0013_rename_identities_to_core_identities",
+      "when": 1798707462781,
+      "tag": "0013_create_role_permission",
       "breakpoints": true
     },
     {
       "idx": 14,
       "version": "6",
-      "when": 1796296241781,
-      "tag": "0014_rename_sessions_to_core_sessions",
+      "when": 1798707473712,
+      "tag": "0014_insert_role_permission",
       "breakpoints": true
     },
     {
       "idx": 15,
       "version": "6",
-      "when": 1796296243118,
-      "tag": "0015_rename_rate_limit_counters_to_core_rate_limit_counters",
-      "breakpoints": true
-    },
-    {
-      "idx": 16,
-      "version": "6",
-      "when": 1796296244676,
-      "tag": "0016_rename_shards_to_core_shards",
-      "breakpoints": true
-    },
-    {
-      "idx": 17,
-      "version": "6",
-      "when": 1796296246764,
-      "tag": "0017_rename_companies_to_core_companies",
-      "breakpoints": true
-    },
-    {
-      "idx": 18,
-      "version": "6",
-      "when": 1796296249984,
-      "tag": "0018_rename_members_to_core_members",
-      "breakpoints": true
-    },
-    {
-      "idx": 19,
-      "version": "6",
-      "when": 1796296251662,
-      "tag": "0019_rename_company_contacts_to_core_company_contacts",
-      "breakpoints": true
-    },
-    {
-      "idx": 20,
-      "version": "6",
-      "when": 1796296252954,
-      "tag": "0020_rename_company_creation_requests_to_core_company_creation_requests",
-      "breakpoints": true
-    },
-    {
-      "idx": 21,
-      "version": "6",
-      "when": 1796307756658,
-      "tag": "0021_add_company_creation_requests_default_language",
-      "breakpoints": true
-    },
-    {
-      "idx": 22,
-      "version": "6",
-      "when": 1797686268206,
-      "tag": "0022_add_users_alt_key_and_avatar_key",
-      "breakpoints": true
-    },
-    {
-      "idx": 23,
-      "version": "6",
-      "when": 1797686270351,
-      "tag": "0023_add_companies_alt_key_and_logo_key",
-      "breakpoints": true
-    },
-    {
-      "idx": 24,
-      "version": "6",
-      "when": 1797686272512,
-      "tag": "0024_create_memberships",
-      "breakpoints": true
-    },
-    {
-      "idx": 25,
-      "version": "6",
-      "when": 1797686274538,
-      "tag": "0025_copy_members_to_memberships",
-      "breakpoints": true
-    },
-    {
-      "idx": 26,
-      "version": "6",
-      "when": 1797695743686,
-      "tag": "0026_create_dead_letters",
-      "breakpoints": true
-    },
-    {
-      "idx": 27,
-      "version": "6",
-      "when": 1797863142873,
-      "tag": "0027_create_roles",
-      "breakpoints": true
-    },
-    {
-      "idx": 28,
-      "version": "6",
-      "when": 1797863144905,
-      "tag": "0028_create_role_permissions",
-      "breakpoints": true
-    },
-    {
-      "idx": 29,
-      "version": "6",
-      "when": 1797863151695,
-      "tag": "0029_insert_roles",
-      "breakpoints": true
-    },
-    {
-      "idx": 30,
-      "version": "6",
-      "when": 1797863153666,
-      "tag": "0030_insert_role_permissions",
-      "breakpoints": true
-    },
-    {
-      "idx": 31,
-      "version": "6",
-      "when": 1798014410123,
-      "tag": "0031_create_audit_events",
-      "breakpoints": true
-    },
-    {
-      "idx": 32,
-      "version": "6",
-      "when": 1798640959806,
-      "tag": "0032_rename_core_users_to_core_user",
-      "breakpoints": true
-    },
-    {
-      "idx": 33,
-      "version": "6",
-      "when": 1798640959807,
-      "tag": "0033_rename_core_identities_to_core_user_identity",
-      "breakpoints": true
-    },
-    {
-      "idx": 34,
-      "version": "6",
-      "when": 1798640959808,
-      "tag": "0034_rename_core_sessions_to_core_user_session",
-      "breakpoints": true
-    },
-    {
-      "idx": 35,
-      "version": "6",
-      "when": 1798640959809,
-      "tag": "0035_rename_core_memberships_to_core_user_membership",
-      "breakpoints": true
-    },
-    {
-      "idx": 36,
-      "version": "6",
-      "when": 1798643898372,
-      "tag": "0036_rename_core_shards_to_core_shard",
-      "breakpoints": true
-    },
-    {
-      "idx": 37,
-      "version": "6",
-      "when": 1798643898426,
-      "tag": "0037_rename_core_companies_to_core_company",
-      "breakpoints": true
-    },
-    {
-      "idx": 38,
-      "version": "6",
-      "when": 1798643898475,
-      "tag": "0038_rename_core_company_contacts_to_core_company_contact",
-      "breakpoints": true
-    },
-    {
-      "idx": 39,
-      "version": "6",
-      "when": 1798643898522,
-      "tag": "0039_rename_core_company_creation_requests_to_core_company_creation_request",
-      "breakpoints": true
-    },
-    {
-      "idx": 40,
-      "version": "6",
-      "when": 1798644950816,
-      "tag": "0040_rename_core_roles_to_core_role",
-      "breakpoints": true
-    },
-    {
-      "idx": 41,
-      "version": "6",
-      "when": 1798644950899,
-      "tag": "0041_rename_core_role_permissions_to_core_role_permission",
-      "breakpoints": true
-    },
-    {
-      "idx": 42,
-      "version": "6",
-      "when": 1798645438336,
-      "tag": "0042_rename_core_rate_limit_counters_to_core_rate_limit_counter",
-      "breakpoints": true
-    },
-    {
-      "idx": 43,
-      "version": "6",
-      "when": 1798645438429,
-      "tag": "0043_rename_core_dead_letters_to_core_dead_letter",
-      "breakpoints": true
-    },
-    {
-      "idx": 44,
-      "version": "6",
-      "when": 1798653938771,
-      "tag": "0044_rename_core_audit_events_to_core_audit_event_support",
+      "when": 1798707479566,
+      "tag": "0015_create_audit_event_support",
       "breakpoints": true
     }
   ]

@@ -1,58 +1,62 @@
 import ts from 'typescript'
 
-// No table name carries a plural (ADR-0098 §5, note 657): read from the Drizzle schema of each module.
+// No table name carries a plural (ADR-0098 §5, note 657), and each CHECK starts with the name of its table:
+// read from the Drizzle schema of each module.
 // Every code file of a module, not only its schema folder: a table declared elsewhere does not escape.
 const MODULE_FILE = /^modules\/[^/]+\/src\/(?!.*\.(?:test|test-support)\.ts$).+\.ts$/
 // Singular words that end in "s": access, address; analysis, diagnosis; and these. A new one goes here.
 const SINGULAR_IN_S = /(?:ss|sis|^(?:alias|bonus|census|news|series|species|status|virus))$/
 const PLURAL_WITHOUT_S = /^(?:people|children)$/
 
-// The one table still plural: the legacy members of DB_GLOBAL, until ticket #558 drops it (ADR-0098). The
-// list only shrinks: a new table is named in the singular, never added here.
-export const PLURAL_TABLES = ['core_members']
-
 const isPlural = (word) =>
   PLURAL_WITHOUT_S.test(word) || (word.endsWith('s') && !SINGULAR_IN_S.test(word))
 
-// The names given to `sqliteTable`, also through an alias or the namespace of its import; null for one
-// that is not a plain string. Read from the syntax tree: a comment or a string is not a table.
-function tableNames(text) {
+// Each table with its CHECKs. A name is null when it is not a plain string. Read from the syntax tree, also
+// through an alias or the namespace of the import: a comment or a string is not a table.
+function tablesOf(text) {
   if (!text.includes('sqliteTable')) return []
-  const calls = new Set(['sqliteTable'])
-  const names = []
-  const visit = (node) => {
-    if (ts.isImportSpecifier(node) && node.propertyName?.text === 'sqliteTable')
-      calls.add(node.name.text)
-    if (ts.isCallExpression(node) && calls.has(node.expression.getText().split('.').at(-1))) {
-      const [name] = node.arguments
-      names.push(name && ts.isStringLiteralLike(name) ? name.text : null)
+  const calls = { sqliteTable: new Set(['sqliteTable']), check: new Set(['check']) }
+  const tables = []
+  const nameOf = ({ arguments: [name] }) =>
+    name && ts.isStringLiteralLike(name) ? name.text : null
+  const visit = (node, table) => {
+    let current = table
+    if (ts.isImportSpecifier(node)) calls[node.propertyName?.text]?.add(node.name.text)
+    if (ts.isCallExpression(node)) {
+      const called = node.expression.getText().split('.').at(-1)
+      if (calls.sqliteTable.has(called)) {
+        current = { name: nameOf(node), checks: [] }
+        tables.push(current)
+      } else if (table && calls.check.has(called)) table.checks.push(nameOf(node))
     }
-    ts.forEachChild(node, visit)
+    ts.forEachChild(node, (child) => visit(child, current))
   }
   visit(ts.createSourceFile('schema.ts', text, ts.ScriptTarget.Latest, true))
 
-  return names
+  return tables
 }
 
-export function tableNameErrors({ files, read, exceptions }) {
-  const tables = files
-    .filter((path) => MODULE_FILE.test(path))
-    .flatMap((path) => tableNames(read(path)).map((name) => ({ path, name })))
-  const names = new Set(tables.map(({ name }) => name))
+function nameErrors({ name, checks }) {
+  if (name === null) return ["a table's name must be a plain string, to be checked"]
+  const word = name.split('_').find(isPlural)
 
   return [
-    ...tables
-      .filter(({ name }) => !exceptions.includes(name))
-      .flatMap(({ path, name }) => {
-        if (name === null) return [`${path}: a table's name must be a plain string, to be checked`]
-        const word = name.split('_').find(isPlural)
-
-        return word
-          ? [`${path}: table "${name}" has a plural, "${word}": name it by what one row is`]
-          : []
-      }),
-    ...exceptions
-      .filter((name) => !names.has(name))
-      .map((name) => `table "${name}" is no longer in the schema: remove it from PLURAL_TABLES`),
+    ...(word ? [`table "${name}" has a plural, "${word}": name it by what one row is`] : []),
+    ...checks
+      .filter((check) => !check?.startsWith(`${name}_`))
+      .map((check) =>
+        check === null
+          ? `a CHECK of "${name}" must have a plain string as its name, to be checked`
+          : `the CHECK "${check}" must be named after its table and column: "${name}_<column>"`,
+      ),
   ]
 }
+
+export const tableNameErrors = ({ files, read }) =>
+  files
+    .filter((path) => MODULE_FILE.test(path))
+    .flatMap((path) =>
+      tablesOf(read(path))
+        .flatMap(nameErrors)
+        .map((error) => `${path}: ${error}`),
+    )

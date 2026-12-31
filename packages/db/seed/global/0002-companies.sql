@@ -1,4 +1,4 @@
--- Four companies on shard-1 (the shard row comes from migration 0005): one user in three of them, one only in sol-bakery,
+-- Four companies on shard-1 (its row comes from a data migration): one user in three of them, one only in sol-bakery,
 -- a suspended membership in sol-bakery for the user otherwise only in the cooperativa, and a long unicode name for layout tests.
 -- Users come from 0001-access.sql.
 INSERT INTO core_company (id, slug, name, alt_key, shard_id, status, created_at, updated_at, updated_by) VALUES
@@ -7,16 +7,6 @@ INSERT INTO core_company (id, slug, name, alt_key, shard_id, status, created_at,
   ('01940000-0000-7000-8000-000000000203', 'cooperativa-agricola-nandu', 'Cooperativa Agrícola Ñandú de Castilla y León', 'CPN-9042', 'shard-1', 'active', '2026-01-02T00:00:00.000Z', '2026-01-02T00:00:00.000Z', '01940000-0000-7000-8000-000000000003'),
   ('01940000-0000-7000-8000-000000000204', 'clinica-norte', 'Clínica Norte', 'CLN-6175', 'shard-1', 'active', '2026-01-02T00:00:00.000Z', '2026-01-02T00:00:00.000Z', '01940000-0000-7000-8000-000000000001')
 ON CONFLICT (id) DO UPDATE SET alt_key = excluded.alt_key WHERE core_company.alt_key IS NULL;
-
--- The legacy members, still written while the index replaces them (ADR-0033 Expand).
-INSERT INTO core_members (id, tenant_id, user_id, status, created_at, updated_at, updated_by) VALUES
-  ('01940000-0000-7000-8000-000000000301', '01940000-0000-7000-8000-000000000201', '01940000-0000-7000-8000-000000000001', 'active', '2026-01-02T00:00:00.000Z', '2026-01-02T00:00:00.000Z', '01940000-0000-7000-8000-000000000001'),
-  ('01940000-0000-7000-8000-000000000302', '01940000-0000-7000-8000-000000000202', '01940000-0000-7000-8000-000000000001', 'active', '2026-01-02T00:00:00.000Z', '2026-01-02T00:00:00.000Z', '01940000-0000-7000-8000-000000000001'),
-  ('01940000-0000-7000-8000-000000000303', '01940000-0000-7000-8000-000000000202', '01940000-0000-7000-8000-000000000002', 'active', '2026-01-02T00:00:00.000Z', '2026-01-02T00:00:00.000Z', '01940000-0000-7000-8000-000000000001'),
-  ('01940000-0000-7000-8000-000000000304', '01940000-0000-7000-8000-000000000203', '01940000-0000-7000-8000-000000000003', 'active', '2026-01-02T00:00:00.000Z', '2026-01-02T00:00:00.000Z', '01940000-0000-7000-8000-000000000003'),
-  ('01940000-0000-7000-8000-000000000305', '01940000-0000-7000-8000-000000000204', '01940000-0000-7000-8000-000000000001', 'active', '2026-01-02T00:00:00.000Z', '2026-01-02T00:00:00.000Z', '01940000-0000-7000-8000-000000000001'),
-  ('01940000-0000-7000-8000-000000000306', '01940000-0000-7000-8000-000000000202', '01940000-0000-7000-8000-000000000003', 'suspended', '2026-01-02T00:00:00.000Z', '2026-01-02T00:00:00.000Z', '01940000-0000-7000-8000-000000000001')
-ON CONFLICT DO NOTHING;
 
 -- The index (ADR-0095 point 3): the same memberships with their main role, the strongest role on the root unit
 -- (shard/0001-companies.sql); none for a member without accesses.

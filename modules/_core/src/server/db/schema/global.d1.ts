@@ -19,7 +19,7 @@ export const users = sqliteTable(
     name: text(),
     // Null until the user picks one; the company default applies meanwhile.
     language: text({ enum: ['en', 'es', 'ca'] }),
-    // The person's code ('BKR-4827'): random, never changes. Null until backfilled; unique on generation.
+    // The person's code ('BKR-4827'): random, never changes, unique.
     altKey: text(),
     // R2 key of the avatar; null until one is uploaded.
     avatarKey: text(),
@@ -28,7 +28,7 @@ export const users = sqliteTable(
   },
   (table) => [
     uniqueIndex('uq_core_user__email').on(table.email),
-    index('idx_core_user__alt_key').on(table.altKey),
+    uniqueIndex('uq_core_user__alt_key').on(table.altKey),
   ],
 )
 
@@ -46,7 +46,7 @@ export const identities = sqliteTable(
   (table) => [
     primaryKey({ columns: [table.provider, table.subject] }),
     index('idx_core_user_identity__user_id').on(table.userId),
-    check('identities_provider', sql`${table.provider} IN ('workos')`),
+    check('core_user_identity_provider', sql`${table.provider} IN ('workos')`),
   ],
 )
 
@@ -95,7 +95,7 @@ export const shards = sqliteTable(
   },
   (table) => [
     uniqueIndex('uq_core_shard__binding_name').on(table.bindingName),
-    check('shards_engine', sql`${table.engine} IN ('d1')`),
+    check('core_shard_engine', sql`${table.engine} IN ('d1')`),
   ],
 )
 
@@ -110,7 +110,7 @@ export const companies = sqliteTable(
       .notNull()
       .references(() => shards.id),
     status: text({ enum: ['active', 'trialing', 'deleting'] }).notNull(),
-    // The company's code ('BKR-4827'): random, never changes. Null until backfilled; unique on generation.
+    // The company's code ('BKR-4827'): random, never changes, unique.
     altKey: text(),
     // R2 key of the logo; null until one is uploaded.
     logoKey: text(),
@@ -121,8 +121,8 @@ export const companies = sqliteTable(
   (table) => [
     uniqueIndex('uq_core_company__slug').on(table.slug),
     index('idx_core_company__shard_id').on(table.shardId),
-    index('idx_core_company__alt_key').on(table.altKey),
-    check('companies_status', sql`${table.status} IN ('active', 'trialing', 'deleting')`),
+    uniqueIndex('uq_core_company__alt_key').on(table.altKey),
+    check('core_company_status', sql`${table.status} IN ('active', 'trialing', 'deleting')`),
   ],
 )
 
@@ -141,7 +141,7 @@ export const companyContacts = sqliteTable(
   (table) => [
     primaryKey({ columns: [table.tenantId, table.topic, table.userId] }),
     index('idx_core_company_contact__user_id').on(table.userId),
-    check('company_contacts_topic', sql`${table.topic} IN ('main')`),
+    check('core_company_contact_topic', sql`${table.topic} IN ('main')`),
   ],
 )
 

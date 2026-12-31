@@ -231,15 +231,15 @@ test('the ADR-0033 exception needs its marker in the "Updates" section', async (
   await assertFails(exception(226), ADR.replace('## Updates', '## Notes'))
 })
 
-test('the real ADR-0033 accepts the exception only for the tickets it names', async () => {
+test('the real ADR-0033 grants the exception to no ticket since the history started again', async () => {
   const adr = readFileSync(new URL('docs/adr/0033-expand-contract-migrations.md', ROOT), 'utf8')
   const exception = (ticket) =>
     sql(
       [`-- ticket: #${ticket}`, '-- contract: ADR-0033 exception'],
       'ALTER TABLE `users` RENAME TO `core_users`;',
     )
-  for (const ticket of [226, 765, 655, 762, 766, 764]) await assertPasses(exception(ticket), adr)
-  for (const ticket of [138, 224, 761, 999]) await assertFails(exception(ticket), adr)
+  for (const ticket of [226, 765, 655, 762, 766, 764, 805])
+    await assertFails(exception(ticket), adr)
 })
 
 test('errors name the database and the file', async () => {

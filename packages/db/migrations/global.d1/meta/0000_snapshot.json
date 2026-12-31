@@ -1,11 +1,11 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "9161a1c1-41f7-4058-9421-33483f2f6e5a",
+  "id": "e5b5247a-5f08-45be-a220-196e6d4ba3a9",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "tables": {
-    "users": {
-      "name": "users",
+    "core_user": {
+      "name": "core_user",
       "columns": {
         "id": {
           "name": "id",
@@ -19,6 +19,34 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true,
+          "autoincrement": false
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "language": {
+          "name": "language",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "alt_key": {
+          "name": "alt_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "avatar_key": {
+          "name": "avatar_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
           "autoincrement": false
         },
         "created_at": {
@@ -37,9 +65,18 @@
         }
       },
       "indexes": {
-        "uq_users__email": {
-          "name": "uq_users__email",
-          "columns": ["email"],
+        "uq_core_user__email": {
+          "name": "uq_core_user__email",
+          "columns": [
+            "email"
+          ],
+          "isUnique": true
+        },
+        "uq_core_user__alt_key": {
+          "name": "uq_core_user__alt_key",
+          "columns": [
+            "alt_key"
+          ],
           "isUnique": true
         }
       },

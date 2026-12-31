@@ -3,15 +3,16 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { conventionErrors } from '../conventions.mjs'
-import { PLURAL_TABLES, tableNameErrors } from './table-names.mjs'
+import { tableNameErrors } from './table-names.mjs'
 
 const ROOT = fileURLToPath(new URL('../../..', import.meta.url))
 const SCHEMA = 'modules/_core/src/server/db/schema'
 const GLOBAL = `${SCHEMA}/global.d1.ts`
 
 const table = (name) => `export const t = sqliteTable(\n  '${name}',\n  { id: text() },\n)\n`
-const check = (texts, exceptions = []) =>
-  tableNameErrors({ files: Object.keys(texts), read: (path) => texts[path], exceptions })
+const check = (texts) => tableNameErrors({ files: Object.keys(texts), read: (path) => texts[path] })
+const withCheck = (call) =>
+  `sqliteTable('core_member_access', { id: text() }, (table) => [index('i').on(table.id), ${call}])`
 
 test('a table named in the singular passes, also with a word that only ends in "s"', () => {
   const names = [
@@ -90,49 +91,63 @@ const example = "sqliteTable('core_things', {})"`
   const texts = { [GLOBAL]: `${table('core_user')}${rest}` }
 
   assert.deepEqual(check(texts), [])
-
-  const errors = check(texts, ['core_things'])
-  assert.equal(errors.length, 1)
-  assert.match(errors[0], /"core_things" is no longer in the schema/)
 })
 
-test('a listed table may stay plural until it is renamed; then it leaves the list', () => {
-  const texts = { [GLOBAL]: table('core_things') }
-
-  assert.deepEqual(check(texts, ['core_things']), [])
-
-  const errors = check(texts, ['core_things', 'core_widgets'])
-  assert.equal(errors.length, 1)
-  assert.match(errors[0], /"core_widgets".*remove it from PLURAL_TABLES/)
+test('a CHECK that starts with the name of its table passes', () => {
+  assert.deepEqual(
+    check({ [GLOBAL]: withCheck("check('core_member_access_role_key', sql`x`)") }),
+    [],
+  )
 })
 
-test('the repo passes today with its list, which never grows, and fails with a new plural table', () => {
+test('a CHECK named after another table, or with only the name of its own, fails with its file', () => {
+  for (const name of ['assignments_role_key', 'core_member_role_key', 'core_member_access']) {
+    const errors = check({ [GLOBAL]: withCheck(`check('${name}', sql\`x\`)`) })
+
+    assert.equal(errors.length, 1, name)
+    assert.ok(errors[0].startsWith(`${GLOBAL}: the CHECK "${name}"`), errors[0])
+    assert.match(errors[0], /"core_member_access_<column>"/)
+  }
+})
+
+test('a CHECK is read through an alias or a namespace, and its name must be a plain string', () => {
+  const alias = `import { check as rule } from 'drizzle-orm/sqlite-core'\n${withCheck("rule('role_key', x)")}`
+
+  assert.equal(check({ [GLOBAL]: alias }).length, 1)
+  assert.equal(check({ [GLOBAL]: withCheck("s.check('role_key', x)") }).length, 1)
+  assert.match(check({ [GLOBAL]: withCheck('check(NAME, x)') })[0], /plain string/)
+})
+
+test('each CHECK is held to its own table, with several in one file', () => {
+  const text = `${withCheck("check('core_member_access_role_key', x)")}
+sqliteTable('core_role', {}, () => [check('core_member_access_key', x)])`
+  const errors = check({ [GLOBAL]: text })
+
+  assert.equal(errors.length, 1)
+  assert.match(errors[0], /"core_role_<column>"/)
+})
+
+test('the repo passes today, and fails with a new plural table', () => {
   const files = readdirSync(`${ROOT}${SCHEMA}`).map((name) => `${SCHEMA}/${name}`)
   const read = (path) => readFileSync(`${ROOT}${path}`, 'utf8')
   const added = `${SCHEMA}/new.d1.ts`
 
-  assert.ok(PLURAL_TABLES.length <= 1)
-  assert.deepEqual(tableNameErrors({ files, read, exceptions: PLURAL_TABLES }), [])
+  assert.deepEqual(tableNameErrors({ files, read }), [])
   assert.equal(
     tableNameErrors({
       files: [...files, added],
       read: (path) => (path === added ? table('core_invitations') : read(path)),
-      exceptions: PLURAL_TABLES,
     }).length,
     1,
   )
 })
 
-test('the conventions check runs the rule and takes the list', () => {
-  const run = (pluralTables) =>
-    conventionErrors({
-      files: [GLOBAL],
-      read: () => table('core_things'),
-      domains: [],
-      pluralTables,
-    }).filter((error) => error.includes('core_'))
+test('the conventions check runs the rule', () => {
+  const errors = conventionErrors({
+    files: [GLOBAL],
+    read: () => table('core_things'),
+    domains: [],
+  }).filter((error) => error.includes('core_'))
 
-  assert.equal(run([]).length, 1)
-  assert.deepEqual(run(['core_things']), [])
-  assert.equal(run(['core_things', 'core_widgets']).length, 1)
+  assert.equal(errors.length, 1)
 })

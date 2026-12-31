@@ -25,7 +25,10 @@ export const supportAuditEvents = sqliteTable(
       table.createdAt,
       table.id,
     ),
-    check('audit_events_target_type', sql`${table.targetType} IN ('company', 'unit', 'member')`),
-    check('audit_events_action', sql`${table.action} LIKE '%.%.%'`),
+    check(
+      'core_audit_event_support_target_type',
+      sql`${table.targetType} IN ('company', 'unit', 'member')`,
+    ),
+    check('core_audit_event_support_action', sql`${table.action} LIKE '%.%.%'`),
   ],
 )

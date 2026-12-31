@@ -11,6 +11,8 @@ pnpm db:migration:new --global|--shard [--data] <verb_object>
 - Schema SQL comes from the Drizzle schema in each module's `src/server/db/schema/`, never by hand; `--data` gives an empty file for hand-written, idempotent reference data.
 - Files land in `packages/db/migrations/global.d1/` or `shard.d1/`; the command adds the `-- ticket: #N` header from the branch.
 - One table per migration. A change that needs two tables is two migrations.
+- The history started again on 2026-12-31 (ticket 805): what came before is only in git.
+- A `CHECK` is named after its table and column, `core_member_access_role_key`; `pnpm check:repo` rejects one that does not start with the name of its table.
 - A migration on `master` is never edited, deleted or renamed: a fix is a new migration. The one way out is [starting again](#starting-the-history-again).
 
 ## Headers
@@ -21,7 +23,7 @@ Comment lines at the top of the file, before the first statement:
 |---|---|
 | `-- ticket: #N` | Always, first line |
 | `-- contract: #M` | The migration contracts (drops or renames a table or column, rebuilds a table, adds a unique index to an existing table); `#M` is the issue of its Migrate step |
-| `-- contract: ADR-0033 exception` | A contraction ADR-0033 accepts as an exception: valid only on the branch of ticket `N` of this file, and while the "Updates" of ADR-0033 on `master` carry the marker `ADR-0033 exception: ticket N`; the marker stays after the merge, because the lint reads every migration again |
+| `-- contract: ADR-0033 exception` | A contraction ADR-0033 accepts as an exception: valid only on the branch of ticket `N` of this file, and while the "Updates" of ADR-0033 on `master` carry the marker `ADR-0033 exception: ticket N`; the marker stays while the migration is in the repo, because the lint reads every migration again. None is in force |
 
 A `-- contract:` header on a migration that does not contract is an error too.
 
