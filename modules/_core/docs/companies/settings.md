@@ -117,6 +117,8 @@ Example: Sin conexión
 - El diálogo lista a los administradores de toda la empresa, con su email. Quien lo es solo de una unidad no sale, ni quien está desactivado o saliendo de la empresa.
 - El botón se activa al elegir a alguien, y dice a quién: «Transferir a Luis». No hay que escribir nada. Pulsar fuera no cierra el diálogo.
 - Si no hay ninguno, el diálogo lo dice y ofrece «Ir a Equipo».
+- Si la empresa ya es de otra persona, al abrir el diálogo o al transferir, se cierra, un aviso lo dice y el botón desaparece.
+- Si se pierde la conexión al transferir, un aviso dice que no se sabe si la propiedad ha cambiado y pide recargar la página antes de repetirlo.
 - Quien puede recibirla se comprueba otra vez al hacerlo. Si ya no puede, no cambia nada: el diálogo lo dice y la lista se actualiza.
 
 Último ticket: #360
@@ -155,7 +157,7 @@ Example: Deja de ser administrador mientras decido
 - Vale desde lo siguiente que haga cada uno, sin volver a entrar.
 - De dos transferencias a la vez, una vale y la otra se rechaza. Si a la vez están quitando a quien la recibe, o la recibe y sigue dentro, o sale y el Propietario no cambia.
 - El cambio y su entrada en el historial se guardan a la vez. La entrada dice quién lo hizo, quién era el propietario y quién lo es ahora. No lleva «Deshacer»: el nuevo propietario puede devolverla.
-- El contacto principal de la empresa pasa también al nuevo propietario. Si eso falla, la propiedad ya ha pasado y el contacto se corrige con el repaso diario.
+- El contacto principal de la empresa pasa también al nuevo propietario. Si eso falla, la propiedad ya ha pasado y el contacto se corrige con el repaso diario. Cada día repasa hasta donde le da tiempo: con muchas empresas, puede tardar varios días en llegar a una.
 
 Último ticket: #360
 
@@ -186,7 +188,7 @@ Example: Lo están quitando a la vez
 @id:companies-360-9
 Example: Falló el contacto principal
   Given la propiedad pasó a "Luis" pero falló el cambio del contacto principal
-  When pasa el repaso diario
+  When el repaso diario llega a la empresa
   Then "Luis" es el único contacto principal de la empresa
 ```
 

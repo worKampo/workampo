@@ -41,6 +41,6 @@
     "done": "{{name}} is now the owner. You are an administrator.",
     "unavailable": "{{name}} can no longer receive the ownership.",
     "not_owner": "You are no longer the owner of {{company}}.",
-    "offline": "You are offline: the ownership could not be transferred. Try again."
+    "offline": "You are offline: it could not be confirmed whether the ownership changed. Reload the page before trying again."
   }
 }

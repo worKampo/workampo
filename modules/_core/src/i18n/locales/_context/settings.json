@@ -23,6 +23,6 @@
     "done": "A toast. {{name}} is a full name or an email.",
     "unavailable": "In the dialog: the person chosen stopped being an administrator meanwhile. {{name}} is a full name or an email.",
     "not_owner": "A toast: the ownership had already gone to someone else.",
-    "offline": "A toast."
+    "offline": "A toast: no answer came back, so the change may have been made or not."
   }
 }

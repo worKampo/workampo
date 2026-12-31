@@ -23,6 +23,12 @@ export function Ownership({ slug, company }: { slug: string; company: Company })
     setNotice(null)
     setOpen(false)
   }, [notice, isAsking, toast])
+  // The page learned it by itself with the dialog open: nothing else would say why it goes.
+  const isTaken = open && !isOwner && !notice
+  useEffect(() => {
+    if (!isTaken) return
+    setNotice({ tone: 'error', text: t('transfer.not_owner', { company: company.name }) })
+  }, [isTaken, company.name, t])
   if (!isOwner) return null
 
   return (

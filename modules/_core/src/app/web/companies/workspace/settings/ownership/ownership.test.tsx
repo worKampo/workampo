@@ -70,6 +70,14 @@ async function chooseLuis() {
   return inDialog().getByRole<HTMLButtonElement>('button', { name: 'Transferir a Luis' })
 }
 
+async function expectNotOwner() {
+  expect(await screen.findByText('Ya no eres el propietario de Northwind Logistics.')).toBeTruthy()
+  expect(screen.queryByRole('dialog')).toBeNull()
+  await waitFor(() =>
+    expect(screen.queryByRole('button', { name: 'Transferir la propiedad…' })).toBeNull(),
+  )
+}
+
 const refusal = (status: number, code: string) => () => problem({ status, code })
 
 describe('Empresa › Ajustes: giving the company to someone else', () => {
@@ -160,6 +168,7 @@ describe('Empresa › Ajustes: the dialog while something goes otherwise', () =>
     await userEvent.click(submit)
     await userEvent.click(inDialog().getByRole('button', { name: 'Cancelar' }))
 
+    expect(screen.getByRole('dialog').contains(submit)).toBe(true)
     expect(submit.getAttribute('aria-busy')).toBe('true')
     expect(asked).toHaveLength(1)
     answer(new Response(null, { status: 204 }))
@@ -191,7 +200,7 @@ describe('Empresa › Ajustes: the dialog while something goes otherwise', () =>
 
     await userEvent.click(await chooseLuis())
 
-    expect(await screen.findByText(/^Sin conexión: no se ha podido transferir/)).toBeTruthy()
+    expect(await screen.findByText(/^Sin conexión: no se ha podido confirmar/)).toBeTruthy()
     expect(inDialog().getByRole<HTMLInputElement>('radio', { name: 'Luis Pérez' }).checked).toBe(
       true,
     )
@@ -204,13 +213,30 @@ describe('Empresa › Ajustes: the dialog while something goes otherwise', () =>
     company.role = 'admin'
     await userEvent.click(submit)
 
-    expect(
-      await screen.findByText('Ya no eres el propietario de Northwind Logistics.'),
-    ).toBeTruthy()
-    expect(screen.queryByRole('dialog')).toBeNull()
-    await waitFor(() =>
-      expect(screen.queryByRole('button', { name: 'Transferir la propiedad…' })).toBeNull(),
-    )
+    await expectNotOwner()
+  })
+
+  it('when the company passed but the answer was lost, the dialog and the button go and it says why', async () => {
+    const { company } = openOwnership({
+      transfer: () => {
+        company.role = 'admin'
+        throw new TypeError('Failed to fetch')
+      },
+    })
+
+    await userEvent.click(await chooseLuis())
+
+    await expectNotOwner()
+  })
+
+  it('says it when the company was already someone else’s as the dialog opens', async () => {
+    const { company } = openOwnership({ list: refusal(403, 'companies.forbidden') })
+    const ask = await button()
+
+    company.role = 'admin'
+    await userEvent.click(ask)
+
+    await expectNotOwner()
   })
 
   it('offers to try again when the people do not load', async () => {

@@ -17,7 +17,8 @@ type Context = Awaited<ReturnType<typeof getCompanyContext>>
 
 // Gives the company to one of its administrators. Whoever does it is one of them from then on, which the page and the
 // menu say at once. A refusal says that what is on screen is no longer so, and it is read again before it ends: who may
-// receive it (409) or whose the company is (403).
+// receive it (409) or whose the company is (403). A lost answer (0) may have been a yes: whose it is is read again too,
+// without waiting, as with no connection it would not end.
 export function useTransferOwnership(slug: string) {
   const client = useApiClient()
   const queryClient = useQueryClient()
@@ -44,6 +45,8 @@ export function useTransferOwnership(slug: string) {
     },
     onError: async (error) => {
       if (isForbidden(error)) await queryClient.invalidateQueries({ queryKey: context })
+      if (error instanceof ApiError && error.status === 0)
+        void queryClient.invalidateQueries({ queryKey: context })
       if (error instanceof ApiError && error.code === 'companies.receiver_unavailable')
         await queryClient.invalidateQueries({ queryKey: ownerCandidatesQueryKey(slug) })
     },

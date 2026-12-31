@@ -41,6 +41,6 @@
     "done": "{{name}} es ahora el propietario. Tú eres administrador.",
     "unavailable": "{{name}} ya no puede recibir la propiedad.",
     "not_owner": "Ya no eres el propietario de {{company}}.",
-    "offline": "Sin conexión: no se ha podido transferir la propiedad. Vuelve a intentarlo."
+    "offline": "Sin conexión: no se ha podido confirmar si la propiedad ha cambiado. Recarga la página antes de volver a intentarlo."
   }
 }
