@@ -16,5 +16,18 @@
     "loading": "Loading your companies",
     "load_error": "Your companies could not be loaded.",
     "load_error_detail": "You are still in them; only this list failed."
+  },
+  "leaving": {
+    "ask": "Leave",
+    "ask_of": "Leave {{company}}",
+    "owner": "To leave, transfer the ownership to someone else first.",
+    "transfer": "Transfer the ownership",
+    "transfer_of": "Transfer the ownership of {{company}}",
+    "title": "Leave {{company}}?",
+    "text": "You lose access right away. Your account and your other companies do not change. To come back, someone in the company will have to invite you again.",
+    "cancel": "Cancel",
+    "confirm": "Leave the company",
+    "done": "You have left {{company}}",
+    "offline": "You are offline: it could not be confirmed whether you left. Try again."
   }
 }

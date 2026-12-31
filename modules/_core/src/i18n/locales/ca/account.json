@@ -16,5 +16,18 @@
     "loading": "Carregant les teves empreses",
     "load_error": "No s’han pogut carregar les teves empreses.",
     "load_error_detail": "Encara hi ets; només ha fallat aquesta llista."
+  },
+  "leaving": {
+    "ask": "Surt",
+    "ask_of": "Surt de {{company}}",
+    "owner": "Per sortir, passa abans la propietat a una altra persona.",
+    "transfer": "Passa la propietat",
+    "transfer_of": "Passa la propietat de {{company}}",
+    "title": "Vols sortir de {{company}}?",
+    "text": "Perds l’accés a l’instant. El teu compte i les teves altres empreses no canvien. Per tornar-hi, algú de l’empresa t’haurà de convidar una altra vegada.",
+    "cancel": "Cancel·la",
+    "confirm": "Surt de l’empresa",
+    "done": "Has sortit de {{company}}",
+    "offline": "Sense connexió: no s’ha pogut confirmar si has sortit. Torna-ho a provar."
   }
 }

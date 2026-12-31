@@ -72,7 +72,7 @@ describe('Mi cuenta: my companies', () => {
 
     expect(companies.getAllByRole('list')).toHaveLength(1)
     expect(names(companies)).toEqual(['a', 'b', 'c', 'd', 'e', 'f', 'g'])
-    expect(companies.queryByRole('button')).toBeNull()
+    expect(companies.queryByRole('button', { name: /^Ver/ })).toBeNull()
     // The button is gone: reading goes on from the first one that appears.
     expect(document.activeElement).toBe(companies.getAllByRole('listitem')[5])
   })
@@ -82,7 +82,7 @@ describe('Mi cuenta: my companies', () => {
     const companies = await section()
 
     expect(companies.getAllByRole('listitem')).toHaveLength(5)
-    expect(companies.queryByRole('button')).toBeNull()
+    expect(companies.queryByRole('button', { name: /^Ver/ })).toBeNull()
   })
 
   it.each([INSIDE, '/account'])(
@@ -120,6 +120,19 @@ describe('Mi cuenta: my companies', () => {
 
     expect(companies.getByText('/c/acme')).toBeTruthy()
     expect(companies.queryByText(/Propietario|Administrador|Miembro|Lector/)).toBeNull()
+  })
+
+  it('a company at another address opens there, and so do its Ajustes', async () => {
+    const url = 'https://acme.app.test/'
+    const items = [{ ...company('Acme', 'owner'), url }]
+    renderApp({ path: INSIDE, answer: accountApi(() => Response.json({ items, total: 1 })) })
+    const companies = await section()
+
+    expect(companies.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual([
+      '/companies/new',
+      'https://acme.app.test',
+      'https://acme.app.test/settings?transfer=1',
+    ])
   })
 
   it('@id:access-769-6 in no company, outside any: my email, my language, that I am in none and the «+»', async () => {
