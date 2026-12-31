@@ -99,3 +99,31 @@ describe('creating a unit', () => {
     expect(sent).toEqual([])
   })
 })
+
+describe('the company as a place', () => {
+  const COMPANY = 'Northwind Logistics (toda la empresa)'
+
+  it('@id:companies-589-2 is picked as «toda la empresa» in «Dentro de»', async () => {
+    open()
+    await chooseInMenu('Sede Norte', 'Añadir unidad dentro')
+    const place = within(await drawerOf()).getByLabelText('Dentro de')
+    expect(place.textContent).not.toContain(COMPANY)
+
+    await userEvent.click(place)
+    await choosePlace(/Northwind Logistics/)
+
+    expect(place.textContent).toContain(COMPANY)
+  })
+
+  it('@id:companies-589-2 is picked as «toda la empresa» in «Nuevo lugar»', async () => {
+    open()
+    await chooseInMenu('Almacén Norte', 'Mover…')
+    const dialog = await screen.findByRole('dialog', { name: 'Mover Almacén Norte' })
+    const place = within(dialog).getByRole('button', { name: 'Nuevo lugar' })
+
+    await userEvent.click(place)
+    await choosePlace(/Northwind Logistics/)
+
+    expect(place.textContent).toContain(COMPANY)
+  })
+})

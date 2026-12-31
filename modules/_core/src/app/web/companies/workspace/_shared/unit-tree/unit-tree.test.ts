@@ -40,6 +40,12 @@ describe('structure tree helpers', () => {
     ])
   })
 
+  it('@id:companies-73-15 offers neither a unit that is off nor what it holds', () => {
+    const off = rows.map((r) => (r.id === 'a' || r.id === 'b' ? { ...r, isActive: false } : r))
+    const options = placeOptions({ rows: off, companyNote: 'Todo' })
+    expect(options.map((o) => o.id)).toEqual(['r', 'c'])
+  })
+
   it('names a place, empty when it is not there', () => {
     expect(placeName(rows, 'a')).toBe('A')
     expect(placeName(rows, null)).toBe('')
