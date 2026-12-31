@@ -5,11 +5,17 @@ import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:f
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { isMigration } from '../../checks/migrations/migrations.mjs'
+import { isMigration, removesMigration } from '../../checks/migrations/migrations.mjs'
 import { branchTicket } from '../../checks/pr/pr.context.mjs'
 import { parseNameStatus } from '../../checks/pr/pr.git-output.mjs'
 import { main, ROOT } from '../_shared/d1.mjs'
-import { EXCEPTION, exceptionGranted, headersOf } from '../lint-migrations/lint-migrations.mjs'
+import {
+  EXCEPTION,
+  exceptionGranted,
+  headersOf,
+  RESTART,
+  restartGranted,
+} from '../lint-migrations/lint-migrations.mjs'
 
 const MIGRATIONS = join('packages', 'db', 'migrations')
 
@@ -22,9 +28,15 @@ export function newMigrations(entries) {
 
 // Skips only for the base's grant to this branch's own ticket; anything else runs the test, so it
 // fails closed even outside `check:ci`.
-export function compatPlan(files, { readText, baseAdr0033, branchTicket }) {
+export function compatPlan(files, { readText, baseAdr0033, branchTicket, removes = false }) {
   if (!files.length)
     return { action: 'skip', reason: 'No new migration: backward compatibility skipped.' }
+  // The databases are rebuilt, and the previous code cannot work with them.
+  if (removes && restartGranted(baseAdr0033, branchTicket))
+    return {
+      action: 'skip',
+      reason: `Backward compatibility skipped by the ${RESTART} of ticket ${branchTicket}: the previous code does not work with the new databases.`,
+    }
   const excepted = files.filter((file) => {
     const headers = headersOf(readText(file)).map((line) => line.trim())
     const ticket = Number(/^-- ticket: #(\d+)/.exec(headers[0] ?? '')?.[1])
@@ -146,9 +158,11 @@ export function runBaseTests(base, io = realIo) {
 // CI checks out with full history, so origin/master exists; without it this fails loudly.
 const mergeBase = () => run('git', ['merge-base', 'origin/master', 'HEAD']).trim()
 
+const branchEntries = (base) =>
+  parseNameStatus(run('git', ['diff', '--name-status', '-z', base, 'HEAD']))
+
 /** The migrations this branch adds. */
-export const branchMigrations = (base = mergeBase()) =>
-  newMigrations(parseNameStatus(run('git', ['diff', '--name-status', '-z', base, 'HEAD'])))
+export const branchMigrations = (base = mergeBase()) => newMigrations(branchEntries(base))
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
   await main(() => {
@@ -156,7 +170,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
     // On a pull_request run HEAD is a detached merge commit: the branch comes from Actions.
     const branch =
       process.env.GITHUB_HEAD_REF || run('git', ['rev-parse', '--abbrev-ref', 'HEAD']).trim()
-    const plan = compatPlan(branchMigrations(base), {
+    const entries = branchEntries(base)
+    const plan = compatPlan(newMigrations(entries), {
+      removes: removesMigration(entries),
       readText: (file) => readFileSync(join(ROOT, file), 'utf8'),
       baseAdr0033: run('git', ['show', `${base}:docs/adr/0033-expand-contract-migrations.md`]),
       branchTicket: branchTicket(branch),

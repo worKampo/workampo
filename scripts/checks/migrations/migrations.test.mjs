@@ -50,6 +50,31 @@ test('editing, deleting or renaming an applied migration fails', async () => {
   }
 })
 
+const RESTART = '## Updates\n\n- In force: `ADR-0033 restart: ticket 805`.\n'
+const RESTARTED = [
+  { status: 'D', paths: [`${GLOBAL}/0003_x.sql`] },
+  { status: 'R', paths: [`${GLOBAL}/0004_x.sql`, `${GLOBAL}/0001_y.sql`] },
+  { status: 'M', paths: [`${GLOBAL}/0000_z.sql`] },
+  { status: 'A', paths: [`${GLOBAL}/0002_w.sql`], text: '-- ticket: #805\nCREATE TABLE `w` (id);' },
+]
+
+test("the ticket master's ADR-0033 names may write the migrations again", () => {
+  const { ctx } = ctxWith(RESTARTED, { branch: 'feature/805-clean', adr: RESTART })
+  assert.deepEqual(errorsOf(ctx), [])
+})
+
+test('E6 a restart fails for a ticket without its marker on master, or when no name goes away', () => {
+  const branch = 'feature/805-clean'
+  for (const [entries, options, count] of [
+    [RESTARTED, { branch: 'feature/300-other', adr: RESTART }, 3],
+    [RESTARTED, { branch, adr: '## Updates\n\n- 2026-12-31 (ticket 805).\n' }, 3],
+    [RESTARTED, { branch, adr: RESTART.replace('restart', 'exception') }, 3],
+    // Only edited: every database would believe it is up to date.
+    [[RESTARTED[2]], { branch, adr: RESTART }, 1],
+  ])
+    assert.equal(errorsOf(ctxWith(entries, options).ctx).length, count, JSON.stringify(options))
+})
+
 test('meta/, other .sql files and added migrations are not edits', async () => {
   const { ctx } = ctxWith([
     { status: 'M', paths: [`${GLOBAL}/meta/_journal.json`] },
