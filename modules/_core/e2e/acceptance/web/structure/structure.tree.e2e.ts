@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { createUnit, ownNorthwind } from '../structure.test-support'
-import { openRecord, openStructure, unitRows } from './structure.page.test-support'
+import { openRecord, openStructure, unitRow, unitRows } from './structure.page.test-support'
 
 test.use({ locale: 'es-ES' })
 
@@ -27,6 +27,13 @@ async function twoUnits(page: Parameters<typeof ownNorthwind>[0]) {
   return company
 }
 
+// Where the unit's name starts, to see the indent on screen.
+async function nameX(page: Parameters<typeof ownNorthwind>[0], name: string) {
+  const box = await unitRow(page, name).getByRole('link', { name, exact: true }).boundingBox()
+
+  return box?.x ?? Number.NaN
+}
+
 test.describe('on a phone', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
 
@@ -36,6 +43,7 @@ test.describe('on a phone', () => {
     await expect(unitRows(page)).toHaveCount(3)
     await expect(page.getByRole('table')).toHaveCount(0)
     await expect(unitRows(page).nth(2)).toHaveAttribute('data-depth', '1')
+    expect(await nameX(page, 'Almacén Norte')).toBeGreaterThan(await nameX(page, 'Sede Norte'))
     await expect(page.getByRole('button', { name: 'Plegar Sede Norte' })).toBeVisible()
     for (const row of await unitRows(page).all())
       expect((await row.boundingBox())?.height).toBeGreaterThanOrEqual(56)
