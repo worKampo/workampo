@@ -10,7 +10,7 @@ import type { Member } from '#app/use-cases/companies/members/person-summary/per
 import { useRemoveMember } from '#app/use-cases/companies/members/remove-member/remove-member.hook'
 import { pageTitle } from '../../../../_shared/page-title-focus/page-title-focus'
 import { useToast } from '../../../../_shared/toast/toast'
-import { firstName } from '../../_shared/first-name'
+import { firstName } from '../../_shared/first-name/first-name'
 
 // «¿Quitar a X?», over their record. Nothing undoes it, so the word is typed first. Without connection, or refused, it
 // stays open to try again.

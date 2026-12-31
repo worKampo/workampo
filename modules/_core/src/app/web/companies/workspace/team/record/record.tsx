@@ -17,7 +17,7 @@ import { DrawerAccess } from '../../../../_shared/no-access/drawer-access/drawer
 import { RecordSkeleton } from '../../../../_shared/record/_shared/record-skeleton'
 import { useRecordTab } from '../../../../_shared/tabs/record-tab/record-tab.hook'
 import { useToast } from '../../../../_shared/toast/toast'
-import { firstName } from '../../_shared/first-name'
+import { firstName } from '../../_shared/first-name/first-name'
 import { LatestChanges } from '../../_shared/latest-changes/latest-changes'
 import { PersonAvatar } from '../../_shared/person-avatar'
 import { useRetry } from '../../_shared/retry.hook'

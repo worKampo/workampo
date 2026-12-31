@@ -8,7 +8,7 @@ import { useOwnerCandidates } from '#app/use-cases/companies/settings/list-owner
 import { LoadError } from '../../../../_shared/load-error'
 import { pageTitle } from '../../../../_shared/page-title-focus/page-title-focus'
 import { RecordSkeleton } from '../../../../_shared/record/_shared/record-skeleton'
-import { firstName } from '../../_shared/first-name'
+import { firstName } from '../../_shared/first-name/first-name'
 import { OwnershipChoice } from './ownership.choice'
 import { usePassing } from './ownership.hook'
 

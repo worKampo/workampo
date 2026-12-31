@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { useAccessChange } from '#app/use-cases/companies/members/change-access/change-access.hook'
 import type { Member } from '#app/use-cases/companies/members/person-summary/person-summary.record.hook'
-import { firstName } from '../../_shared/first-name'
+import { firstName } from '../../_shared/first-name/first-name'
 import type { Giving } from './give-access/give-access.hook'
 import { type RowChange, useAccessChanges } from './record.access-changes.hook'
 import { RecordAccesses } from './record.accesses'

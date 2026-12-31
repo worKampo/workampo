@@ -24,7 +24,10 @@ const candidatesOf = async (asked: Parameters<typeof ask>[0]) => {
   return (await response.json<{ items: Candidate[] }>()).items
 }
 
-const setStatus = (db: D1Database, { memberId, status }: { memberId: string; status: string }) =>
+const setStatus = (
+  db: typeof env.DB_GLOBAL,
+  { memberId, status }: { memberId: string; status: string },
+) =>
   db
     .prepare(
       `UPDATE ${db === env.DB_GLOBAL ? 'core_user_membership' : 'core_member'} SET status = ? WHERE id = ?`,

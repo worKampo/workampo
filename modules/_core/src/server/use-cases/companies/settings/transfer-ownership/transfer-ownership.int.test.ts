@@ -124,7 +124,7 @@ describe('what is refused, changing nothing', () => {
 
   it('@id:companies-360-2 nor one who is suspended or leaving, in either database', async () => {
     const { company, owner, rosa } = await northwindWithPeople()
-    const set = (db: D1Database, { table, status }: { table: string; status: string }) =>
+    const set = (db: typeof env.DB_GLOBAL, { table, status }: { table: string; status: string }) =>
       db.prepare(`UPDATE ${table} SET status = ? WHERE id = ?`).bind(status, rosa.memberId).run()
     const before = await stateOf(company)
 
