@@ -2,6 +2,7 @@
 import { cleanup, configure, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { companyContextQueryKey } from '#app/use-cases/companies/_api/query-keys'
 import { initI18n } from '../../../_shared/i18n/i18n'
 import { problem, renderApp } from '../../../_shared/testing/_shared/render-app'
 import { warmAppBeforeAll } from '../../../_shared/testing/_shared/warm-app'
@@ -29,8 +30,10 @@ function openAccount({
   path = OUTSIDE,
   leave,
   slow,
+  others = [],
 }: {
   path?: string
+  others?: { name: string; slug: string; role: string }[]
   // What answers late once she is out.
   slow?: string
   leave?: (out: () => void) => Response | Promise<Response>
@@ -38,6 +41,7 @@ function openAccount({
   const mine = [
     { name: 'Acme', slug: 'acme', role: 'member' },
     { name: 'Northwind', slug: 'northwind', role: 'owner' },
+    ...others,
   ]
   const asked: string[] = []
   const out = () => void mine.splice(0, 1)
@@ -214,6 +218,63 @@ describe('Mi cuenta: leaving a company', () => {
       expect(screen.getAllByText(LEFT)).toHaveLength(1)
     },
   )
+
+  it('@id:access-768-8 out already, the answer lost and the question closed in /account: coming back says it and keeps nothing of it', async () => {
+    const { queryClient } = openAccount({
+      leave: (out) => {
+        out()
+        return offline()
+      },
+    })
+    queryClient.setQueryData(companyContextQueryKey('acme'), { name: 'Acme', slug: 'acme' })
+    const dialog = await askToLeave()
+    await confirm(dialog)
+    await screen.findByText(/^Sin conexión/)
+    await userEvent.click(dialog.getByRole('button', { name: 'Cancelar' }))
+
+    window.dispatchEvent(new Event('visibilitychange'))
+
+    expect(await screen.findByText(LEFT)).toBeTruthy()
+    expect((await companies()).queryByRole('link', { name: 'Acme' })).toBeNull()
+    await waitFor(() =>
+      expect(queryClient.getQueryData(companyContextQueryKey('acme'))).toBeUndefined(),
+    )
+    expect(screen.getAllByText(LEFT)).toHaveLength(1)
+  })
+
+  it('@id:access-768-8 out of the open company and the answer lost, asking about another one does not hide it', async () => {
+    const { router } = openAccount({
+      path: '/c/acme/account',
+      others: [{ name: 'Contoso', slug: 'contoso', role: 'member' }],
+      leave: (out) => {
+        out()
+        return offline()
+      },
+    })
+    const dialog = await askToLeave()
+    await confirm(dialog)
+    await screen.findByText(/^Sin conexión/)
+    await userEvent.click(dialog.getByRole('button', { name: 'Cancelar' }))
+    await userEvent.click((await companies()).getByRole('button', { name: 'Salir de Contoso' }))
+    await screen.findByRole('alertdialog', { name: '¿Salir de Contoso?' })
+
+    window.dispatchEvent(new Event('visibilitychange'))
+
+    expect(await screen.findByText(LEFT)).toBeTruthy()
+    expect(router.state.location.pathname).toBe('/account')
+    expect(screen.queryByText(/Ya no estás en/)).toBeNull()
+  })
+
+  it('accesses that were changing leave them in: it says so and the question stays, to try again', async () => {
+    openAccount({
+      leave: () => problem({ status: 409, code: 'companies.leaving_interrupted' }),
+    })
+    await confirm(await askToLeave())
+
+    expect(await screen.findByText(/^No has salido: tus accesos/)).toBeTruthy()
+    expect(screen.getByRole('alertdialog')).toBeTruthy()
+    expect(screen.queryByText(LEFT)).toBeNull()
+  })
 
   it('whoever became the owner meanwhile stays, and the row says how to leave', async () => {
     const { mine } = openAccount({

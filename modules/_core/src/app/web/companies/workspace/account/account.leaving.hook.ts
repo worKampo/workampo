@@ -24,10 +24,14 @@ export function useLeaving(companies: Company[] | undefined) {
   const { mutateAsync, isPending } = useLeaveCompany()
   const [asked, setAsked] = useState<Company | null>(null)
   const [notice, setNotice] = useState<Message | null>(null)
-  // The company of the menu, once confirmed: if the answer is lost one may be out of it, even with the question closed.
-  const [tried, setTried] = useState<Company | null>(null)
+  // The companies confirmed: if the answer is lost one may be out of them, even with the question closed or about another.
+  const [tried, setTried] = useState<Company[]>([])
+  const untry = useCallback(
+    (slug: string) => setTried((before) => before.filter((company) => company.slug !== slug)),
+    [],
+  )
   const isEnding = useRef(false)
-  useLeavingOpenCompany(tried?.slug)
+  useLeavingOpenCompany(tried.find(({ slug }) => slug === open)?.slug)
 
   // Once the question is gone: a toast raised inside a modal that closes at once is lost with it.
   useEffect(() => {
@@ -50,39 +54,43 @@ export function useLeaving(companies: Company[] | undefined) {
   )
   // One is out when the company leaves the list. The row goes before the question, so the focus does not go back to a
   // button about to leave.
-  const leaving = asked ?? tried
-  const isOut =
-    leaving !== null &&
-    companies !== undefined &&
-    !companies.some(({ slug }) => slug === leaving.slug)
   useEffect(() => {
     // While the request is out, what comes after belongs to its answer.
-    if (!isOut || !leaving || isPending) return
-    if (leaving.slug === tried?.slug) {
-      void endOpen(leaving)
+    if (!companies || isPending) return
+    const isOut = (company: Company) => !companies.some(({ slug }) => slug === company.slug)
+    const lost = tried.find(isOut)
+    if (lost && lost.slug === open) {
+      void endOpen(lost)
       return
     }
-    setNotice({ tone: 'success', text: t('leaving.done', { company: leaving.name }) })
-    setAsked(null)
-  }, [isOut, leaving, tried, isPending, endOpen, t])
+    const left = lost ?? (asked && isOut(asked) ? asked : undefined)
+    if (!left) return
+    setNotice({ tone: 'success', text: t('leaving.done', { company: left.name }) })
+    setAsked((now) => (now?.slug === left.slug ? null : now))
+    if (!lost) return
+    untry(lost.slug)
+    void forget(lost.slug)
+  }, [companies, asked, tried, open, isPending, endOpen, untry, forget, t])
 
   async function confirm() {
     if (!asked || isPending) return
-    if (asked.slug === open) setTried(asked)
+    setTried((before) => [...before.filter(({ slug }) => slug !== asked.slug), asked])
     try {
       await mutateAsync(asked.slug)
     } catch (error) {
       const status = error instanceof ApiError ? error.status : undefined
       const text = status === 0 ? t('leaving.offline') : te(errorKeyOf(error))
+      // Refused, so one is still in: only an answer that was lost leaves the doubt.
+      if (status === 403 || status === 409) untry(asked.slug)
       // One owns it now, which its row says: there is nothing to try again.
       if (status !== 403) return toast({ tone: 'error', text })
       setNotice({ tone: 'error', text })
-      setTried(null)
 
       return setAsked(null)
     }
-    if (asked.slug !== open) return forget(asked.slug)
-    await endOpen(asked)
+    if (asked.slug === open) return endOpen(asked)
+    untry(asked.slug)
+    await forget(asked.slug)
   }
   // While the request is out the question stays: what comes after belongs to its answer.
   const cancel = () => {

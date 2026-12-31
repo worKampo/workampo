@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { useEffect } from 'react'
+import { useCallback, useEffect } from 'react'
 import { useApiClient } from '../../../_shared/api-client-context'
 import { ApiError } from '../../../_shared/api-error/api-error'
 import type { listMyCompanies } from '../../_api/companies.api'
@@ -51,19 +51,22 @@ export function useLeavingOpenCompany(slug: string | undefined) {
 export function useForgetCompany() {
   const queryClient = useQueryClient()
 
-  return async (slug: string) => {
-    // An older list still on its way would bring the company back.
-    await queryClient.cancelQueries({ queryKey: myCompaniesQueryPrefix })
-    queryClient.setQueriesData<Mine>({ queryKey: myCompaniesQueryPrefix }, (mine) => {
-      if (!mine) return mine
-      const items = mine.items.filter((company) => company.slug !== slug)
+  return useCallback(
+    async (slug: string) => {
+      // An older list still on its way would bring the company back.
+      await queryClient.cancelQueries({ queryKey: myCompaniesQueryPrefix })
+      queryClient.setQueriesData<Mine>({ queryKey: myCompaniesQueryPrefix }, (mine) => {
+        if (!mine) return mine
+        const items = mine.items.filter((company) => company.slug !== slug)
 
-      return { ...mine, items, total: mine.total - (mine.items.length - items.length) }
-    })
-    void queryClient.invalidateQueries({ queryKey: myCompaniesQueryPrefix })
-    // Every key of a company is ['companies', what, slug, …].
-    queryClient.removeQueries({
-      predicate: ({ queryKey: [domain, , of] }) => domain === 'companies' && of === slug,
-    })
-  }
+        return { ...mine, items, total: mine.total - (mine.items.length - items.length) }
+      })
+      void queryClient.invalidateQueries({ queryKey: myCompaniesQueryPrefix })
+      // Every key of a company is ['companies', what, slug, …].
+      queryClient.removeQueries({
+        predicate: ({ queryKey: [domain, , of] }) => domain === 'companies' && of === slug,
+      })
+    },
+    [queryClient],
+  )
 }

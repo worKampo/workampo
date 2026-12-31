@@ -153,7 +153,8 @@ Example: Acceso solo en una parte de la empresa
 - Sale cualquiera, sea cual sea su rol y aunque su única unidad esté desactivada. Solo sale uno mismo: a los demás se les quita desde Equipo, y ahí nadie se quita a sí mismo.
 - El propietario no sale: su fila lo explica y lleva a «Transferir la propiedad», que se abre en los Ajustes de esa empresa, una sola vez.
 - Si es la empresa que está abierta, me quedo en Mi cuenta, ya sin su menú. En las otras pestañas que la tenían abierta sale «Ya no estás en …».
-- Sin conexión, la pregunta sigue abierta. Si ya había salido y se perdió la respuesta, se da por hecho al volver a confirmar, o solo, al recuperar la conexión o volver a la ventana.
+- Sin conexión, la pregunta sigue abierta. Si ya había salido y se perdió la respuesta, se da por hecho al volver a confirmar, o solo, al recuperar la conexión o volver a la ventana, también con la pregunta ya cerrada.
+- Si mis accesos cambian justo mientras salgo, sigo dentro: 409 `companies.leaving_interrupted`, y la pregunta sigue abierta para volver a intentarlo.
 - Nadie se va siendo el contacto principal: pasa al propietario en la misma operación. Las invitaciones que envió no cambian.
 - Queda en el historial como «Salió de la empresa», con los accesos perdidos y sin «Deshacer». Si la limpieza se corta, la termina el cron diario, como al [quitar a alguien](../companies/members.md#quitar-a-alguien). No cuenta para el tope de quitar personas.
 
