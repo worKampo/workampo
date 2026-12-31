@@ -1,4 +1,5 @@
 import { zValidator } from '@hono/zod-validator'
+import { LANGUAGES } from '@workampo/i18n'
 import { requestIdOf } from '@workampo/server/http/request-id'
 import { Hono } from 'hono'
 import { z } from 'zod'
@@ -10,7 +11,11 @@ import { CompaniesError } from '../../errors'
 import type { CompanyVariables } from '../../require-member.middleware'
 import { updateCompany } from './update-company.logic'
 
-const updateCompanySchema = z.strictObject({ name: nameSchema })
+// One setting at a time: each field saves itself.
+const updateCompanySchema = z.union([
+  z.strictObject({ name: nameSchema }),
+  z.strictObject({ defaultLanguage: z.enum(LANGUAGES) }),
+])
 
 export const updateCompanyRoute = new Hono<
   AppEnv & { Variables: AppEnv['Variables'] & SessionVariables & CompanyVariables }

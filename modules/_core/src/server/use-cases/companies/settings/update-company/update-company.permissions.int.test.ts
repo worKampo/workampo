@@ -8,7 +8,7 @@ import { settingsApi } from './update-company.test-support'
 
 // Ticket #303, E5: who changes the settings of a company.
 
-const CHANGES = [{ name: 'Northwind Global' }]
+const CHANGES = [{ name: 'Northwind Global' }, { defaultLanguage: 'en' }]
 
 describe('who may change the settings', () => {
   for (const change of CHANGES) {
