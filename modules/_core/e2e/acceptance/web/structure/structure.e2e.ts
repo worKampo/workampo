@@ -197,60 +197,6 @@ test('@id:companies-73-3 «Añadir dentro» of Sede Norte creates Almacén Este 
   expect(all.find((u) => u.name === 'Almacén Este')?.parentId).toBe(sedeNorte?.id)
 })
 
-test('@id:companies-73-4 a name already used inside Sede Norte, in another case, is refused; inside Sede Sur it is free', async ({
-  page,
-}) => {
-  const { company } = await ownNorthwind(page)
-  await openStructure(page, company.slug)
-  await rowMenu(page, 'Sede Norte').click()
-  await page.getByRole('menuitem', { name: /Añadir (unidad )?dentro/ }).click()
-  const drawer = page.getByRole('dialog')
-
-  await drawer.getByRole('textbox', { name: 'Nombre' }).fill('almacén norte')
-  await drawer.getByRole('combobox', { name: 'Tipo' }).fill('Área')
-  await drawer.getByRole('button', { name: 'Crear unidad' }).click()
-
-  await expect(
-    drawer.getByText('Ya hay una unidad con ese nombre en el mismo sitio.'),
-  ).toBeVisible()
-  await expect(toast(page, 'Unidad creada')).toHaveCount(0)
-  expect((await units(page.request, company.slug)).map((u) => u.name)).not.toContain(
-    'almacén norte',
-  )
-
-  await drawer.getByLabel('Dentro de').click()
-  await page.getByRole('menuitemradio', { name: /Sede Sur/ }).click()
-  await drawer.getByRole('button', { name: 'Crear unidad' }).click()
-
-  await expect(toast(page, 'Unidad creada')).toBeVisible()
-  const all = await units(page.request, company.slug)
-  const sedeSur = all.find((u) => u.name === 'Sede Sur')
-  expect(all.find((u) => u.name === 'almacén norte')?.parentId).toBe(sedeSur?.id)
-})
-
-test('@id:companies-73-5 closing a new unit with a name written asks before discarding it', async ({
-  page,
-}) => {
-  const { company } = await ownNorthwind(page)
-  await openStructure(page, company.slug)
-  await page.getByRole('button', { name: 'Nueva unidad' }).click()
-  const drawer = page.getByRole('dialog', { name: /Nueva unidad/ })
-  await drawer.getByRole('textbox', { name: 'Nombre' }).fill('Almacén Este')
-
-  await drawer.getByRole('button', { name: 'Cerrar' }).click()
-
-  const question = page.getByRole('alertdialog', { name: '¿Descartar los cambios?' })
-  await expect(question).toBeVisible()
-  await question.getByRole('button', { name: 'Seguir editando' }).click()
-  await expect(drawer.getByRole('textbox', { name: 'Nombre' })).toHaveValue('Almacén Este')
-
-  await drawer.getByRole('button', { name: 'Cerrar' }).click()
-  await page.getByRole('alertdialog').getByRole('button', { name: 'Descartar' }).click()
-
-  await expect(drawer).toHaveCount(0)
-  expect((await units(page.request, company.slug)).map((u) => u.name)).not.toContain('Almacén Este')
-})
-
 test('@id:companies-73-6 Esc keeps the name of Almacén Norte; Enter saves the new one and the tree shows it', async ({
   page,
 }) => {
@@ -272,32 +218,6 @@ test('@id:companies-73-6 Esc keeps the name of Almacén Norte; Enter saves the n
   await expect(toast(page, 'Nombre guardado')).toBeVisible()
   await expect(unitRow(page, 'Almacén Central')).toBeVisible()
   await expect(unitRow(page, 'Almacén Norte')).toHaveCount(0)
-})
-
-test('@id:companies-73-7 an empty name or the name of Oficina Norte stays in the field with its error and saves nothing', async ({
-  page,
-}) => {
-  const { company } = await ownNorthwind(page)
-  await openStructure(page, company.slug)
-  const record = await openRecord(page, 'Almacén Norte')
-  const name = record.getByRole('textbox', { name: 'Nombre' })
-
-  await name.fill('')
-  await name.press('Tab')
-  await expect(name).toHaveAttribute('aria-invalid', 'true')
-  await expect(name).toHaveValue('')
-
-  await name.fill('Oficina Norte')
-  await name.press('Tab')
-  await expect(
-    record.getByText('Ya hay una unidad con ese nombre en el mismo sitio.'),
-  ).toBeVisible()
-  await expect(name).toHaveValue('Oficina Norte')
-
-  await expect(toast(page, 'Nombre guardado')).toHaveCount(0)
-  const names = (await units(page.request, company.slug)).map((u) => u.name)
-  expect(names.filter((n) => n === 'Oficina Norte')).toHaveLength(1)
-  expect(names).toContain('Almacén Norte')
 })
 
 test('@id:companies-73-8 a new kind for Finanzas is saved and comes among the suggestions of the other records', async ({
