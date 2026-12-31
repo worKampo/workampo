@@ -99,12 +99,6 @@ Example: Dar otro rol en la misma unidad cambia el acceso que ya tenía
   When le dan Administrador en "Sede Norte"
   Then tiene un solo acceso en "Sede Norte", ahora de Administrador
   And puede tener a la vez accesos en otras unidades, uno en cada una
-
-@id:companies-74-12
-Example: Dos roles en la misma unidad de antes se quedan en el más fuerte
-  Given "Ana" tiene Miembro y Administrador en "Sede Norte" antes de la migración
-  When se aplica la migración
-  Then le queda solo Administrador en "Sede Norte"
 ```
 
 #### Los accesos se leen en cada petición: uno quitado deja de valer en la siguiente, sin cerrar la sesión

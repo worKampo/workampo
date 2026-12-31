@@ -1,6 +1,7 @@
 import { env } from 'cloudflare:workers'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import type { VerifiedIdentity } from '#domain/_shared/identity'
+import { racingGlobalDb } from '../../../../db/racing-db.test-support'
 
 // Ticket #455, E3: a code another account holds is drawn again. The seam is the domain rule
 // `newAltKey` of `#domain/_shared/alt-key/alt-key`, which account creation calls: here it answers the codes a
@@ -102,6 +103,26 @@ describe('completeSignIn, the code of a new account', () => {
 
     expect(draws.count).toBe(4)
     expect(await altKeyOf(user.id)).toBe(free)
+  })
+
+  it('@id:access-455-3 a code another account takes at the same moment is refused by the database, and the new account gets another one', async () => {
+    const holder = await completeSignIn(env, { identity: newIdentity() })
+    const [stolen, free] = [freeCode(), freeCode()]
+    draws.count = 0
+    draws.scripted.push(stolen, free)
+    const steal = () =>
+      env.DB_GLOBAL.prepare('UPDATE core_user SET alt_key = ? WHERE id = ?')
+        .bind(stolen, holder.user.id)
+        .run()
+
+    const { user } = await completeSignIn(
+      { ...env, DB_GLOBAL: racingGlobalDb({ isTime: () => draws.count > 0, write: steal }) },
+      { identity: newIdentity() },
+    )
+
+    expect(draws.count).toBe(2)
+    expect(await altKeyOf(user.id)).toBe(free)
+    expect(await altKeyOf(holder.user.id)).toBe(stolen)
   })
 
   it('@id:access-455-2 signing in again, also with a new email, keeps the code', async () => {

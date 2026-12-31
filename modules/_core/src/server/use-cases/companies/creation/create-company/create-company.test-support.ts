@@ -81,7 +81,7 @@ export async function count(table: string, [column, value]: [string, unknown]) {
 }
 
 export const companiesWithSlug = (slug: string) => count('core_company', ['slug', slug])
-export const companiesOf = (userId: string) => count('core_members', ['user_id', userId])
+export const companiesOf = (userId: string) => count('core_user_membership', ['user_id', userId])
 
 export async function shardRows(tenantId: string) {
   return {

@@ -106,7 +106,7 @@ describe('requireMember', () => {
     const { token, userId } = await newSession()
     const company = await createCompany(token)
     const member = await env.DB_GLOBAL.prepare(
-      'SELECT id FROM core_members WHERE tenant_id = ? AND user_id = ?',
+      'SELECT id FROM core_user_membership WHERE tenant_id = ? AND user_id = ?',
     )
       .bind(company.id, userId)
       .first<{ id: string }>()

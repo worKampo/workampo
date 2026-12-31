@@ -10,7 +10,7 @@ export const roles = sqliteTable(
     key: text({ enum: ['owner', 'admin', 'member', 'viewer'] }).primaryKey(),
     createdAt: text().notNull(),
   },
-  (table) => [check('roles_key', sql`${table.key} IN ('owner', 'admin', 'member', 'viewer')`)],
+  (table) => [check('core_role_key', sql`${table.key} IN ('owner', 'admin', 'member', 'viewer')`)],
 )
 
 // One row per role and action it grants. Only core actions for now (ADR-0097 point 10: the module prefix).
@@ -25,6 +25,6 @@ export const rolePermissions = sqliteTable(
   },
   (table) => [
     primaryKey({ columns: [table.roleKey, table.actionKey] }),
-    check('role_permissions_action_key', sql`${table.actionKey} GLOB 'core.*'`),
+    check('core_role_permission_action_key', sql`${table.actionKey} GLOB 'core.*'`),
   ],
 )

@@ -10,8 +10,7 @@ import {
 } from './list-my-companies.test-support'
 
 // Ticket #455, E9 (ADR-0095 point 3): my companies read the index, `core_user_membership` in DB_GLOBAL; the
-// role of each is still the one of my accesses on its root unit in the shard, as before. The legacy
-// global `core_members` is read by nothing.
+// role of each is still the one of my accesses on its root unit in the shard, as before.
 
 type Role = 'owner' | 'admin' | 'member' | 'viewer'
 
@@ -19,38 +18,23 @@ type Membership = {
   name: string
   memberStatus?: MemberStatus
   roles?: Role[]
-  // The index row (the default), only the legacy global row, or both with these statuses.
-  rows?: 'index' | 'legacy' | { index: MemberStatus; legacy: MemberStatus }
 }
 
-// A company in DB_GLOBAL, my membership in the tables `rows` names, and in the shard the root unit, my
-// member and my accesses on the root. One id for the index row, the legacy row, the member and the
-// accesses, as creation writes them.
+// A company and my index row in DB_GLOBAL, and in the shard the root unit, my member and my accesses on the
+// root. One id for the index row, the member and the accesses, as creation writes them.
 async function addCompany(userId: string, membership: Membership) {
-  const { name, memberStatus = 'active', roles = ['owner'], rows = 'index' } = membership
+  const { name, memberStatus = 'active', roles = ['owner'] } = membership
   const id = crypto.randomUUID()
   const memberId = crypto.randomUUID()
   const slug = `co-${random()}`
-  const statuses: { index?: MemberStatus; legacy?: MemberStatus } =
-    typeof rows === 'object' ? rows : { [rows]: memberStatus }
-  const global = [
+  await env.DB_GLOBAL.batch([
     env.DB_GLOBAL.prepare(
       "INSERT INTO core_company (id, slug, name, shard_id, status, created_at, updated_at, updated_by) VALUES (?, ?, ?, 'shard-1', 'active', ?, ?, ?)",
     ).bind(id, slug, name, AT, AT, userId),
-  ]
-  if (statuses.index)
-    global.push(
-      env.DB_GLOBAL.prepare(
-        'INSERT INTO core_user_membership (id, tenant_id, user_id, status, main_role, created_at, updated_at, updated_by) VALUES (?, ?, ?, ?, NULL, ?, ?, ?)',
-      ).bind(memberId, id, userId, statuses.index, AT, AT, userId),
-    )
-  if (statuses.legacy)
-    global.push(
-      env.DB_GLOBAL.prepare(
-        'INSERT INTO core_members (id, tenant_id, user_id, status, created_at, updated_at, updated_by) VALUES (?, ?, ?, ?, ?, ?, ?)',
-      ).bind(memberId, id, userId, statuses.legacy, AT, AT, userId),
-    )
-  await env.DB_GLOBAL.batch(global)
+    env.DB_GLOBAL.prepare(
+      'INSERT INTO core_user_membership (id, tenant_id, user_id, status, main_role, created_at, updated_at, updated_by) VALUES (?, ?, ?, ?, NULL, ?, ?, ?)',
+    ).bind(memberId, id, userId, memberStatus, AT, AT, userId),
+  ])
   await env.DB_SHARD_1.batch([
     env.DB_SHARD_1.prepare(
       "INSERT INTO core_unit (id, tenant_id, parent_id, name, kind, path, attributes, is_active, created_at, updated_at, updated_by) VALUES (?, ?, NULL, ?, 'company', ?, '{}', 1, ?, ?, ?)",
@@ -85,30 +69,6 @@ describe('GET /api/companies reads the index', () => {
     ])
   })
 
-  it('@id:companies-455-4 a membership only in the legacy global table is not listed', async () => {
-    const { token, userId } = await newSession()
-    const indexed = await addCompany(userId, { name: 'Alfa' })
-    await addCompany(userId, { name: 'Beta', rows: 'legacy' })
-
-    const { items, total } = await page(token)
-
-    expect(total).toBe(1)
-    expect(slugs(items)).toEqual([indexed.slug])
-  })
-
-  it('@id:companies-455-4 the status that counts is the index one, not the legacy one', async () => {
-    const { token, userId } = await newSession()
-    const listed = await addCompany(userId, {
-      name: 'Alfa',
-      rows: { index: 'active', legacy: 'suspended' },
-    })
-    await addCompany(userId, { name: 'Beta', rows: { index: 'leaving', legacy: 'active' } })
-
-    const { items } = await page(token)
-
-    expect(slugs(items)).toEqual([listed.slug])
-  })
-
   it('@id:companies-455-4 paginates as before: by name, with the total of every page', async () => {
     const { token, userId } = await newSession()
     const [alfa, beta, gamma] = [
@@ -139,7 +99,7 @@ describe('GET /api/companies reads the index', () => {
   })
 
   it('@id:companies-455-4 a company I create is listed from the index, with the owner role', async () => {
-    const { token, userId } = await newSession()
+    const { token } = await newSession()
     const slug = `northwind-${random()}`
     const created = await exports.default.fetch('https://app.test/api/companies', {
       method: 'POST',
@@ -151,8 +111,6 @@ describe('GET /api/companies reads the index', () => {
       body: JSON.stringify({ name: 'Northwind', slug, defaultLanguage: 'es', userName: 'Ana' }),
     })
     expect(created.status).toBe(201)
-    // Without the legacy row only the index can list it.
-    await env.DB_GLOBAL.prepare('DELETE FROM core_members WHERE user_id = ?').bind(userId).run()
 
     const { items } = await page(token)
 

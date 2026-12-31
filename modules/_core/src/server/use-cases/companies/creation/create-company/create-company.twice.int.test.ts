@@ -35,7 +35,7 @@ describe('POST /api/companies when the same slug or request arrives twice', () =
       .bind(slug)
       .first<{ id: string }>()
     expect(await companiesWithSlug(slug)).toBe(1)
-    expect(await count('core_members', ['tenant_id', company?.id])).toBe(1)
+    expect(await count('core_user_membership', ['tenant_id', company?.id])).toBe(1)
     expect(await count('core_company_contact', ['tenant_id', company?.id])).toBe(1)
   })
 

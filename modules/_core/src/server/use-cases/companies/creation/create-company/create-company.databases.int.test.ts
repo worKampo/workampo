@@ -10,9 +10,9 @@ import {
 } from './create-company.test-support'
 
 // Ticket #455 (ADR-0095): creating a company writes the company, its code and my index row
-// (`core_user_membership`) in DB_GLOBAL, still the legacy global `core_members` row (ADR-0033 Expand), and in
-// its shard my member (`core_member`, with the copy of my data), the root unit named as the company, my
-// owner access and the profile. The index row, the shard member, the legacy row and my access share one id.
+// (`core_user_membership`) in DB_GLOBAL, and in its shard my member (`core_member`, with the copy of my
+// data), the root unit named as the company, my owner access and the profile. The index row, the shard
+// member and my access share one id.
 
 const ALT_KEY = /^[BCDFGHJKLMNPRSTVWXYZ]{3}-[0-9]{4}$/
 
@@ -30,11 +30,6 @@ const indexRows = (tenantId: string) =>
   env.DB_GLOBAL.prepare(
     'SELECT id, user_id, status, main_role FROM core_user_membership WHERE tenant_id = ?',
   )
-    .bind(tenantId)
-    .all()
-
-const legacyRows = (tenantId: string) =>
-  env.DB_GLOBAL.prepare('SELECT id, user_id, status FROM core_members WHERE tenant_id = ?')
     .bind(tenantId)
     .all()
 
@@ -77,17 +72,16 @@ async function counts(tenantId: string) {
 
   return {
     index: await one(env.DB_GLOBAL, 'core_user_membership'),
-    legacy: await one(env.DB_GLOBAL, 'core_members'),
     members: await one(env.DB_SHARD_1, 'core_member'),
     units: await one(env.DB_SHARD_1, 'core_unit'),
     accesses: await one(env.DB_SHARD_1, 'core_member_access'),
   }
 }
 
-const ONE_OF_EACH = { index: 1, legacy: 1, members: 1, units: 1, accesses: 1 }
+const ONE_OF_EACH = { index: 1, members: 1, units: 1, accesses: 1 }
 
 describe('POST /api/companies writes the index in DB_GLOBAL and the member in its shard', () => {
-  it('@id:companies-455-2 my index row is active with the main role owner, and the legacy row is still written with the same id', async () => {
+  it('@id:companies-455-2 my index row is active with the main role owner', async () => {
     const { token, userId } = await newSession()
 
     const company = await create(token)
@@ -95,9 +89,6 @@ describe('POST /api/companies writes the index in DB_GLOBAL and the member in it
     const index = await indexRows(company.id)
     expect(index.results).toEqual([
       { id: expect.any(String), user_id: userId, status: 'active', main_role: 'owner' },
-    ])
-    expect((await legacyRows(company.id)).results).toEqual([
-      { id: index.results[0]?.id, user_id: userId, status: 'active' },
     ])
   })
 

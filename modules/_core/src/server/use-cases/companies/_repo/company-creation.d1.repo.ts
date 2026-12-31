@@ -7,7 +7,7 @@ import {
   type companyCreationRequests,
   users,
 } from '#server/db/schema/global.d1'
-import { legacyMembers, memberships } from '#server/db/schema/global-memberships.d1'
+import { memberships } from '#server/db/schema/global-memberships.d1'
 import { companyCreationRequestRepo } from './company-creation-request.d1.repo'
 
 type Env = { DB_GLOBAL: D1Database }
@@ -91,15 +91,19 @@ export async function commitGlobalCreation(env: Env, writes: GlobalCreation) {
   const db = globalDb(env)
   const { company, memberId, userId, at } = writes
   const audit = { createdAt: at, updatedAt: at, updatedBy: userId }
-  const member = { id: memberId, tenantId: company.id, userId, status: 'active' as const }
 
   const results = await db
     .batch([
       db.insert(companies).values({ ...company, status: 'active', ...audit }),
-      // The index row shares its id with the shard member and the legacy row.
-      db.insert(memberships).values({ ...member, mainRole: 'owner', ...audit }),
-      // Legacy, still written until the Contract step (ADR-0033 Expand).
-      db.insert(legacyMembers).values({ ...member, ...audit }),
+      // The index row shares its id with the shard member.
+      db.insert(memberships).values({
+        id: memberId,
+        tenantId: company.id,
+        userId,
+        status: 'active',
+        mainRole: 'owner',
+        ...audit,
+      }),
       db
         .insert(companyContacts)
         .values({ tenantId: company.id, topic: 'main', userId, createdAt: at }),

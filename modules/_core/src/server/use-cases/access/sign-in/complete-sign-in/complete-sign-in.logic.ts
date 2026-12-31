@@ -24,7 +24,8 @@ export async function completeSignIn(env: Env, signIn: SignIn) {
     return await signInOnce(env, signIn)
   } catch (error) {
     // Two first sign-ins of one email race: the loser hits the unique index, or reads the winner's
-    // user before its identity (the two reads are not one snapshot). Reading again settles both.
+    // user before its identity (the two reads are not one snapshot). Reading again settles both, and
+    // draws another code for a new account whose code was taken meanwhile.
     if (!(error instanceof UniqueViolationError) && !isContactSupport(error)) throw error
 
     return signInOnce(env, signIn)
@@ -93,7 +94,7 @@ function userOf({
 }
 
 // The code is drawn again while another account holds it. Two accounts created at once could still draw
-// the same one, a chance in 8·10⁷; the unique index of the Contract step closes it.
+// the same one, a chance in 8·10⁷: the unique index refuses the second, and the sign-in runs again.
 const ALT_KEY_DRAWS = 20
 
 async function freeAltKey(env: Env) {

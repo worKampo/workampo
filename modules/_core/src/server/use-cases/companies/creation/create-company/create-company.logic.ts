@@ -7,6 +7,7 @@ import { NEW_COMPANY_SHARD_ID } from '../../../_shared/tenancy/_shared/placement
 import {
   commitGlobalCreation,
   isCompanyAltKeyTaken,
+  slugExists,
   userHasName,
 } from '../../_repo/company-creation.d1.repo'
 import { companyCreationRequestRepo } from '../../_repo/company-creation-request.d1.repo'
@@ -99,13 +100,12 @@ async function createInGlobal(
     slug: body.slug,
     name: body.name,
     shardId: NEW_COMPANY_SHARD_ID,
-    altKey: await freeAltKey(env),
   }
   const memberId = newId(now)
-  let committed: { nameWritten: boolean }
-  try {
-    committed = await commitGlobalCreation(env, {
-      company,
+  const commit = async () => {
+    const altKey = await freeAltKey(env)
+    const { nameWritten } = await commitGlobalCreation(env, {
+      company: { ...company, altKey },
       memberId,
       userId,
       userName: body.userName,
@@ -114,13 +114,22 @@ async function createInGlobal(
       defaultLanguage: body.defaultLanguage,
       at: now.toISOString(),
     })
+
+    return { altKey, nameWritten }
+  }
+  let committed: Awaited<ReturnType<typeof commit>>
+  try {
+    committed = await commit()
   } catch (error) {
     if (!(error instanceof UniqueViolationError)) throw error
-    // The same request sent twice at once lost the race to itself; otherwise the slug is someone else's.
+    // The same request sent twice at once lost the race to itself.
     const raced = await find()
-    if (!raced) throw new CompaniesError('companies.slug_taken', { cause: error })
+    if (raced) return raced
+    if (await slugExists(env, body.slug))
+      throw new CompaniesError('companies.slug_taken', { cause: error })
 
-    return raced
+    // Another company took the code between its draw and the write: once more, with another one.
+    committed = await commit()
   }
   // My first name was written with the company: the copies of my data in my other companies follow it.
   if (committed.nameWritten) await sendPersonCopiesOrReport(env, userId)
@@ -131,13 +140,13 @@ async function createInGlobal(
     slug: company.slug,
     name: company.name,
     shardId: company.shardId,
-    altKey: company.altKey,
+    altKey: committed.altKey,
     memberId,
   }
 }
 
 // The code is drawn again while another company holds it. Two companies created at once could still draw
-// the same one, a chance in 8·10⁷; the unique index of the Contract step closes it.
+// the same one, a chance in 8·10⁷: the unique index refuses the second, and it is written with another.
 const ALT_KEY_DRAWS = 20
 
 async function freeAltKey(env: Env) {

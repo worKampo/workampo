@@ -131,16 +131,8 @@ describe('the core actions and the system roles’ permissions', () => {
       ).results
     const before = { roles: await roles(), rows: await storedRows() }
 
-    // The migrations name the tables as they were then; later ones renamed them (ticket #655).
-    for (const name of [/_insert_roles\.sql$/, /_insert_role_permissions\.sql$/])
-      await replay(
-        'global',
-        migrationQueries('global', name).map((query) =>
-          query
-            .replaceAll('core_role_permissions', 'core_role_permission')
-            .replaceAll('core_roles', 'core_role'),
-        ),
-      )
+    for (const name of [/_insert_role\.sql$/, /_insert_role_permission\.sql$/])
+      await replay('global', migrationQueries('global', name))
 
     expect({ roles: await roles(), rows: await storedRows() }).toEqual(before)
   })

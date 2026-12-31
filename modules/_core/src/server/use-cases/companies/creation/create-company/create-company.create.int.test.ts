@@ -43,7 +43,9 @@ describe('POST /api/companies', () => {
         .first(),
     ).toEqual({ slug, name: valid.name, shard_id: 'shard-1', status: 'active' })
     expect(
-      await env.DB_GLOBAL.prepare('SELECT user_id, status FROM core_members WHERE tenant_id = ?')
+      await env.DB_GLOBAL.prepare(
+        'SELECT user_id, status FROM core_user_membership WHERE tenant_id = ?',
+      )
         .bind(company.id)
         .all(),
     ).toMatchObject({ results: [{ user_id: userId, status: 'active' }] })
@@ -81,7 +83,9 @@ describe('POST /api/companies', () => {
         },
       ],
     })
-    const member = await env.DB_GLOBAL.prepare('SELECT id FROM core_members WHERE tenant_id = ?')
+    const member = await env.DB_GLOBAL.prepare(
+      'SELECT id FROM core_user_membership WHERE tenant_id = ?',
+    )
       .bind(company.id)
       .first<{ id: string }>()
     expect(
