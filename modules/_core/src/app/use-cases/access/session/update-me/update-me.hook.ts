@@ -6,14 +6,12 @@ import { ME_QUERY_KEY } from '../../_api/query-keys'
 import { type getMe, updateMe } from '../../_api/session.api'
 
 // Same session, so only me changes: never replaceSession. A late answer after a sign-out or another
-// sign-in must not bring the previous account back. One at a time and in order, so of two quick choices, one in Mi
-// cuenta and one in the user menu, the last one stays.
+// sign-in must not bring the previous account back.
 export function useUpdateMe() {
   const client = useApiClient()
   const queryClient = useQueryClient()
 
   return useMutation({
-    scope: { id: 'me' },
     mutationFn: (input: Parameters<typeof updateMe>[1]) => updateMe(client, input),
     onSuccess: (me) => keepIfSameAccount(queryClient, me),
   })

@@ -113,30 +113,66 @@ describe('Mi cuenta: the language', () => {
     expect(await title('My account')).toBeTruthy()
   })
 
-  it('@id:access-325-3 chosen here and, while it saves, another in the user menu: the last one stays', async () => {
+  // Mi cuenta with «EN» chosen and its save held until `release`; the account has Spanish chosen.
+  async function openSavingEnglish(
+    answer = (body: { language: string }) => Response.json({ ...ANA, ...body }),
+  ) {
     let release = () => {}
     const sent: unknown[] = []
     renderApp({
       path: PATH,
       answer: languageApi({
+        language: 'es',
         sent,
         patch: (body) =>
           body.language === 'en'
             ? new Promise((resolve) => {
                 release = () => resolve(Response.json({ ...ANA, ...body }))
               })
-            : Response.json({ ...ANA, ...body }),
+            : answer(body),
       }),
     })
-
     await userEvent.click(await option('English'))
     await waitFor(() => expect(sent).toHaveLength(1))
+
+    return { sent, release: () => release() }
+  }
+
+  const chooseHere = async (name: string) => userEvent.click(await option(name))
+  const chooseInMenu = async (name: string) => {
     const { menu } = await openAccountMenu(/Ana/)
-    await userEvent.click(within(menu).getByRole('menuitemradio', { name: 'Català' }))
+    await userEvent.click(within(menu).getByRole('menuitemradio', { name }))
+  }
+
+  it.each([
+    { where: 'here', choose: chooseHere, name: 'Català', language: 'ca' },
+    { where: 'in the user menu', choose: chooseInMenu, name: 'Català', language: 'ca' },
+    { where: 'here', choose: chooseHere, name: 'Español', language: 'es' },
+    { where: 'in the user menu', choose: chooseInMenu, name: 'Español', language: 'es' },
+  ])(
+    '@id:access-325-3 «$name» chosen $where while «EN» saves: the last one stays',
+    async ({ choose, name, language }) => {
+      const { sent, release } = await openSavingEnglish()
+
+      await choose(name)
+      expect((await screen.findByRole('radio', { name, hidden: true })).ariaBusy).toBe('true')
+      release()
+
+      await waitFor(() => expect(sent).toEqual([{ language: 'en' }, { language }]))
+      await waitFor(async () => expect((await option(name)).ariaBusy).not.toBe('true'))
+      expect(await isMarked(name)).toBe(true)
+      expect(document.documentElement.lang).toBe(language)
+    },
+  )
+
+  it('@id:access-325-6 when the last of two is not saved, the app is in the one that was', async () => {
+    const { release } = await openSavingEnglish(() => new Response('down', { status: 503 }))
+
+    await chooseHere('Català')
     release()
 
-    await waitFor(() => expect(document.documentElement.lang).toBe('ca'))
-    expect(sent).toEqual([{ language: 'en' }, { language: 'ca' }])
-    expect(await isMarked('Català')).toBe(true)
+    expect(await title('My account')).toBeTruthy()
+    expect(await screen.findByRole('alert', { hidden: true })).toBeTruthy()
+    expect(await isMarked('English')).toBe(true)
   })
 })
