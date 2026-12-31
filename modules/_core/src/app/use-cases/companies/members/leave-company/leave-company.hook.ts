@@ -1,9 +1,10 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useEffect } from 'react'
 import { useApiClient } from '../../../_shared/api-client-context'
 import { ApiError } from '../../../_shared/api-error/api-error'
 import type { listMyCompanies } from '../../_api/companies.api'
 import { leaveCompany } from '../../_api/people.api'
-import { myCompaniesQueryPrefix } from '../../_api/query-keys'
+import { companyLeavingQueryKey, myCompaniesQueryPrefix } from '../../_api/query-keys'
 import { isForbidden } from '../../_shared/forbidden'
 
 type Mine = Awaited<ReturnType<typeof listMyCompanies>>
@@ -27,6 +28,22 @@ export function useLeaveCompany() {
         await queryClient.invalidateQueries({ queryKey: myCompaniesQueryPrefix })
     },
   })
+}
+
+// While `slug` is being left from its own pages, its 404 does not say that one was removed: the list of my companies is
+// read again instead, and whoever is leaving goes on from it.
+export function useLeavingOpenCompany(slug: string | undefined) {
+  const queryClient = useQueryClient()
+
+  useEffect(() => {
+    if (slug === undefined) return
+    const queryKey = companyLeavingQueryKey(slug)
+    // Nobody watches it, so it would be dropped after a while.
+    queryClient.setQueryDefaults(queryKey, { gcTime: Number.POSITIVE_INFINITY })
+    queryClient.setQueryData(queryKey, true)
+
+    return () => queryClient.removeQueries({ queryKey })
+  }, [queryClient, slug])
 }
 
 // Drops all that is kept of a company one left, and takes it off my companies, which are read again. Apart from leaving:

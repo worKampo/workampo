@@ -1,7 +1,7 @@
 // @vitest-environment-options {"jsdom":{"url":"https://app.test/"}}
 import { cleanup, configure, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, beforeAll, describe, expect, it } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { initI18n } from '../../../_shared/i18n/i18n'
 import { problem, renderApp } from '../../../_shared/testing/_shared/render-app'
 import { warmAppBeforeAll } from '../../../_shared/testing/_shared/warm-app'
@@ -28,8 +28,11 @@ const offline = () => {
 function openAccount({
   path = OUTSIDE,
   leave,
+  slow,
 }: {
   path?: string
+  // What answers late once she is out.
+  slow?: string
   leave?: (out: () => void) => Response | Promise<Response>
 } = {}) {
   const mine = [
@@ -40,8 +43,9 @@ function openAccount({
   const out = () => void mine.splice(0, 1)
   const isIn = (slug: string) => mine.some((company) => company.slug === slug)
 
-  const answer = (request: Request) => {
+  const answer = async (request: Request) => {
     const { pathname } = new URL(request.url)
+    if (pathname === slow && !isIn('acme')) await new Promise((resolve) => setTimeout(resolve, 300))
     if (pathname === '/api/me') return Response.json({ ...ANA, language: 'es' })
     if (pathname === '/api/companies') return companiesAnswer(mine)
     if (pathname === '/api/t/acme/leave') {
@@ -170,6 +174,44 @@ describe('Mi cuenta: leaving a company', () => {
       expect(await screen.findByText(LEFT)).toBeTruthy()
       expect(asked).toHaveLength(2)
       expect(screen.queryByText(/Ya no estás en/)).toBeNull()
+    },
+  )
+
+  // Coming back to the window, or the connection, reads the company and the list again, and either may answer first.
+  it.each([
+    { first: 'the company', slow: '/api/companies', closes: false },
+    { first: 'the list', slow: '/api/t/acme/', closes: false },
+    { first: 'the company, the question closed', slow: '/api/companies', closes: true },
+  ])(
+    '@id:access-768-8 out already and the answer lost, coming back to the window says it is done: $first first',
+    async ({ slow, closes }) => {
+      const { router } = openAccount({
+        path: '/c/acme/account',
+        slow,
+        leave: (out) => {
+          out()
+          return offline()
+        },
+      })
+      const dialog = await askToLeave()
+      await confirm(dialog)
+      await screen.findByText(/^Sin conexión/)
+      if (closes) await userEvent.click(dialog.getByRole('button', { name: 'Cancelar' }))
+      const saidRemoved = vi.fn()
+      const watch = new MutationObserver(() => {
+        if (screen.queryByText(/Ya no estás en/)) saidRemoved()
+      })
+      watch.observe(document.body, { childList: true, subtree: true })
+
+      window.dispatchEvent(new Event('visibilitychange'))
+
+      expect(await screen.findByText(LEFT)).toBeTruthy()
+      watch.disconnect()
+      expect(saidRemoved).not.toHaveBeenCalled()
+      expect(router.state.location.pathname).toBe('/account')
+      expect(screen.queryByRole('alertdialog')).toBeNull()
+      expect(screen.queryByRole('navigation')).toBeNull()
+      expect(screen.getAllByText(LEFT)).toHaveLength(1)
     },
   )
 
