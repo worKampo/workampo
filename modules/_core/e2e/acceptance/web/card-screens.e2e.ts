@@ -105,7 +105,7 @@ test('@id:companies-280-1 with a session the account button at the right of the 
 }) => {
   await signInWithCode(page, IN_THREE)
   await expect(page).toHaveURL(/\/companies$/)
-  await expect(page.getByRole('link', { name: 'Crear otra empresa' })).toBeVisible()
+  await expect(page.getByRole('link', { name: /Sol Bakery/ })).toBeVisible()
 
   const button = avatarOf(page, IN_THREE)
   await expect(button).toHaveAttribute('aria-haspopup', 'menu')
@@ -117,7 +117,7 @@ test('@id:companies-280-1 with a session the account button at the right of the 
   await expect(menu.getByRole('group', { name: 'Idioma' })).toBeVisible()
   await expect(menu.getByRole('group', { name: 'Tema' })).toBeVisible()
   await expect(menu.getByRole('menuitem', { name: 'Cerrar sesión' })).toBeVisible()
-  await expect(menu.getByRole('menuitem', { name: /Mi cuenta/ })).toHaveCount(0)
+  await expect(menu.getByRole('menuitem', { name: /Mi cuenta/ })).toBeVisible()
 })
 
 test.describe('on a phone', () => {
@@ -127,7 +127,7 @@ test.describe('on a phone', () => {
     await page.setViewportSize({ width: 375, height: 812 })
     await signInWithCode(page, IN_THREE)
     await expect(page).toHaveURL(/\/companies$/)
-    await expect(page.getByRole('link', { name: 'Crear otra empresa' })).toBeVisible()
+    await expect(page.getByRole('link', { name: /Sol Bakery/ })).toBeVisible()
 
     const button = avatarOf(page, IN_THREE)
     await expect(button).toBeVisible()
@@ -212,7 +212,7 @@ test('@id:access-280-2 before signing in the footer asks to accept the terms, an
 
   await signInWithCode(page, IN_THREE)
   await expect(page).toHaveURL(/\/companies$/)
-  await expect(page.getByRole('link', { name: 'Crear otra empresa' })).toBeVisible()
+  await expect(page.getByRole('link', { name: /Sol Bakery/ })).toBeVisible()
 
   await expect(footer(page)).toHaveText(LINKS)
   await expect(footer(page).getByRole('link')).toHaveText(['Términos', 'Privacidad'])

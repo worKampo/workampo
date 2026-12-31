@@ -7,5 +7,14 @@
   "preferences": {
     "title": "Preferencias",
     "language_help": "El de la app y los emails que recibes"
+  },
+  "companies": {
+    "title": "Empresas",
+    "create_other": "Crear otra empresa",
+    "see_more": "Ver {{count}} más",
+    "none": "No estás en ninguna empresa",
+    "loading": "Cargando tus empresas",
+    "load_error": "No se han podido cargar tus empresas.",
+    "load_error_detail": "Sigues estando en ellas; solo ha fallado esta lista."
   }
 }

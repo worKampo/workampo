@@ -13,6 +13,7 @@
     "language_hint": "Short help under the language field.",
     "your_name": "Asked only when the account has no name yet.",
     "back_to_companies": "Link on the create-company screen that returns to the picker without creating anything.",
+    "back_to_account": "The same link when the person came from My account: it returns there. The name of the page as in the user menu.",
     "submitting": "Text of the create button while the company is being created. Keep the trailing ellipsis character."
   }
 }

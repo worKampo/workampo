@@ -6,7 +6,7 @@ One file per domain in `modules/_core/docs/`, or one folder with a file per topi
 
 | Spec                               | Includes                                                                                                                                            |
 | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`access`](access.md)              | Login, session, one-time codes, staff access ("Enter as")                                                                                           |
+| [`access`](access/README.md)       | A folder, one file per topic: signing in and out, with staff access ("Enter as"), and each person's account                                         |
 | [`companies`](companies/README.md) | A folder, one file per topic: the company, menu, pages, table views, structure, roles and accesses, people, invitations, history, undoing, settings |
 | [`billing`](billing.md)            | Plans, plan limits and flags, payments, grace, plan changes                                                                                         |
 | [`public-site`](public-site.md)    | worKampo's website and help, and each company's landing: sections, publishing, SEO, its content                                                     |

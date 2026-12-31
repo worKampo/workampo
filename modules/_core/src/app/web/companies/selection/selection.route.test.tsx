@@ -40,14 +40,6 @@ const MINE: Item[] = [
   { ...company('Clínica Norte', 'clinica-norte'), role: 'admin' },
 ]
 
-// The way to create another company, whatever its text: a link to the creation form.
-const createLink = () =>
-  waitFor(() => {
-    const link = document.querySelector<HTMLAnchorElement>('a[href="/companies/new"]')
-    if (!link) throw new Error('no link to /companies/new')
-    return link
-  })
-
 // Signed in as ana@example.com, a member of `companies`.
 function pickerApi(companies: Item[] = MINE, { list }: { list?: () => Response } = {}) {
   return (request: Request) => {
@@ -136,17 +128,15 @@ describe('the company picker, /companies', () => {
     expect(screen.getByText('Propietario · /c/northwind')).toBeTruthy()
   })
 
-  it('@id:companies-447-3 «Crear otra empresa» is a quiet link at the foot of the list, not the main button', async () => {
+  it('@id:companies-91-5 @id:companies-447-3 @id:access-769-4 it is only for choosing: nothing creates another company', async () => {
     renderApp({ path: '/companies', answer: pickerApi() })
-    const last = await screen.findByRole('link', { name: /Sol Bakery/ })
+    await screen.findByRole('link', { name: /Sol Bakery/ })
 
-    const create = screen.getByRole('link', { name: 'Crear otra empresa' })
+    const inCard = within(screen.getByRole('main'))
 
-    expect(create.getAttribute('href')).toBe('/companies/new')
-    expect(last.compareDocumentPosition(create) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    expect(create.className.split(/\s+/)).not.toContain('bg-ui')
-    expect(screen.queryByRole('link', { name: 'Crear una empresa nueva' })).toBeNull()
-    expect(screen.queryByRole('button', { name: /crear/i })).toBeNull()
+    expect(inCard.getAllByRole('listitem')).toHaveLength(MINE.length)
+    expect(document.querySelector('a[href="/companies/new"]')).toBeNull()
+    expect(screen.queryByText(/crear/i)).toBeNull()
   })
 
   it('outside a company the account menu says no role', async () => {
@@ -163,7 +153,7 @@ describe('the company picker, /companies', () => {
   it('@id:companies-280-1 the avatar is the only control at the right of the top bar, with no «Has entrado como» nor a sign-out button in the card', async () => {
     renderApp({ path: '/companies', answer: pickerApi() })
 
-    const create = await createLink()
+    const company = await screen.findByRole('link', { name: /Northwind/ })
 
     expect(document.body.textContent).not.toContain('Has entrado como')
     expect(screen.queryByRole('button', { name: 'Cerrar sesión' })).toBeNull()
@@ -173,11 +163,11 @@ describe('the company picker, /companies', () => {
     expect(avatar.getAttribute('aria-haspopup')).toBe('menu')
     expect(within(screen.getByRole('banner')).queryByRole('combobox')).toBeNull()
     // The bar comes before the card in the tab order and in the page.
-    expect(avatar.compareDocumentPosition(create) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(avatar.compareDocumentPosition(company) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(screen.getByRole('main').contains(avatar)).toBe(false)
   })
 
-  it('@id:companies-280-1 the avatar opens the user menu downwards, with the email, language, theme and «Cerrar sesión», without «Mi cuenta»', async () => {
+  it('@id:companies-280-1 the avatar opens the user menu downwards, with the email, «Mi cuenta», language, theme and «Cerrar sesión»', async () => {
     renderApp({ path: '/companies', answer: pickerApi() })
 
     await userEvent.click(await avatarOf(/ana@example\.com/))
@@ -188,7 +178,21 @@ describe('the company picker, /companies', () => {
     expect(within(menu).getByRole('group', { name: 'Idioma' })).toBeTruthy()
     expect(within(menu).getByRole('group', { name: 'Tema' })).toBeTruthy()
     expect(within(menu).getByRole('menuitem', { name: 'Cerrar sesión' })).toBeTruthy()
-    expect(within(menu).queryByText(/Mi cuenta/)).toBeNull()
+    expect(within(menu).getByRole('menuitem', { name: 'Mi cuenta' })).toBeTruthy()
+  })
+
+  it('@id:access-769-4 «Mi cuenta» of the account menu opens it without entering any company', async () => {
+    const { router } = renderApp({ path: '/companies', answer: pickerApi() })
+    await userEvent.click(await avatarOf(/ana@example\.com/))
+
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Mi cuenta' }))
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Mi cuenta' })).toBeTruthy()
+    expect(router.state.location.pathname).toBe('/account')
+    expect(screen.queryByRole('menu')).toBeNull()
+    // No side menu: the bar of these screens.
+    expect(screen.queryByRole('navigation')).toBeNull()
+    expect(await avatarOf(/ana@example\.com/)).toBeTruthy()
   })
 
   it('@id:companies-280-1 an account without a name shows its email only, once, in the menu header', async () => {
@@ -311,20 +315,15 @@ describe('the company picker, /companies', () => {
     expect(router.state.location.pathname).toMatch(/^\/c\/sol-bakery\/?$/)
   })
 
-  it('@id:companies-91-5 the link «Crear otra empresa» leads to the creation form', async () => {
-    const { router } = renderApp({ path: '/companies', answer: pickerApi() })
+  it('@id:companies-769-1 with no company it says so and leads to creating one', async () => {
+    const { router } = renderApp({ path: '/companies', answer: pickerApi([]) })
 
-    await userEvent.click(await screen.findByRole('link', { name: 'Crear otra empresa' }))
+    expect(await screen.findByText('No estás en ninguna empresa')).toBeTruthy()
+    expect(router.state.location.pathname).toBe('/companies')
+    await userEvent.click(screen.getByRole('link', { name: 'Crear empresa' }))
 
     expect(await screen.findByLabelText('Nombre de la empresa')).toBeTruthy()
     expect(router.state.location.pathname).toBe('/companies/new')
-  })
-
-  it('@id:companies-91-3 with no company the picker stays, empty, with the way to create one', async () => {
-    const { router } = renderApp({ path: '/companies', answer: pickerApi([]) })
-
-    expect(await createLink()).toBeTruthy()
-    expect(router.state.location.pathname).toBe('/companies')
   })
 
   it('@id:companies-91-2 without a session it leads to /login and back to the picker', async () => {
@@ -370,7 +369,7 @@ describe('the company picker, /companies', () => {
 
   it('@id:access-280-2 with a session the footer says «© year worKampo · Términos · Privacidad», with their links', async () => {
     renderApp({ path: '/companies', answer: pickerApi() })
-    await createLink()
+    await screen.findByRole('link', { name: /Northwind/ })
 
     const footer = screen.getByRole('contentinfo')
 

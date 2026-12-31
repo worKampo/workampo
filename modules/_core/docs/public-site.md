@@ -12,7 +12,7 @@ Antes de leer las reglas:
 - La web y la ayuda están en español, inglés y catalán, y cada idioma tiene su propia dirección.
 - La ayuda se abre desde la app con el «?» que hay junto a los títulos. Una **guía** explica una pantalla, y el «?» lleva a la de la pantalla en la que estás.
 
-Cómo se ve el «?» dentro de la app está en [las páginas](companies/pages.md), y las pantallas para entrar, en [acceso](access.md).
+Cómo se ve el «?» dentro de la app está en [las páginas](companies/pages.md), y las pantallas para entrar, en [acceso](access/sign-in.md).
 
 ## Rules
 
@@ -20,7 +20,7 @@ La landing de cada empresa no tiene reglas todavía: las primeras llegan con el 
 
 ### La web de worKampo está en `/`, en el idioma del navegador (inglés si no es español, inglés ni catalán), y lleva a entrar
 
-Todos los enlaces de la web que llevan a la entrada, los de entrar y los de crear la empresa, le pasan el idioma de la página: [cómo lo usa la entrada](access.md). En inglés el de entrar dice «Open app», porque con la sesión abierta lleva directo dentro.
+Todos los enlaces de la web que llevan a la entrada, los de entrar y los de crear la empresa, le pasan el idioma de la página: [cómo lo usa la entrada](access/sign-in.md). En inglés el de entrar dice «Open app», porque con la sesión abierta lleva directo dentro.
 
 Último ticket: #778
 

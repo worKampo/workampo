@@ -1,51 +1,6 @@
-import { CardList, Text } from '@workampo/ui/content'
-import { EditSurface } from '@workampo/ui/forms'
-import { Page } from '@workampo/ui/layout'
-import { useTranslation } from 'react-i18next'
-import { useMe } from '#app/use-cases/access/me.hook'
-import { useDocumentTitle } from '../../../_shared/document-title/document-title'
-import { CardRow } from '../../../_shared/layout/_shared/card-row'
-import { PageSection } from '../../../_shared/layout/_shared/page-section'
-import { Stack } from '../../../_shared/layout/_shared/stack'
-import { AccountLanguage } from './account.language'
+import { AccountContent } from './account.content'
 
-// Mi cuenta: what is of the person, whatever company they are in.
+// Mi cuenta inside a company, with its menu around it.
 export function AccountPage() {
-  const { t } = useTranslation(['account', 'companies'])
-  const { data: me } = useMe()
-  const title = t('companies:shell.account.my_account')
-  useDocumentTitle(title)
-
-  return (
-    <Page title={title}>
-      {me && (
-        <EditSurface type="settings">
-          <Stack gap="lg">
-            <PageSection title={t('profile.title')}>
-              <CardList>
-                <CardRow>
-                  <Stack gap="xs">
-                    <Text size="xs" tone="muted">
-                      {t('profile.email')}
-                    </Text>
-                    <Text weight="medium" dir="auto">
-                      {me.email}
-                    </Text>
-                    <Text size="xs" tone="muted">
-                      {t('profile.managed')}
-                    </Text>
-                  </Stack>
-                </CardRow>
-              </CardList>
-            </PageSection>
-            <PageSection title={t('preferences.title')}>
-              <CardList>
-                <AccountLanguage />
-              </CardList>
-            </PageSection>
-          </Stack>
-        </EditSurface>
-      )}
-    </Page>
-  )
+  return <AccountContent />
 }

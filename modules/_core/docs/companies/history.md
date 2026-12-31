@@ -458,4 +458,4 @@ Example: Quitan a la persona con su ficha abierta
 - Lo que guardan los accesos y las invitaciones: [permissions.md](permissions.md), [members.md](members.md) e [invitations.md](invitations.md).
 - Lo que guarda cambiar el nombre o el idioma de la empresa: [settings.md](settings.md).
 - Las vistas de la tabla: [views.md](views.md).
-- El registro de los accesos del soporte: [`access`](../access.md).
+- El registro de los accesos del soporte: [`access`](../access/README.md).

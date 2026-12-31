@@ -7,5 +7,14 @@
   "preferences": {
     "title": "Preferences",
     "language_help": "For the app and the emails you receive"
+  },
+  "companies": {
+    "title": "Companies",
+    "create_other": "Create another company",
+    "see_more": "Show {{count}} more",
+    "none": "You are not in any company",
+    "loading": "Loading your companies",
+    "load_error": "Your companies could not be loaded.",
+    "load_error_detail": "You are still in them; only this list failed."
   }
 }

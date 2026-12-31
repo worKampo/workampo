@@ -3,9 +3,9 @@
 import { cleanup, configure, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
-import { initI18n } from '../../_shared/i18n/i18n'
-import { renderApp } from '../../_shared/testing/_shared/render-app'
-import { warmAppBeforeAll } from '../../_shared/testing/_shared/warm-app'
+import { initI18n } from '../../../_shared/i18n/i18n'
+import { renderApp } from '../../../_shared/testing/_shared/render-app'
+import { warmAppBeforeAll } from '../../../_shared/testing/_shared/warm-app'
 import {
   ANA,
   expectLanguageToast,
@@ -18,7 +18,7 @@ import {
   openHome,
   setCookie,
   shellApi,
-} from './workspace.route.test-support'
+} from '../workspace.route.test-support'
 
 // The first visit downloads the lazy screen and its translations; under a busy check that is slow.
 configure({ asyncUtilTimeout: 5000 })

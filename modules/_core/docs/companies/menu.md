@@ -161,7 +161,7 @@ Example: Cerrar sesión desde el menú de usuario
 
 Con una sola empresa, su nombre es solo un nombre: no lleva «⌄», no abre nada y Tab no se para en él. Las empresas que cuentan son las de «Elige una empresa». Mientras no se sabe cuántas hay, o si no se pueden cargar, sale el nombre solo.
 
-Último ticket: #729
+Último ticket: #769
 
 ```gherkin
 @id:companies-729-1
@@ -197,7 +197,7 @@ Example: Después del login sigue la página
   And no he abierto ninguna en ese navegador
   When entro
   Then veo «Elige una empresa» con mi rol en cada una
-  And «Crear otra empresa» es un enlace al pie, no un botón principal
+  And no ofrece crear otra empresa
 
 @id:companies-447-4
 Example: Mi rol es el de la empresa entera, y sin él la empresa sale con su nombre solo

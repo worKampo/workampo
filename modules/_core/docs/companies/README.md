@@ -47,7 +47,7 @@ Empresa de los ejemplos de las unidades: «Northwind Logistics», con Sede Norte
 
 ## Out of scope
 
-- Inicio de sesión, sesión y acceso del personal («Enter as»): [`access`](../access.md).
+- Inicio de sesión, sesión y acceso del personal («Enter as»): [`access`](../access/README.md).
 - Planes, límites y pagos: [`billing`](../billing.md).
 - Contenido y publicación de la landing: [`public-site`](../public-site.md).
 - La pantalla puede estar en el backoffice, pero la regla vive aquí si `companies` posee el dato o la decisión (regla de propiedad).

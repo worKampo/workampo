@@ -188,7 +188,7 @@ Example: La comprobación de la ayuda ve los drawers
 
 ### El menú de usuario
 
-Dentro de una empresa lleva además a «Mi cuenta», que está en [`access`](../access.md).
+Lleva también a «Mi cuenta», que está en [la cuenta](../access/account.md).
 
 #### En mi menú de usuario cambio el idioma y el tema en una línea cada uno, y los avisos de esos cambios salen fuera del menú
 
@@ -235,7 +235,7 @@ Example: Con sesión, el avatar abre el menú de usuario
   When abro el selector de empresas
   Then arriba a la derecha veo mi avatar
   When lo pulso
-  Then se abre el menú de usuario con mi email, el idioma, el tema y "Cerrar sesión"
+  Then se abre el menú de usuario con mi email, "Mi cuenta", el idioma, el tema y "Cerrar sesión"
 
 @id:companies-280-2
 Example: Cerrar sesión desde el selector de empresas
@@ -341,6 +341,6 @@ Example: La copia falla y la versión se puede seleccionar
 ## Out of scope
 
 - Lo que dicen los artículos de la ayuda: contenido de producto, fuera de las specs. Dónde está la ayuda: [`public-site`](../public-site.md).
-- La pantalla de entrada: [`access`](../access.md).
+- La pantalla de entrada: [`access`](../access/README.md).
 - El foco al cambiar de página y lo que se ve mientras carga: [navigation.md](navigation.md).
 - «No tienes acceso a esto»: [permissions.md](permissions.md).

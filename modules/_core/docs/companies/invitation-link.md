@@ -13,7 +13,7 @@ Antes de leer las reglas:
 - Un enlace deja de servir si se usa, caduca, se cancela o se renueva.
 - Los ejemplos usan casi siempre la misma empresa, [Northwind Logistics](README.md#la-empresa-de-los-ejemplos), con sus sedes.
 
-Lo que hace quien invita está en [invitaciones](invitations.md), y cómo se inicia sesión, en [acceso](../access.md).
+Lo que hace quien invita está en [invitaciones](invitations.md), y cómo se inicia sesión, en [acceso](../access/README.md).
 
 ## Rules
 
@@ -187,4 +187,4 @@ Example: Incompleto o inventado
 ## Out of scope
 
 - Crear, renovar y cancelar una invitación: [invitations.md](invitations.md).
-- El código por email y la entrada con Google: [`access`](../access.md).
+- El código por email y la entrada con Google: [`access`](../access/README.md).

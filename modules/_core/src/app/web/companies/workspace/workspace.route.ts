@@ -133,13 +133,18 @@ const settingsRoute = createRoute({
   ),
 )
 
-// Mi cuenta is of the person, so every role opens it and the menu of the company marks no page. It shows only what the
-// company's own route already loaded.
+// Mi cuenta is of the person, so every role opens it and the menu of the company marks no page. My companies come
+// with it.
 const accountRoute = createRoute({
   getParentRoute: () => companyRoute,
   path: 'account',
   staticData: { help: 'account' },
-  loader: () => loadTexts('account'),
+  loader: async ({ context }) => {
+    await Promise.all([
+      loadTexts('account'),
+      import('./account/account.loader').then(({ loadMyCompanies }) => loadMyCompanies(context)),
+    ])
+  },
 }).lazy(() =>
   import('./account/account.page').then(({ AccountPage }) =>
     createLazyRoute('/c/$slug/account')({ component: AccountPage }),

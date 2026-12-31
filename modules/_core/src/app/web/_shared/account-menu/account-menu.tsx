@@ -27,8 +27,8 @@ const RouterAccountLink = createLink(AccountLink)
 const THEMES = ['light', 'dark', 'system'] as const
 const THEME_ICONS = { light: 'sun', dark: 'moon', system: 'monitor' } as const
 
-// In the shell (sidebar or side menu, which owns the sign-out) it is the sidebar button with «Mi cuenta», which opens inside the company of `slug`.
-// `bar` is the card screens' account button at the end of the top bar: its menu opens downwards, with no «Mi cuenta» (no company there).
+// In the shell (sidebar or side menu, which owns the sign-out) it is the sidebar button; its «Mi cuenta» opens inside the company of `slug`, and outside any without it.
+// `bar` is the account button at the end of the top bar of the screens with no company: its menu opens downwards.
 export function AccountMenu({
   signOut,
   bar = false,
@@ -79,19 +79,14 @@ export function AccountMenu({
           {name}
         </MenuHeader>
         <MenuSeparator />
-        {slug && (
-          <>
-            {/* The router prevents the click, which skips the menu's own close. */}
-            <RouterAccountLink
-              to="/c/$slug/account"
-              params={{ slug }}
-              onClick={() => setOpen(false)}
-            >
-              {t('companies:shell.account.my_account')}
-            </RouterAccountLink>
-            <MenuSeparator />
-          </>
-        )}
+        {/* The router prevents the click, which skips the menu's own close. */}
+        <RouterAccountLink
+          {...(slug ? { to: '/c/$slug/account', params: { slug } } : { to: '/account' })}
+          onClick={() => setOpen(false)}
+        >
+          {t('companies:shell.account.my_account')}
+        </RouterAccountLink>
+        <MenuSeparator />
         <MenuRadioGroup
           row
           icon={<MenuIcon name="globe" />}

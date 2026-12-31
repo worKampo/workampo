@@ -47,7 +47,8 @@
   },
   "company_picker": {
     "title": "Choose a company",
-    "create_other": "Create another company",
+    "none": "You are not in any company",
+    "create": "Create company",
     "role_address": "{{role}} · {{address}}"
   },
   "shell": {
