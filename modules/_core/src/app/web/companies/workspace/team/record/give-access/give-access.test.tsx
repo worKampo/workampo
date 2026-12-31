@@ -199,6 +199,7 @@ describe('what is chosen and not saved', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Descartar' }))
 
     await waitFor(() => expect(router.state.location.search).not.toHaveProperty('member'))
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Ana' })).toBeNull())
   })
 
   it('with nothing chosen, or cancelled, it closes without asking', async () => {

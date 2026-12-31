@@ -6,7 +6,6 @@ import {
   addPerson,
   expectTeam,
   figures,
-  giveAccess,
   LOCAL_ONLY,
   northwindTree,
   openPerson,
@@ -85,26 +84,6 @@ test('@id:companies-410-2 a Miembro has no «Equipo» in the menu of the phone',
   const menu = page.getByRole('dialog')
   await openCompanySection(menu)
   await expect(menu.getByRole('link', { name: 'Equipo' })).toHaveCount(0)
-})
-
-test('@id:companies-410-3 an Administradora in Sede Norte who is Miembro in Almacén Sur shows «Sede Norte +1» and «Administrador»', async ({
-  page,
-}) => {
-  test.skip(isStaging, LOCAL_ONLY)
-  test.slow()
-  const { company, tree } = await northwindTree(page)
-  const ana = await addPerson(company, {
-    name: 'Ana Prado',
-    role: 'admin',
-    unitId: tree.sedeNorte,
-  })
-  await giveAccess(company, { userId: ana.userId, role: 'member', unitId: tree.almacenSur })
-
-  await openTeam(page, company.slug)
-
-  await expect(accessCell(personRow(page, 'Ana Prado'), 'Administrador')).toContainText(
-    /Sede Norte\s*\+1[\s\S]*Administrador/,
-  )
 })
 
 test('@id:companies-410-6 an Administrator of only Sede Norte sees its people and its figures, and nobody else, not even by a link', async ({

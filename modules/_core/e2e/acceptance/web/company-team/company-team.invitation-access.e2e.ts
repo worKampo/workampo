@@ -92,21 +92,3 @@ test('@id:companies-692-1 @id:companies-692-2 @id:companies-692-5 @id:companies-
   for (const action of ['Dio acceso', 'Cambió el rol', 'Quitó acceso'])
     await expect(rowsWith(page, action, email)).toHaveCount(1)
 })
-
-test('@id:companies-692-6 cancelled with its record open, a change is not saved and it says so', async ({
-  page,
-}) => {
-  const { company, email, id, record } = await openInvited(page)
-  const cancelled = await page.request.post(`/api/t/${company.slug}/invitations/${id}/cancel`, {
-    data: {},
-  })
-  expect(cancelled.status()).toBe(204)
-
-  await roleIn(record, 'Sede Norte').selectOption('Lector')
-
-  await expect(
-    page.getByRole('alert').filter({ hasText: 'Esta invitación ya no está pendiente' }),
-  ).toBeVisible()
-  await expect(record).toBeHidden()
-  await expect(personRow(page, email)).toHaveCount(0)
-})

@@ -141,6 +141,8 @@ describe('renewing the chosen rows', () => {
     expect(await screen.findByText('Enlace renovado: el anterior ya no vale')).toBeTruthy()
     expect(asked).toEqual(['/i-eva/renew'])
     expect(screen.queryByRole('button', { name: /Cancelar invitaci/ })).toBeNull()
+    expect(screen.queryByText(/No se ha podido renovar|Ninguna de las seleccionadas/)).toBeNull()
+    expect(screen.getByRole('link', { name: 'Ana' })).toBeTruthy()
     await waitFor(() => expect(isChosen('eva@example.com')).toBe(false))
   })
 
