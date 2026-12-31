@@ -32,6 +32,11 @@ function rootOf(actor: Actor): string[] {
   return rootId === undefined ? [] : [pathOf('', rootId)]
 }
 
+// Leaving a company oneself (#768): anyone does, with whatever role and accesses, or none; the owner passes the
+// ownership first.
+export const checkMemberLeaving = ({ isOwner }: { isOwner: boolean }): MemberRemovalVerdict =>
+  isOwner ? refuse('companies.access_owner') : { ok: true }
+
 // In this order: nobody removes themselves; the owner is never removed (ownership passes first); and the actor
 // must be able to remove people on the unit of every access the person holds, else the person lies outside their
 // branch (a 404, #103). A person with no access at all is seen only from the root, so only from there.

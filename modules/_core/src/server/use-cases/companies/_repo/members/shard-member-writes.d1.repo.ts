@@ -60,7 +60,9 @@ export async function shardMemberWritesRepo(env: { DB_GLOBAL: D1Database }, shar
         entries: [
           {
             tenantId: key.tenantId,
-            event: coreAuditEvents['core.members.removed'],
+            // Nobody removes themselves: when it is their own doing they left (#768), also if the cron writes it.
+            event:
+              coreAuditEvents[by.userId === userId ? 'core.members.left' : 'core.members.removed'],
             targetId: userId,
             changes: [
               { field: 'membership', type: 'status', before: statusOf(key), after: null },

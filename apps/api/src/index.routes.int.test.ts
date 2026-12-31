@@ -40,6 +40,7 @@ const ACTIONS = [
   'cancel',
   'remove',
   'transfer',
+  'leave',
 ]
 const PARAM_EXCEPTIONS = [':slug', ':token', ':provider']
 const SEGMENT = /^([a-z0-9]+(-[a-z0-9]+)*|:[a-z][a-zA-Z]*)$/

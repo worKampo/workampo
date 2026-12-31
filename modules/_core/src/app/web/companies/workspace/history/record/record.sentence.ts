@@ -93,6 +93,8 @@ export function sentenceOf(t: T, entry: HistoryEntry): string {
       })
     case 'core.members.removed':
       return t('record.sentences.member_removed', { person: about })
+    case 'core.members.left':
+      return t('record.sentences.member_left')
     case 'core.units.created':
       return t('record.sentences.unit_created', { unit: after('name'), kind: after('kind') })
     case 'core.units.renamed':
