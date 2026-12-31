@@ -1,7 +1,8 @@
 import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
-import type { CompanyCopy, PersonCopy } from '#domain/companies/copy-message'
+import type { CompanyCopy, CopyMessage, PersonCopy } from '#domain/companies/copy-message'
 import { companiesToCopy } from '../../_repo/company-creation.d1.repo'
 import { memberRepo } from '../../_repo/member.d1.repo'
+import { applyShardCopies, reportApplyFailed } from '../_shared/apply-copies.logic'
 
 // The producer of the copy queue (ADR-0096): the person or the company as DB_GLOBAL has it now, one
 // message per shard that holds a copy, carrying the value and the date of its change.
@@ -54,4 +55,29 @@ export async function sendCompanyCopy(env: CopiesEnv, tenantId: string) {
       changedAt: company.updatedAt,
     },
   ])
+}
+
+// The copy of a company just renamed, as that change left it, with its history entry. When the queue takes nothing, the
+// copy is applied here at once, so the entry is not lost. When that fails too, the name is already changed and the
+// request does not fail: the daily reconcile brings the copy, and the history is left without that entry.
+export async function sendRenamedCompany(env: CopiesEnv, copy: CompanyCopy) {
+  try {
+    await send(env, [copy])
+  } catch (error) {
+    reportSendFailed('company', error)
+    await applyShardCopies(env, { shardId: copy.shardId, copies: [copy] }).catch((applyError) =>
+      reportApplyFailed('company', applyError),
+    )
+  }
+}
+
+// A send that failed, reported without the message, which may hold personal data.
+export function reportSendFailed(kind: CopyMessage['kind'], error: unknown) {
+  console.error(
+    JSON.stringify({
+      event: 'copies.send_failed',
+      kind,
+      error: error instanceof Error ? error.name : 'unknown',
+    }),
+  )
 }

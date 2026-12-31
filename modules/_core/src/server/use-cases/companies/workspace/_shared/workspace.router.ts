@@ -14,6 +14,7 @@ import { removeAccessRoute } from '../../members/remove-access/remove-access.rou
 import { removeMemberRoute } from '../../members/remove-member/remove-member.route'
 import { requireMember } from '../../require-member.middleware'
 import { listRolesRoute } from '../../roles/list-roles/list-roles.route'
+import { updateCompanyRoute } from '../../settings/update-company/update-company.route'
 import { unitsRouter } from '../../units/units.router'
 import { viewsRouter } from '../../views/views.router'
 import { readContextRoute } from '../read-context/read-context.route'
@@ -22,6 +23,7 @@ import { readContextRoute } from '../read-context/read-context.route'
 export const workspaceRouter = new Hono<AppEnv>()
   .use(requireSession, requireMember)
   .route('/', readContextRoute)
+  .route('/', updateCompanyRoute)
   .route('/', unitsRouter)
   .route('/', viewsRouter)
   .route('/', listHistoryRoute)

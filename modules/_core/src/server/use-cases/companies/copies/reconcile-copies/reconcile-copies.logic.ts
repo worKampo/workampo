@@ -82,7 +82,9 @@ async function applyLetters(
       for (const kind of kinds) reportApplyFailed(kind, new UnknownShardError())
       continue
     }
-    if (!budget.take(3)) break
+    // One more for a renamed company: whether its history already has the entry.
+    const isRenamed = ofShard.some((copy) => copy.kind === 'company' && copy.renamed)
+    if (!budget.take(isRenamed ? 4 : 3)) break
     try {
       await applyShardCopies(env, { shardId, copies: ofShard })
       applied.push(...ofShard.map(({ letterId }) => letterId))

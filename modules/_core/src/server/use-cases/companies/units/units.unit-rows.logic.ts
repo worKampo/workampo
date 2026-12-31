@@ -109,8 +109,8 @@ function rowOf(unit: Unit, { company, scope, accesses, names, unitNames }: RowCo
   const row: UnitRow = {
     id: unit.id,
     parentId: unit.parentId,
-    // The root's name is a copy of the company's.
-    name: unit.name ?? company.name,
+    // The root's own name is a copy of the company's, which arrives a moment after a change: its source is here.
+    name: isRoot ? company.name : (unit.name ?? ''),
     kind: isRoot ? unit.kind : kindOf(unit.kind),
     code: unit.altKey,
     isActive: unit.isActive,
