@@ -180,6 +180,19 @@ test('E5 a rebuild cut at any point is finished by the next deploy', () => {
   }
 })
 
+test('a cut rebuild noted in another database is finished once, not on every deploy', () => {
+  const stg = withOldHistory('stg')
+  // The databases were in another order when it was cut.
+  stg.exec('shard', `CREATE TABLE ${PENDING} (id INTEGER)`)
+
+  assert.equal(stg.run({ migrations: CLEAN }).error, undefined)
+
+  isRebuilt(stg)
+  assert.throws(() => stg.rows('shard', PENDING), /no such table/)
+  const { writes } = stg.run({ migrations: CLEAN })
+  assert.ok(writes.every((line) => line.startsWith('d1 migrations apply')))
+})
+
 test('a new environment only gets its migrations', () => {
   const stg = environment('stg')
 

@@ -62,7 +62,8 @@ function rebuild({ databases, env }, io) {
   const [first] = databases
   execute({ ...first, sql: `CREATE TABLE IF NOT EXISTS ${PENDING} (id INTEGER)` }, io)
   for (const database of databases) {
-    const tables = database.tables.filter((table) => table !== PENDING)
+    // Another order of the databases may have left it in one that is not the first now: there it goes.
+    const tables = database.tables.filter((table) => database !== first || table !== PENDING)
     if (tables.length) execute({ ...database, sql: wipeSql(tables) }, io)
     applyMigrations(database, io)
   }
