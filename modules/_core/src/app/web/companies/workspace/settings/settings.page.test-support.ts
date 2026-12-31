@@ -38,6 +38,8 @@ export function openSettings({
     const { pathname } = new URL(request.url)
     if (pathname === '/api/me') return Response.json({ ...ANA, language })
     if (pathname === '/api/companies') return Response.json(myCompanies(company))
+    if (pathname === '/api/t/sol-bakery/')
+      return Response.json({ ...NORTHWIND, name: 'Sol Bakery', slug: 'sol-bakery', role: 'member' })
     if (pathname !== '/api/t/northwind/')
       return problem({ status: 404, code: 'companies.not_found' })
     if (request.method !== 'PATCH') return Response.json(company)
