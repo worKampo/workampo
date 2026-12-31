@@ -8,13 +8,13 @@ import {
   existsSync,
   mkdirSync,
   openSync,
-  readdirSync,
   readFileSync,
   rmSync,
   writeFileSync,
 } from 'node:fs'
 import { connect } from 'node:net'
 import { join } from 'node:path'
+import { deleteOldData, realIo } from '../db/local-data/local-data.mjs'
 import { LOCAL_DATABASES } from '../db/seed/seed.mjs'
 import { mainFolder } from '../workspace/workspace.mjs'
 
@@ -40,9 +40,6 @@ export function parseFlags(argv) {
 
 export const serverOf = ({ dir, main, isAgent }) =>
   SERVERS[(isAgent && 'agent') || (dir === main ? 'main' : 'ticket')]
-
-/** The migrations in the kept data that this code does not have. */
-export const unknownMigrations = ({ applied, known }) => applied.filter((n) => !known.includes(n))
 
 const isListening = (port) =>
   new Promise((done) => {
@@ -81,30 +78,19 @@ export function stopAgentServer(dir) {
 }
 
 function prepareData({ dir, persist, isFresh, env }) {
-  const api = join(dir, 'apps', 'api')
   const seeded = join(persist, '.seeded')
-  const d1 = (args, options = { stdio: 'inherit' }) =>
-    execFileSync('node', [WRANGLER, 'd1', ...args, '--local', '--persist-to', persist], {
-      ...{ cwd: api, env, encoding: 'utf8' },
-      ...options,
+  const wrangler = (args, { capture = false } = {}) =>
+    execFileSync('node', [WRANGLER, ...args], {
+      ...{ cwd: join(dir, 'apps', 'api'), env, encoding: 'utf8' },
+      stdio: ['ignore', capture ? 'pipe' : 'inherit', 'inherit'],
     })
   if (isFresh) rmSync(persist, { recursive: true, force: true })
+  const isHalfway = !existsSync(seeded)
+  deleteOldData({ persist, isHalfway, byHand: 'pnpm dev --fresh' }, { ...realIo, wrangler })
   const isKept = existsSync(persist)
-  if (isKept && !existsSync(seeded))
-    throw new Error('Los datos locales quedaron a medias. Para empezar de cero: pnpm dev --fresh')
-  for (const [kind, db] of Object.entries(LOCAL_DATABASES)) {
-    if (isKept) {
-      const query = ['execute', db, '--json', '--command', 'SELECT name FROM d1_migrations']
-      const [{ results }] = JSON.parse(d1(query, { stdio: ['ignore', 'pipe', 'inherit'] }))
-      const known = readdirSync(join(dir, 'packages', 'db', 'migrations', `${kind}.d1`))
-      const unknown = unknownMigrations({ applied: results.map((r) => r.name), known })
-      if (unknown.length)
-        throw new Error(
-          `Los datos locales son de otro código (${unknown.join(', ')}). Para empezar de cero: pnpm dev --fresh`,
-        )
-    }
+  for (const db of Object.values(LOCAL_DATABASES)) {
     try {
-      d1(['migrations', 'apply', db])
+      wrangler(['d1', 'migrations', 'apply', db, '--local', '--persist-to', persist])
     } catch {
       throw new Error(
         'Una migración no encaja con los datos. Para empezar de cero: pnpm dev --fresh',
