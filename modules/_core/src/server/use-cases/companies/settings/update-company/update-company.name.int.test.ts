@@ -10,7 +10,13 @@ import {
 } from '../../copies/_shared/copies.test-support'
 import { captureLogs, companyRow, rootCopy } from '../../copies/_shared/copy-rows.test-support'
 import { context, newSession } from '../../creation/create-company/create-company.test-support'
-import { entriesOf, northwind, onlyEntry, unitNames } from '../../history/history.test-support'
+import {
+  entriesOf,
+  northwind,
+  onlyEntry,
+  unitNames,
+  whileFailing,
+} from '../../history/history.test-support'
 import { page } from '../../units/units.test-support'
 import { settingsApi } from './update-company.test-support'
 
@@ -126,6 +132,27 @@ describe('changing the name of the company', () => {
     )
     expect(logs.text()).not.toContain('Northwind Global')
     logs.restore()
+    expect((await rootCopy(company.id))?.name).toBe('Northwind Global')
+    expect(await renamesOf(company.id)).toHaveLength(1)
+  })
+
+  it('@id:companies-303-6 with the queue and the shard down, the entry comes with the daily reconcile', async () => {
+    const { company, luis } = await northwind()
+    const logs = captureLogs()
+    const api = settingsApi(company.slug, { fail: true })
+
+    await whileFailing(
+      { write: 'UPDATE ON core_unit', when: `OLD.tenant_id = '${company.id}'` },
+      async () => {
+        expect((await api.update(luis.token, { name: 'Northwind Global' })).status).toBe(200)
+      },
+    )
+    expect(logs.text()).not.toContain('Northwind Global')
+    logs.restore()
+    expect(await renamesOf(company.id)).toEqual([])
+
+    await reconcileCopies(env)
+
     expect((await rootCopy(company.id))?.name).toBe('Northwind Global')
     expect(await renamesOf(company.id)).toHaveLength(1)
   })

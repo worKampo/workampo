@@ -46,7 +46,7 @@ Example: Quien no puede cambiarlos
 - Quien lo cambia lo ve en el momento en el menú. También cambia en el selector de empresas, en «Elige una empresa» y en la raíz de Estructura.
 - La dirección y el código de la empresa no cambian.
 - No lleva «Deshacer»: se vuelve a cambiar en su campo, y el historial dice cuál era el de antes.
-- Su entrada en el historial puede tardar unos segundos. Nunca hay una entrada de un cambio que no se hizo.
+- Su entrada en el historial puede tardar unos segundos; si algo falla al guardarla, llega con el repaso diario. Nunca hay una entrada de un cambio que no se hizo.
 
 Último ticket: #303
 

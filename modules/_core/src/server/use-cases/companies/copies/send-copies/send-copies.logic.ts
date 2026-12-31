@@ -1,5 +1,7 @@
+import { newId } from '@workampo/server/crypto/uuid'
 import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
 import type { CompanyCopy, CopyMessage, PersonCopy } from '#domain/companies/copy-message'
+import { deadLetterRepo } from '../../../_shared/_repo/dead-letter.d1.repo'
 import { companiesToCopy } from '../../_repo/company-creation.d1.repo'
 import { memberRepo } from '../../_repo/member.d1.repo'
 import { applyShardCopies, reportApplyFailed } from '../_shared/apply-copies.logic'
@@ -58,18 +60,35 @@ export async function sendCompanyCopy(env: CopiesEnv, tenantId: string) {
 }
 
 // The copy of a company just renamed, as that change left it, with its history entry. When the queue takes nothing, the
-// copy is applied here at once, so the entry is not lost. When that fails too, the name is already changed and the
-// request does not fail: the daily reconcile brings the copy, and the history is left without that entry.
+// copy is applied here at once. When that fails too, it is kept with the dead letters, and the daily reconcile brings
+// it with its entry. The name is already changed, so the request never fails.
 export async function sendRenamedCompany(env: CopiesEnv, copy: CompanyCopy) {
   try {
     await send(env, [copy])
   } catch (error) {
     reportSendFailed('company', error)
-    await applyShardCopies(env, { shardId: copy.shardId, copies: [copy] }).catch((applyError) =>
-      reportApplyFailed('company', applyError),
-    )
+    try {
+      await applyShardCopies(env, { shardId: copy.shardId, copies: [copy] })
+    } catch (applyError) {
+      reportApplyFailed('company', applyError)
+      await keepForReconcile(env, copy).catch((keepError) =>
+        reportApplyFailed('company', keepError),
+      )
+    }
   }
 }
+
+// The queue never took it, so it has no message id nor attempts of its own.
+const keepForReconcile = (env: CopiesEnv, copy: CompanyCopy) =>
+  deadLetterRepo(env).store([
+    {
+      id: newId(),
+      queue: 'copies',
+      body: JSON.stringify(copy),
+      attempts: 0,
+      createdAt: new Date().toISOString(),
+    },
+  ])
 
 // A send that failed, reported without the message, which may hold personal data.
 export function reportSendFailed(kind: CopyMessage['kind'], error: unknown) {
