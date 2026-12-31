@@ -76,6 +76,7 @@ describe('the title tools of the real pages', () => {
     expect(alert.textContent).toContain(
       `No se ha podido copiar. Selecciónalo y cópialo a mano: ${window.location.href}`,
     )
+    expect(screen.queryByText('Enlace copiado')).toBeNull()
   })
 
   it('@id:companies-359-1 E1 the picker has the link icon too, after its title', async () => {

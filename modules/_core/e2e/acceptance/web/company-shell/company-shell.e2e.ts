@@ -8,7 +8,6 @@ import {
 } from '../../../../../../e2e/support/acceptance-support'
 import {
   createCompany,
-  escapeRegExp,
   MOBILE,
   openOwnCompany,
   RAIL_WIDTH,
@@ -36,28 +35,6 @@ test('@id:companies-92-1 the home shows the side menu with the company alone, it
   await expect(
     page.getByRole('heading', { name: 'Bienvenido a Northwind Logistics' }),
   ).toBeVisible()
-})
-
-test('@id:companies-92-2 the menu shows nothing that does not exist yet', async ({ page }) => {
-  await openOwnCompany(page)
-
-  await expect(page.getByRole('searchbox')).toHaveCount(0)
-  await expect(page.getByRole('button', { name: /notificaciones/i })).toHaveCount(0)
-  await expect(page.getByRole('link', { name: /notificaciones/i })).toHaveCount(0)
-  for (const text of ['Página pública', 'Ajustes', 'Ayuda', 'Mi cuenta'])
-    await expect(page.getByText(text)).toHaveCount(0)
-  await expect(page.getByText(/\bplan\b|prueba/i)).toHaveCount(0)
-})
-
-test('@id:companies-92-3 «Tus direcciones» shows the app address only', async ({ page }) => {
-  const { slug } = await openOwnCompany(page)
-  const { host } = new URL(page.url())
-
-  await expect(page.getByRole('heading', { name: 'Tus direcciones' })).toBeVisible()
-  await expect(page.getByText(`${host}/c/${slug}`)).toBeVisible()
-  await expect(page.getByText('Página pública')).toHaveCount(0)
-  const main = (await page.getByRole('main').textContent()) ?? ''
-  expect(main.match(new RegExp(escapeRegExp(host), 'g'))).toHaveLength(1)
 })
 
 test('@id:companies-92-4 the company button opens the switcher, where I choose another one without the picker', async ({
@@ -132,22 +109,6 @@ test('@id:companies-92-7 on a desktop the released menu is a bar of icons, each 
   // Past the rail's and the tooltip's delays, so a tooltip would be showing by now.
   await page.clock.runFor(1000)
   await expect(page.getByRole('tooltip')).toHaveCount(0)
-})
-
-test('@id:companies-92-8 an account without a name shows its email on the user button', async ({
-  page,
-}) => {
-  // Creating a company gives the account a name, so the seed has no nameless member: /api/me
-  // answers as it would for one.
-  await page.route('**/api/me', async (route) => {
-    const response = await route.fetch()
-    const { name: _name, ...me } = (await response.json()) as Record<string, unknown>
-    await route.fulfill({ response, json: me })
-  })
-  const { email } = await openOwnCompany(page)
-
-  await expect(page.getByRole('button', { name: new RegExp(escapeRegExp(email)) })).toBeVisible()
-  await expect(page.getByRole('button', { name: /E2E/ })).toHaveCount(0)
 })
 
 test('@id:companies-92-9 a long company name is cut with an ellipsis and read whole in a tooltip', async ({

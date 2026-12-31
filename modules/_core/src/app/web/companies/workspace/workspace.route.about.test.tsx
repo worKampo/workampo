@@ -77,7 +77,7 @@ describe('«Sobre worKampo»', () => {
 
     // jsdom keeps the popover closed (hidden): no popover API.
     expect((await screen.findByRole('alert', { hidden: true })).textContent).toContain(
-      'No se ha podido copiar',
+      'No se ha podido copiar. Selecciona la versión y cópiala.',
     )
     // The menu stays open, with the version as plain text to select.
     expect(within(menu).getByText(VERSION, { exact: true }).getAttribute('role')).toBeNull()

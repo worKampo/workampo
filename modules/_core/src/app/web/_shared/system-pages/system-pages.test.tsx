@@ -111,20 +111,27 @@ describe('the root 404', () => {
     await waitFor(() => expect(router.state.location.pathname).not.toBe('/no-existe'))
   })
 
-  it('@id:companies-280-3 the 404 has its decorative icon in the info colour, only the logo in the bar and the legal footer', async () => {
-    renderApp({ path: '/no-existe', answer: me })
+  it.each([
+    ['with a session', me],
+    ['without one', () => problem({ status: 401, code: 'access.unauthenticated' })],
+  ])(
+    '@id:companies-280-3 %s the 404 has its decorative icon in the info colour, only the logo in the bar and the legal footer',
+    async (_, answer) => {
+      renderApp({ path: '/no-existe', answer })
 
-    const heading = await screen.findByRole('heading', NOT_FOUND)
+      const heading = await screen.findByRole('heading', NOT_FOUND)
 
-    const { icon, classes } = statusIcon(heading)
-    expect(icon?.getAttribute('aria-hidden')).toBe('true')
-    expect(classes).toMatch(/info/)
-    expect(classes).not.toMatch(/neg/)
-    // I am signed in here, and the page still offers neither language nor account.
-    expect(screen.queryByRole('combobox')).toBeNull()
-    expect(screen.queryByRole('button', { name: /ana@example\.com/ })).toBeNull()
-    expectBareBarAndFooter()
-  })
+      const { icon, classes } = statusIcon(heading)
+      expect(icon?.getAttribute('aria-hidden')).toBe('true')
+      expect(classes).toMatch(/info/)
+      expect(classes).not.toMatch(/neg/)
+      // Signed in too, the page offers neither language nor account.
+      expect(screen.queryByRole('combobox')).toBeNull()
+      expect(screen.queryByRole('radiogroup')).toBeNull()
+      expect(screen.queryByRole('button', { name: /ana@example\.com/ })).toBeNull()
+      expectBareBarAndFooter()
+    },
+  )
 
   it('X2 «Ir al inicio» is always /, whatever returnTo says', async () => {
     renderApp({ path: '/no-existe?returnTo=https://evil.example', answer: me })

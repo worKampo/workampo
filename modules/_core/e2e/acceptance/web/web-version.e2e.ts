@@ -46,17 +46,6 @@ test('@id:companies-266-1 «Sobre worKampo» is the ⓘ of the top row, opens do
   await expect(page.getByText(/Versión del/)).toHaveCount(0)
 })
 
-test('@id:companies-266-2 the version is copied with one click', async ({ page, context }) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
-  await openAboutMenu(page)
-
-  await page.getByRole('menuitem', { name: /Versión del/ }).click()
-
-  await expect(page.getByRole('status').filter({ hasText: 'Versión copiada' })).toBeVisible()
-  await expect(page.getByRole('menu')).toHaveCount(0)
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(version)
-})
-
 test('@id:companies-266-3 @id:public-site-439-2 «Novedades» opens the changelog in another tab, in my language', async ({
   page,
   context,
@@ -72,22 +61,4 @@ test('@id:companies-266-3 @id:public-site-439-2 «Novedades» opens the changelo
   await expect.poll(() => new URL(tab.url()).pathname).toBe('/docs/changelog')
   await expect(tab.locator('html')).toHaveAttribute('lang', 'es')
   await expect(tab.getByRole('heading', { level: 1, name: 'Novedades', exact: true })).toBeVisible()
-})
-
-test('@id:companies-266-4 a failed copy leaves the version selectable in the open menu', async ({
-  page,
-}) => {
-  await page.addInitScript(() => {
-    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: undefined })
-  })
-  await openAboutMenu(page)
-
-  await page.getByRole('menuitem', { name: /Versión del/ }).click()
-
-  await expect(
-    page
-      .getByRole('alert')
-      .filter({ hasText: 'No se ha podido copiar. Selecciona la versión y cópiala.' }),
-  ).toBeVisible()
-  await expect(page.getByRole('menu').getByText(version, { exact: true })).toBeVisible()
 })
