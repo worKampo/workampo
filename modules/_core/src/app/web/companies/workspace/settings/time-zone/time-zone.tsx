@@ -30,9 +30,15 @@ export function CompanyTimeZone({
   const update = useUpdateCompany(slug)
   const help = useId()
 
-  const send = async (chosen: string): Promise<SavedDatum | { error: string }> => {
+  const send = async (
+    chosen: string,
+    from: string | null,
+  ): Promise<SavedDatum | { error: string }> => {
     if (!isTimeZoneOf(country, chosen)) return { error: t('time_zone.failed') }
-    await update.mutateAsync({ timeZone: chosen })
+    await update.mutateAsync({
+      change: { timeZone: chosen },
+      edited: { shown: (company) => company.timeZone, from, mine: chosen },
+    })
 
     return {}
   }
@@ -58,7 +64,7 @@ export function CompanyTimeZone({
             return { key: zone, label: key ? t(key) : zone }
           })}
           change={(chosen) => ({
-            send: () => send(chosen),
+            send: (from) => send(chosen, from),
             saved: t('time_zone.saved'),
             failure: () => t('time_zone.failed'),
           })}

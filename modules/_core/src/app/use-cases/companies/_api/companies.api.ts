@@ -47,10 +47,11 @@ export async function getCompanyContext(client: ApiClient, slug: string) {
 export type CompanyChange =
   { name: string } | { defaultLanguage: Language } | { timeZone: TimeZone }
 
-// One datum at a time: it answers the datum as it was saved.
+// One datum at a time, with the version of its row it was made on: it answers the datum as it was saved and the next
+// version, both as the context names them.
 export async function updateCompany(
   client: ApiClient,
-  { slug, input }: { slug: string; input: CompanyChange },
+  { slug, input }: { slug: string; input: CompanyChange & { version?: number | undefined } },
 ) {
   const response = await send(() => companyRoute(client).$patch({ param: { slug }, json: input }))
 

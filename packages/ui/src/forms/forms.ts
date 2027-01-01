@@ -1,5 +1,6 @@
 export { Checkbox } from './checkbox/checkbox'
 export { type ChoiceCard, ChoiceCards } from './choice-cards/choice-cards'
+export { ChangeNotice } from './editing/_shared/change-notice'
 export { AutoField } from './editing/auto-field/auto-field'
 export type {
   AutoFieldHandle,

@@ -1,6 +1,7 @@
-import { type ComponentProps, type Ref, useImperativeHandle } from 'react'
+import { type ComponentProps, type Ref, useId, useImperativeHandle } from 'react'
 import { Field } from '../../field/field'
 import { Select } from '../../select/select'
+import { ChangeNotice } from '../_shared/change-notice'
 import { SelfSaving } from '../_shared/self-saving'
 import { DataField } from '../data-field/data-field'
 import { SavedMark } from './auto-pick.saved-mark'
@@ -11,10 +12,12 @@ import { usePickMode } from './auto-pick.use-pick-mode'
 export type AutoSelectHandle = {
   // As if the person had chosen it: it saves, with its ✓.
   choose: (value: string) => void
+  // What it held when the choice being saved was made: another value there now is someone else's.
+  editedFrom: () => string
 }
 
 // `compact`: at the end of a line of a list, which already says what it is of. The label is only its accessible name and
-// there is no room for an error under it: the screen's toast says why it was not saved. A line that explains it gives
+// there is no room for an error under it: the screen's toast says why it was not saved. Only the notice that someone else changed it goes there. A line that explains it gives
 // the id of its text in `aria-describedby`.
 export type AutoSelectProps = AutoPickBase<string> & {
   options: AutoPickOption[]
@@ -51,8 +54,9 @@ function EditableAutoSelect({
   'aria-describedby': describedBy,
   handle,
 }: AutoSelectProps) {
-  const { shown, error, done, change } = useAutoSave({ value, same, onSave })
-  useImperativeHandle(handle, () => ({ choose: change }))
+  const { shown, error, notice, done, change, editedFrom } = useAutoSave({ value, same, onSave })
+  const noticeId = useId()
+  useImperativeHandle(handle, () => ({ choose: change, editedFrom }))
   const select = (control: ComponentProps<'select'>) => (
     <div className="relative">
       <Select
@@ -76,10 +80,22 @@ function EditableAutoSelect({
       />
     </div>
   )
-  if (compact) return select({ 'aria-label': label, 'aria-describedby': describedBy })
+  if (compact)
+    return (
+      <div className="flex min-w-0 flex-col items-start sm:items-end">
+        {select({
+          'aria-label': label,
+          'aria-describedby':
+            [describedBy, notice && noticeId].filter(Boolean).join(' ') || undefined,
+        })}
+        <div className="max-w-80">
+          <ChangeNotice id={noticeId}>{notice}</ChangeNotice>
+        </div>
+      </div>
+    )
 
   return (
-    <Field label={label} help={help || undefined} error={error}>
+    <Field label={label} help={help || undefined} error={error} warning={notice}>
       {select}
     </Field>
   )
