@@ -2,6 +2,7 @@
 import { cleanup, configure, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
+import { stubClipboard } from '../../../_shared/copy/copy.test-support'
 import { initI18n } from '../../../_shared/i18n/i18n'
 import { problem } from '../../../_shared/testing/_shared/render-app'
 import { warmAppBeforeAll } from '../../../_shared/testing/_shared/warm-app'
@@ -95,6 +96,30 @@ describe('Empresa › Configuración: the name', () => {
 
     expect(await screen.findByText('No se ha podido guardar. Inténtalo de nuevo.')).toBeTruthy()
     await waitFor(() => expect(field.value).toBe('Northwind Logistics'))
+  })
+})
+
+describe('Empresa › Configuración: the web address', () => {
+  it('@id:companies-841-1 it is text, not a field, and its button copies it whole and says so', async () => {
+    const user = userEvent.setup()
+    openSettings()
+    const row = (await screen.findByText('Dirección web')).closest('li') as HTMLElement
+    const writeText = stubClipboard('allow')
+
+    expect(within(row).getByText(`${window.location.host}/c/northwind`)).toBeTruthy()
+    expect(within(row).queryByRole('textbox')).toBeNull()
+    await user.click(within(row).getByRole('button', { name: 'Copiar dirección' }))
+
+    expect(writeText).toHaveBeenCalledExactlyOnceWith(`${window.location.origin}/c/northwind`)
+    expect(await screen.findByText('Enlace copiado')).toBeTruthy()
+  })
+
+  it('goes between the name and the default language', async () => {
+    openSettings()
+    const row = (await screen.findByText('Dirección web')).closest('li')
+
+    expect(row?.previousElementSibling?.contains(await nameField())).toBe(true)
+    expect(row?.nextElementSibling?.textContent).toContain('Idioma por defecto')
   })
 })
 
