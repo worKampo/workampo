@@ -53,6 +53,73 @@ Example: Varios accesos
   Then leo "Miembro en Almacén Norte y 1 más"
 ```
 
+#### Una empresa nueva ve en el inicio sus primeros pasos hasta que los termina
+
+- Son dos: «Revisa tu empresa» (el nombre y el idioma por defecto) e «Invita a tu equipo». Los ven el propietario y los administradores de toda la empresa; los demás leen «Todo en orden» y el servidor no les dice nada de los pasos.
+- Un paso está hecho cuando ha ocurrido, y para toda la empresa. El primero, si alguien cambió el nombre o el idioma por defecto, o pulsó «Está bien así». El segundo, si se envió alguna invitación, aunque se anulara, o si hay o ha habido más de una persona.
+- «Está bien así» es de quien puede cambiar esos datos, no cambia ninguno y queda en el [historial](history.md) una sola vez, sin «Deshacer».
+- Cada persona los pliega en su navegador, para cada empresa. Al cerrar sesión se olvida, como lo plegado del menú.
+- Con los dos hechos desaparecen para siempre. Si no se pueden leer, el inicio sale sin ellos y sin su línea.
+
+Último ticket: #361
+
+```gherkin
+@id:companies-361-1
+Example: Una empresa recién creada
+  Given acabo de crear "Acme"
+  When abro el inicio
+  Then veo "Revisa tu empresa" e "Invita a tu equipo", ninguno hecho
+  And leo "Te quedan 2 pasos para ponerla en marcha"
+
+@id:companies-361-2
+Example: El primer paso, hecho con un cambio
+  When cambio el idioma por defecto en Ajustes y vuelvo al inicio
+  Then "Revisa tu empresa" dice "Hecho" y no tiene botones
+  And leo "Te queda 1 paso para ponerla en marcha"
+
+@id:companies-361-3
+Example: El último paso
+  Given "Revisa tu empresa" está hecho
+  When envío la primera invitación y vuelvo al inicio
+  Then los primeros pasos ya no están, tampoco para los demás administradores
+  And leo "Todo en orden"
+
+@id:companies-361-4
+Example: Quien no los ve
+  Given soy miembro, o administrador solo de "Sede Norte"
+  When abro el inicio
+  Then leo "Todo en orden", sin primeros pasos
+
+@id:companies-361-5
+Example: Una empresa que ya tenía equipo
+  Given una empresa de antes de los primeros pasos, con cuatro personas
+  Then "Invita a tu equipo" sale ya hecho
+
+@id:companies-361-6
+Example: Los datos ya estaban bien
+  Given "Revisa tu empresa" está pendiente
+  When pulso "Está bien así"
+  Then dice "Hecho" para toda la empresa, sin que cambie ningún dato
+  And el historial dice "Dio por buenos los datos de la empresa"
+
+@id:companies-361-7
+Example: Plegarlos
+  When pulso "Primeros pasos" y recargo la página
+  Then solo veo esa línea con su progreso
+  And otro administrador los sigue viendo desplegados
+
+@id:companies-361-8
+Example: El saludo lleva a los pasos
+  Given los tengo plegados
+  When pulso "Te quedan 2 pasos para ponerla en marcha"
+  Then se despliegan y el foco va a su título
+
+@id:companies-361-9
+Example: Dos personas a la vez
+  Given dos administradores pulsan "Está bien así" a la vez
+  Then los dos ven el paso hecho y el historial tiene una sola entrada
+```
+
 #### La dirección de la empresa se copia desde su tarjeta del inicio
 
 Último ticket: #770

@@ -4,6 +4,7 @@ import { type CompanyChange, type getCompanyContext, updateCompany } from '../..
 import { historyQueryKeys, latestChangesQueryPrefix } from '../../_api/history-query-keys'
 import {
   companyContextQueryKey,
+  firstStepsQueryKey,
   myCompaniesQueryPrefix,
   openedLanguageQueryKey,
 } from '../../_api/query-keys'
@@ -37,6 +38,7 @@ async function keepInCompany(
     queryClient.setQueryData(openedLanguageQueryKey(slug), saved.defaultLanguage)
   }
   for (const queryKey of [
+    firstStepsQueryKey(slug),
     myCompaniesQueryPrefix,
     unitsQueryKey(slug),
     historyQueryKeys(slug),

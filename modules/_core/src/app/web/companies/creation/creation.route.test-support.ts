@@ -41,10 +41,9 @@ export function companiesApi({
         { status: 201 },
       )
     }
-    if (pathname.startsWith('/api/t/')) {
-      const slug = pathname.split('/')[3]
-      return Response.json({ name: 'Northwind Logistics', slug, role: 'owner' })
-    }
+    // Only the company itself: what its home asks for besides is not there.
+    const slug = /^\/api\/t\/([^/]+)\/$/.exec(pathname)?.[1]
+    if (slug) return Response.json({ name: 'Northwind Logistics', slug, role: 'owner' })
 
     return problem({ status: 404, code: 'companies.not_found' })
   }

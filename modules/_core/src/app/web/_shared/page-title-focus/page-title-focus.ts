@@ -10,12 +10,14 @@ export function pageTitle() {
   return title
 }
 
-// After the list is read again: only when the focus was lost, never taking it from where the person moved it.
-export function focusTitleIfLost() {
+// After the list is read again: only when the focus was lost, never taking it from where the person moved it. `nearer`
+// is a better place than the title, if it is still there.
+export function focusTitleIfLost(nearer?: () => HTMLElement | null) {
   requestAnimationFrame(() => {
     const active = document.activeElement
     if (active && active !== document.body && active.isConnected) return
-    pageTitle()?.focus()
+    const place = nearer?.() ?? pageTitle()
+    place?.focus()
   })
 }
 

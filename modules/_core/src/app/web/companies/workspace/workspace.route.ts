@@ -3,7 +3,19 @@ import { loadTexts } from '../../_shared/i18n/i18n'
 import { withPageLoading } from '../../_shared/router/page-loading/page-loading.routes'
 import { companyRoute } from './workspace.company.route'
 
-const companyHomeRoute = createRoute({ getParentRoute: () => companyRoute, path: '/' }).lazy(() =>
+// Inicio: its first steps come with it.
+const companyHomeRoute = createRoute({
+  getParentRoute: () => companyRoute,
+  path: '/',
+  loader: async ({ context, params }) => {
+    await Promise.all([
+      loadTexts('steps'),
+      import('./company-home/company-home.loader').then(({ loadHome }) =>
+        loadHome(context, params.slug),
+      ),
+    ])
+  },
+}).lazy(() =>
   import('./company-home/company-home.page').then(({ CompanyHomePage }) =>
     createLazyRoute('/c/$slug/')({ component: CompanyHomePage }),
   ),

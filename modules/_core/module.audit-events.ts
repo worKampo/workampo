@@ -19,6 +19,11 @@ export const coreAuditEvents = /* @__PURE__ */ defineAuditEvents('core', {
     textKey: 'history:events.company_language_changed',
     undo: { from: 'nowhere', because: 'it is changed again in its field, in the settings' },
   },
+  'core.company.confirmed': {
+    target: 'company',
+    textKey: 'history:events.company_confirmed',
+    undo: { from: 'nowhere', because: 'it changes no data, and its step is done for good' },
+  },
   'core.members.owner_assigned': {
     target: 'member',
     textKey: 'history:events.owner_assigned',

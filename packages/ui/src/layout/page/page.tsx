@@ -7,8 +7,8 @@ const ALIGNS = { stretch: '', start: 'items-start' }
 // A page inside the app shell: its head (docs/design/patterns.md, "Page head") and its content stacked. The head is a
 // row of 16 px: the title (an h1 that may hold a name in any script) with the meta line under it at the start, the
 // actions at the end aligned to the title's first line. When they do not fit, the actions wrap onto their own row;
-// `actionsStay` keeps them in the row (a lone primary action that never goes under the title). A home has two lines of
-// its own: `over` the title, small (the date), and `under` it (the person's role).
+// `actionsStay` keeps them in the row (a lone primary action that never goes under the title). A home has lines of
+// its own: `over` the title, small (the date), and `under` it, one below the other (the person's role, how things are).
 export function Page({
   title,
   over,
@@ -63,7 +63,7 @@ export function Page({
                 {meta}
               </div>
             )}
-            {under && <div className="mt-1.5 flex">{under}</div>}
+            {under && <div className="mt-1.5 flex flex-col items-start gap-3">{under}</div>}
           </div>
           {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
         </div>

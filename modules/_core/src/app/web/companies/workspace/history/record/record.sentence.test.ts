@@ -39,6 +39,7 @@ describe('what happened, in a sentence', () => {
       [change('language', { before: 'es', after: 'en' })],
       'Cambió el idioma por defecto de Español a English.',
     ],
+    ['core.company.confirmed', [], 'Dio por buenos los datos de la empresa.'],
     [
       'core.units.created',
       [change('name', { after: 'Finanzas' }), change('kind', { after: 'Equipo' })],

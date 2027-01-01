@@ -1,0 +1,27 @@
+{
+  "first_steps": {
+    "title": "Primers passos",
+    "progress": "{{done}} de {{total}} fets",
+    "left_one": "Et queda {{count}} pas per posar-la en marxa",
+    "left_other": "Et queden {{count}} passos per posar-la en marxa",
+    "in_order": "Tot en ordre",
+    "done": "Fet",
+    "time": "1 min",
+    "position": {
+      "done": "Pas {{number}} de {{total}}, fet",
+      "next": "Pas {{number}} de {{total}}, següent",
+      "later": "Pas {{number}} de {{total}}, pendent"
+    },
+    "review_company": {
+      "title": "Revisa la teva empresa",
+      "body": "Comprova’n el nom i l’idioma per defecte. Canvia el que calgui o dona-ho per bo.",
+      "go": "Ves a Configuració",
+      "confirm": "Ja està bé així"
+    },
+    "invite_team": {
+      "title": "Convida el teu equip",
+      "body": "Tria el rol de cada persona i comparteix el seu enllaç d’invitació. Val 7 dies.",
+      "go": "Convida membres"
+    }
+  }
+}

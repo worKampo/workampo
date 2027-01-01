@@ -84,6 +84,8 @@ export function sentenceOf(t: T, entry: HistoryEntry): string {
         before: languageText(before('language')),
         after: languageText(after('language')),
       })
+    case 'core.company.confirmed':
+      return t('record.sentences.company_confirmed')
     case 'core.members.owner_assigned':
       return t('record.sentences.owner_assigned', { person: about })
     case 'core.members.ownership_transferred':
