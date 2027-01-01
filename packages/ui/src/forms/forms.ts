@@ -9,7 +9,11 @@ export type {
 } from './editing/auto-field/auto-field.types'
 export { AutoChecks, type AutoChecksProps } from './editing/auto-pick/auto-pick.auto-checks'
 export { AutoDate, type AutoDateProps } from './editing/auto-pick/auto-pick.auto-date'
-export { AutoSelect, type AutoSelectProps } from './editing/auto-pick/auto-pick.auto-select'
+export {
+  AutoSelect,
+  type AutoSelectHandle,
+  type AutoSelectProps,
+} from './editing/auto-pick/auto-pick.auto-select'
 export type { AutoPickLabels, AutoPickOption } from './editing/auto-pick/auto-pick.types'
 export { DataField } from './editing/data-field/data-field'
 export { EditGroup } from './editing/edit-group/edit-group'

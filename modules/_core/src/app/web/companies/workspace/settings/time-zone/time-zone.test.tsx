@@ -53,6 +53,8 @@ describe('Empresa › Ajustes: the time zone', () => {
     await waitFor(async () => expect(await shown()).toBe('Península y Baleares'))
     isOffline = false
     await userEvent.click(screen.getByRole('button', { name: 'Reintentar', hidden: true }))
+    // The ✓ of the control, as when it is saved the first time.
+    expect(await screen.findByText('Guardado')).toBeTruthy()
     expect(await screen.findByText('Zona horaria guardada')).toBeTruthy()
     expect(sent).toEqual([{ timeZone: 'Atlantic/Canary' }, { timeZone: 'Atlantic/Canary' }])
     expect(company.timeZone).toBe('Atlantic/Canary')

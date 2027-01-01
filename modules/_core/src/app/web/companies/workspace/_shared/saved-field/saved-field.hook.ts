@@ -23,8 +23,8 @@ export type SavedChange = {
   saved: string
   refusals?: readonly ErrorKey[] | undefined
   failure?: ((error: unknown) => string | undefined) | undefined
-  // Its failure offers «Reintentar», which sends the same value again.
-  retry?: boolean
+  // Its failure offers «Reintentar», which does this.
+  retry?: (() => void) | undefined
   onUndone?: () => void
 }
 
@@ -37,8 +37,14 @@ export function useSavedDatum(slug?: string) {
   const undo = useUndo(slug ?? '')
   const toast = useToast()
 
-  const save = async (change: SavedChange): Promise<AutoFieldResult> => {
-    const { send, saved, refusals = [], failure, retry, onUndone } = change
+  return async ({
+    send,
+    saved,
+    refusals = [],
+    failure,
+    retry,
+    onUndone,
+  }: SavedChange): Promise<AutoFieldResult> => {
     try {
       const answer = await send()
       if ('error' in answer) return { status: 'invalid', error: answer.error }
@@ -62,16 +68,12 @@ export function useSavedDatum(slug?: string) {
       toast({
         tone: 'error',
         text: failure?.(error) ?? general,
-        ...(retry && {
-          action: { label: t('language.retry'), onAction: () => void save(change) },
-        }),
+        ...(retry && { action: { label: t('language.retry'), onAction: retry } }),
       })
 
       return { status: 'failed' }
     }
   }
-
-  return save
 }
 
 // One of a module this version of the web does not know yet offers nothing.

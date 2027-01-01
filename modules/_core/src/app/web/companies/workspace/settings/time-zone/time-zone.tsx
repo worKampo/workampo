@@ -61,8 +61,8 @@ export function CompanyTimeZone({
             send: () => send(chosen),
             saved: t('time_zone.saved'),
             failure: () => t('time_zone.failed'),
-            retry: true,
           })}
+          retry
           labels={{ saved: t('time_zone.done') }}
         />
       </Ends>
