@@ -21,6 +21,13 @@
     "saved": "Idioma per defecte desat",
     "failed": "No s’ha pogut desar l’idioma per defecte"
   },
+  "time_zone": {
+    "label": "Zona horària",
+    "help": "Decideix quin dia és «avui» a l’empresa",
+    "done": "Desat",
+    "saved": "Zona horària desada",
+    "failed": "No s’ha pogut desar la zona horària"
+  },
   "transfer": {
     "risky": "Accions de risc",
     "ask": "Passa la propietat…",

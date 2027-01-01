@@ -10,9 +10,9 @@ import { isStaging } from './structure.test-support'
 
 test.use({ locale: 'es-ES' })
 
-// Ticket #303: Empresa › Ajustes, from the menu to what everyone sees. Who may not, the names refused and the failures
+// Tickets #303 and #809: Empresa › Ajustes, from the menu to what everyone sees. Who may not, the names refused and the failures
 // are proved next to the page and the API.
-test('@id:companies-303-1 @id:companies-303-6 @id:companies-303-7 the owner changes the name and the default language of the company', async ({
+test('@id:companies-303-1 @id:companies-303-6 @id:companies-303-7 @id:companies-809-1 the owner changes the name, the time zone and the default language of the company', async ({
   page,
 }) => {
   test.slow() // It waits for the queue that writes the entry of the name.
@@ -38,6 +38,15 @@ test('@id:companies-303-1 @id:companies-303-6 @id:companies-303-7 the owner chan
       timeout: 8_000,
     })
   }).toPass({ timeout: 45_000 })
+
+  await page.goto(`/c/${slug}/settings`)
+  const timeZone = page.getByRole('combobox', { name: 'Zona horaria' })
+  await timeZone.selectOption({ label: 'Canarias' })
+  await expect(page.getByText('Zona horaria guardada')).toBeVisible()
+  await page.reload()
+  await expect(timeZone).toHaveValue('Atlantic/Canary')
+  await page.goto(`/c/${slug}/history`)
+  await expect(page.getByText('Cambió la zona horaria').first()).toBeVisible()
 
   // A new account has chosen no language, so whoever changes the company's sees it at once, and after a reload.
   await page.goto(`/c/${slug}/settings`)

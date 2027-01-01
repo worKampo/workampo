@@ -1,6 +1,7 @@
 import type { Language } from '@workampo/i18n'
 import { type ListQuery, listQueryParams } from '@workampo/protocol/list-query'
 import type { z } from 'zod'
+import type { TimeZone } from '#domain/companies/countries/countries'
 import type { makeCreateCompanySchema } from '#domain/companies/creation/create-company/create-company'
 import type { ApiClient } from '../../_shared/api-client'
 import { send } from '../../_shared/api-error/api-error'
@@ -43,7 +44,8 @@ export async function getCompanyContext(client: ApiClient, slug: string) {
   return await response.json()
 }
 
-export type CompanyChange = { name: string } | { defaultLanguage: Language }
+export type CompanyChange =
+  { name: string } | { defaultLanguage: Language } | { timeZone: TimeZone }
 
 // One datum at a time: it answers the datum as it was saved.
 export async function updateCompany(

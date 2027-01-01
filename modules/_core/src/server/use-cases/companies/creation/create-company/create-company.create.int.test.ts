@@ -106,6 +106,9 @@ describe('POST /api/companies', () => {
       access: { role: 'owner', unit: null, more: 0 },
       seesPeople: true,
       defaultLanguage: valid.defaultLanguage,
+      // @id:companies-809-3: every company starts in Spain, in the zone of the peninsula.
+      country: 'ES',
+      timeZone: 'Europe/Madrid',
     })
   })
 

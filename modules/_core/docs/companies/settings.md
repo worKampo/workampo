@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Empresa › Ajustes es la página donde se cambian los datos de la empresa: su nombre y su idioma por defecto. Desde ella, el Propietario pasa la empresa a otra persona. Aquí está quién la abre, qué se cambia en ella y a quién le llega.
+Empresa › Ajustes es la página donde se cambian los datos de la empresa: su nombre, su idioma por defecto y su zona horaria. Desde ella, el Propietario pasa la empresa a otra persona. Aquí está quién la abre, qué se cambia en ella y a quién le llega.
 
 La usan el Propietario y los administradores de toda la empresa. El nombre y el idioma que cambian los ven todas las personas de la empresa.
 
@@ -10,6 +10,7 @@ Antes de leer las reglas:
 
 - El **nombre** y el **idioma por defecto** se eligen al crear la empresa. Su dirección y su código son otra cosa, y no cambian con ellos.
 - El **idioma por defecto** es el de quien no ha elegido uno en su cuenta. Quien lo ha elegido sigue con el suyo.
+- La **zona horaria** decide qué día es «hoy» en la empresa. Su **país** es siempre España, no se ve y no se puede cambiar.
 - Cada dato se guarda solo, sin un botón para toda la página.
 - Los ejemplos usan casi siempre la misma empresa, [Northwind Logistics](README.md#la-empresa-de-los-ejemplos), con sus sedes.
 
@@ -22,7 +23,7 @@ Antes de leer las reglas:
 - «Ajustes» es siempre la última página de «Empresa» en el menú. La página se titula «Ajustes de Empresa», y así sale también en «Recientes».
 - Quien no puede cambiarlos no la ve en el menú, y su dirección le dice «No tienes acceso a esto». Para quien no es de la empresa, no existe.
 
-Último ticket: #303
+Último ticket: #809
 
 ```gherkin
 @id:companies-303-4
@@ -36,6 +37,12 @@ Example: Quien no puede cambiarlos
   Given soy miembro, o administrador solo de "Sede Norte"
   Then "Empresa" no lleva "Ajustes" y su dirección dice "No tienes acceso a esto"
   And una petición que cambia el nombre o el idioma se rechaza sin cambiar nada
+
+@id:companies-809-5
+Example: Tampoco cambian la zona horaria
+  Given soy miembro, o administrador solo de "Sede Norte"
+  When una petición mía cambia la zona horaria
+  Then se rechaza y no cambia nada
 ```
 
 ### El nombre
@@ -107,6 +114,51 @@ Example: Sin conexión
   Given no hay conexión
   When elijo otro idioma
   Then sigue marcado el anterior y el aviso lo dice, con "Reintentar"
+```
+
+### El país y la zona horaria
+
+#### La zona horaria se guarda al elegirla y decide qué día es «hoy» en la empresa
+
+- Se elige entre las del país de la empresa: «Península y Baleares» y «Canarias». Cualquier otra se rechaza.
+- Una empresa nueva, y las que ya existían, empiezan con España y «Península y Baleares».
+- «Hoy» es el mismo día para toda la empresa, esté donde esté el ordenador de cada persona. El periodo del [Historial](history.md) no la sigue: su «Hoy» empieza a las 00:00 del ordenador de quien lo mira.
+- Cambiarla no cambia nada de lo ya guardado, ni el idioma o el formato de las fechas, que siguen el idioma de cada persona.
+- Si no se puede guardar, vuelve la anterior y el aviso ofrece «Reintentar».
+- El cambio y su entrada en el historial se guardan a la vez. No lleva «Deshacer».
+
+Último ticket: #809
+
+```gherkin
+@id:companies-809-1
+Example: Cambiar la zona horaria
+  Given soy propietario de una empresa con "Península y Baleares"
+  When elijo "Canarias" en "Zona horaria"
+  Then se guarda al momento y un aviso dice "Zona horaria guardada"
+  And Empresa › Historial tiene la entrada, con quién, cuándo y las dos zonas
+
+@id:companies-809-2
+Example: Qué día es hoy
+  Given son las 00:30 del 2 de marzo en la península
+  Then "hoy" es 2 de marzo en una empresa de "Península y Baleares"
+  And es 1 de marzo en una de "Canarias"
+
+@id:companies-809-3
+Example: Una empresa nueva
+  When se crea una empresa
+  Then su país es España y su zona, "Península y Baleares"
+
+@id:companies-809-4
+Example: Una zona de otro país
+  Given una empresa de España
+  When una petición le pone la zona "America/Santiago"
+  Then se rechaza y no cambia nada
+
+@id:companies-809-6
+Example: Sin conexión al cambiar la zona
+  Given no hay conexión
+  When elijo otra zona
+  Then vuelve la anterior y el aviso lo dice, con "Reintentar"
 ```
 
 ### La propiedad

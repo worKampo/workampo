@@ -75,6 +75,7 @@
     "company_created": "Creó la empresa",
     "company_renamed": "Cambió el nombre de la empresa",
     "company_language_changed": "Cambió el idioma por defecto",
+    "company_time_zone_changed": "Cambió la zona horaria",
     "company_confirmed": "Dio por buenos los datos de la empresa",
     "owner_assigned": "Asignó el propietario",
     "ownership_transferred": "Pasó la propiedad",
@@ -131,6 +132,7 @@
     "fields": {
       "name": "Nombre",
       "language": "Idioma por defecto",
+      "time_zone": "Zona horaria",
       "kind": "Tipo",
       "parent": "Dentro de",
       "status": "Estado",
@@ -150,6 +152,7 @@
       "company_created": "Creó la empresa {{company}}.",
       "company_renamed": "Cambió el nombre de la empresa de {{before}} a {{after}}.",
       "company_language_changed": "Cambió el idioma por defecto de {{before}} a {{after}}.",
+      "company_time_zone_changed": "Cambió la zona horaria de {{before}} a {{after}}.",
       "company_confirmed": "Dio por buenos los datos de la empresa.",
       "owner_assigned": "{{person}} quedó como propietario de la empresa.",
       "ownership_transferred": "Pasó la propiedad de la empresa de {{before}} a {{after}}.",

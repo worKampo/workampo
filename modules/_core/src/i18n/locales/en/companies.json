@@ -11,6 +11,10 @@
     "app_address": "App",
     "copy_address": "Copy address"
   },
+  "time_zones": {
+    "peninsula": "Mainland Spain and Balearic Islands",
+    "canary": "Canary Islands"
+  },
   "page_not_found": {
     "title": "We could not find this page",
     "body": "The address may be mistyped, or the page may have moved.",

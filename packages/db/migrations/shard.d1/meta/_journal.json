@@ -71,6 +71,13 @@
       "when": 1798707541130,
       "tag": "0009_create_invitation_access",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1798801154900,
+      "tag": "0010_add_company_config_country_time_zone",
+      "breakpoints": true
     }
   ]
 }

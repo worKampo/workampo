@@ -21,6 +21,13 @@
     "saved": "Idioma por defecto guardado",
     "failed": "No se ha podido guardar el idioma por defecto"
   },
+  "time_zone": {
+    "label": "Zona horaria",
+    "help": "Decide qué día es «hoy» en la empresa",
+    "done": "Guardado",
+    "saved": "Zona horaria guardada",
+    "failed": "No se ha podido guardar la zona horaria"
+  },
   "transfer": {
     "risky": "Acciones de riesgo",
     "ask": "Transferir la propiedad…",

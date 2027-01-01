@@ -1,4 +1,4 @@
-import type { ComponentProps } from 'react'
+import { type ComponentProps, type Ref, useImperativeHandle } from 'react'
 import { Field } from '../../field/field'
 import { Select } from '../../select/select'
 import { SelfSaving } from '../_shared/self-saving'
@@ -8,11 +8,19 @@ import type { AutoPickBase, AutoPickOption } from './auto-pick.types'
 import { useAutoSave } from './auto-pick.use-auto-save'
 import { usePickMode } from './auto-pick.use-pick-mode'
 
+export type AutoSelectHandle = {
+  // As if the person had chosen it: it saves, with its ✓.
+  choose: (value: string) => void
+}
+
 // `compact`: at the end of a line of a list, which already says what it is of. The label is only its accessible name and
-// there is no room for an error under it: the screen's toast says why it was not saved.
+// there is no room for an error under it: the screen's toast says why it was not saved. A line that explains it gives
+// the id of its text in `aria-describedby`.
 export type AutoSelectProps = AutoPickBase<string> & {
   options: AutoPickOption[]
   compact?: boolean
+  'aria-describedby'?: string
+  handle?: Ref<AutoSelectHandle>
 }
 
 const same = (a: string, b: string) => a === b
@@ -40,8 +48,11 @@ function EditableAutoSelect({
   help,
   labels,
   compact = false,
+  'aria-describedby': describedBy,
+  handle,
 }: AutoSelectProps) {
   const { shown, error, done, change } = useAutoSave({ value, same, onSave })
+  useImperativeHandle(handle, () => ({ choose: change }))
   const select = (control: ComponentProps<'select'>) => (
     <div className="relative">
       <Select
@@ -65,7 +76,7 @@ function EditableAutoSelect({
       />
     </div>
   )
-  if (compact) return select({ 'aria-label': label })
+  if (compact) return select({ 'aria-label': label, 'aria-describedby': describedBy })
 
   return (
     <Field label={label} help={help || undefined} error={error}>

@@ -53,7 +53,13 @@ export const HOME = 'Hola, Ana'
 // The key of the menu's memory in the browser for Ana in Northwind (ticket #446).
 export const MENU_KEY = 'workampo:menu:app:northwind:u1'
 export const OLD_SIDEBAR_KEY = 'workampo:sidebar'
-export const NORTHWIND = { name: 'Northwind Logistics', slug: 'northwind', role: 'owner' }
+export const NORTHWIND = {
+  name: 'Northwind Logistics',
+  slug: 'northwind',
+  role: 'owner',
+  country: 'ES',
+  timeZone: 'Europe/Madrid',
+}
 
 export async function openHome(answer = shellApi()) {
   const rendered = renderApp({ path: '/c/northwind', answer })

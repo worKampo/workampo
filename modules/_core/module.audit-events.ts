@@ -19,6 +19,11 @@ export const coreAuditEvents = /* @__PURE__ */ defineAuditEvents('core', {
     textKey: 'history:events.company_language_changed',
     undo: { from: 'nowhere', because: 'it is changed again in its field, in the settings' },
   },
+  'core.company.time_zone_changed': {
+    target: 'company',
+    textKey: 'history:events.company_time_zone_changed',
+    undo: { from: 'nowhere', because: 'it is changed again in its field, in the settings' },
+  },
   'core.company.confirmed': {
     target: 'company',
     textKey: 'history:events.company_confirmed',

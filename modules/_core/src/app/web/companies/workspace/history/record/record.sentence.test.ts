@@ -39,6 +39,17 @@ describe('what happened, in a sentence', () => {
       [change('language', { before: 'es', after: 'en' })],
       'Cambió el idioma por defecto de Español a English.',
     ],
+    [
+      'core.company.time_zone_changed',
+      [change('time_zone', { before: 'Europe/Madrid', after: 'Atlantic/Canary' })],
+      'Cambió la zona horaria de Península y Baleares a Canarias.',
+    ],
+    // Of a country this version of the web does not know.
+    [
+      'core.company.time_zone_changed',
+      [change('time_zone', { before: 'Europe/Madrid', after: 'America/Santiago' })],
+      'Cambió la zona horaria de Península y Baleares a America/Santiago.',
+    ],
     ['core.company.confirmed', [], 'Dio por buenos los datos de la empresa.'],
     [
       'core.units.created',

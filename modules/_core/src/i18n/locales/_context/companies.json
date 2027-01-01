@@ -12,6 +12,9 @@
     "app_address": "Label of the row with the address of the app; a product word, usually left as is.",
     "copy_address": "Name and tooltip of the button that copies that address."
   },
+  "time_zones": {
+    "_screen": "The time zones a company chooses from in its settings, by the part of Spain that uses each; also in the history of changes."
+  },
   "page_not_found": {
     "_screen": "Shown to a member inside a company when the address under the company does not match any page.",
     "title": "Heading of the page-not-found state.",

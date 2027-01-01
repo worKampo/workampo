@@ -75,6 +75,7 @@
     "company_created": "Va crear l'empresa",
     "company_renamed": "Va canviar el nom de l’empresa",
     "company_language_changed": "Va canviar l’idioma per defecte",
+    "company_time_zone_changed": "Va canviar la zona horària",
     "company_confirmed": "Va donar per bones les dades de l’empresa",
     "owner_assigned": "Va assignar el propietari",
     "ownership_transferred": "Va passar la propietat",
@@ -131,6 +132,7 @@
     "fields": {
       "name": "Nom",
       "language": "Idioma per defecte",
+      "time_zone": "Zona horària",
       "kind": "Tipus",
       "parent": "Dins de",
       "status": "Estat",
@@ -150,6 +152,7 @@
       "company_created": "Va crear l’empresa {{company}}.",
       "company_renamed": "Va canviar el nom de l’empresa de {{before}} a {{after}}.",
       "company_language_changed": "Va canviar l’idioma per defecte de {{before}} a {{after}}.",
+      "company_time_zone_changed": "Va canviar la zona horària de {{before}} a {{after}}.",
       "company_confirmed": "Va donar per bones les dades de l’empresa.",
       "owner_assigned": "{{person}} va quedar com a propietari de l’empresa.",
       "ownership_transferred": "Va passar la propietat de l’empresa de {{before}} a {{after}}.",

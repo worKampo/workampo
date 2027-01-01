@@ -17,7 +17,7 @@ const myCompanies = ({ name, role }: { name: string; role: string | null }) => (
   total: 2,
 })
 
-// Ana in Northwind, whose name and default language change as the API would. `language` is the one of her account and
+// Ana in Northwind, whose name, default language and time zone change as the API would. `language` is the one of her account and
 // `patch` answers the change instead, to make it fail or wait; `other` answers what only a part of the page asks.
 // `company` is what the API holds: a test may change it as someone else would.
 export function openSettings({

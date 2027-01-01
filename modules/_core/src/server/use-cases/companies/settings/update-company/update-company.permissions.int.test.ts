@@ -6,9 +6,13 @@ import { entriesOf, northwind } from '../../history/history.test-support'
 import { addMember } from '../../units/units.test-support'
 import { settingsApi } from './update-company.test-support'
 
-// Ticket #303, E5: who changes the settings of a company.
+// Tickets #303, E5, and #809, E5: who changes the settings of a company.
 
-const CHANGES = [{ name: 'Northwind Global' }, { defaultLanguage: 'en' }]
+const CHANGES = [
+  { name: 'Northwind Global' },
+  { defaultLanguage: 'en' },
+  { timeZone: 'Atlantic/Canary' },
+]
 
 describe('who may change the settings', () => {
   for (const change of CHANGES) {
@@ -21,7 +25,7 @@ describe('who may change the settings', () => {
         expect((await settingsApi(company.slug).update(person.token, change)).status).toBe(200)
     })
 
-    it(`@id:companies-303-5 a member, a viewer or an administrator of one branch gets 403 and changes nothing: ${field}`, async () => {
+    it(`@id:companies-303-5 @id:companies-809-5 a member, a viewer or an administrator of one branch gets 403 and changes nothing: ${field}`, async () => {
       const { company, tree, luis } = await northwind()
       const people = [
         await addMember(company, { roles: [{ role: 'member' }] }),

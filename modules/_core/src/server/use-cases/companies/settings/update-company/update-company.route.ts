@@ -15,6 +15,8 @@ import { updateCompany } from './update-company.logic'
 const updateCompanySchema = z.union([
   z.strictObject({ name: nameSchema }),
   z.strictObject({ defaultLanguage: z.enum(LANGUAGES) }),
+  // Which ones it may be depends on the country of the company: its logic says.
+  z.strictObject({ timeZone: z.string() }),
 ])
 
 export const updateCompanyRoute = new Hono<

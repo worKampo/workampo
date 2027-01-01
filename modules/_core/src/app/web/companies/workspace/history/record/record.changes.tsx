@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import type { HistoryEntry } from '#app/use-cases/companies/history/_shared/history.types'
 import { BeforeAfter } from '../../../../_shared/record/_shared/before-after'
 import { RecordSection } from '../../../../_shared/record/record-section/record-section'
-import { languageText } from '../../_shared/history-names'
+import { languageText, type T, timeZoneText } from '../../_shared/history-names'
 import { RecordValue } from './record.value'
 
 type Value = HistoryEntry['changes'][number]['after']
@@ -12,6 +12,7 @@ type Value = HistoryEntry['changes'][number]['after']
 const FIELDS = [
   'name',
   'language',
+  'time_zone',
   'kind',
   'parent',
   'status',
@@ -24,8 +25,12 @@ const FIELDS = [
 const isField = (field: string): field is (typeof FIELDS)[number] =>
   (FIELDS as readonly string[]).includes(field)
 
-const shown = (field: string, value: Value): Value =>
-  field === 'language' && typeof value === 'string' ? languageText(value) : value
+function shown(t: T, { field, value }: { field: string; value: Value }): Value {
+  if (typeof value !== 'string') return value
+  if (field === 'language') return languageText(value)
+
+  return field === 'time_zone' ? timeZoneText(t, value) : value
+}
 
 // `children` go last, under the changes.
 export function RecordChanges({
@@ -52,12 +57,12 @@ export function RecordChanges({
               before: (
                 <RecordValue
                   type={type}
-                  value={shown(field, before)}
+                  value={shown(t, { field, value: before })}
                   ofPerson={field === 'membership'}
                 />
               ),
             })}
-            after={<RecordValue type={type} value={shown(field, after)} />}
+            after={<RecordValue type={type} value={shown(t, { field, value: after })} />}
           />
         ))}
       </CardList>

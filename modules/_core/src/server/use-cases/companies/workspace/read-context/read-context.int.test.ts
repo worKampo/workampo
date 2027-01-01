@@ -189,6 +189,8 @@ describe('GET /api/t/:slug/', () => {
       role: 'owner',
       access: { role: 'owner', unit: null, more: 0 },
       defaultLanguage: 'es',
+      country: 'ES',
+      timeZone: 'Europe/Madrid',
       seesPeople: true,
     })
   })
@@ -264,6 +266,8 @@ describe('GET /api/t/:slug/', () => {
         role: null,
         access: { role: held, unit: 'Almacén', more: 0 },
         defaultLanguage: 'es',
+        country: 'ES',
+        timeZone: 'Europe/Madrid',
         seesPeople: true,
       })
     }

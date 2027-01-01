@@ -51,14 +51,12 @@ async function contextOf(
   if (!access) return undefined
   const role = access.unit === null ? access.role : null
 
-  const defaultLanguage = await (await companyProfileRepo(env, shardId)).findDefaultLanguage(
-    tenantId,
-  )
-  if (!defaultLanguage) return undefined
+  const profile = await (await companyProfileRepo(env, shardId)).find(tenantId)
+  if (!profile) return undefined
 
   // Whether Equipo opens for them. The creator completed right now had no access yet when the request read it.
   const seesPeople =
     role === 'owner' || holdsAnywhere(permissions, coreModule.actions['core.members.view'])
 
-  return { name, slug, altKey, role, access, defaultLanguage, seesPeople }
+  return { name, slug, altKey, role, access, ...profile, seesPeople }
 }

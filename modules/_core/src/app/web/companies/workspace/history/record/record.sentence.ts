@@ -5,6 +5,7 @@ import {
   personText,
   type T,
   targetText,
+  timeZoneText,
   unitText,
   whereText,
 } from '../../_shared/history-names'
@@ -83,6 +84,11 @@ export function sentenceOf(t: T, entry: HistoryEntry): string {
       return t('record.sentences.company_language_changed', {
         before: languageText(before('language')),
         after: languageText(after('language')),
+      })
+    case 'core.company.time_zone_changed':
+      return t('record.sentences.company_time_zone_changed', {
+        before: timeZoneText(t, before('time_zone')),
+        after: timeZoneText(t, after('time_zone')),
       })
     case 'core.company.confirmed':
       return t('record.sentences.company_confirmed')
