@@ -8,6 +8,7 @@ import { useDocumentTitle } from '../../../_shared/document-title/document-title
 import { CompanyName } from './_shared/company-name'
 import { DefaultLanguage } from './default-language/default-language'
 import { Ownership } from './ownership/ownership'
+import { CompanyTimeZone } from './time-zone/time-zone'
 
 const settingsRoute = getRouteApi('/c/$slug/settings')
 
@@ -27,6 +28,7 @@ export function SettingsPage() {
             <CardList>
               <CompanyName slug={slug} name={company.name} />
               <DefaultLanguage slug={slug} language={company.defaultLanguage} />
+              <CompanyTimeZone slug={slug} country={company.country} timeZone={company.timeZone} />
             </CardList>
           </EditSurface>
           <Ownership slug={slug} company={company} />

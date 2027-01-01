@@ -11,6 +11,9 @@
   "language": {
     "_screen": "The language the app shows to the members who have not chosen one in their account. It saves when an option is chosen: saved and failed are its toasts; failed goes beside a «Retry» button."
   },
+  "time_zone": {
+    "_screen": "The time zone of the company, a select that saves when it changes. done: accessible name of the check shown for a moment. saved and failed are its toasts; failed goes beside a «Retry» button."
+  },
   "transfer": {
     "_screen": "The owner gives the ownership of the company to one of its administrators. risky: accessible name of the row of buttons at the end of the page. ask: its button, which opens the dialog called title. close: tooltip of the ×.",
     "label": "Over the list of people to choose from.",

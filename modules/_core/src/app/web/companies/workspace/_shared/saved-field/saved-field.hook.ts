@@ -23,6 +23,8 @@ export type SavedChange = {
   saved: string
   refusals?: readonly ErrorKey[] | undefined
   failure?: ((error: unknown) => string | undefined) | undefined
+  // Its failure offers «Reintentar», which sends the same value again.
+  retry?: boolean
   onUndone?: () => void
 }
 
@@ -35,22 +37,17 @@ export function useSavedDatum(slug?: string) {
   const undo = useUndo(slug ?? '')
   const toast = useToast()
 
-  return async ({
-    send,
-    saved,
-    refusals = [],
-    failure,
-    onUndone,
-  }: SavedChange): Promise<AutoFieldResult> => {
+  const save = async (change: SavedChange): Promise<AutoFieldResult> => {
+    const { send, saved, refusals = [], failure, retry, onUndone } = change
     try {
       const answer = await send()
       if ('error' in answer) return { status: 'invalid', error: answer.error }
-      const change = slug && answer.changes?.find(({ action }) => isUndoable(action))
+      const undoable = slug && answer.changes?.find(({ action }) => isUndoable(action))
       toast({
         tone: 'success',
         text: answer.note ? `${saved}. ${answer.note}` : saved,
-        ...(change && {
-          action: { label: t('undo.action'), onAction: () => void undo(change.id, onUndone) },
+        ...(undoable && {
+          action: { label: t('undo.action'), onAction: () => void undo(undoable.id, onUndone) },
         }),
       })
 
@@ -62,11 +59,19 @@ export function useSavedDatum(slug?: string) {
       const key = errorKeyOf(error)
       if (refusals.includes(key)) return { status: 'invalid', error: t(key) }
       const general = key === 'api:errors.too_many_changes' ? t(key) : t('save.failed')
-      toast({ tone: 'error', text: failure?.(error) ?? general })
+      toast({
+        tone: 'error',
+        text: failure?.(error) ?? general,
+        ...(retry && {
+          action: { label: t('language.retry'), onAction: () => void save(change) },
+        }),
+      })
 
       return { status: 'failed' }
     }
   }
+
+  return save
 }
 
 // One of a module this version of the web does not know yet offers nothing.

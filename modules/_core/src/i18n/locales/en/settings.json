@@ -21,6 +21,13 @@
     "saved": "Default language saved",
     "failed": "The default language could not be saved"
   },
+  "time_zone": {
+    "label": "Time zone",
+    "help": "Decides what day is “today” in the company",
+    "done": "Saved",
+    "saved": "Time zone saved",
+    "failed": "The time zone could not be saved"
+  },
   "transfer": {
     "risky": "Risky actions",
     "ask": "Transfer the ownership…",

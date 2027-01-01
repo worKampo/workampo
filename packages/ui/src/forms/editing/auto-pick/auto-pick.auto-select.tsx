@@ -9,10 +9,12 @@ import { useAutoSave } from './auto-pick.use-auto-save'
 import { usePickMode } from './auto-pick.use-pick-mode'
 
 // `compact`: at the end of a line of a list, which already says what it is of. The label is only its accessible name and
-// there is no room for an error under it: the screen's toast says why it was not saved.
+// there is no room for an error under it: the screen's toast says why it was not saved. A line that explains it gives
+// the id of its text in `aria-describedby`.
 export type AutoSelectProps = AutoPickBase<string> & {
   options: AutoPickOption[]
   compact?: boolean
+  'aria-describedby'?: string
 }
 
 const same = (a: string, b: string) => a === b
@@ -40,6 +42,7 @@ function EditableAutoSelect({
   help,
   labels,
   compact = false,
+  'aria-describedby': describedBy,
 }: AutoSelectProps) {
   const { shown, error, done, change } = useAutoSave({ value, same, onSave })
   const select = (control: ComponentProps<'select'>) => (
@@ -65,7 +68,7 @@ function EditableAutoSelect({
       />
     </div>
   )
-  if (compact) return select({ 'aria-label': label })
+  if (compact) return select({ 'aria-label': label, 'aria-describedby': describedBy })
 
   return (
     <Field label={label} help={help || undefined} error={error}>

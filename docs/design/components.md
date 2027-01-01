@@ -176,7 +176,7 @@ shadcn `Input`, `Select`, `Textarea`, `InputGroup`, `Label`.
 - A screen reader hears the ✓ as «Guardado» (`role="status"`) and the error, always-present live region; the error has its icon, as in a [field](#fields).
 - Read-only: a [data field](#data-field) with the option's label, the date as the screen formats it, or the checked options joined by commas.
 - Inside a [form](#edit-surface) it warns in development and fails a test.
-- `compact` (`AutoSelect`, ticket 413, the role of an access in `screens/app/Members.dc.html`): at the end of a line of a list, 28 high (44 on touch) and as wide as its options, with its label only as the accessible name («Rol en Sede Norte»). It has no room for an error: a refusal is said by the screen's toast.
+- `compact` (`AutoSelect`, ticket 413, the role of an access in `screens/app/Members.dc.html`): at the end of a line of a list, 28 high (44 on touch) and as wide as its options, with its label only as the accessible name («Rol en Sede Norte»). It has no room for an error: a refusal is said by the screen's toast. A line of a settings page that explains it (the time zone, ticket 809) passes the id of its text in `aria-describedby`.
 
 - **E2 of ticket 542, a select saves when it changes.** In a record, choosing another «Tipo» saves it at once, with the ✓ and the screen's toast with «Deshacer».
 - **E3 of ticket 542, «Deshacer» goes back.** Just after changing «Tipo», «Deshacer» in the toast saves the previous value again and the select shows it.
