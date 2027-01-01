@@ -26,8 +26,8 @@ export type AutoFieldLabels = {
 
 // What its screen can ask of the field.
 export type AutoFieldHandle = {
-  // What it held when the edit being saved began: another value there now is someone else's. Null once its last save is
-  // undone, for that says nothing any more.
+  // What it held when the edit being saved began: another value there now is someone else's. Once the save it began on is
+  // undone, what the undo left. Null with no edit.
   editedFrom: () => string | null
   // Once the last save is undone.
   // Shows what the screen passes, also when it is what was there before the save, and takes the focus if nothing has it.

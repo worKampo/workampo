@@ -13,6 +13,8 @@ export function useSavedValue({
 }) {
   // What was saved when the edit began: the screen may pass another value while it lasts.
   const base = useRef<string | null>(null)
+  // The last save: what there was, which is what undoing it leaves, and what it put.
+  const last = useRef<{ from: string; to: string } | null>(null)
   const [pending, setPending] = useState<{ from: string; to: string } | null>(null)
   // Once the screen passes something other than what was there before the save, the screen is right.
   if (pending && value !== pending.from) setPending(null)
@@ -22,7 +24,9 @@ export function useSavedValue({
       editedFrom: () => base.current,
       putBack: () => {
         setPending(null)
-        base.current = null
+        // An edit begun on what is now undone begins at what the undo leaves: with nothing to compare, it would be
+        // saved over someone else's change without a word.
+        if (last.current && base.current === last.current.to) base.current = last.current.from
         if (isFocusLost()) input.current?.focus()
       },
     }),
@@ -31,6 +35,7 @@ export function useSavedValue({
 
   return {
     base,
+    last,
     saved: pending ? pending.to : value,
     keep: (to: string) => setPending({ from: value, to }),
   }

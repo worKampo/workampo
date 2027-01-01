@@ -26,7 +26,8 @@ const NOTICE =
 
 type Datum = { name?: string; kind?: string }
 
-async function openUnit() {
+// `undoing`: what the undo waits for before it answers.
+async function openUnit(undoing?: Promise<void>) {
   const items = NORTHWIND_TREE.map((unit) => ({ ...unit, version: 1 })) as typeof NORTHWIND_TREE
   const unit = items.find(({ id }) => id === 'almacen') as Record<string, unknown>
   const list = structureApi({ items })
@@ -38,6 +39,7 @@ async function openUnit() {
     path: '/c/northwind/structure?unit=almacen',
     answer: async (request) => {
       if (new URL(request.url).pathname.endsWith('/undo')) {
+        await undoing
         write(before.at(-1) ?? {})
         return Response.json({ id: 'undo' })
       }
@@ -156,5 +158,23 @@ describe('two people changing one unit', () => {
 
     await waitFor(() => expect(unit.name).toBe('Finca Sur'))
     expect(screen.queryByText(/^Alguien/)).toBeNull()
+  })
+
+  it('@id:companies-548-2 typed while undoing one’s own, and then someone changes it: it says it too', async () => {
+    let finishUndo = () => {}
+    const undoing = new Promise<void>((resolve) => (finishUndo = resolve))
+    const { unit, name, someone, rename } = await openUnit(undoing)
+    await rename('Finca Norte{Enter}')
+    await userEvent.click(await screen.findByRole('button', { name: 'Deshacer', ...HIDDEN }))
+    await rename('Finca Sur')
+    finishUndo()
+    await screen.findByText('Cambio deshecho')
+    someone({ name: 'Norte 2' })
+
+    await userEvent.type(name, '{Enter}')
+
+    await screen.findByText(NOTICE)
+    expect(name.value).toBe('Finca Sur')
+    expect(unit.name).toBe('Norte 2')
   })
 })

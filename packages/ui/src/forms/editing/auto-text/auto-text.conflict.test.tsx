@@ -159,7 +159,35 @@ describe('AutoField changed by someone else meanwhile', () => {
     type('Norte 3')
 
     expect(handle.current?.editedFrom()).toBe('Norte 2')
+  })
+
+  it('@id:companies-548-5 an edit under way when the save before is undone begins at what the undo leaves', async () => {
+    const { input, type, key, pass, handle } = setup(vi.fn<Save>(() => ({ status: 'saved' })))
+    type('Norte 1')
+    await key('Enter')
+    pass('Norte 1')
+    type('Norte 3')
+
+    // The screen may pass what the undo left a moment after.
     act(() => handle.current?.putBack())
-    expect(handle.current?.editedFrom()).toBeNull()
+    expect(handle.current?.editedFrom()).toBe('Norte')
+    pass('Norte')
+    pass('Norte 2')
+
+    expect(handle.current?.editedFrom()).toBe('Norte')
+    expect(input.value).toBe('Norte 3')
+  })
+
+  it('@id:companies-548-5 an edit begun on what someone else put after the undo keeps where it began', async () => {
+    const { type, key, pass, handle } = setup(vi.fn<Save>(() => ({ status: 'saved' })))
+    type('Norte 1')
+    await key('Enter')
+    pass('Norte 1')
+    pass('Norte 2')
+    type('Norte 3')
+
+    act(() => handle.current?.putBack())
+
+    expect(handle.current?.editedFrom()).toBe('Norte 2')
   })
 })

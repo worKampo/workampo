@@ -35,7 +35,7 @@ export function useAutoText({
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const mounted = useMounted()
   useEffect(() => () => clearTimeout(timer.current), [])
-  const { saved, keep, base } = useSavedValue({ value, handle, input })
+  const { saved, keep, base, last } = useSavedValue({ value, handle, input })
   const shown = draft ?? saved
   // What a commit must already compare against: the closure's `saved` is the old one.
   const current = useRef(saved)
@@ -94,7 +94,9 @@ export function useAutoText({
     // Typed or put back meanwhile: the answer is about an older text.
     const edited = latest.current !== raw
     if (result.status === 'saved') {
+      const from = base.current ?? current.current
       show(result.value ?? next)
+      last.current = { from, to: current.current }
       base.current = current.current
       setNotice(null)
       setDone(true)
