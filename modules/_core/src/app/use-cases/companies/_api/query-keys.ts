@@ -10,6 +10,7 @@ export const companyLeavingQueryKey = (slug: string) => ['companies', 'leaving',
 // The default language the company had when the app was loaded: it does not change under who is working.
 export const openedLanguageQueryKey = (slug: string) =>
   ['companies', 'opened-language', slug] as const
+export const firstStepsQueryKey = (slug: string) => ['companies', 'first-steps', slug] as const
 export const rolesQueryKey = (slug: string) => ['companies', 'roles', slug] as const
 export const slugAvailabilityQueryKey = (slug: string) =>
   ['companies', 'slug-availability', slug] as const

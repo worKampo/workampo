@@ -125,13 +125,16 @@ Shell accessibility (lessons from the previous project's UI audit):
 
 ## Home
 
-Every home greets the same, the app's and the backoffice's (ticket 770; `prototype` `screens/app/AppHome.dc.html`). Its [head](#page-head) has no meta line nor actions, but three lines:
+Every home greets the same, the app's and the backoffice's (ticket 770; `prototype` `screens/app/AppHome.dc.html`). Its [head](#page-head) has no meta line nor actions, but these lines:
 
 1. **The day**, over the title: weekday, day and month, in the language of the app and the time of the device («Lunes, 14 de diciembre»). No year, no time.
 2. **The greeting**, the `h1`: «Hola, Ana», only the first word of the name and no avatar. With no name in the account, «Hola».
 3. **The role and where**, a [pill link](components.md#pill-link) with the role's icon that leads to what each role can do: «Propietario de toda la empresa», «Administrador en Sede Norte». With several accesses, the one in the whole company or, without it, the strongest, and how many more: «Miembro en Almacén Norte y 1 más».
+4. **How things are** (ticket 361), a [status line](components.md#status-line): what is left to do, which leads to it («Te quedan 2 pasos para ponerla en marcha →»), or «Todo en orden». What could not be read says nothing.
 
 The browser tab says «Inicio», never the greeting. Below come the home's own cards.
+
+**First steps** (ticket 361): a new company's home has, first under the head, a [steps band](components.md#steps-band) with what is left to set it going. Only for whoever can do the steps. A step is done when it has happened, never by hand-ticking, and for the whole company; folding the band is each person's, remembered in the browser as the menu's sections. With all done it is gone for good, and there is no «Ocultar». The greeting's line unfolds it and moves the focus to its title. Only the next step has a primary button.
 
 ## Lists
 

@@ -1,0 +1,25 @@
+{
+  "title": "Primeros pasos",
+  "progress": "{{done}} de {{total}} hechos",
+  "left_one": "Te queda {{count}} paso para ponerla en marcha",
+  "left_other": "Te quedan {{count}} pasos para ponerla en marcha",
+  "in_order": "Todo en orden",
+  "done": "Hecho",
+  "time": "1 min",
+  "position": {
+    "done": "Paso {{number}} de {{total}}, hecho",
+    "next": "Paso {{number}} de {{total}}, siguiente",
+    "later": "Paso {{number}} de {{total}}, pendiente"
+  },
+  "review_company": {
+    "title": "Revisa tu empresa",
+    "body": "Comprueba su nombre y el idioma por defecto. Cambia lo que haga falta o dalo por bueno.",
+    "go": "Ir a Ajustes",
+    "confirm": "Está bien así"
+  },
+  "invite_team": {
+    "title": "Invita a tu equipo",
+    "body": "Elige el rol de cada persona y comparte su enlace de invitación. Vale 7 días.",
+    "go": "Invitar miembros"
+  }
+}

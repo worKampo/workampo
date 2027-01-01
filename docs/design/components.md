@@ -70,6 +70,18 @@ There is no button with a mid-tone fill: that tone marks a state (a chosen stat,
 
 Custom (`PillLink` in `packages/ui/src/actions/`; ticket 770, `prototype` `.home-role` in `screens/app/AppHome.dc.html`). A quiet link that says a fact of the person and leads to its explanation: the role under the greeting of a [home](patterns.md#home). Text 12/18 `--text-1` with its icon before it in `--text-2`, padding 2 × 10, fully round, 1 px `--border` on `--surface`; on hover the border is `--border-hard` and the text `--text`. Its tooltip (`tip`) says where it goes. A long text wraps inside the pill. On touch the area that answers is 44 px tall and the pill looks the same. Not a badge, which is not pressed, nor a button, which does something.
 
+### Status line
+
+Custom (`StatusLine` in `packages/ui/src/content/`; ticket 361, `prototype` `screens/app/AppHome.dc.html`). How things are, in one line under the role of a [home](patterns.md#home): an 8 px dot (`info`, something to do; `positive`, all in order) and a 13 px text. With `onPress` it is a button with an arrow at its end, underlined on hover; without it, plain text. The dot is decoration: the text says it all.
+
+### Steps band
+
+Custom (`StepsBand` and `StepCard` in `packages/ui/src/content/`; ticket 361, `prototype` `screens/app/AppHome.dc.html`). The [first steps](patterns.md#home) of something new: a band in `--info-bg` with an `--info-border` line and one card per step, in one column on a phone, two on a tablet and three on a desktop, never stretched to fill the row.
+
+- **Title**: a button (`aria-expanded`) with a chevron beside the text that folds and unfolds the band with `--motion-section`, as a menu section; folded, only its line is left. What is folded is `inert`.
+- **Progress**: at the end of that line, one segment per step and no text: green done, blue the next, grey the later ones. «1 de 2 hechos» is its tooltip and its accessible name.
+- **Card**: title, text, its small buttons and, under them, the time. At its top right a big number, blue the next (with a 3 px blue edge on top) and grey the later ones; done, a green check, and «Hecho» in place of the buttons and the time. The number is decoration: a screen reader hears `position` («Paso 1 de 2, siguiente»).
+
 ### Copy button
 
 Custom (`CopyButton` in `packages/ui/src/actions/`; the person, 2026-12-09, ticket 359). The one way the product copies a link or a text, so every copy looks and answers the same: a `quiet` icon-only button beside what it copies (the error reference takes `subtle`), with its `aria-label` and tooltip «Copiar enlace» (or what it copies). `icon`: the chain, `link`, for a URL; two sheets, `data`, for a datum (an email, a code, an ear tag). `onHover`: hidden until the pointer is on its line or the keyboard reaches it, always in sight on touch; hidden it keeps its room, so the text does not move. `CopyLine` is a line of a record with its datum and that button at its right; with `link`, an address that is there to be copied (the company's, in its home), its button is the chain and always in sight. When each goes: [copying](patterns.md#copying). It only reports the press; the app copies with `useCopy` and answers with a toast. Its tooltip loads on the first pointer or focus over it, as the segmented control's (ticket 304), with no load from a touch pointer, and a press in progress is never lost when it arrives (`DeferredTooltip` in `packages/ui/src/overlays/`).

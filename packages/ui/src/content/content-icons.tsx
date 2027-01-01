@@ -42,6 +42,51 @@ export const ContentIcons = {
       <path d="M9 6l6 6-6 6" />
     </svg>
   ),
+  // Folds and unfolds the steps band; turned while it is open.
+  fold: (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      className="size-4"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M6 9l6 6 6-6" />
+    </svg>
+  ),
+  // The end of a status line that leads somewhere.
+  arrow: (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      className="size-4"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M4 12h16M14 6l6 6-6 6" />
+    </svg>
+  ),
+  // In the place of a step's number once it is done.
+  done: (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      className="size-8"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M5 12.5l4.5 4.5L19 7.5" />
+    </svg>
+  ),
   // The change-image veil and badge of an avatar that changes its image.
   camera: (
     <svg

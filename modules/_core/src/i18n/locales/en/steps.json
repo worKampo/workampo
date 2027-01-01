@@ -1,0 +1,25 @@
+{
+  "title": "First steps",
+  "progress": "{{done}} of {{total}} done",
+  "left_one": "{{count}} step left to get it up and running",
+  "left_other": "{{count}} steps left to get it up and running",
+  "in_order": "Everything in order",
+  "done": "Done",
+  "time": "1 min",
+  "position": {
+    "done": "Step {{number}} of {{total}}, done",
+    "next": "Step {{number}} of {{total}}, next",
+    "later": "Step {{number}} of {{total}}, to do"
+  },
+  "review_company": {
+    "title": "Review your company",
+    "body": "Check its name and default language. Change what you need, or keep them as they are.",
+    "go": "Go to Settings",
+    "confirm": "It’s fine as it is"
+  },
+  "invite_team": {
+    "title": "Invite your team",
+    "body": "Choose each person’s role and share their invitation link. It lasts 7 days.",
+    "go": "Invite members"
+  }
+}
