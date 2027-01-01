@@ -3,7 +3,7 @@ import { Text } from '@workampo/ui/content'
 import { useTranslation } from 'react-i18next'
 import { CardRow } from '../../../../_shared/layout/_shared/card-row'
 import { Stack } from '../../../../_shared/layout/_shared/stack'
-import { useAppAddress } from '../../_shared/app-address.hook'
+import { useAppAddress } from '../../_shared/app-address/app-address.hook'
 
 // The address of the company, only to be seen and copied: plain text, not a field that is off.
 export function CompanyAddress({ slug }: { slug: string }) {

@@ -1,8 +1,26 @@
 // The invented companies and people of the captures, and what each guide shows of them.
 export const TREES = {
-  es: { company: 'Mi empresa', north: 'Sede Norte', south: 'Sede Sur', site: 'Sede' },
-  en: { company: 'My company', north: 'North Site', south: 'South Site', site: 'Site' },
-  ca: { company: 'La meva empresa', north: 'Seu Nord', south: 'Seu Sud', site: 'Seu' },
+  es: {
+    company: 'Mi empresa',
+    address: 'mi-empresa',
+    north: 'Sede Norte',
+    south: 'Sede Sur',
+    site: 'Sede',
+  },
+  en: {
+    company: 'My company',
+    address: 'my-company',
+    north: 'North Site',
+    south: 'South Site',
+    site: 'Site',
+  },
+  ca: {
+    company: 'La meva empresa',
+    address: 'la-meva-empresa',
+    north: 'Seu Nord',
+    south: 'Seu Sud',
+    site: 'Seu',
+  },
 }
 const STORES = {
   es: { north: 'Almacén Norte', south: 'Almacén Sur', kind: 'Almacén' },
@@ -128,7 +146,7 @@ export const SCENES = {
   },
   settings: async ({ owner, language }) => {
     const { slug } = await newCompany({ owner, language })
-    return { path: `/c/${slug}/settings`, height: 410 }
+    return { path: `/c/${slug}/settings`, height: 471, address: TREES[language].address }
   },
   // Wide enough for its last column, «Dónde».
   history: async ({ busy }) => ({

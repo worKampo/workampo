@@ -1,8 +1,8 @@
 import { useLocation } from '@tanstack/react-router'
-import { useCopy } from '../../../_shared/copy/copy.hook'
+import { useCopy } from '../../../../_shared/copy/copy.hook'
 
 // A company on its subdomain is reached at the origin itself; on the shared host, under /c/{slug}.
-function appAddress(slug: string, pathname: string) {
+export function appAddress(slug: string, pathname: string) {
   const { host } = window.location
   return pathname.startsWith(`/c/${slug}`) ? `${host}/c/${slug}` : host
 }

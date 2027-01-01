@@ -1,7 +1,9 @@
 // `pnpm docs:screenshots [<guide>…]`: the captures of the help's guides, in each language, light and dark, taken
 // from the agent's server and left beside the guide that shows them (docs/procedures/help-article.md).
+import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { parseArgs } from 'node:util'
+import { parse } from 'yaml'
 import { SERVERS } from '../../dev/dev.mjs'
 import { signIn } from '../../dev/screens/screens.mjs'
 import { busyCompany, OWNER, PEOPLE, SCENES, TREES, WITH_COMPANIES } from './screenshots.scenes.mjs'
@@ -48,6 +50,18 @@ const clientOf = (page) => ({
   post: (path, data) => send(page, { method: 'POST', path, data }),
   patch: (path, data) => send(page, { method: 'PATCH', path, data }),
 })
+
+// The address on screen is this server's, with a made-up code: a guide shows it as a company's is in production.
+async function showAddress(page, slug) {
+  const { environments } = parse(readFileSync('project.yaml', 'utf8'))
+  const shown = `${new URL(environments.prod.url).host}/c/${slug}`
+  await page.evaluate((shown) => {
+    const [company] = location.pathname.match(/^\/c\/[^/]+/)
+    const own = `${location.host}${company}`
+    const texts = document.createTreeWalker(document.querySelector('main'), NodeFilter.SHOW_TEXT)
+    while (texts.nextNode()) texts.currentNode.data = texts.currentNode.data.replaceAll(own, shown)
+  }, shown)
+}
 
 async function takeShots({ app, guides }) {
   const { chromium } = await import('@playwright/test')
@@ -106,6 +120,7 @@ async function takeShots({ app, guides }) {
         for (const theme of THEMES) {
           await screen.emulateMedia({ colorScheme: theme })
           await screen.goto(path, { waitUntil: 'networkidle' })
+          if (shot.address) await showAddress(screen, shot.address)
           const file = shotFile({ language, guide, theme })
           const { x, y, width } = await screen.locator('main').boundingBox()
           await screen.screenshot({

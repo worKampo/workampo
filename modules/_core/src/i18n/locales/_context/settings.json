@@ -9,7 +9,7 @@
     "invalid": "It has invisible control characters, usually pasted."
   },
   "address": {
-    "label": "Over the address where the app of the company is opened, which is only seen and copied."
+    "_screen": "The address where the app of the company is opened, which is only seen and copied. label goes over it."
   },
   "language": {
     "_screen": "The language the app shows to the members who have not chosen one in their account. It saves when an option is chosen: saved and failed are its toasts; failed goes beside a «Retry» button."
