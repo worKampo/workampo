@@ -95,13 +95,7 @@ describe('the company shell', () => {
 
     expect(screen.getAllByRole('navigation').length).toBeGreaterThan(0)
     expect(screen.queryByRole('searchbox')).toBeNull()
-    for (const text of [
-      /notificaciones/i,
-      /página pública/i,
-      /configuración/i,
-      /ayuda/i,
-      /mi cuenta/i,
-    ])
+    for (const text of [/notificaciones/i, /página pública/i, /configuración/i, /ayuda|mi cuenta/i])
       expect(screen.queryAllByText(text)).toHaveLength(0)
     expect(screen.queryAllByText(/\bplan\b|prueba/i)).toHaveLength(0)
     // Nor as an icon alone, which only has a name.

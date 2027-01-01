@@ -44,23 +44,24 @@ describe('«Sobre worKampo»', () => {
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: undefined })
   })
 
-  it('@id:companies-266-1 the platform menu shows the version of the web, away from the account menu', async () => {
+  it('@id:companies-266-1 @id:companies-830-5 the platform menu ends with the product and its short version, away from the account menu', async () => {
     const menu = await openAboutMenu()
 
-    const line = within(menu).getByRole('menuitem', { name: /Versión del/ })
-    expect(line.textContent).toContain('Versión del 4 dic 2026 · 3fa9c1e07b2d')
+    const line = within(menu).getByRole('menuitem', { name: 'worKampo 4 dic 2026 · 3fa9c1e' })
+    expect(line.querySelector('svg')).toBeTruthy()
+    expect(within(menu).getAllByRole('menuitem').at(-1)).toBe(line)
     const { menu: account } = await openAccountMenu(/Ana/)
-    expect(within(account).queryByText(/Versión del|Novedades/)).toBeNull()
+    expect(within(account).queryByText(/3fa9c1e|Novedades/)).toBeNull()
   })
 
-  it('@id:companies-266-2 copies the whole version and says so', async () => {
+  it('@id:companies-266-2 @id:companies-830-5 copies the whole version and says so', async () => {
     const writeText = vi.fn(async () => {})
     const menu = await openAboutMenu()
     // setup() installs its own clipboard; the stub goes after it.
     const user = userEvent.setup()
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } })
 
-    await user.click(within(menu).getByRole('menuitem', { name: /Versión del/ }))
+    await user.click(within(menu).getByRole('menuitem', { name: /^worKampo/ }))
 
     expect(writeText).toHaveBeenCalledWith(VERSION)
     // The result is a toast of the app, outside the closed menu.
@@ -73,7 +74,7 @@ describe('«Sobre worKampo»', () => {
     const user = userEvent.setup()
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: undefined })
 
-    await user.click(within(menu).getByRole('menuitem', { name: /Versión del/ }))
+    await user.click(within(menu).getByRole('menuitem', { name: /^worKampo/ }))
 
     // jsdom keeps the popover closed (hidden): no popover API.
     expect((await screen.findByRole('alert', { hidden: true })).textContent).toContain(
@@ -172,7 +173,7 @@ describe('«Sobre worKampo»', () => {
   it('shows no version line when the build has no date', async () => {
     const menu = await openAboutMenu({})
 
-    expect(within(menu).queryByText(/Versión del/)).toBeNull()
+    expect(within(menu).queryByRole('menuitem', { name: /^worKampo/ })).toBeNull()
     expect(within(menu).getByRole('menuitem', { name: 'Novedades' })).toBeTruthy()
   })
 })

@@ -3,7 +3,7 @@ import { act } from 'react'
 import { expect, it } from 'vitest'
 import { hookWrapper } from '../../../_shared/testing/_shared/hook-wrapper'
 import { firstStepsQueryKey } from '../../_api/query-keys'
-import { useConfirmStep } from './confirm-step.hook'
+import { useConfirmCompany } from './confirm-company.hook'
 
 const TO_DO = { items: [{ key: 'review_company', isDone: false }] }
 const DONE = { items: [{ key: 'review_company', isDone: true }] }
@@ -22,7 +22,7 @@ it('an answer that arrives with another company open is kept in its own', async 
   // As the home does: the same screen, now of another company.
   const { result, rerender } = renderHook(
     ({ slug }) => {
-      const { mutate, isSuccess } = useConfirmStep('review_company')
+      const { mutate, isSuccess } = useConfirmCompany()
       return { confirm: () => mutate(slug), isSuccess }
     },
     { wrapper, initialProps: { slug: 'northwind' } },

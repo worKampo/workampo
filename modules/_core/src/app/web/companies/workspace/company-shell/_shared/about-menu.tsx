@@ -7,6 +7,7 @@ import {
   MenuItem,
   MenuLabel,
   MenuLink,
+  MenuProduct,
   MenuSeparator,
   MenuTag,
   MenuText,
@@ -18,8 +19,12 @@ import { useToast } from '../../../../_shared/toast/toast'
 
 const workspaceRoute = getRouteApi('/c/$slug')
 
+// Enough to tell a version on screen; what is copied is the whole of it.
+const SHORT_VERSION = 7
+
 // «Sobre worKampo»: what is of the platform, not of the account or the company. Items whose page does not exist
-// yet are disabled with a tag; the version, always last, copies on select and says so in a toast.
+// yet are disabled with a tag; the product with its version, always last,
+// copies the whole version on select and says so in a toast.
 export function AboutMenu() {
   const { t, i18n } = useTranslation('companies')
   const { versionWatch, newsPublished, legalPublished } = workspaceRoute.useRouteContext()
@@ -102,13 +107,13 @@ export function AboutMenu() {
                 void copy()
               }}
             >
-              {t('shell.about.version', {
-                date: new Intl.DateTimeFormat(i18n.language, {
+              <MenuProduct>
+                {new Intl.DateTimeFormat(i18n.language, {
                   dateStyle: 'medium',
                   timeZone: 'UTC',
-                }).format(new Date(ownBuildDate)),
-                version: ownVersion,
-              })}
+                }).format(new Date(ownBuildDate))}
+                {` · ${ownVersion.slice(0, SHORT_VERSION)}`}
+              </MenuProduct>
               <MenuIcon name="copy" />
             </MenuItem>
             {copyFailed && <MenuText>{ownVersion}</MenuText>}

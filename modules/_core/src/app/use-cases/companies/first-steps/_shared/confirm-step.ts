@@ -1,23 +1,22 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import type { ApiClient } from '../../../_shared/api-client'
 import { useApiClient } from '../../../_shared/api-client-context'
-import { confirmCompany, confirmStructure } from '../../_api/first-steps.api'
 import { historyQueryKeys, latestChangesQueryPrefix } from '../../_api/history-query-keys'
 import { companyContextQueryKey, firstStepsQueryKey } from '../../_api/query-keys'
 import { isForbidden } from '../../_shared/forbidden'
 import type { FirstSteps } from '../read-first-steps/read-first-steps.hook'
 
-const CONFIRMATIONS = { review_company: confirmCompany, organize_structure: confirmStructure }
-
-export type ConfirmableStep = keyof typeof CONFIRMATIONS
-
 // «Está bien así»: the step is done at once, for the whole company. A refusal says the role on screen is no longer so.
 // The company goes with each call: the person may open another one before the answer arrives.
-export function useConfirmStep(key: ConfirmableStep) {
+export function useConfirmStep(
+  key: FirstSteps['items'][number]['key'],
+  confirm: (client: ApiClient, slug: string) => Promise<void>,
+) {
   const client = useApiClient()
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (slug: string) => CONFIRMATIONS[key](client, slug),
+    mutationFn: (slug: string) => confirm(client, slug),
     onSuccess: async (_, slug) => {
       const steps = firstStepsQueryKey(slug)
       // An older answer still on its way would bring the step back.

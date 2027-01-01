@@ -434,7 +434,9 @@ Example: Una página nueva sin título
 
 También lleva a la ayuda, a las novedades y, cuando [están publicados](../public-site.md), a la privacidad y a los términos.
 
-Último ticket: #672
+Su última línea lleva el logo del producto, su nombre y, debajo, la fecha de la versión y los 7 primeros caracteres de su código. Al pulsarla se copia el código entero.
+
+Último ticket: #830
 
 ```gherkin
 @id:companies-266-1
@@ -443,7 +445,7 @@ Example: «Sobre worKampo» muestra la versión de la web
   And la app está en español
   When abro «Sobre worKampo», el ⓘ junto a «Inicio» en la fila de arriba del menú lateral
   Then su menú se abre hacia abajo con Ayuda (con el «?» de la ayuda de la página) y Novedades (con un megáfono)
-  And veo "Versión del 4 dic 2026 · 3fa9c1e07b2d"
+  And su última línea dice "worKampo" con su logo y, debajo, "4 dic 2026 · 3fa9c1e"
   And mi menú de usuario no muestra la versión
 
 @id:companies-266-2
@@ -452,6 +454,12 @@ Example: La versión se copia con un clic
   When elijo la versión
   Then el portapapeles tiene "3fa9c1e07b2d"
   And veo un aviso de la app, fuera del menú, que dice que se ha copiado
+
+@id:companies-830-5
+Example: La versión sale corta y se copia entera
+  Given la última línea de «Sobre worKampo» dice "4 dic 2026 · 3fa9c1e"
+  When la pulso
+  Then el portapapeles tiene "3fa9c1e07b2d"
 
 @id:companies-266-3
 Example: Novedades abre el changelog
