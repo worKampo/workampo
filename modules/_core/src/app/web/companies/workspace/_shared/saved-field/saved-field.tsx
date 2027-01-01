@@ -4,7 +4,7 @@ import { type SavedDatum, useSavedDatum } from './saved-field.hook'
 
 type Options = Parameters<ReturnType<typeof useSavedDatum>>[0]
 
-// The field that saves itself, as every screen of a company uses it (`pnpm check:repo` refuses `AutoField` anywhere else):
+// The field that saves itself, as every screen uses it (`pnpm check:repo` refuses `AutoField` anywhere else):
 // the screen says how the value is sent and what to say once saved; the ✓, the toast and «Deshacer» come with it.
 export function SavedField({
   slug,
@@ -13,7 +13,8 @@ export function SavedField({
   refusals,
   ...field
 }: Omit<AutoFieldProps, 'onSave' | 'handle'> & {
-  slug: string
+  // None for what is of the person, not of a company.
+  slug?: string
   // `error` when the value is refused before it is sent.
   send: (value: string) => Promise<SavedDatum | { error: string }>
 } & Pick<Options, 'saved' | 'refusals'>) {

@@ -9,6 +9,7 @@ import { PageSection } from '../../../_shared/layout/_shared/page-section'
 import { Stack } from '../../../_shared/layout/_shared/stack'
 import { AccountCompanies } from './account.companies'
 import { AccountLanguage } from './account.language'
+import { AccountName } from './account.name'
 
 // Mi cuenta: what is of the person, the same inside a company and outside any.
 export function AccountContent() {
@@ -24,6 +25,7 @@ export function AccountContent() {
           <Stack gap="lg">
             <PageSection title={t('profile.title')}>
               <CardList>
+                <AccountName me={me} />
                 <CardRow>
                   <Stack gap="xs">
                     <Text size="xs" tone="muted">

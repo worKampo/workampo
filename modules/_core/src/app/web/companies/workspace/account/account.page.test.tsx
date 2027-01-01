@@ -38,8 +38,10 @@ describe('Mi cuenta', () => {
 
     expect(profile.getByText('ana@example.com')).toBeTruthy()
     expect(profile.getByText('Lo gestiona tu proveedor de acceso')).toBeTruthy()
-    expect(profile.queryByRole('textbox')).toBeNull()
-    expect(profile.queryByRole('button')).toBeNull()
+    // The only field is my name's.
+    expect(profile.getAllByRole('textbox')).toEqual([
+      profile.getByRole('textbox', { name: 'Tu nombre' }),
+    ])
     expect(document.title).toBe('Mi cuenta · Northwind Logistics · worKampo')
   })
 

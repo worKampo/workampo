@@ -28,10 +28,11 @@ export type SavedChange = {
 
 // The one way a datum that saves by itself is saved: it sends it, says how it went and, when the change it left can be
 // undone (module.ts), offers «Deshacer». `refusals` are the API's answers about the value: they stay in the field.
-// `failure` is what the toast says of another error, where the general text does not say it well.
-export function useSavedDatum(slug: string) {
+// `failure` is what the toast says of another error, where the general text does not say it well. What is of the person and not of a company has no `slug`: it leaves no history, so
+// there is nothing to undo.
+export function useSavedDatum(slug?: string) {
   const { t } = useTranslation(['common', 'companies', 'access', 'api'])
-  const undo = useUndo(slug)
+  const undo = useUndo(slug ?? '')
   const toast = useToast()
 
   return async ({
@@ -44,7 +45,7 @@ export function useSavedDatum(slug: string) {
     try {
       const answer = await send()
       if ('error' in answer) return { status: 'invalid', error: answer.error }
-      const change = answer.changes?.find(({ action }) => isUndoable(action))
+      const change = slug && answer.changes?.find(({ action }) => isUndoable(action))
       toast({
         tone: 'success',
         text: answer.note ? `${saved}. ${answer.note}` : saved,

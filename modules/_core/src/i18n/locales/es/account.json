@@ -4,6 +4,19 @@
     "email": "Email",
     "managed": "Lo gestiona tu proveedor de acceso"
   },
+  "name": {
+    "label": "Tu nombre",
+    "placeholder": "Nombre y apellidos",
+    "help": "Lo ven las empresas a las que perteneces.",
+    "edit": "Editar tu nombre",
+    "hint": "Enter guarda, Esc deja lo que había",
+    "done": "Guardado",
+    "save": "Guardar",
+    "discard": "Descartar cambios",
+    "saved": "Nombre guardado",
+    "too_long": "El nombre tiene más de 80 caracteres.",
+    "invalid": "El nombre tiene caracteres que no se pueden usar."
+  },
   "preferences": {
     "title": "Preferencias",
     "language_help": "El de la app y los emails que recibes"

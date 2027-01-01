@@ -4,6 +4,11 @@
     "email": "Label over the email address the person signs in with; it cannot be changed here.",
     "managed": "Under the email: it is changed where the person signs in (Google, for instance), not in this app."
   },
+  "name": {
+    "_screen": "The field with the name of the person, which saves by itself. edit: tooltip of its pencil. hint: read by a screen reader. done: accessible name of the check shown for a moment. save and discard: the names of its two buttons. saved: the toast.",
+    "placeholder": "In the empty field, when the account has no name yet.",
+    "invalid": "It has invisible control characters, usually pasted."
+  },
   "preferences": {
     "_screen": "The second part of My account.",
     "language_help": "Under «Language», beside the options: which language it is. «The one of the app and of the emails you receive»."

@@ -4,6 +4,19 @@
     "email": "Email",
     "managed": "Managed by your sign-in provider"
   },
+  "name": {
+    "label": "Your name",
+    "placeholder": "First and last name",
+    "help": "The companies you belong to see it.",
+    "edit": "Edit your name",
+    "hint": "Enter saves, Esc keeps what was there",
+    "done": "Saved",
+    "save": "Save",
+    "discard": "Discard changes",
+    "saved": "Name saved",
+    "too_long": "The name is longer than 80 characters.",
+    "invalid": "The name has characters that cannot be used."
+  },
   "preferences": {
     "title": "Preferences",
     "language_help": "For the app and the emails you receive"
