@@ -2,6 +2,7 @@ import { LANGUAGE_NAMES } from '@workampo/i18n'
 import type { TFunction } from 'i18next'
 import type { HistoryEntry } from '#app/use-cases/companies/history/_shared/history.types'
 import type { AuditUndo } from '#domain/_shared/audit-event/audit-event'
+import type { TimeZone } from '#domain/companies/countries/countries'
 import { coreAuditEvents } from '#module'
 
 export type T = TFunction<'history'>
@@ -57,6 +58,22 @@ export const languageText = (language: string): string =>
   Object.hasOwn(LANGUAGE_NAMES, language)
     ? LANGUAGE_NAMES[language as keyof typeof LANGUAGE_NAMES]
     : language
+
+const TIME_ZONES = {
+  'Europe/Madrid': 'companies:time_zones.peninsula',
+  'Atlantic/Canary': 'companies:time_zones.canary',
+} as const satisfies Record<TimeZone, string>
+
+// The text with the name of a time zone; none for one this version of the web does not have.
+export const timeZoneKey = (timeZone: string) =>
+  Object.hasOwn(TIME_ZONES, timeZone) ? TIME_ZONES[timeZone as TimeZone] : undefined
+
+// A time zone as the settings name it; one this version of the web does not have, by its code.
+export function timeZoneText(t: T, timeZone: string): string {
+  const key = timeZoneKey(timeZone)
+
+  return key ? t(key, { defaultValue: timeZone }) : timeZone
+}
 
 // Who or what the change is about: a person, a unit or the company.
 export function targetText(t: T, target: HistoryEntry['target']): string {

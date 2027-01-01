@@ -11,6 +11,10 @@
     "app_address": "App",
     "copy_address": "Copiar dirección"
   },
+  "time_zones": {
+    "peninsula": "Península y Baleares",
+    "canary": "Canarias"
+  },
   "page_not_found": {
     "title": "No encontramos esta página",
     "body": "La dirección puede estar mal escrita o la página se ha movido.",

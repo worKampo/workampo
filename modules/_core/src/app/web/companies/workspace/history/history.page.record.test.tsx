@@ -317,6 +317,29 @@ it('@id:companies-303-7 a change of the default language names both languages, w
   expect(within(drawer).queryByRole('button', { name: 'Deshacer' })).toBeNull()
 })
 
+it('@id:companies-809-1 a change of the time zone names both zones, with nothing to undo', async () => {
+  const change = entry(1, {
+    action: 'core.company.time_zone_changed',
+    area: 'core.company',
+    target: { type: 'company', id: 'c1', name: 'Northwind Logistics' },
+    changes: [
+      { field: 'time_zone', type: 'text', before: 'Europe/Madrid', after: 'Atlantic/Canary' },
+    ],
+    units: [ROOT],
+  })
+  open(recordsApi({ items: [change] }), '?entry=e1')
+
+  const drawer = await record()
+
+  expect(within(drawer).getByRole('heading', { level: 2 }).textContent).toBe(
+    'Cambió la zona horaria',
+  )
+  expect(await within(drawer).findByText('Zona horaria')).toBeTruthy()
+  expect(within(drawer).getByText('Península y Baleares')).toBeTruthy()
+  expect(within(drawer).getByText('Canarias')).toBeTruthy()
+  expect(within(drawer).queryByRole('button', { name: 'Deshacer' })).toBeNull()
+})
+
 // Ticket #597: the record leads to the history of its person or unit, each from an icon beside its datum (#662).
 describe('the links to more changes of a record', () => {
   const removal = (person_: Record<string, unknown>, units: Record<string, unknown>[]) =>
