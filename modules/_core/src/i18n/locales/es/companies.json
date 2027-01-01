@@ -121,8 +121,8 @@
       "team": "Equipo",
       "roles": "Roles",
       "history": "Historial",
-      "settings": "Ajustes",
-      "settings_recent": "Ajustes de Empresa"
+      "settings": "Configuración",
+      "settings_recent": "Configuración de Empresa"
     }
   }
 }

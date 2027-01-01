@@ -21,7 +21,7 @@ const LUIS = { userId: 'u2', name: 'Luis Pérez', email: 'luis@example.com' }
 const MARTA = { userId: 'u3', name: null, email: 'marta@example.com' }
 type Answer = () => Response | Promise<Response>
 
-// Ajustes of whoever has `role`, with `people` as those who may receive the company: a test may change them as someone
+// Configuración of whoever has `role`, with `people` as those who may receive the company: a test may change them as someone
 // else would. `transfer` answers instead of giving it; `list`, instead of the people.
 function openOwnership({
   role = 'owner',
@@ -83,7 +83,7 @@ async function expectNotOwner() {
 
 const refusal = (status: number, code: string) => () => problem({ status, code })
 
-describe('Empresa › Ajustes: giving the company to someone else', () => {
+describe('Empresa › Configuración: giving the company to someone else', () => {
   it('@id:companies-360-1 the owner chooses an administrator, is told, and has the button no more', async () => {
     const { asked } = openOwnership()
 
@@ -110,7 +110,7 @@ describe('Empresa › Ajustes: giving the company to someone else', () => {
     // What held the focus left the page.
     await waitFor(() =>
       expect(document.activeElement).toBe(
-        screen.getByRole('heading', { level: 1, name: 'Ajustes de Empresa' }),
+        screen.getByRole('heading', { level: 1, name: 'Configuración de Empresa' }),
       ),
     )
   })
@@ -155,7 +155,7 @@ describe('Empresa › Ajustes: giving the company to someone else', () => {
   })
 })
 
-describe('Empresa › Ajustes: coming from «Transferir la propiedad» of Mi cuenta', () => {
+describe('Empresa › Configuración: coming from «Transferir la propiedad» of Mi cuenta', () => {
   const FROM_ACCOUNT = '/c/northwind/settings?transfer=1'
 
   it('@id:access-768-2 opens the dialog once: neither closing it nor a reload asks again', async () => {
@@ -176,7 +176,7 @@ describe('Empresa › Ajustes: coming from «Transferir la propiedad» of Mi cue
   })
 })
 
-describe('Empresa › Ajustes: the dialog while something goes otherwise', () => {
+describe('Empresa › Configuración: the dialog while something goes otherwise', () => {
   it('stays busy and open until the answer, and is asked once', async () => {
     let answer = (_: Response) => {}
     const { asked } = openOwnership({

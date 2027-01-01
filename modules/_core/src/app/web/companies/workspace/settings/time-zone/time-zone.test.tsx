@@ -20,7 +20,7 @@ afterEach(cleanup)
 const zones = () => screen.findByRole('combobox', { name: 'Zona horaria' })
 const shown = async () => within(await zones()).getByRole('option', { selected: true }).textContent
 
-describe('Empresa › Ajustes: the time zone', () => {
+describe('Empresa › Configuración: the time zone', () => {
   it('@id:companies-809-1 is saved when it is chosen, and says so, with no «Deshacer»', async () => {
     const { sent } = openSettings()
     const select = await zones()

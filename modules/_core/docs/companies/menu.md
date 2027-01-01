@@ -91,7 +91,7 @@ Example: El orden de una sección
   Given un menú con la sección «Empresa» y sus páginas de prueba
   And que soy propietario
   When abro «Empresa»
-  Then veo Estructura, Equipo, Roles, Historial, Página pública, Facturación y Ajustes, en ese orden
+  Then veo Estructura, Equipo, Roles, Historial, Página pública, Facturación y Configuración, en ese orden
   And solo las que puedo abrir
 ```
 
@@ -308,4 +308,4 @@ Example: Solo lo que puedo abrir
 
 - El idioma, el tema y «Sobre worKampo»: [pages.md](pages.md).
 - La pantalla para elegir empresa al entrar: [company.md](company.md).
-- A quién le salen Equipo, Roles, Historial y Ajustes: [members.md](members.md), [roles.md](roles.md), [history.md](history.md) y [settings.md](settings.md).
+- A quién le salen Equipo, Roles, Historial y Configuración: [members.md](members.md), [roles.md](roles.md), [history.md](history.md) y [settings.md](settings.md).

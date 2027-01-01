@@ -13,7 +13,7 @@ export type CompanyViewer = Pick<CompanyContext, 'role' | 'seesPeople'>
 
 // A page of the «Empresa» section. `label` is a key of the `companies` texts; `to` is a path of the
 // company (`/c/$slug/...`); `canOpen` says who sees it. `recentLabel` is its key for «Recientes» when
-// `label` needs the section to be told apart («Ajustes» -> «Ajustes de Empresa»).
+// `label` needs the section to be told apart («Configuración» -> «Configuración de Empresa»).
 export type CompanyEntry = {
   key: string
   label: ParseKeys<'companies'>
@@ -23,7 +23,7 @@ export type CompanyEntry = {
 }
 
 // The section's order, fixed here: each page's ticket adds its entry in this position and no other.
-// Estructura, Equipo, Roles, Historial, Página pública, Facturación and Ajustes last. Whatever else offers the pages
+// Estructura, Equipo, Roles, Historial, Página pública, Facturación and Configuración last. Whatever else offers the pages
 // of the section («Recientes», a command palette when there is one) takes them from here, never a list of its own.
 const COMPANY_ENTRY_ORDER = [
   'structure',
@@ -36,7 +36,7 @@ const COMPANY_ENTRY_ORDER = [
 ] as const
 
 // Estructura is open to every role (what a role cannot change it only reads), also a member with access only
-// below the company (role null). So is Roles (ticket #408). Equipo opens for whoever sees the people of some unit (ticket #410). Historial and Ajustes are the owners' and the administrators' of the whole company (tickets #462, #303):
+// below the company (role null). So is Roles (ticket #408). Equipo opens for whoever sees the people of some unit (ticket #410). Historial and Configuración are the owners' and the administrators' of the whole company (tickets #462, #303):
 // who only administers a unit has no role here. A section with no page the person can open draws nothing.
 const companyEntries: CompanyEntry[] = [
   {

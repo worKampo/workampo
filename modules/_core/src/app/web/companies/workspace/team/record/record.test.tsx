@@ -137,7 +137,7 @@ describe('the record of a person', () => {
     expect(await record.findByText('Toda la empresa')).toBeTruthy()
     expect(record.getByText('Propietario')).toBeTruthy()
     expect(
-      record.getByText('La propiedad se pasa a otra persona desde Empresa › Ajustes.'),
+      record.getByText('La propiedad se pasa a otra persona desde Empresa › Configuración.'),
     ).toBeTruthy()
     expect(record.queryByRole('combobox')).toBeNull()
     expect(record.queryByRole('button', { name: /quitar|cambiar|dar acceso/i })).toBeNull()

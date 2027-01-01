@@ -151,7 +151,7 @@ Example: Acceso solo en una parte de la empresa
 
 - Cada empresa tiene «Salir», que pregunta antes; no hay nada que escribir. Al confirmar se pierde el acceso al instante. La sesión y las otras empresas siguen igual, y para volver hace falta otra invitación.
 - Sale cualquiera, sea cual sea su rol y aunque su única unidad esté desactivada. Solo sale uno mismo: a los demás se les quita desde Equipo, y ahí nadie se quita a sí mismo.
-- El propietario no sale: su fila lo explica y lleva a «Transferir la propiedad», que se abre en los Ajustes de esa empresa, una sola vez.
+- El propietario no sale: su fila lo explica y lleva a «Transferir la propiedad», que se abre en la Configuración de esa empresa, una sola vez.
 - Si es la empresa que está abierta, me quedo en Mi cuenta, ya sin su menú. En las otras pestañas que la tenían abierta sale «Ya no estás en …».
 - Sin conexión, la pregunta sigue abierta. Si ya había salido y se perdió la respuesta, se da por hecho al volver a confirmar, o solo, al recuperar la conexión o volver a la ventana, también con la pregunta ya cerrada.
 - Si mis accesos cambian justo mientras salgo, sigo dentro: 409 `companies.leaving_interrupted`, y la pregunta sigue abierta para volver a intentarlo.
@@ -172,7 +172,7 @@ Example: Salir de una empresa
 Example: El propietario no sale
   Given soy propietario de "Acme"
   When abro Mi cuenta
-  Then su fila dice "Para salir, pasa antes la propiedad a otra persona." y tiene "Transferir la propiedad", que abre ese diálogo en los Ajustes de "Acme"
+  Then su fila dice "Para salir, pasa antes la propiedad a otra persona." y tiene "Transferir la propiedad", que abre ese diálogo en la Configuración de "Acme"
   And si pido salir a la API recibo 403 y no cambia nada
 
 @id:access-768-3

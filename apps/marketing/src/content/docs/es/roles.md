@@ -18,7 +18,7 @@ Hay cuatro y son los mismos en todas las empresas. La lista completa está en **
 <h2 id="which">Qué rol elegir</h2>
 
 - **Administrador:** para quien lleva una parte de la empresa. Gestiona a las personas y la estructura de donde tiene el acceso.
-- **Miembro:** para quien trabaja con la app. La usa donde tiene el acceso, pero no cambia accesos ni ajustes.
+- **Miembro:** para quien trabaja con la app. La usa donde tiene el acceso, pero no cambia accesos ni configuración.
 - **Lector:** para quien solo necesita consultar. Ve lo que hay donde tiene el acceso, sin cambiar nada.
 - **Propietario:** lo puede todo, siempre en toda la empresa. No se da al invitar.
 

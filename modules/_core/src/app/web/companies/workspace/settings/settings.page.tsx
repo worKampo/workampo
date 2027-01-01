@@ -12,7 +12,7 @@ import { CompanyTimeZone } from './time-zone/time-zone'
 
 const settingsRoute = getRouteApi('/c/$slug/settings')
 
-// Empresa › Ajustes: the data of the company, each saved on its own.
+// Empresa › Configuración: the data of the company, each saved on its own.
 export function SettingsPage() {
   const { t } = useTranslation('settings')
   const { slug } = settingsRoute.useParams()

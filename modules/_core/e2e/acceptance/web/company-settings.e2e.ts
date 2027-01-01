@@ -10,7 +10,7 @@ import { isStaging } from './structure.test-support'
 
 test.use({ locale: 'es-ES' })
 
-// Tickets #303 and #809: Empresa › Ajustes, from the menu to what everyone sees. Who may not, the names refused and the failures
+// Tickets #303 and #809: Empresa › Configuración, from the menu to what everyone sees. Who may not, the names refused and the failures
 // are proved next to the page and the API.
 test('@id:companies-303-1 @id:companies-303-6 @id:companies-303-7 @id:companies-809-1 the owner changes the name, the time zone and the default language of the company', async ({
   page,
@@ -19,8 +19,10 @@ test('@id:companies-303-1 @id:companies-303-6 @id:companies-303-7 @id:companies-
   const { slug } = await openOwnCompany(page, 'Northwind')
   const sidebar = page.getByRole('complementary')
   await sidebar.getByRole('button', { name: 'Empresa', exact: true }).click()
-  await sidebar.getByRole('link', { name: 'Ajustes' }).click()
-  await expect(page.getByRole('heading', { level: 1, name: 'Ajustes de Empresa' })).toBeVisible()
+  await sidebar.getByRole('link', { name: 'Configuración' }).click()
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Configuración de Empresa' }),
+  ).toBeVisible()
 
   const name = page.getByRole('textbox', { name: 'Nombre de la empresa' })
   await name.fill('Northwind Logistics')

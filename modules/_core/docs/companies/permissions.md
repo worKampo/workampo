@@ -182,7 +182,7 @@ Example: Cambiar el rol de un acceso
 Example: Los accesos de la Propietaria no se tocan
   Given soy Administrador de toda la empresa
   When abro la ficha de la Propietaria
-  Then sus accesos no tienen "+", ✕ ni selector de rol, y veo "La propiedad se pasa a otra persona desde Empresa › Ajustes."
+  Then sus accesos no tienen "+", ✕ ni selector de rol, y veo "La propiedad se pasa a otra persona desde Empresa › Configuración."
   And una petición que da, cambia o quita un acceso suyo responde 403
 
 @id:companies-413-11

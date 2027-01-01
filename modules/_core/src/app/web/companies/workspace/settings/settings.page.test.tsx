@@ -29,7 +29,7 @@ async function write(text: string) {
   return field
 }
 
-describe('Empresa › Ajustes: the name', () => {
+describe('Empresa › Configuración: the name', () => {
   it('@id:companies-303-1 Enter saves it, says so and the menu says it at once, with no «Deshacer»', async () => {
     const { sent, router } = openSettings()
 
@@ -42,7 +42,7 @@ describe('Empresa › Ajustes: the name', () => {
     expect(screen.getAllByText('Northwind Group').length).toBeGreaterThan(0)
     expect((await nameField()).value).toBe('Northwind Group')
     expect(router.state.location.pathname).toBe('/c/northwind/settings')
-    expect(document.title).toBe('Ajustes de Empresa · Northwind Group · worKampo')
+    expect(document.title).toBe('Configuración de Empresa · Northwind Group · worKampo')
   })
 
   it('@id:companies-303-1 the company switcher, already loaded, says the new name too', async () => {
@@ -98,12 +98,12 @@ describe('Empresa › Ajustes: the name', () => {
   })
 })
 
-describe('Empresa › Ajustes: who opens it', () => {
+describe('Empresa › Configuración: who opens it', () => {
   it.each(['owner', 'admin'])('@id:companies-303-4 opens for the %s', async (role) => {
     openSettings({ role })
 
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Ajustes de Empresa' }),
+      await screen.findByRole('heading', { level: 1, name: 'Configuración de Empresa' }),
     ).toBeTruthy()
   })
 
