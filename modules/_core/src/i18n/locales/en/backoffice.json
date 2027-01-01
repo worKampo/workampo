@@ -1,0 +1,21 @@
+{
+  "shell": {
+    "name": "Backoffice"
+  },
+  "login": {
+    "title": "{{appName}} backoffice",
+    "subtitle": "Only for the {{appName}} team. Enter your work email and we will send you a code."
+  },
+  "not_staff": {
+    "title": "No access to the backoffice",
+    "body": "This email has no access to the backoffice. If you are part of the {{appName}} team, ask a backoffice administrator to invite you."
+  },
+  "roles": {
+    "owner": "Owner",
+    "admin": "Administrator",
+    "support": "Support"
+  },
+  "home": {
+    "role": "{{role}} in the {{appName}} team"
+  }
+}

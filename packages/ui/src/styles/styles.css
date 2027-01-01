@@ -5,8 +5,8 @@
 @import "./tokens.css";
 
 @source "../";
-/* The modules' pages and pieces live outside apps/web, which Tailwind scans on its own (ADR-0097). */
-@source "../../../../modules/*/src/app/web/**/*.{ts,tsx}";
+/* The modules' pages and pieces live outside apps/web and apps/bo, which Tailwind scans on its own (ADR-0097). */
+@source "../../../../modules/*/src/app/{web,bo}/**/*.{ts,tsx}";
 
 /* A title takes the focus only from code, to be read when the page changes (ticket 167): it shows no ring. */
 @layer base {

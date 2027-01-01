@@ -305,6 +305,9 @@
   --container-toast: min(27.5rem, calc(100vw - 2rem));
   /* A person card: 288, or the window minus 8 on each side. */
   --container-person-card: min(18rem, calc(100vw - 1rem));
+  /* «BO» beside the product's name in the menu of the backoffice. */
+  --text-pill: 11px;
+  --text-pill--line-height: 16px;
   --text-avatar: 11px;
   --text-avatar-lg: 15px;
   /* The small (20 px) avatar's initials, of either kind. */

@@ -1,0 +1,72 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  // The backoffice's own Worker (ADR-0060), on the same databases as the app (ADR-0048). The top level is local only:
+  // a deploy without --env must never reach a real Worker (ADR-0092).
+  "name": "bo-local",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-10",
+  "compatibility_flags": ["nodejs_compat"],
+  // Source maps go only to Sentry (ADR-0043).
+  "upload_source_maps": false,
+  "version_metadata": { "binding": "CF_VERSION_METADATA" },
+  // Only these paths reach the Worker; any other is the backoffice's one page. Repeated in each env.
+  "assets": {
+    "directory": "dist/web",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/health", "/docs", "/docs/*", "/legal/*"]
+  },
+  // As in apps/api/wrangler.jsonc: the fake identity provider exists only in the local bundle (ADR-0029).
+  "define": { "__ALLOW_FAKE_IDENTITY__": "true" },
+  // Local test values. In stg the thresholds are Cloudflare secrets (AGENTS.md "No entra") and IDENTITY_PROVIDER is
+  // absent, so the real provider is the only one there.
+  "vars": {
+    "ENVIRONMENT": "local",
+    "IDENTITY_PROVIDER": "fake",
+    // The app's address, where the help and the legal texts are.
+    "APP_BASE_URL": "http://localhost:8787",
+    "RATE_LIMIT_CODE_REQUESTS_PER_EMAIL": "10",
+    "RATE_LIMIT_CODE_REQUESTS_PER_IP": "1000",
+    "RATE_LIMIT_CODE_ATTEMPTS_PER_EMAIL": "10",
+    "RATE_LIMIT_WINDOW_SECONDS": "600"
+  },
+  // No migrations here: the app's deploy, which goes first, is the one that applies them.
+  "d1_databases": [
+    { "binding": "DB_GLOBAL", "database_name": "global-local", "database_id": "local-global" },
+    { "binding": "DB_SHARD_1", "database_name": "shard-1-local", "database_id": "local-shard-1" }
+  ],
+  // It only sends: the app's Worker is the one that makes the copies (ADR-0096).
+  "queues": { "producers": [{ "binding": "COPIES", "queue": "copies-local" }] },
+  // Bindings and vars are not inherited. There is no production yet (#497).
+  "env": {
+    "stg": {
+      "name": "bo-stg",
+      "assets": {
+        "directory": "dist/web",
+        "not_found_handling": "single-page-application",
+        "run_worker_first": ["/api/*", "/health", "/docs", "/docs/*", "/legal/*"]
+      },
+      "define": { "__ALLOW_FAKE_IDENTITY__": "false" },
+      "version_metadata": { "binding": "CF_VERSION_METADATA" },
+      "vars": {
+        "ENVIRONMENT": "stg",
+        "MIN_CLIENT_VERSION": "2026-01-01T00:00:00Z",
+        "APP_BASE_URL": "https://app-stg.workampo.workers.dev",
+        // Public identifier of the WorkOS staging environment; the API key is a secret.
+        "WORKOS_CLIENT_ID": "client_01M81TN93VKET6PAFSK3B1QYZJ"
+      },
+      "queues": { "producers": [{ "binding": "COPIES", "queue": "copies-stg" }] },
+      "d1_databases": [
+        {
+          "binding": "DB_GLOBAL",
+          "database_name": "global-stg",
+          "database_id": "ad46c99f-d19a-4294-97c3-16c15216d8cd"
+        },
+        {
+          "binding": "DB_SHARD_1",
+          "database_name": "shard-1-stg",
+          "database_id": "bd793fd5-ff0d-4646-a123-c29b06b95adf"
+        }
+      ]
+    }
+  }
+}

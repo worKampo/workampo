@@ -9,7 +9,7 @@ import {
   deleteLanguageCookie,
   readLanguageCookie,
 } from '../_shared/i18n/language-cookie/language-cookie'
-import type { RouterContext } from '../_shared/router/_shared/root-route'
+import type { RouterContext } from '../_shared/router/_shared/router-context'
 
 type Me = { language?: Language | null } | null
 

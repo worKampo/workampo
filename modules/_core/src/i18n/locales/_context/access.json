@@ -17,6 +17,6 @@
     "too_many_attempts": "Rate limit on typing codes; do not give the limit or the wait time.",
     "contact_support": "Shown when the account cannot be opened with this identity (an email already used by another account). Do not mention the other account.",
     "invalid_request": "Shown when the API cannot accept a change to the account, such as the language, because the request was not valid. The person did nothing wrong; do not mention the request.",
-    "not_staff": "Shown in the backoffice, worKampo's own tool, to an email that is not in the team. The same whether or not the email has an account: say nothing about accounts."
+    "not_staff": "Shown in the backoffice, the own tool of {{appName}}'s team, to an email that is not in the team. The same whether or not the email has an account: say nothing about accounts."
   }
 }

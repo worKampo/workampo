@@ -4,6 +4,7 @@ import { AppShell, HomeLink, NavItem, TopbarCompany, useShellMemory } from '@wor
 import { Trans, useTranslation } from 'react-i18next'
 import { useMe } from '#app/use-cases/access/me.hook'
 import { useCompanyContext } from '#app/use-cases/companies/workspace/read-context/read-context.hook'
+import { AboutMenu } from '../../../_shared/about-menu'
 import { AccountMenu } from '../../../_shared/account-menu/account-menu'
 import { useAccountSignOut } from '../../../_shared/account-menu/account-menu.account-sign-out.hook'
 import { DocumentTitleProvider } from '../../../_shared/document-title/document-title'
@@ -11,7 +12,6 @@ import { useLastCompany } from '../../../_shared/last-company/last-company.hook'
 import { CoreMenuIcons } from '../../../_shared/menu/_shared/core-menu-icons'
 import { CompanyRecent } from '../../../_shared/menu/company-recent/company-recent'
 import { CompanySection } from '../../../_shared/menu/company-section/company-section'
-import { AboutMenu } from './_shared/about-menu'
 import { CompanyShellSwitcher } from './_shared/company-switcher'
 
 const workspaceRoute = getRouteApi('/c/$slug')

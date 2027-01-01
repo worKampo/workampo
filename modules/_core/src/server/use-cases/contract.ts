@@ -17,5 +17,3 @@ export type AppType = typeof coreApi
 
 // The backoffice's, mounted by apps/bo at its own host: nothing of the app's answers there.
 export const boApi = new Hono<BoEnv>().basePath('/api').use(retryAfter).route('/', staffRouter)
-
-export type BoAppType = typeof boApi

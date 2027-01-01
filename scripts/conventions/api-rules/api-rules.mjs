@@ -2,7 +2,8 @@ import ts from 'typescript'
 
 // Rules of the API that are not imports, so dependency-cruiser cannot see them (ADR-0098, ADR-0077).
 
-const API = /^(apps\/api\/src|modules\/[^/]+\/src\/server\/use-cases|packages\/server\/src)\//
+const API =
+  /^(apps\/(?:api|bo)\/src|modules\/[^/]+\/src\/server\/use-cases|packages\/server\/src)\//
 // The API's test requests, which the apps' tests import from packages/server.
 const TEST_SUPPORT = ['packages/server/src/api-requests.ts']
 const isTest = (path) =>
@@ -19,6 +20,7 @@ const PROVIDER_HOSTS = {
 const RAW_ENV_READERS = [
   'packages/server/src/env/env.ts',
   'apps/api/src/index.ts',
+  'apps/bo/src/index.ts',
   'packages/server/src/http/client-version/_shared/app-version-header.ts',
 ]
 

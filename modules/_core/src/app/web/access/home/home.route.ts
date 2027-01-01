@@ -4,7 +4,8 @@ import { myCompaniesQueryOptions } from '#app/use-cases/companies/selection/list
 import { companyContextQueryOptions } from '#app/use-cases/companies/workspace/read-context/read-context.hook'
 import { entryDestination } from '#domain/companies/selection/entry-destination/entry-destination'
 import { lastCompanyOf } from '../../_shared/last-company/last-company'
-import { type RouterContext, rootRoute } from '../../_shared/router/_shared/root-route'
+import { rootRoute } from '../../_shared/router/_shared/root-route'
+import type { RouterContext } from '../../_shared/router/_shared/router-context'
 import { inAppPath } from '../../_shared/router/in-app-path/in-app-path'
 import { syncLanguage } from '../language'
 

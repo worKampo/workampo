@@ -23,7 +23,13 @@ export function useLoginPage({
     startCode.mutate({ email }, { onSuccess: () => onCodeSent(email) }),
   )
 
-  return { form, submit, isPending: startCode.isPending, messageKey: messageKey() }
+  return {
+    form,
+    submit,
+    reset: startCode.reset,
+    isPending: startCode.isPending,
+    messageKey: messageKey(),
+  }
 
   function messageKey() {
     if (form.formState.errors.email) return errorKey('access.invalid_email')

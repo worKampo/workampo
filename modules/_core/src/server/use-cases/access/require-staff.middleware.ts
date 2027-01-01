@@ -2,9 +2,9 @@ import { problemJson } from '@workampo/server/http/problem-json'
 import { createMiddleware } from 'hono/factory'
 import type { StaffRole } from '#domain/access/staff'
 import type { ErrorCode } from '#domain/errors'
-import type { BoEnv } from '../../env'
-import { staffSessionCookie } from '../session/session.cookie'
-import { readStaffSession } from './staff-session/staff-session.logic'
+import type { BoEnv } from '../env'
+import { staffSessionCookie } from './session/session.cookie'
+import { readStaffSession } from './staff/staff-session/staff-session.logic'
 
 export type StaffVariables = { staff: { userId: string; role: StaffRole } }
 

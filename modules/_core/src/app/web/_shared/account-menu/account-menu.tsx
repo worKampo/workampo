@@ -32,11 +32,14 @@ const THEME_ICONS = { light: 'sun', dark: 'moon', system: 'monitor' } as const
 export function AccountMenu({
   signOut,
   bar = false,
+  hasPage = true,
   slug,
   roleIn,
 }: {
   signOut: ReturnType<typeof useSignOut>
   bar?: boolean
+  // Without it there is no «Mi cuenta»: the backoffice has no such page yet.
+  hasPage?: boolean
   slug?: string
   roleIn?: string
 }) {
@@ -79,14 +82,18 @@ export function AccountMenu({
           {name}
         </MenuHeader>
         <MenuSeparator />
-        {/* The router prevents the click, which skips the menu's own close. */}
-        <RouterAccountLink
-          {...(slug ? { to: '/c/$slug/account', params: { slug } } : { to: '/account' })}
-          onClick={() => setOpen(false)}
-        >
-          {t('companies:shell.account.my_account')}
-        </RouterAccountLink>
-        <MenuSeparator />
+        {hasPage && (
+          <>
+            {/* The router prevents the click, which skips the menu's own close. */}
+            <RouterAccountLink
+              {...(slug ? { to: '/c/$slug/account', params: { slug } } : { to: '/account' })}
+              onClick={() => setOpen(false)}
+            >
+              {t('companies:shell.account.my_account')}
+            </RouterAccountLink>
+            <MenuSeparator />
+          </>
+        )}
         <MenuRadioGroup
           row
           icon={<MenuIcon name="globe" />}

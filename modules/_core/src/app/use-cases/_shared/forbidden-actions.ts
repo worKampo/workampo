@@ -1,7 +1,9 @@
 import type { QueryClient } from '@tanstack/react-query'
 import { ApiError } from './api-error/api-error'
 
-const isForbidden = (error: unknown) => error instanceof ApiError && error.status === 403
+// Not an action of someone inside: the backoffice's sign-in turning away an email that is not of the team.
+const isForbidden = (error: unknown) =>
+  error instanceof ApiError && error.status === 403 && error.code !== 'access.not_staff'
 // A member whose every unit is off: any request of that company answers it, whatever asked.
 const isLostAccess = (error: unknown) =>
   isForbidden(error) && (error as ApiError).code === 'companies.no_access'

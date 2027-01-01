@@ -9,6 +9,7 @@ const ROOT = new URL('../../../', import.meta.url)
 test('no locale text nor index.html writes the app name by hand', () => {
   const files = [
     'apps/web/index.html',
+    'apps/bo/index.html',
     ...globSync('modules/*/src/i18n/locales/**/*.json', { cwd: ROOT }),
   ]
 

@@ -9,7 +9,7 @@ import { FAKE_VALID_CODE } from '../identity/_shared/fake-identities'
 
 // The backoffice's Worker as apps/bo builds it, over the databases of the tests.
 
-export const BO = 'https://bo.test'
+const BO = 'https://bo.test'
 const app = createApp({ parseEnv: parseBoEnv, routes: boApi, pages: [] })
 
 type BoRequest = {

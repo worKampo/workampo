@@ -14,11 +14,12 @@
     "./i18n": "./src/i18n.ts",
     "./server": "./src/server.ts",
     "./server/testing": "./src/server/testing.ts",
+    "./app/bo": "./src/app/bo.ts",
     "./app/use-cases": "./src/app/use-cases.ts",
     "./app/web": "./src/app/web.ts"
   },
   "scripts": {
-    "typecheck": "tsc && tsc -p tsconfig.web.json",
+    "typecheck": "tsc && tsc -p tsconfig.web.json && tsc -p tsconfig.bo.json",
     "lint": "biome check .",
     "test": "vitest run"
   },

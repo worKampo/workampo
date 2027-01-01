@@ -55,6 +55,7 @@ import { gzipSync } from 'node:zlib'
 // Ticket 830 raised both for the name of the product as a piece of its own, which the logo of the card screens and the last line of «Sobre worKampo» share, and the names of the pieces in the entry; the third first step and its texts load only when a company opens (/login 207,110 and the shell 170,757; budgets 206,900 and 170,600 before).
 // Ticket 548 raised both for the notice that someone else changed the same datum and the names of its two buttons in `common`, where every screen that saves by itself finds them without asking for a file more, and its refusal in `companies`, in the three languages; what compares the versions loads only with those screens (/login 207,624 and the shell 171,250; budgets 207,200 and 170,800 before).
 // Ticket 841 raised both for the language of the app in every link to the help, which the title row and the menus carry, and the name of the piece with the company's address, which its home and its settings share, in the entry (/login 207,706 and the shell 171,333; budgets 207,700 and 171,300 before).
+// Ticket 335 raised both for what the backoffice shares with the app: the names of its texts' files in the list of every text, the account menu with no page of its own, the sign-in form that starts again and the loading screen with a name (/login 207,870 and the shell 171,489; budgets 207,800 and 171,400 before).
 // A screen as the web's build manifest names it: relative to apps/web.
 const fromWeb = (path) => posix.relative('apps/web', path)
 
@@ -63,7 +64,7 @@ export const BUDGETS = [
     name: '/login',
     screen: fromWeb('modules/_core/src/app/web/access/sign-in/login/login.page.tsx'),
     namespaces: ['common', 'access'],
-    maxBytes: 207_800,
+    maxBytes: 207_900,
   },
   {
     name: 'signed-in shell',
@@ -72,7 +73,7 @@ export const BUDGETS = [
       'modules/_core/src/app/web/companies/selection/company-picker/company-picker.page.tsx',
     ),
     namespaces: ['common', 'access', 'companies'],
-    maxBytes: 171_400,
+    maxBytes: 171_500,
   },
 ]
 

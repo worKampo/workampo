@@ -1,0 +1,121 @@
+// @vitest-environment-options {"jsdom":{"url":"https://bo.test/"}}
+
+import { cleanup, configure, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, beforeAll, describe, expect, it } from 'vitest'
+import type { StaffRole } from '#domain/access/staff'
+import { initI18n } from '../../web/_shared/i18n/i18n'
+import { renderBackoffice } from '../_shared/testing/_shared/render-backoffice'
+
+// The first visit downloads the lazy screen and its texts; under a busy check that is slow.
+configure({ asyncUtilTimeout: 5000 })
+
+beforeAll(async () => {
+  await initI18n(['es-ES'])
+})
+
+afterEach(cleanup)
+
+const problem = ({ status, code }: { status: number; code: string }) =>
+  Response.json({ type: 'about:blank', status, code }, { status })
+
+// The backoffice's API: only ana@example.com is of the team, and the session exists once the code is right.
+function teamApi({ role = 'admin', signedIn = false }: { role?: StaffRole; signedIn?: boolean }) {
+  const state = { signedIn }
+  const answer = async (request: Request) => {
+    const { pathname } = new URL(request.url)
+    if (pathname === '/api/me')
+      return state.signedIn
+        ? Response.json({ id: 'u1', email: 'ana@example.com', name: 'Ana Admin', role })
+        : problem({ status: 401, code: 'access.unauthenticated' })
+    if (pathname === '/api/sign-in-codes') {
+      const { email } = await request.json<{ email: string }>()
+      return email === 'ana@example.com'
+        ? new Response(null, { status: 202 })
+        : problem({ status: 403, code: 'access.not_staff' })
+    }
+    state.signedIn = request.method === 'POST'
+    return state.signedIn
+      ? Response.json({ user: { id: 'u1', email: 'ana@example.com' } }, { status: 201 })
+      : new Response(null, { status: 204 })
+  }
+
+  return { answer, state }
+}
+
+async function askForCode(email: string) {
+  await userEvent.type(await screen.findByRole('textbox'), email)
+  await userEvent.click(screen.getByRole('button', { name: 'Continuar' }))
+}
+
+describe('the backoffice', () => {
+  it('@id:access-335-1 the code of someone of the team leads to Inicio, with their name and role', async () => {
+    const { router } = renderBackoffice({ path: '/', answer: teamApi({}).answer })
+
+    await askForCode('ana@example.com')
+    await screen.findByText('ana@example.com')
+    await userEvent.type(await screen.findByRole('textbox'), '424242{Enter}')
+
+    expect(await screen.findByRole('heading', { level: 1, name: /Hola, Ana/ })).toBeTruthy()
+    expect(screen.getByText(/^Administrador del equipo de/)).toBeTruthy()
+    expect(router.state.location.pathname).toBe('/home')
+  })
+
+  it('@id:access-335-2 an email that is not of the team is told so, and can try another', async () => {
+    const { router } = renderBackoffice({ path: '/login', answer: teamApi({}).answer })
+
+    await askForCode('eva@example.com')
+
+    expect(await screen.findByRole('heading', { name: 'Sin acceso al backoffice' })).toBeTruthy()
+    expect(router.state.location.pathname).toBe('/login')
+    await userEvent.click(screen.getByRole('button', { name: 'Usar otro email' }))
+    expect(await screen.findByRole('textbox')).toBeTruthy()
+  })
+
+  it('offers no Google and no password', async () => {
+    renderBackoffice({ path: '/login', answer: teamApi({}).answer })
+
+    await screen.findByRole('textbox')
+
+    expect(screen.queryByRole('link', { name: /Google/ })).toBeNull()
+    expect(document.querySelector('input[type="password"]')).toBeNull()
+  })
+
+  it('the menu has only what exists: Inicio, and no «Mi cuenta»', async () => {
+    renderBackoffice({ path: '/home', answer: teamApi({ signedIn: true }).answer })
+
+    const menu = await screen.findByRole('navigation', { name: 'Principal' })
+    expect(
+      within(menu)
+        .getAllByRole('link')
+        .map((link) => link.textContent),
+    ).toEqual(['Inicio'])
+
+    await userEvent.click(screen.getByRole('button', { name: /Ana Admin/ }))
+    expect(await screen.findByRole('menuitem', { name: 'Cerrar sesión' })).toBeTruthy()
+    expect(screen.queryByRole('menuitem', { name: 'Mi cuenta' })).toBeNull()
+  })
+
+  it('signing out goes back to the entry', async () => {
+    const { router } = renderBackoffice({
+      path: '/home',
+      answer: teamApi({ signedIn: true }).answer,
+    })
+
+    await userEvent.click(await screen.findByRole('button', { name: /Ana Admin/ }))
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Cerrar sesión' }))
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/login'))
+  })
+
+  it('@id:access-335-5 whoever leaves the team is out at the next request', async () => {
+    const { answer, state } = teamApi({ signedIn: true })
+    const { router, queryClient } = renderBackoffice({ path: '/home', answer })
+    await screen.findByRole('heading', { level: 1, name: /Hola, Ana/ })
+
+    state.signedIn = false
+    await queryClient.refetchQueries()
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/login'))
+  })
+})

@@ -23,7 +23,6 @@ export type SignInWrites = {
 
 export async function commitSignIn(env: Env, writes: SignInWrites) {
   const users = userRepo(env)
-  const at = writes.session.createdAt
   // The user goes first: the identity and the session reference it.
   const userWrites = writes.newUser
     ? [

@@ -20,13 +20,14 @@ export const isBuildDate = (value) =>
 
 export function buildVersion({
   env,
+  dir = WEB_DIR,
   root = ROOT,
   run = (command, args) => execFileSync(command, args, { cwd: root, encoding: 'utf8' }),
 }) {
   const fromEnv = env.VITE_APP_VERSION !== undefined || env.VITE_APP_BUILD_DATE !== undefined
   const { version, buildDate } = fromEnv
     ? { version: env.VITE_APP_VERSION, buildDate: env.VITE_APP_BUILD_DATE }
-    : fromGit(spaInputs(root), run)
+    : fromGit(spaInputs({ root, dir }), run)
   if (typeof version !== 'string' || !VERSION.test(version))
     throw new Error(`Invalid SPA version ${JSON.stringify(version)}: expected 12 hex characters`)
   if (typeof buildDate !== 'string' || !isBuildDate(buildDate))
@@ -49,9 +50,9 @@ function fromGit(inputs, run) {
   }
 }
 
-// The web and the workspace packages it reaches through `dependencies`, transitively. Never dev or
+// The web (or the backoffice, its own app) and the workspace packages it reaches through `dependencies`, transitively. Never dev or
 // peer dependencies: the API (app-core's peer) changing must not reload the clients.
-function spaInputs(root) {
+function spaInputs({ root, dir: webDir }) {
   const packages = new Map()
   for (const parent of WORKSPACE_DIRS) {
     if (!existsSync(join(root, parent))) continue
@@ -62,8 +63,8 @@ function spaInputs(root) {
       packages.set(manifest.name, { dir: `${parent}/${entry.name}`, manifest })
     }
   }
-  const web = [...packages.values()].find((pkg) => pkg.dir === WEB_DIR)
-  if (!web) throw new Error(`${WEB_DIR}/package.json not found under ${root}`)
+  const web = [...packages.values()].find((pkg) => pkg.dir === webDir)
+  if (!web) throw new Error(`${webDir}/package.json not found under ${root}`)
   const inputs = new Set()
   const visit = ({ dir, manifest }) => {
     if (inputs.has(dir)) return

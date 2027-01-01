@@ -1,4 +1,4 @@
-import { getRouteApi } from '@tanstack/react-router'
+import { useRouter } from '@tanstack/react-router'
 import { AboutButton } from '@workampo/ui/layout'
 import {
   Menu,
@@ -15,10 +15,9 @@ import {
 } from '@workampo/ui/overlays'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { helpHref } from '../../../../_shared/help/help-key/help-key'
-import { useToast } from '../../../../_shared/toast/toast'
-
-const workspaceRoute = getRouteApi('/c/$slug')
+import { helpHref } from './help/help-key/help-key'
+import type { RouterContext } from './router/_shared/router-context'
+import { useToast } from './toast/toast'
 
 // Enough to tell a version on screen; what is copied is the whole of it.
 const SHORT_VERSION = 7
@@ -28,7 +27,7 @@ const SHORT_VERSION = 7
 // copies the whole version on select and says so in a toast.
 export function AboutMenu() {
   const { t, i18n } = useTranslation('companies')
-  const { versionWatch, newsPublished, legalPublished } = workspaceRoute.useRouteContext()
+  const { versionWatch, newsPublished, legalPublished }: RouterContext = useRouter().options.context
   const { ownVersion, ownBuildDate } = versionWatch
   const toast = useToast()
   const [open, setOpen] = useState(false)

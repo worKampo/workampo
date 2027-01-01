@@ -3,12 +3,13 @@
 // A module's layer gates (ADR-0097), the same list as MODULE_GATES in scripts/conventions/package-rules.mjs.
 // Each is the file src/<gate>.ts, beside its layer's folder (src/server.ts beside src/server/), and counts
 // as part of that layer: a rule that names a layer as a target matches its folder or its gate, (/|\.ts$).
-const GATES = ['domain', 'i18n', 'server', 'server/testing', 'app/use-cases', 'app/web']
+const GATES = ['domain', 'i18n', 'server', 'server/testing', 'app/use-cases', 'app/web', 'app/bo']
 // The layer whose folder a gate re-exports from: server/testing's is server/.
 const GATE_LAYERS = [...new Set(GATES.map((gate) => gate.replace(/\/testing$/, '')))]
 
 // The folder of a page, <domain>/<feature>/<page>, in the web. A _shared/ in its place is the feature's.
-const PAGE_FOLDER = '(?:apps/web/src|modules/[^/]+/src/app/web)/[^_/][^/]*/[^_/][^/]*/[^_/][^/]*'
+const PAGE_FOLDER =
+  '(?:apps/web/src|modules/[^/]+/src/app/(?:web|bo))/[^_/][^/]*/[^_/][^/]*/[^_/][^/]*'
 
 module.exports = {
   forbidden: [
@@ -37,7 +38,7 @@ module.exports = {
       comment:
         "The SPA and a module's app/ never bundle server code, nor its gate: from server/ only the contract's types (ADR-0097).",
       severity: 'error',
-      from: { path: '^(apps/web/src|modules/[^/]+/src/app)/' },
+      from: { path: ['^(apps/web/src|modules/[^/]+/src/app)/', '^apps/bo/src/main\\.tsx$'] },
       to: { path: '^modules/[^/]+/src/server(/|\\.ts$)', dependencyTypesNot: ['type-only'] },
     },
     {
@@ -45,7 +46,7 @@ module.exports = {
       comment:
         'Even as types, app/ knows of server/ only the contract; the server/ gate lists more than the contract, so not it (ADR-0097).',
       severity: 'error',
-      from: { path: '^(apps/web/src|modules/[^/]+/src/app)/' },
+      from: { path: ['^(apps/web/src|modules/[^/]+/src/app)/', '^apps/bo/src/main\\.tsx$'] },
       to: {
         path: '^modules/[^/]+/src/server(/|\\.ts$)',
         pathNot: '^modules/[^/]+/src/server/use-cases/contract\\.ts$',
@@ -77,7 +78,7 @@ module.exports = {
     {
       name: 'client-has-no-dom',
       comment:
-        'modules/_core/src/app/use-cases is shared with the mobile app: no react-dom, nothing of apps/web (ADR-0057).',
+        'modules/_core/src/app/use-cases is shared with the mobile app: no react-dom, nothing of apps/web nor apps/bo (ADR-0057).',
       severity: 'error',
       from: { path: '^modules/_core/src/app/use-cases/', pathNot: '\\.test\\.ts$' },
       // Nor the router: the mobile app has its own navigation.
@@ -85,7 +86,7 @@ module.exports = {
         path: [
           '(^|node_modules/)react-dom(/|$)',
           '(^|node_modules/)@tanstack/react-router(/|$)',
-          '^apps/web/',
+          '^apps/(web|bo)/',
         ],
       },
     },
@@ -195,9 +196,9 @@ module.exports = {
       // Only a feature's route file: the domain's only gathers routes.
       // The app/web gate too: re-exporting a page would put it in the entry chunk.
       from: {
-        path: '^(apps/web/src/|modules/[^/]+/src/app/web(/|\\.ts$))',
+        path: '^(apps/web/src/|modules/[^/]+/src/app/(?:web|bo)(/|\\.ts$))',
         pathNot: [
-          '^(apps/web/src|modules/[^/]+/src/app/web)/[^/]+/[^/]+/[^/]+\\.route\\.ts$',
+          '^(apps/web/src|modules/[^/]+/src/app/(?:web|bo))/[^/]+/[^/]+/[^/]+\\.route\\.ts$',
           '\\.test\\.tsx?$',
         ],
       },
@@ -207,14 +208,17 @@ module.exports = {
       name: 'pages-loaded-lazily',
       comment: 'Even its own route file imports a page only with import() (ADR-0073 point 4).',
       severity: 'error',
-      from: { path: '^(apps/web/src|modules/[^/]+/src/app/web)/', pathNot: '\\.test\\.tsx?$' },
+      from: {
+        path: '^(apps/web/src|modules/[^/]+/src/app/(?:web|bo))/',
+        pathNot: '\\.test\\.tsx?$',
+      },
       to: { path: '\\.page\\.tsx$', dynamic: false, dependencyTypesNot: ['type-only'] },
     },
     {
       name: 'pages-only-from-their-own-route',
       severity: 'error',
       from: {
-        path: '^((?:apps/web/src|modules/[^/]+/src/app/web)/[^/]+/[^/]+)/[^/]+\\.route\\.ts$',
+        path: '^((?:apps/web/src|modules/[^/]+/src/app/(?:web|bo))/[^/]+/[^/]+)/[^/]+\\.route\\.ts$',
       },
       to: {
         path: '\\.page\\.tsx$',
@@ -245,7 +249,7 @@ module.exports = {
       comment:
         "Pages and their pieces use hooks; only a module's app/use-cases/ talks to the API (the person, 2026-11-24).",
       severity: 'error',
-      from: { path: '^(apps/web/src|modules/[^/]+/src/app/web)/' },
+      from: { path: '^(apps/web/src|modules/[^/]+/src/app/(?:web|bo))/' },
       to: { path: '(^|node_modules/)hono(/|$)' },
     },
     {

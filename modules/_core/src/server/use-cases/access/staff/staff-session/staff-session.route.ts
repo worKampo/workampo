@@ -4,10 +4,10 @@ import { Hono } from 'hono'
 import { z } from 'zod'
 import type { BoEnv } from '../../../env'
 import { AccessError } from '../../errors'
+import { requireStaff, type StaffVariables } from '../../require-staff.middleware'
 import { readMe } from '../../session/me/me.logic'
 import { staffSessionCookie } from '../../session/session.cookie'
 import { updateMe } from '../../session/update-me/update-me.logic'
-import { requireStaff, type StaffVariables } from '../require-staff.middleware'
 import { signOutStaff } from './staff-session.logic'
 
 const body = z.strictObject({ language: z.enum(LANGUAGES) })
