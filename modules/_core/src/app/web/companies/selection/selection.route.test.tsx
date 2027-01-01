@@ -2,6 +2,7 @@ import { cleanup, configure, screen, waitFor, within } from '@testing-library/re
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { initI18n } from '../../_shared/i18n/i18n'
+import { homeOf } from '../../_shared/testing/_shared/home-of'
 import {
   problem,
   renderApp,
@@ -311,7 +312,7 @@ describe('the company picker, /companies', () => {
 
     await userEvent.click(await screen.findByRole('link', { name: /Sol Bakery/ }))
 
-    expect(await screen.findByText('Bienvenido a Sol Bakery')).toBeTruthy()
+    expect(await homeOf('Sol Bakery')).toBeTruthy()
     expect(router.state.location.pathname).toMatch(/^\/c\/sol-bakery\/?$/)
   })
 

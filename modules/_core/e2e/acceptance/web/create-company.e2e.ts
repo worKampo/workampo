@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { newEmail, signInWithCode } from '../../../../../e2e/support/acceptance-support'
+import { expectHome, newEmail, signInWithCode } from '../../../../../e2e/support/acceptance-support'
 
 test.use({ locale: 'es-ES' })
 
@@ -18,5 +18,5 @@ test('@id:companies-90-1 creating the first company leads to its home', async ({
   await page.getByRole('button', { name: 'Crear empresa' }).click()
 
   await expect(page).toHaveURL(new RegExp(`/c/e2e-northwind-logistics-${suffix}/?$`))
-  await expect(page.getByText(`Bienvenido a ${name}`)).toBeVisible()
+  await expectHome(page, name)
 })

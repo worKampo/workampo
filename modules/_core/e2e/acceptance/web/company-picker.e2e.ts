@@ -1,5 +1,5 @@
 import { type APIRequestContext, expect, type Page, test } from '@playwright/test'
-import { newEmail, signInWithCode } from '../../../../../e2e/support/acceptance-support'
+import { expectHome, newEmail, signInWithCode } from '../../../../../e2e/support/acceptance-support'
 
 test.use({ locale: 'es-ES' })
 
@@ -45,7 +45,7 @@ test('@id:companies-91-1 with only one company, signing in leads to it', async (
   await signInWithCode(page, email)
 
   await expect(page).toHaveURL(new RegExp(`/c/${slug}/?$`))
-  await expect(page.getByText(`Bienvenido a E2E ${slug}`)).toBeVisible()
+  await expectHome(page, `E2E ${slug}`)
 })
 
 test('@id:companies-91-2 with several companies I see the picker, in alphabetical order and with my role in each', async ({
@@ -79,7 +79,7 @@ test('@id:companies-91-4 choosing a company in the picker leads to it', async ({
   await page.getByRole('link', { name: /Sol Bakery/ }).click()
 
   await expect(page).toHaveURL(/\/c\/sol-bakery\/?$/)
-  await expect(page.getByText('Bienvenido a Sol Bakery')).toBeVisible()
+  await expectHome(page, 'Sol Bakery')
 })
 
 test('@id:companies-91-6 a suspended membership is not in the picker and its company answers 404', async ({
@@ -96,7 +96,7 @@ test('@id:companies-91-6 a suspended membership is not in the picker and its com
   await page.goto('/c/sol-bakery')
   await expect(page.getByRole('heading', { level: 1, name: 'Página no encontrada' })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Ir al inicio' })).toHaveAttribute('href', '/home')
-  await expect(page.getByText('Bienvenido a Sol Bakery')).toHaveCount(0)
+  await expect(page.getByRole('heading', { level: 1, name: /^Hola/ })).toHaveCount(0)
 })
 
 test('@id:companies-91-7 with a session, /home leads where signing in leads', async ({ page }) => {
@@ -109,7 +109,7 @@ test('@id:companies-91-7 with a session, /home leads where signing in leads', as
   await createCompany(page.request, slug)
   await page.goto('/home')
   await expect(page).toHaveURL(new RegExp(`/c/${slug}/?$`))
-  await expect(page.getByText(`Bienvenido a E2E ${slug}`)).toBeVisible()
+  await expectHome(page, `E2E ${slug}`)
 
   // With a second one, the last one opened here.
   await createCompany(page.request, `e2e-inicio-otra-${random()}`)

@@ -3,10 +3,10 @@ import { cleanup, configure, screen, waitFor, within } from '@testing-library/re
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { companyContextQueryKey } from '#app/use-cases/companies/_api/query-keys'
-import { initI18n } from '../../../_shared/i18n/i18n'
-import { problem, renderApp } from '../../../_shared/testing/_shared/render-app'
-import { warmAppBeforeAll } from '../../../_shared/testing/_shared/warm-app'
-import { ANA, companiesAnswer, NORTHWIND } from '../workspace.route.test-support'
+import { initI18n } from '../../../../_shared/i18n/i18n'
+import { problem, renderApp } from '../../../../_shared/testing/_shared/render-app'
+import { warmAppBeforeAll } from '../../../../_shared/testing/_shared/warm-app'
+import { ANA, companiesAnswer, NORTHWIND } from '../../workspace.route.test-support'
 
 configure({ asyncUtilTimeout: 5000 })
 

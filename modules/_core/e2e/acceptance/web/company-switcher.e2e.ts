@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { newEmail, signInWithCode } from '../../../../../e2e/support/acceptance-support'
+import { expectHome, newEmail, signInWithCode } from '../../../../../e2e/support/acceptance-support'
 import { createCompany, random } from './company-shell/company-shell.test-support'
 
 test.use({ locale: 'es-ES' })
@@ -28,7 +28,7 @@ test('@id:companies-447-1 choosing another company in the switcher of the menu o
 
   // Its Inicio, not the same page of the other company.
   await expect(page).toHaveURL(new RegExp(`/c/${clinica}/?$`))
-  await expect(page.getByRole('heading', { name: 'Bienvenido a Clínica Norte' })).toBeVisible()
+  await expectHome(page, 'Clínica Norte')
   await expect(page.getByRole('button', { name: /Clínica Norte/ })).toBeVisible()
   await expect(page.getByRole('button', { name: /Northwind Logistics/ })).toHaveCount(0)
 })
@@ -38,7 +38,7 @@ test('@id:companies-447-2 the switcher shows my role in each company, ✓ on the
 }) => {
   await signInWithCode(page, IN_THREE)
   await page.goto('/c/northwind')
-  await expect(page.getByRole('heading', { name: 'Bienvenido a Northwind' })).toBeVisible()
+  await expectHome(page, 'Northwind')
   const company = page.getByRole('button', { name: /Northwind/ })
   await expect(company).toHaveAttribute('aria-haspopup', 'menu')
   await expect(company).toHaveAttribute('aria-expanded', 'false')

@@ -123,6 +123,16 @@ Shell accessibility (lessons from the previous project's UI audit):
 
 **The content speaks for itself** (the person, 2026-12-20): no section title where the content already says what it is (in a record, no «Dónde está» nor «Datos» over its fields). The section keeps its accessible name (`aria-label` or a visually hidden heading), so a screen reader still finds it. On the web and on the phone.
 
+## Home
+
+Every home greets the same, the app's and the backoffice's (ticket 770; `prototype` `screens/app/AppHome.dc.html`). Its [head](#page-head) has no meta line nor actions, but three lines:
+
+1. **The day**, over the title: weekday, day and month, in the language of the app and the time of the device («Lunes, 14 de diciembre»). No year, no time.
+2. **The greeting**, the `h1`: «Hola, Ana», only the first word of the name and no avatar. With no name in the account, «Hola».
+3. **The role and where**, a [pill link](components.md#pill-link) with the role's icon that leads to what each role can do: «Propietario de toda la empresa», «Administrador en Sede Norte». With several accesses, the one in the whole company or, without it, the strongest, and how many more: «Miembro en Almacén Norte y 1 más».
+
+The browser tab says «Inicio», never the greeting. Below come the home's own cards.
+
 ## Lists
 
 Order on the page: figures → toolbar (with the views button) → bulk bar (while selecting) → table or cards → pager (ticket 209). Every table of the product runs on one package, `@workampo/ui/data` (ticket 395): a screen gives its data and the parts it wants, and a short list of a drawer or a section turns parts off (figures, search, pager) without other markup. The toolbar, the bulk bar and the pager sit 8 px from the table, with no background or border of their own; the table keeps its own frame.

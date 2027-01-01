@@ -1,5 +1,5 @@
 import { type APIRequestContext, expect, type Page, test } from '@playwright/test'
-import { newEmail, signInWithCode } from '../../../../../e2e/support/acceptance-support'
+import { expectHome, newEmail, signInWithCode } from '../../../../../e2e/support/acceptance-support'
 import { openStructure } from './structure/structure.page.test-support'
 import { ownNorthwind } from './structure.test-support'
 
@@ -31,7 +31,7 @@ async function openHome(page: Page) {
   const slug = `e2e-acme-${random()}`
   await createCompany(page.request, { name: 'Acme', slug })
   await page.goto(`/c/${slug}`)
-  await expect(page.getByRole('heading', { level: 1, name: 'Bienvenido a Acme' })).toBeVisible()
+  await expectHome(page, 'Acme')
 
   return slug
 }

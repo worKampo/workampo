@@ -88,7 +88,7 @@ describe('the language group of the user menu', () => {
 
     await userEvent.click(within(menu).getByRole('menuitemradio', { name: 'English' }))
 
-    expect(await screen.findByText('Welcome to Northwind Logistics')).toBeTruthy()
+    expect(await screen.findByText('Hello, Ana')).toBeTruthy()
     expect(sent).toEqual([{ language: 'en' }])
     const english = within(screen.getByRole('menu')).getByRole('menuitemradio', { name: 'English' })
     expect(english.getAttribute('aria-checked')).toBe('true')
@@ -113,7 +113,7 @@ describe('the language group of the user menu', () => {
     expect(screen.getByRole('menu')).toBeTruthy()
     expect(screen.getByText(HOME)).toBeTruthy()
     saving.release(Response.json({ ...ANA, language: 'en' }))
-    expect(await screen.findByText('Welcome to Northwind Logistics')).toBeTruthy()
+    expect(await screen.findByText('Hello, Ana')).toBeTruthy()
   })
 
   it('@id:access-94-3 choosing the language my account already has sends nothing', async () => {
@@ -127,7 +127,7 @@ describe('the language group of the user menu', () => {
       within(screen.getByRole('menu')).getByRole('menuitemradio', { name: 'English' }),
     )
 
-    expect(await screen.findByText('Welcome to Northwind Logistics')).toBeTruthy()
+    expect(await screen.findByText('Hello, Ana')).toBeTruthy()
     expect(sent).toEqual([{ language: 'en' }])
   })
 
@@ -139,7 +139,7 @@ describe('the language group of the user menu', () => {
     await userEvent.click(within(menu).getByRole('menuitemradio', { name: 'Español' }))
 
     await waitFor(() => expect(sent).toEqual([{ language: 'es' }]))
-    expect(screen.getByText('Bienvenido a Northwind Logistics')).toBeTruthy()
+    expect(screen.getByText('Hola, Ana')).toBeTruthy()
   })
 
   it('@id:access-94-3 signing out while the choice saves keeps the language of the page', async () => {
@@ -210,7 +210,8 @@ describe('the company language', () => {
       answer: languageApi({ language: 'ca', defaultLanguage: 'es' }),
     })
 
-    expect(await screen.findByText('Et donem la benvinguda a Northwind Logistics')).toBeTruthy()
+    // Not the greeting, which is the same in Spanish.
+    expect(await screen.findByText('La teva adreça')).toBeTruthy()
     expect(document.documentElement.lang).toBe('ca')
   })
 

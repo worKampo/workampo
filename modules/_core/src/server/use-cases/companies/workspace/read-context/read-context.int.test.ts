@@ -187,6 +187,7 @@ describe('GET /api/t/:slug/', () => {
       slug: company.slug,
       altKey: company.altKey,
       role: 'owner',
+      access: { role: 'owner', unit: null, more: 0 },
       defaultLanguage: 'es',
       seesPeople: true,
     })
@@ -250,7 +251,10 @@ describe('GET /api/t/:slug/', () => {
     const branchAdmin = await addMember(company, [{ role: 'admin', unitId: child }])
     const branchOwner = await addMember(company, [{ role: 'owner', unitId: child }])
 
-    for (const person of [branchAdmin, branchOwner]) {
+    for (const { person, held } of [
+      { person: branchAdmin, held: 'admin' },
+      { person: branchOwner, held: 'owner' },
+    ]) {
       const response = await context(person.token, company.slug)
       expect(response.status).toBe(200)
       expect(await response.json()).toEqual({
@@ -258,10 +262,29 @@ describe('GET /api/t/:slug/', () => {
         slug: company.slug,
         altKey: company.altKey,
         role: null,
+        access: { role: held, unit: 'Almacén', more: 0 },
         defaultLanguage: 'es',
         seesPeople: true,
       })
     }
+  })
+
+  it('@id:companies-770-4 says one access and how many more there are, only of units that are on', async () => {
+    const { token } = await newSession()
+    const company = await createCompany(token)
+    const child = await addChildUnit(company)
+    const off = await addChildUnit(company)
+    const person = await addMember(company, [
+      { role: 'viewer' },
+      { role: 'admin', unitId: child },
+      { role: 'admin', unitId: off },
+    ])
+    await env.DB_SHARD_1.prepare('UPDATE core_unit SET is_active = 0 WHERE id = ?').bind(off).run()
+
+    expect(await (await context(person.token, company.slug)).json()).toMatchObject({
+      role: 'viewer',
+      access: { role: 'viewer', unit: null, more: 1 },
+    })
   })
 
   it('@id:companies-410-2 says whether the member sees people on some unit: owners and admins, also of one branch', async () => {

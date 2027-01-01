@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test'
-import { newEmail, signInWithCode } from '../../../e2e/support/acceptance-support'
+import { expectHome, newEmail, signInWithCode } from '../../../e2e/support/acceptance-support'
 
 // The side menu and the account menu in a real browser, under the CSP of _headers (style-src 'self').
 // Not an acceptance scenario: it cites no @id.
@@ -39,9 +39,7 @@ async function openOwnCompany(page: Page) {
   })
   expect(created.status()).toBe(201)
   await page.goto(`/c/${slug}`)
-  await expect(
-    page.getByRole('heading', { name: 'Bienvenido a Northwind Logistics' }),
-  ).toBeVisible()
+  await expectHome(page, 'Northwind Logistics')
 }
 
 // Taller than the window, so the page behind could scroll.

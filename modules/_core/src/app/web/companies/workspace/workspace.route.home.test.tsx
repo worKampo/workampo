@@ -1,15 +1,18 @@
 // @vitest-environment-options {"jsdom":{"url":"https://app.test/"}}
 // jsdom keeps a __Host- cookie only on an https page; on http it drops it without a word.
+
 import { cleanup, configure, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { initI18n } from '../../_shared/i18n/i18n'
+import { homeOf } from '../../_shared/testing/_shared/home-of'
 import {
   problem,
   renderApp,
   sessionEndsAfterFirstMe,
 } from '../../_shared/testing/_shared/render-app'
 import { warmAppBeforeAll } from '../../_shared/testing/_shared/warm-app'
+import { findCompanyName } from './workspace.route.switcher.test-support'
 import { workspaceApi } from './workspace.route.test-support'
 
 // The first visit downloads the lazy screen and its translations; under a busy check that is slow.
@@ -27,14 +30,15 @@ describe('the company home', () => {
   it('@id:companies-90-1 welcomes me with the company name', async () => {
     renderApp({ path: '/c/northwind', answer: workspaceApi({ northwind: 'Northwind Logistics' }) })
 
-    expect(await screen.findByText('Bienvenido a Northwind Logistics')).toBeTruthy()
+    expect(await homeOf('Northwind Logistics')).toBeTruthy()
   })
 
   it('@id:companies-90-1 shows a long name with unicode and markup as text', async () => {
     const name = 'Cooperativa Agrícola Ñandú <img src=x onerror=alert(1)> 日本 — Sociedad Limitada'
     renderApp({ path: '/c/northwind', answer: workspaceApi({ northwind: name }) })
 
-    expect(await screen.findByText(`Bienvenido a ${name}`)).toBeTruthy()
+    expect(await homeOf(name)).toBeTruthy()
+    expect(await findCompanyName(name)).toBeTruthy()
     expect(document.querySelector('img[src="x"]')).toBeNull()
   })
 
@@ -53,7 +57,7 @@ describe('the company home', () => {
     expect(foreign).toBeTruthy()
     // The not-found state is the company page's answer to the API, not a route that does not exist.
     expect(asked).toEqual(expect.arrayContaining(['/api/t/sol-bakery/', '/api/t/missing-company/']))
-    expect(foreignText).not.toContain('Bienvenido')
+    expect(foreignText).not.toContain('Hola')
     expect(foreignText).toBe(missingText)
   })
 
@@ -141,7 +145,7 @@ describe('the company home', () => {
 
     await userEvent.click(screen.getByRole('link', { name: 'Volver a Northwind Logistics' }))
 
-    expect(await screen.findByText('Bienvenido a Northwind Logistics')).toBeTruthy()
+    expect(await homeOf('Northwind Logistics')).toBeTruthy()
     expect(router.state.location.pathname).toMatch(/^\/c\/northwind\/?$/)
   })
 

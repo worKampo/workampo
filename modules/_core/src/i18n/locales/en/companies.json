@@ -1,8 +1,15 @@
 {
   "company_home": {
-    "title": "Welcome to {{name}}",
-    "addresses": "Your addresses",
-    "app_address": "App"
+    "greeting": "Hello, {{name}}",
+    "greeting_no_name": "Hello",
+    "owner_of_all": "{{role}} of the whole company",
+    "role_in_all": "{{role}} in the whole company",
+    "role_in": "{{role}} in <name>{{unit}}</name>",
+    "more": "and {{count}} more",
+    "role_tooltip": "What each role can do",
+    "address": "Your address",
+    "app_address": "App",
+    "copy_address": "Copy address"
   },
   "page_not_found": {
     "title": "We could not find this page",

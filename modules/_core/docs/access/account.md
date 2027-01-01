@@ -2,7 +2,7 @@
 
 ## Purpose
 
-La cuenta de cada persona y su página, «Mi cuenta»: su email, su idioma, su código, su nombre y las empresas donde está.
+La cuenta de cada persona y su página, «Mi cuenta»: su nombre, su email, su idioma, su código y las empresas donde está.
 
 La usa cualquiera que haya entrado en worKampo, esté o no en una empresa.
 
@@ -63,7 +63,7 @@ Example: El documento declara el idioma de la app
   Then el documento declara lang="es"
 ```
 
-### «Mi cuenta» es la página de la persona: su email, que no se cambia aquí, y su idioma
+### «Mi cuenta» es la página de la persona: su nombre, su email, que no se cambia aquí, y su idioma
 
 - Se abre desde el menú de usuario. Dentro de una empresa vive en `/c/<empresa>/account`, y la abre cualquier miembro, con cualquier rol y aunque solo tenga acceso a una unidad.
 - Es de la persona, no de la empresa: lleva el menú de la empresa sin ninguna página marcada, y no sale ni en él ni en «Recientes».
@@ -272,9 +272,11 @@ Example: Un código escrito a mano se normaliza
 
 ### El nombre de la persona solo lo cambia ella; entrar no lo pisa
 
-Lo da al aceptar una invitación, si no lo tiene (#412, en `companies`). Se guarda sin espacios alrededor y llega a su ficha en cada empresa donde está.
+- Lo cambia en «Mi cuenta», con o sin una empresa abierta, y lo da al aceptar una invitación, si no lo tiene (#412, en `companies`).
+- En «Mi cuenta» se guarda solo, al pulsar Enter o ✓ o al salir del campo; Esc y ✕ dejan el que había. Tiene de 1 a 80 caracteres. No hay «Deshacer»: es de la persona y no queda en el historial de ninguna empresa.
+- Se guarda sin espacios alrededor. Mi menú de usuario, mi avatar y el saludo del inicio cambian al momento, y después llega a mi ficha en cada empresa donde estoy.
 
-Último ticket: #455
+Último ticket: #770
 
 ```gherkin
 @id:access-455-5
@@ -282,6 +284,37 @@ Example: Entrar no pisa el nombre que escribí
   Given mi nombre es "Ana"
   When vuelvo a entrar, con email o con Google
   Then mi nombre sigue siendo "Ana"
+
+@id:access-770-1
+Example: Mi nombre en Mi cuenta
+  Given me llamo "Ana Ruiz"
+  When abro Mi cuenta
+  Then "Perfil" enseña mi avatar y "Tu nombre" con "Ana Ruiz", encima de mi email
+
+@id:access-770-2
+Example: Una cuenta sin nombre
+  Given mi cuenta no tiene nombre
+  When abro Mi cuenta
+  Then el campo está vacío, con "Nombre y apellidos" de ejemplo, y el avatar lleva la inicial de mi email
+
+@id:access-770-3
+Example: Cambiar mi nombre
+  Given me llamo "Ana Ruiz"
+  When escribo "Ana Ruiz Vidal" y pulso Enter
+  Then veo "Nombre guardado" y mi menú de usuario ya dice "Ana Ruiz Vidal", sin recargar
+  And los equipos de mis empresas acaban viendo el nombre nuevo
+
+@id:access-770-4
+Example: El nombre no se queda vacío
+  Given me llamo "Ana Ruiz"
+  When borro el nombre y pulso Enter
+  Then veo "Escribe tu nombre." y sigo llamándome "Ana Ruiz"
+
+@id:access-770-5
+Example: Dejar el nombre que había
+  Given he cambiado el texto de mi nombre sin guardarlo
+  When pulso Esc
+  Then vuelve "Ana Ruiz" y no se guarda nada
 ```
 
 ## Terms

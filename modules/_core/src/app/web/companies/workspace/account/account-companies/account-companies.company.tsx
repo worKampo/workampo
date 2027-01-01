@@ -1,12 +1,12 @@
 import { Button } from '@workampo/ui/actions'
 import { Avatar, Text } from '@workampo/ui/content'
 import { useTranslation } from 'react-i18next'
-import { CardRow } from '../../../_shared/layout/_shared/card-row'
-import { Row } from '../../../_shared/layout/_shared/row'
-import { Stack } from '../../../_shared/layout/_shared/stack'
-import { RecordButton } from '../../../_shared/record/_shared/record-button'
-import { RecordLink } from '../../../_shared/record/_shared/record-link'
-import { inAppPath } from '../../../_shared/router/in-app-path/in-app-path'
+import { CardRow } from '../../../../_shared/layout/_shared/card-row'
+import { Row } from '../../../../_shared/layout/_shared/row'
+import { Stack } from '../../../../_shared/layout/_shared/stack'
+import { RecordButton } from '../../../../_shared/record/_shared/record-button'
+import { RecordLink } from '../../../../_shared/record/_shared/record-link'
+import { inAppPath } from '../../../../_shared/router/in-app-path/in-app-path'
 
 type Company = { name: string; slug: string; url: string; role: string | null }
 

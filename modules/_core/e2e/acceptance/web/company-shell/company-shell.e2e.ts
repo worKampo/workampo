@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { APP_NAME } from '@workampo/i18n'
 import {
+  expectHome,
   newEmail,
   SESSION_COOKIE,
   sessionToken,
@@ -32,9 +33,7 @@ test('@id:companies-92-1 the home shows the side menu with the company alone, it
   const home = page.getByRole('navigation').getByRole('link', { name: 'Inicio' })
   await expect(home).toBeVisible()
   await expect(home).toHaveAttribute('aria-current', 'page')
-  await expect(
-    page.getByRole('heading', { name: 'Bienvenido a Northwind Logistics' }),
-  ).toBeVisible()
+  await expectHome(page, 'Northwind Logistics')
 })
 
 test('@id:companies-92-4 the company button opens the switcher, where I choose another one without the picker', async ({
@@ -42,7 +41,7 @@ test('@id:companies-92-4 the company button opens the switcher, where I choose a
 }) => {
   await signInWithCode(page, IN_THREE)
   await page.goto('/c/northwind')
-  await expect(page.getByRole('heading', { name: 'Bienvenido a Northwind' })).toBeVisible()
+  await expectHome(page, 'Northwind')
   const visited: string[] = []
   page.on('framenavigated', (frame) => visited.push(new URL(frame.url()).pathname))
 
@@ -53,7 +52,7 @@ test('@id:companies-92-4 the company button opens the switcher, where I choose a
     .click()
 
   await expect(page).toHaveURL(/\/c\/sol-bakery\/?$/)
-  await expect(page.getByRole('heading', { name: 'Bienvenido a Sol Bakery' })).toBeVisible()
+  await expectHome(page, 'Sol Bakery')
   expect(visited).not.toContain('/companies')
 })
 
@@ -165,9 +164,7 @@ test('@id:companies-92-11 a slow load shows the app loader, still with reduced m
       ),
     ),
   ).toBe(true)
-  await expect(
-    page.getByRole('heading', { name: 'Bienvenido a Northwind Logistics' }),
-  ).toBeVisible()
+  await expectHome(page, 'Northwind Logistics')
 })
 
 test('@id:companies-196-1 hovering the released menu unfolds it over the page, and pinning it pushes the page', async ({

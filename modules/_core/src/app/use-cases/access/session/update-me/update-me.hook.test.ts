@@ -60,6 +60,34 @@ it('@id:access-94-3 a late answer after the session changed does not bring the p
   expect(queryClient.getQueryData(ME_QUERY_KEY)).toEqual(BEA)
 })
 
+it('@id:access-770-3 a language whose answer arrives after a new name does not bring the old name back', async () => {
+  let answerLanguage: () => void = () => {}
+  const { wrapper, queryClient } = hookWrapper(({ body }) => {
+    const answer = Response.json({ ...ANA, ...(body as object) })
+    if (!(body as { language?: string }).language) return answer
+
+    return new Promise<Response>((resolve) => {
+      answerLanguage = () => resolve(answer)
+    })
+  })
+  queryClient.setQueryData(ME_QUERY_KEY, ANA)
+  const { result: language } = renderHook(() => useUpdateMe(), { wrapper })
+  const { result: name } = renderHook(() => useUpdateMe(), { wrapper })
+
+  await act(async () => {
+    const saving = language.current.mutateAsync({ language: 'en' })
+    await name.current.mutateAsync({ name: 'Ana Ruiz' })
+    answerLanguage()
+    await saving
+  })
+
+  expect(queryClient.getQueryData(ME_QUERY_KEY)).toEqual({
+    ...ANA,
+    name: 'Ana Ruiz',
+    language: 'en',
+  })
+})
+
 it('@id:access-94-2 saveMyLanguage does not bring the previous account back after the session changed', async () => {
   const BEA = { id: 'u2', email: 'bea@example.com', name: 'Bea', language: null }
   const queryClient = new QueryClient()

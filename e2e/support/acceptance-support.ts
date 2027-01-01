@@ -85,6 +85,12 @@ export async function sessionToken(page: Page) {
   return cookie.value
 }
 
+/** The Inicio of `company`, in Spanish: the tab names the company; the screen greets the person. */
+export async function expectHome(page: Page, company: string) {
+  await expect(page).toHaveTitle(`Inicio · ${company} · worKampo`)
+  await expect(page.getByRole('heading', { level: 1, name: /^Hola/ })).toBeVisible()
+}
+
 export async function expectSignedOut(page: Page) {
   await page.goto('/home')
   await expect(page).toHaveURL(/\/login$/)

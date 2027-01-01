@@ -103,10 +103,10 @@ describe('the company shell', () => {
       expect(screen.queryAllByRole(role, { name: /notificaciones/i })).toHaveLength(0)
   })
 
-  it('@id:companies-92-3 «Tus direcciones» shows the app address only', async () => {
+  it('@id:companies-92-3 «Tu dirección» shows the app address only', async () => {
     await openHome()
 
-    expect(screen.getByRole('heading', { name: 'Tus direcciones' })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'Tu dirección' })).toBeTruthy()
     expect(screen.getByText('App')).toBeTruthy()
     expect(screen.getByText(`${window.location.host}/c/northwind`)).toBeTruthy()
     const main = screen.getByRole('main').textContent ?? ''

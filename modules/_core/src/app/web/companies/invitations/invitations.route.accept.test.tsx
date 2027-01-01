@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { initI18n } from '../../_shared/i18n/i18n'
 import { rememberCompany } from '../../_shared/last-company/last-company'
+import { homeOf } from '../../_shared/testing/_shared/home-of'
 import { memoryStorage, problem, renderApp } from '../../_shared/testing/_shared/render-app'
 import { warmAppBeforeAll } from '../../_shared/testing/_shared/warm-app'
 import {
@@ -59,12 +60,12 @@ describe('accepting an invitation', () => {
     const api = invitationApi({ me: ANA, companies: [EARLIER_COMPANY] })
     openInvitation(api)
     await press('Aceptar invitación')
-    await screen.findByText('Bienvenido a Northwind Logistics')
+    await homeOf('Northwind Logistics')
     cleanup()
 
     const { router } = renderApp({ path: '/home', answer: api.answer })
 
-    expect(await screen.findByText('Bienvenido a Northwind Logistics')).toBeTruthy()
+    expect(await homeOf('Northwind Logistics')).toBeTruthy()
     expectInCompany(router)
   })
 

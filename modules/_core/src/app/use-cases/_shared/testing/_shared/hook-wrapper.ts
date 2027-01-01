@@ -5,7 +5,7 @@ import { createQueryClient } from '../../query-client/query-client'
 import { fakeApi, type Sent } from './fake-api'
 
 // What renderHook needs to run a hook of any app layer: a fresh query cache and the fake API.
-export function hookWrapper(answer: (sent: Sent) => Response) {
+export function hookWrapper(answer: (sent: Sent) => Response | Promise<Response>) {
   const { client, sent } = fakeApi(answer)
   const queryClient = createQueryClient({ retry: false })
   const wrapper = ({ children }: { children: ReactNode }) =>

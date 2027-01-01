@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test'
-import { newEmail, signInWithCode } from '../../../../../e2e/support/acceptance-support'
+import { expectHome, newEmail, signInWithCode } from '../../../../../e2e/support/acceptance-support'
 
 test.use({ locale: 'es-ES' })
 
@@ -20,7 +20,7 @@ async function openUserMenu(page: Page) {
   })
   expect(created.status()).toBe(201)
   await page.goto(`/c/${slug}`)
-  await expect(page.getByRole('heading', { name: `Bienvenido a ${COMPANY}` })).toBeVisible()
+  await expectHome(page, COMPANY)
   await page.getByRole('button', { name: /E2E/ }).click()
   await expect(page.getByRole('menu')).toBeVisible()
 
@@ -40,9 +40,7 @@ test('@id:companies-279-1 one click on «CA» in the user menu switches the app 
 
   expect(saved.status()).toBe(200)
   await expect(page.locator('html')).toHaveAttribute('lang', 'ca')
-  await expect(
-    page.getByRole('heading', { name: `Et donem la benvinguda a ${COMPANY}` }),
-  ).toBeVisible()
+  await expect(page).toHaveTitle(`Inici · ${COMPANY} · worKampo`)
   const catalan = page.getByRole('menuitemradio', { name: 'Català' })
   await expect(page.getByRole('menu')).toBeVisible()
   await expect(catalan).toHaveText('CA')

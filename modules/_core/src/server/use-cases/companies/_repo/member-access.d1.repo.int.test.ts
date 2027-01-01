@@ -36,12 +36,14 @@ describe('memberAccessRepo', () => {
         {
           roleKey: 'admin',
           unitId: tree.sedeNorte.id,
+          unitName: 'Sede Norte',
           unitPath: tree.sedeNorte.path,
           unitIsActive: true,
         },
         {
           roleKey: 'member',
           unitId: tree.almacenSur.id,
+          unitName: 'Almacén Sur',
           unitPath: tree.almacenSur.path,
           unitIsActive: true,
         },

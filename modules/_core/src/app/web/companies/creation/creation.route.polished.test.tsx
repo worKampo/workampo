@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { APP_NAME } from '@workampo/i18n'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { initI18n } from '../../_shared/i18n/i18n'
+import { homeOf } from '../../_shared/testing/_shared/home-of'
 import { problem, renderApp } from '../../_shared/testing/_shared/render-app'
 import { warmAppBeforeAll } from '../../_shared/testing/_shared/warm-app'
 import {
@@ -156,7 +157,7 @@ describe('the polished creation screen', () => {
     expect(busy.getAttribute('aria-disabled')).toBe('true')
     expect(busy.hasAttribute('disabled')).toBe(false)
     hold.open()
-    expect(await screen.findByText('Bienvenido a Northwind Logistics')).toBeTruthy()
+    expect(await homeOf('Northwind Logistics')).toBeTruthy()
   }, 10_000)
 
   it('@id:companies-166-5 a server rejection shows a negative banner first in the form, focused, gone on the next submit', async () => {

@@ -30,7 +30,7 @@ Example: El inicio muestra el menú con la empresa sola e «Inicio» arriba como
   Then veo el menú lateral con "Northwind Logistics" sin mi rol debajo
   And un tooltip sobre el nombre dice "Northwind Logistics · Propietario"
   And arriba veo la opción "Inicio" marcada como actual
-  And veo "Bienvenido a Northwind Logistics"
+  And su inicio me saluda por mi nombre
 
 @id:companies-92-2
 Example: El menú no muestra lo que aún no existe
@@ -38,9 +38,9 @@ Example: El menú no muestra lo que aún no existe
   Then no veo notificaciones, búsqueda, "Página pública", uso del plan, prueba ni "Ayuda"
 
 @id:companies-92-3
-Example: «Tus direcciones» muestra solo la dirección de la app
+Example: «Tu dirección» muestra solo la dirección de la app
   Given abro el inicio de mi empresa
-  Then la tarjeta "Tus direcciones" muestra la dirección de la app de la empresa
+  Then la tarjeta "Tu dirección" muestra la dirección de la app de la empresa
   And no muestra la de la página pública
 ```
 

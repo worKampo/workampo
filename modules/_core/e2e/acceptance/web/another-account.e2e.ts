@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test'
-import { newEmail, signInWithCode } from '../../../../../e2e/support/acceptance-support'
+import { expectHome, newEmail, signInWithCode } from '../../../../../e2e/support/acceptance-support'
 
 // Ticket #778: two tabs of one browser, which share the session.
 test.use({ locale: 'es-ES' })
@@ -36,7 +36,7 @@ test('@id:access-778-3 a tab left with another account leaves it on coming back,
   await expect(page.getByLabel('Nombre de la empresa')).toBeVisible()
   const northwind = await createCompany(page, 'Northwind de Ana')
   await page.goto(`/c/${northwind}`)
-  await expect(page.getByRole('heading', { name: 'Bienvenido a Northwind de Ana' })).toBeVisible()
+  await expectHome(page, 'Northwind de Ana')
 
   const other = await context.newPage()
   expect((await other.request.delete('/api/sessions/current')).status()).toBe(204)
@@ -46,7 +46,7 @@ test('@id:access-778-3 a tab left with another account leaves it on coming back,
 
   await comeBackTo(page)
 
-  await expect(page.getByRole('heading', { name: 'Bienvenido a Sol Bakery de Luis' })).toBeVisible()
+  await expectHome(page, 'Sol Bakery de Luis')
   await expect(page.getByText(`Ahora estás con otra cuenta: ${luis}`)).toBeVisible()
   await expect(page.locator('body')).not.toContainText('Northwind de Ana')
   await expect(page.locator('body')).not.toContainText(ana)

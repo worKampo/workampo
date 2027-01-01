@@ -5,6 +5,8 @@ import { useApiClient } from '../../../_shared/api-client-context'
 import { ME_QUERY_KEY } from '../../_api/query-keys'
 import { type getMe, updateMe } from '../../_api/session.api'
 
+type Changes = Parameters<typeof updateMe>[1]
+
 // Same session, so only me changes: never replaceSession. A late answer after a sign-out or another
 // sign-in must not bring the previous account back.
 export function useUpdateMe() {
@@ -12,8 +14,8 @@ export function useUpdateMe() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (input: Parameters<typeof updateMe>[1]) => updateMe(client, input),
-    onSuccess: (me) => keepIfSameAccount(queryClient, me),
+    mutationFn: (input: Changes) => updateMe(client, input),
+    onSuccess: (me, sent) => keepIfSameAccount(queryClient, { me, sent }),
   })
 }
 
@@ -22,10 +24,23 @@ export async function saveMyLanguage(
   { client, queryClient }: { client: ApiClient; queryClient: QueryClient },
   language: Language,
 ) {
-  keepIfSameAccount(queryClient, await updateMe(client, { language }))
+  const sent = { language }
+  keepIfSameAccount(queryClient, { me: await updateMe(client, sent), sent })
 }
 
-function keepIfSameAccount(queryClient: QueryClient, me: Awaited<ReturnType<typeof updateMe>>) {
+// The answer is the whole account as it was when saved: of two saves at once, the one that arrives last may carry an
+// older value of what the other changed. So only what this one sent is taken over what is cached.
+function keepIfSameAccount(
+  queryClient: QueryClient,
+  { me, sent }: { me: Awaited<ReturnType<typeof updateMe>>; sent: Changes },
+) {
   const cached = queryClient.getQueryData<Awaited<ReturnType<typeof getMe>>>(ME_QUERY_KEY)
-  if (cached?.id === me.id) queryClient.setQueryData(ME_QUERY_KEY, me)
+  if (cached?.id !== me.id) return
+
+  queryClient.setQueryData(ME_QUERY_KEY, {
+    ...me,
+    ...cached,
+    ...(sent.name !== undefined && { name: me.name }),
+    ...(sent.language !== undefined && { language: me.language }),
+  })
 }

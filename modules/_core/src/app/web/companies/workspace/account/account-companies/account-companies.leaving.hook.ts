@@ -8,8 +8,8 @@ import {
   useLeaveCompany,
   useLeavingOpenCompany,
 } from '#app/use-cases/companies/members/leave-company/leave-company.hook'
-import { useToast } from '../../../_shared/toast/toast'
-import type { Message } from '../../../_shared/toast/toast.hook'
+import { useToast } from '../../../../_shared/toast/toast'
+import type { Message } from '../../../../_shared/toast/toast.hook'
 
 type Company = { slug: string; name: string }
 

@@ -1,8 +1,10 @@
 // @vitest-environment-options {"jsdom":{"url":"https://app.test/"}}
+
 import { cleanup, configure, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { initI18n } from '../../_shared/i18n/i18n'
+import { homeOf } from '../../_shared/testing/_shared/home-of'
 import { problem, renderApp } from '../../_shared/testing/_shared/render-app'
 import { warmAppBeforeAll } from '../../_shared/testing/_shared/warm-app'
 import {
@@ -46,7 +48,7 @@ describe('the company switcher', () => {
 
     await userEvent.click(rowNamed(menu, /Clínica Norte/))
 
-    expect(await screen.findByText('Bienvenido a Clínica Norte')).toBeTruthy()
+    expect(await homeOf('Clínica Norte')).toBeTruthy()
     // Its Inicio, not the same page: the person's permissions may differ there.
     expect(router.state.location.pathname).toMatch(/^\/c\/clinica-norte\/?$/)
     expect(await companyButton(/Clínica Norte/)).toBeTruthy()
@@ -57,12 +59,12 @@ describe('the company switcher', () => {
   it('@id:companies-447-1 after the change the context and the menu are those of the new company', async () => {
     const asked: string[] = []
     renderApp({ path: '/c/northwind', answer: switcherApi({ asked }) })
-    await screen.findByText('Bienvenido a Northwind Logistics')
+    await homeOf('Northwind Logistics')
     const { menu } = await openSwitcher(/Northwind Logistics/)
 
     await userEvent.click(rowNamed(menu, /Clínica Norte/))
 
-    await screen.findByText('Bienvenido a Clínica Norte')
+    await homeOf('Clínica Norte')
     expect(asked).toContain('GET /api/t/clinica-norte/')
     const button = await companyButton(/Clínica Norte/)
     // By keyboard: after a click, focus alone opens no tooltip.
@@ -75,7 +77,7 @@ describe('the company switcher', () => {
 
   it('@id:companies-447-2 each company shows my role in it, the current one is checked, and nothing offers to create a company', async () => {
     renderApp({ path: '/c/northwind', answer: switcherApi() })
-    await screen.findByText('Bienvenido a Northwind Logistics')
+    await homeOf('Northwind Logistics')
 
     const { button, menu } = await openSwitcher(/Northwind Logistics/)
 
@@ -99,7 +101,7 @@ describe('the company switcher', () => {
 
   it('@id:companies-447-2 the side menu no longer shows my role: only its tooltip and the switcher do', async () => {
     renderApp({ path: '/c/northwind', answer: switcherApi() })
-    await screen.findByText('Bienvenido a Northwind Logistics')
+    await homeOf('Northwind Logistics')
 
     const button = await companyButton(/Northwind Logistics/)
 
@@ -117,7 +119,7 @@ describe('the company switcher', () => {
         ],
       }),
     })
-    await screen.findByText('Bienvenido a Northwind Logistics')
+    await homeOf('Northwind Logistics')
 
     const { menu } = await openSwitcher(/Northwind Logistics/)
 
@@ -145,7 +147,7 @@ describe('the company switcher', () => {
       }),
     )
     const { queryClient } = renderApp({ path: '/c/northwind', answer: switcherApi({ list }) })
-    await screen.findByText('Bienvenido a Northwind Logistics')
+    await homeOf('Northwind Logistics')
     await listSettled(queryClient, 'success')
 
     const name = await findCompanyName('Northwind Logistics')
@@ -164,7 +166,7 @@ describe('the company switcher', () => {
         ],
       }),
     })
-    await screen.findByText('Bienvenido a Northwind Logistics')
+    await homeOf('Northwind Logistics')
 
     const { menu } = await openSwitcher(/Northwind Logistics/)
 
@@ -174,7 +176,7 @@ describe('the company switcher', () => {
   it('the list is asked for once, with the menu, and opening the switcher does not ask again', async () => {
     const asked: string[] = []
     renderApp({ path: '/c/northwind', answer: switcherApi({ asked }) })
-    await screen.findByText('Bienvenido a Northwind Logistics')
+    await homeOf('Northwind Logistics')
 
     const { menu } = await openSwitcher(/Northwind Logistics/)
 
@@ -198,7 +200,7 @@ describe('the company switcher', () => {
         ],
       }),
     })
-    await screen.findByText('Bienvenido a Northwind Logistics')
+    await homeOf('Northwind Logistics')
 
     const { menu } = await openSwitcher(/Northwind Logistics/)
 
@@ -212,20 +214,20 @@ describe('the company switcher', () => {
 
   it('@id:companies-447-2 choosing the current company closes the switcher and stays on the page', async () => {
     const { router } = renderApp({ path: '/c/northwind', answer: switcherApi() })
-    await screen.findByText('Bienvenido a Northwind Logistics')
+    await homeOf('Northwind Logistics')
     const { menu } = await openSwitcher(/Northwind Logistics/)
 
     await userEvent.click(await waitFor(() => rowNamed(menu, /Northwind Logistics/)))
 
     await waitFor(() => expect(screen.queryByRole('menu')).toBeNull())
     expect(router.state.location.pathname).toMatch(/^\/c\/northwind\/?$/)
-    expect(screen.getByText('Bienvenido a Northwind Logistics')).toBeTruthy()
+    expect(await homeOf('Northwind Logistics')).toBeTruthy()
   })
 
   it('the list does not arrive: the name stays alone and the menu keeps working', async () => {
     const list = vi.fn(() => problem({ status: 403, code: 'api.forbidden' }))
     const { queryClient } = renderApp({ path: '/c/northwind', answer: switcherApi({ list }) })
-    await screen.findByText('Bienvenido a Northwind Logistics')
+    await homeOf('Northwind Logistics')
     await listSettled(queryClient, 'error')
 
     expect(await findCompanyName('Northwind Logistics')).toBeTruthy()
@@ -235,7 +237,7 @@ describe('the company switcher', () => {
 
   it('@id:companies-92-4 the company button no longer leads to «Elige una empresa»', async () => {
     renderApp({ path: '/c/northwind', answer: switcherApi() })
-    await screen.findByText('Bienvenido a Northwind Logistics')
+    await homeOf('Northwind Logistics')
 
     const button = await companyButton(/Northwind Logistics/)
 
@@ -245,7 +247,7 @@ describe('the company switcher', () => {
 
   it('@id:companies-92-4 choosing another company goes straight to it, never through the picker', async () => {
     const { router } = renderApp({ path: '/c/northwind', answer: switcherApi() })
-    await screen.findByText('Bienvenido a Northwind Logistics')
+    await homeOf('Northwind Logistics')
     const visited: string[] = []
     const stop = router.subscribe('onResolved', ({ toLocation }) => {
       visited.push(toLocation.pathname)
@@ -254,7 +256,7 @@ describe('the company switcher', () => {
 
     await userEvent.click(await waitFor(() => rowNamed(menu, /Sol Bakery/)))
 
-    expect(await screen.findByText('Bienvenido a Sol Bakery')).toBeTruthy()
+    expect(await homeOf('Sol Bakery')).toBeTruthy()
     stop()
     expect(visited).not.toContain('/companies')
   })
@@ -270,7 +272,7 @@ describe('the company switcher', () => {
         ],
       }),
     })
-    await screen.findByText('Bienvenido a Northwind Logistics')
+    await homeOf('Northwind Logistics')
 
     const { menu } = await openSwitcher(/Northwind Logistics/)
 

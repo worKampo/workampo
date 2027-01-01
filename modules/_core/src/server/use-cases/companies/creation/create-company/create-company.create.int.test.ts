@@ -103,6 +103,7 @@ describe('POST /api/companies', () => {
       slug,
       altKey: company.altKey,
       role: 'owner',
+      access: { role: 'owner', unit: null, more: 0 },
       seesPeople: true,
       defaultLanguage: valid.defaultLanguage,
     })

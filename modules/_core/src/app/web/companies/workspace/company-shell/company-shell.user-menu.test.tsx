@@ -182,7 +182,7 @@ describe('the user menu of #279', () => {
 
     await userEvent.click(within(toast).getByRole('button', { name: 'Reintentar', hidden: true }))
 
-    expect(await screen.findByText('Welcome to Northwind Logistics')).toBeTruthy()
+    expect(await screen.findByText('Hello, Ana')).toBeTruthy()
     expect(sent).toEqual([{ language: 'en' }, { language: 'en' }])
   })
 

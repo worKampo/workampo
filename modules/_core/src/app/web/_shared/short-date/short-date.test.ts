@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { exactDateTime, mediumDate, nearDay, shortDateTime, timeAgo } from './short-date'
+import { exactDateTime, longDay, mediumDate, nearDay, shortDateTime, timeAgo } from './short-date'
 
 // Ticket #462. Local dates: the texts are in the time zone of whoever looks.
 const NOW = new Date(2026, 11, 13, 12, 0, 0)
@@ -40,6 +40,14 @@ it('#596 the time gone by, in its largest whole unit', () => {
 
 it('#410 the day alone always says its year', () => {
   expect(mediumDate(new Date(2026, 2, 2, 1, 0), 'es')).toBe('2 mar 2026')
+})
+
+it('#770 today in full, in the language of the app', () => {
+  const today = new Date(2026, 11, 14, 0, 5)
+
+  expect(longDay(today, 'es')).toBe('Lunes, 14 de diciembre')
+  expect(longDay(today, 'ca')).toBe('Dilluns, 14 de desembre')
+  expect(longDay(today, 'en')).toBe('Monday, December 14')
 })
 
 it('#412 a day close to today, in words and with its date', () => {
