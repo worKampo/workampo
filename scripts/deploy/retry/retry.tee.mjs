@@ -1,5 +1,5 @@
 // Runs a command showing its output while it runs, and copies it to file descriptor 3, so the deploy can
-// read why it failed. Usage: deploy.tee.mjs <file> [...args]
+// read why it failed. Usage: retry.tee.mjs <file> [...args]
 import { spawn } from 'node:child_process'
 import { writeSync } from 'node:fs'
 

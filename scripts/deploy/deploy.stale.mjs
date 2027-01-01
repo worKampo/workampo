@@ -66,7 +66,7 @@ function fetchMasterTip(run) {
   return run('git', ['rev-parse', '--verify', `${TIP_REF}^{commit}`]).trim()
 }
 
-function isAncestor(io, { sha, tip }) {
+export function isAncestor(io, { sha, tip }) {
   try {
     io.run('git', ['merge-base', '--is-ancestor', sha, tip])
     return true
@@ -77,7 +77,7 @@ function isAncestor(io, { sha, tip }) {
   }
 }
 
-function isKnownCommit(sha, io) {
+export function isKnownCommit(sha, io) {
   try {
     io.run('git', ['cat-file', '-e', `${sha}^{commit}`])
     return true

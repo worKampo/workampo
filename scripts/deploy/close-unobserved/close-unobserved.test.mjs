@@ -263,6 +263,22 @@ test('parseArgs takes a full SHA and an optional previous SHA', async () => {
   assert.deepEqual(parseArgs([SHA, '']), { sha: SHA, from: '' })
 })
 
+test('a run started again after publishing takes its first range, or the merge alone', async () => {
+  assert.deepEqual(parseArgs([SHA, SHA], FROM), { sha: SHA, from: FROM })
+  assert.deepEqual(parseArgs([SHA, SHA]), { sha: SHA, from: '' })
+  // Any other run knows its range already.
+  assert.deepEqual(parseArgs([SHA, FROM], OLD), { sha: SHA, from: FROM })
+  assert.throws(() => parseArgs([SHA, SHA], '--output=/tmp/x'), /Usage/)
+
+  const { io, calls } = fakeIo({
+    log: 'feat: a\n\nRefs: #50\n\nfeat: b\n\nRefs: #54\n',
+    issues: { 50: OPEN, 54: CLOSED },
+  })
+  await closeUnobserved(parseArgs([SHA, SHA], FROM), io)
+  assert.deepEqual(calls.find((c) => c.command === 'git').args, messagesLogArgs(SHA, FROM))
+  assert.deepEqual(closed(calls), [50])
+})
+
 test('parseArgs refuses anything that is not a full SHA, before it reaches git', async () => {
   // `from` comes from the /health of a Worker: it must not become a git option.
   for (const argv of [

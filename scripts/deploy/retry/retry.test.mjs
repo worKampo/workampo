@@ -3,8 +3,8 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
-import { networkFailure } from './deploy.retry.mjs'
-import { run } from './deploy.run.mjs'
+import { run } from '../deploy.run.mjs'
+import { networkFailure } from './retry.mjs'
 
 const MIGRATE = ['d1', 'migrations', 'apply', 'global-stg', '--env', 'stg', '--remote']
 const READ = ['d1', 'execute', 'global-stg', '--json', '--command', 'SELECT 1']

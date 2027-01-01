@@ -10,6 +10,7 @@ import { migrationFiles, seedFiles } from '../db/_shared/d1.mjs'
 import { run } from './deploy.run.mjs'
 import { deployedSha, selectWorkers, staleReason, WORKERS } from './deploy.stale.mjs'
 import { deployMessage, deployWorker, removeMaps } from './deploy.worker.mjs'
+import { previousSha } from './previous-sha/previous-sha.mjs'
 
 export const ENVIRONMENTS = ['stg', 'prod']
 const USAGE = 'Usage: node scripts/deploy/deploy.mjs <stg|prod> [--all] [--allow-stale]'
@@ -37,6 +38,9 @@ export async function deploy({ env, all, allowStale = false }, io) {
     : await selectWorkers(io, { env, sha })
   if (!workers.length) {
     io.log(`No Worker is affected since the deployed SHA: nothing to deploy to ${env}.`)
+    // Only staging closes tickets: a run started again after publishing needs its first range.
+    if (env === 'stg' && current && from === sha)
+      return { workers, from, current, previous: previousSha({ env, sha }, io) }
     return { workers, from, current }
   }
   // Computed once, so the web build and every Worker carry the same version (R8: invalid throws).
@@ -75,4 +79,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     log: console.log,
   })
   if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, githubOutput(result))
+  // Every later step gets it; `from` stays as it is, since the workflow compares it with the SHA.
+  if (process.env.GITHUB_ENV && result.previous)
+    appendFileSync(process.env.GITHUB_ENV, `DEPLOY_PREVIOUS_SHA=${result.previous}\n`)
 }

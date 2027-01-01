@@ -7,7 +7,7 @@ export const ATTEMPTS = 3
 const WAITS_S = [10, 30]
 
 const FAILURES = [
-  // deploy.status.mjs, for Wrangler, and sentry-cli.
+  // retry.status.mjs, for Wrangler, and sentry-cli.
   /(?<=The Cloudflare API answered )HTTP 5\d\d\b/,
   /\bhttp status: 5\d\d\b/i,
   // Node and undici, as Wrangler shows them.

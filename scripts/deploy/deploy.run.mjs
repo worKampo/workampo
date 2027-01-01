@@ -4,11 +4,11 @@ import { execFileSync } from 'node:child_process'
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { sleepSync, withRetries } from './deploy.retry.mjs'
+import { sleepSync, withRetries } from './retry/retry.mjs'
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url))
-const TEE = fileURLToPath(new URL('./deploy.tee.mjs', import.meta.url))
-const STATUS = new URL('./deploy.status.mjs', import.meta.url).href
+const TEE = fileURLToPath(new URL('./retry/retry.tee.mjs', import.meta.url))
+const STATUS = new URL('./retry/retry.status.mjs', import.meta.url).href
 const MAX_OUTPUT = 64 * 1024 * 1024
 
 const require = createRequire(import.meta.url)
