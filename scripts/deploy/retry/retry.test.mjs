@@ -1,11 +1,15 @@
 import assert from 'node:assert/strict'
+import { once } from 'node:events'
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
+import { fileURLToPath } from 'node:url'
+import { Worker } from 'node:worker_threads'
 import { run } from '../deploy.run.mjs'
 import { networkFailure } from './retry.mjs'
 
+const API_DIR = fileURLToPath(new URL('../../../apps/api/', import.meta.url))
 const MIGRATE = ['d1', 'migrations', 'apply', 'global-stg', '--env', 'stg', '--remote']
 const READ = ['d1', 'execute', 'global-stg', '--json', '--command', 'SELECT 1']
 const CUT = 'TypeError: fetch failed'
@@ -68,6 +72,42 @@ test('E3 after three cuts it fails, having waited longer each time', (t) => {
   assert.equal(waits.length, 2)
   assert.ok(waits[1] > waits[0])
 })
+
+// In a thread of its own: `run` blocks this one. It answers every request with `status`.
+async function withApi(t, status) {
+  const server = new Worker(
+    `const { parentPort } = require('node:worker_threads')
+const body = JSON.stringify({ success: false, errors: [{ code: 1, message: 'no' }], messages: [], result: null })
+const server = require('node:http').createServer((_, res) => {
+  res.writeHead(${status}, { 'content-type': 'application/json' }).end(body)
+})
+server.listen(0, '127.0.0.1', () => parentPort.postMessage(server.address().port))`,
+    { eval: true },
+  )
+  t.after(() => server.terminate())
+  const [port] = await once(server, 'message')
+  return `http://127.0.0.1:${port}/client/v4`
+}
+
+// The real Wrangler, so an update of it or of Node that stops telling the status is seen here.
+for (const { status, repeated } of [
+  { status: 502, repeated: 2 },
+  { status: 403, repeated: 0 },
+])
+  test(`a ${status} of the Cloudflare API is repeated ${repeated} times`, async (t) => {
+    const lines = []
+    const env = {
+      ...process.env,
+      CLOUDFLARE_API_BASE_URL: await withApi(t, status),
+      CLOUDFLARE_API_TOKEN: 'fake',
+      CLOUDFLARE_ACCOUNT_ID: 'fake',
+      WRANGLER_SEND_METRICS: 'false',
+    }
+    const io = { log: (line) => lines.push(line), sleep: () => {} }
+    assert.throws(() => run('wrangler', ['d1', 'list'], { cwd: API_DIR, env, io }))
+    assert.equal(lines.filter((line) => /HTTP 502.*Attempt/.test(line)).length, repeated)
+    assert.equal(lines.length, repeated && repeated + 1)
+  })
 
 test('a dry run talks to nobody, so it is never repeated', (t) => {
   const { wrangler, runs } = withWrangler(t, [CUT])
