@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { StepsBand } from './steps-band'
 import { StepCard, type StepState } from './steps-band.card'
@@ -64,6 +64,17 @@ it('the progress has one segment per step, with its state', () => {
     'next',
     'later',
   ])
+})
+
+it('the progress is reached with the keyboard, and its tooltip opens', async () => {
+  renderBand()
+  const progress = () => screen.getByRole('img', { name: '1 of 3 done' })
+  expect(progress().tabIndex).toBe(0)
+
+  act(() => progress().focus())
+
+  expect((await screen.findByRole('tooltip')).textContent).toBe('1 of 3 done')
+  expect(document.activeElement).toBe(progress())
 })
 
 it('a step done has a check in place of its number and no buttons nor time', () => {

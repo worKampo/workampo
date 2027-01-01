@@ -54,7 +54,13 @@ export function StepsBand({
           </button>
         </h2>
         <DeferredTooltip content={progress}>
-          <div role="img" aria-label={progress} className="flex w-24 shrink-0 gap-1 py-2 sm:w-40">
+          <div
+            role="img"
+            aria-label={progress}
+            // biome-ignore lint/a11y/noNoninteractiveTabindex: the tooltip opens on focus, and only there is its text seen.
+            tabIndex={0}
+            className="flex w-24 shrink-0 gap-1 rounded-sm py-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui sm:w-40"
+          >
             {steps.map((state, index) => (
               <span
                 key={index}
