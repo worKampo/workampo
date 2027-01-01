@@ -54,7 +54,13 @@ The member the company is addressed through; data in `core_company_contact`, not
 
 ### staff
 
-The platform team, separate from company roles; it has two roles, Administrator and Support, joins by invitation from a page of the backoffice and enters a company through "Enter as". [ADR-0088](adr/0088-backoffice-staff-joins-by-invitation-with-a-role.md), [ADR-0050](adr/0050-enter-as-staff-impersonation.md).
+The platform team, separate from company roles; it joins by invitation from a page of the backoffice and enters a company through "Enter as". **Three staff roles**, each one with everything the next can do:
+
+- **Owner** (`owner`): only one per environment. It alone adds, changes and removes Administrators. Nobody removes, demotes or blocks it from the backoffice.
+- **Administrator** (`admin`): the whole backoffice. Of the staff, it manages only Support.
+- **Support** (`support`): companies, accounts, the system health and the support actions; never the staff page.
+
+Three roles since 2027-01-01 (the person, ticket 335). [ADR-0088](adr/0088-backoffice-staff-joins-by-invitation-with-a-role.md), [ADR-0050](adr/0050-enter-as-staff-impersonation.md).
 
 ### tenant
 

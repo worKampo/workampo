@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
+import { basename } from 'node:path'
 import { test } from 'node:test'
+import { seedFiles } from '../_shared/d1.mjs'
 import { parseArgs, seed } from './seed.mjs'
 
 const LOCAL_CONFIG = `{
@@ -88,6 +90,25 @@ test('runs every seed file in order with --local', () => {
       '--persist-to',
       '/tmp/state',
     ],
+  ])
+})
+
+test('the files only for local reach the local seed and never staging', () => {
+  const names = (options) => seedFiles('global', options).map((path) => basename(path))
+
+  assert.ok(names({ isLocal: true }).includes('0003-staff.local.sql'))
+  assert.deepEqual(
+    names().filter((name) => name.endsWith('.local.sql')),
+    [],
+  )
+  assert.ok(names().includes('0001-access.sql'))
+
+  const asked = []
+  const { io } = fakeIo()
+  seed({}, { ...io, seedFiles: (kind, options) => asked.push([kind, options]) && [] })
+  assert.deepEqual(asked, [
+    ['global', { isLocal: true }],
+    ['shard', { isLocal: true }],
   ])
 })
 

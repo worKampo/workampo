@@ -29,6 +29,15 @@ Decided by the person on 2026-12-08. It replaces the Staff point of ADR-0054 (th
 8. **The first Administrator** is created by a script, once, when an environment is first set up. It is the only addition without an invitation; every later one goes through the page. The controls of point 7 keep the page from leaving the staff without an Administrator, so the script is also the way back only if that happens by a manual edit of the database: the person with access to the environment runs it, never the backoffice.
 9. **Cloudflare Access** in front of the backoffice stays to be assessed in PRD #14, as ADR-0048 says; this decision does not depend on it.
 
+## Updates
+
+- 2027-01-01 (the person, ticket 335): points 1, 7 and 8 change. The table is `core_staff`. **Three staff roles**, each one with everything the next can do:
+  - **Owner** (`owner`): only one per environment. It alone adds, changes and removes Administrators. Nobody removes, demotes or blocks it from the backoffice.
+  - **Administrator** (`admin`): the whole backoffice. Of the staff, it manages only Support.
+  - **Support** (`support`): companies, accounts, the system health and the support actions; never the staff page.
+
+  The script of point 8 creates the Owner, not the first Administrator. The rule about the last Administrator of point 7 goes away: the Owner is always there.
+
 ## Consequences
 
 - Good: giving someone access is one action of an Administrator, with no script and no deploy, and every change leaves a reason and an author.
