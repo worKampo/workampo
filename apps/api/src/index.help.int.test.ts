@@ -45,6 +45,11 @@ const TITLES = {
     en: 'Units: the structure of your company',
     ca: 'Unitats: l’estructura de la teva empresa',
   },
+  '/docs/settings': {
+    es: 'Configuración: los datos de tu empresa',
+    en: 'Settings: the details of your company',
+    ca: 'Configuració: les dades de la teva empresa',
+  },
   '/docs/history': {
     es: 'Historial de la empresa',
     en: 'Company history',
@@ -64,6 +69,7 @@ const PAGES = [
   '/docs/team',
   '/docs/roles',
   '/docs/structure',
+  '/docs/settings',
   '/docs/history',
   '/docs/changelog',
 ] as const

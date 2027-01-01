@@ -93,6 +93,10 @@ export const SCENES = {
     }
     return { path: `/c/${slug}/structure`, height: 460 }
   },
+  settings: async ({ owner, language }) => {
+    const { slug } = await newCompany({ owner, language })
+    return { path: `/c/${slug}/settings`, height: 410 }
+  },
   // Wide enough for its last column, «Dónde».
   history: async ({ busy }) => ({
     path: `/c/${(await busy()).slug}/history`,

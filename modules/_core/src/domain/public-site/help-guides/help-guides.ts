@@ -13,6 +13,7 @@ export const HELP_GUIDES = [
   { key: 'team', topic: 'team' },
   { key: 'roles', topic: 'team' },
   { key: 'structure', topic: 'company' },
+  { key: 'settings', topic: 'company' },
   { key: 'history', topic: 'company' },
 ] as const satisfies Guide[]
 

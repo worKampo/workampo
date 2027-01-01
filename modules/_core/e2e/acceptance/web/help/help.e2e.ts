@@ -20,6 +20,7 @@ const GUIDES = [
   'Equipo: las personas de tu empresa',
   'Roles: qué puede hacer cada uno',
   GUIDE.es,
+  'Configuración: los datos de tu empresa',
   'Historial de la empresa',
 ]
 const TOPICS = ['Empezar', 'Equipo y roles', 'Tu empresa', 'Tu cuenta y tus datos']
