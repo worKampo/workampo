@@ -3,17 +3,18 @@ title: "Settings: the details of your company"
 description: "How to change the name, the default language and the time zone of your company in {{appName}}, and transfer the ownership to someone else."
 updated: 2027-01-01
 short:
+  address: "See the web address"
   language: "Change the language"
   owner: "Transfer the ownership"
   missing: "If you don't see it"
 ---
 
-In **Company › Settings** you change the name of your company, its default language and its time zone. You can also transfer the ownership to someone else.
+In **Company › Settings** you change the name of your company, its default language and its time zone. You also see its web address and can transfer the ownership to someone else.
 
 Each detail is saved on its own, as soon as you change it. Every change is kept in the **History**, with what was there before.
 
-![Company settings, with the name, the language and the time zone](./settings-light.png)
-![Company settings, with the name, the language and the time zone](./settings-dark.png)
+![Company settings, with the name, the web address, the language and the time zone](./settings-light.png)
+![Company settings, with the name, the web address, the language and the time zone](./settings-dark.png)
 
 <h2 id="name">Change the name</h2>
 
@@ -22,6 +23,10 @@ Each detail is saved on its own, as soon as you change it. Every change is kept 
 3. Press Enter or ✓ to save, or Esc or ✕ to keep what was there. Leaving the field saves it too.
 
 Your whole team will see it. The address of the company stays the same, so the links you already have still work.
+
+<h2 id="address">See and copy the web address</h2>
+
+**Web address** shows the address your team uses to open the company in {{appName}}. Press **Copy address**, the icon at its right, to copy the whole of it. You also have it in **Home**.
 
 <h2 id="language">Change the default language</h2>
 

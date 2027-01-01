@@ -15,6 +15,9 @@
     "too_long": "El nom té més de 80 caràcters.",
     "invalid": "El nom té caràcters que no es poden fer servir."
   },
+  "address": {
+    "label": "Adreça web"
+  },
   "language": {
     "label": "Idioma per defecte",
     "help": "Per als membres que no han triat idioma",

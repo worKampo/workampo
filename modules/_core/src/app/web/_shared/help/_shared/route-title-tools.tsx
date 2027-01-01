@@ -8,7 +8,7 @@ import { HELP_PUBLISHED } from './help-switch'
 
 // Gives Page and CardScreen their copy-link and help tools from the route's meta (staticData).
 export function RouteTitleTools({ children }: { children: ReactNode }) {
-  const { t } = useTranslation('common')
+  const { t, i18n } = useTranslation('common')
   const { copyLink } = useCopy()
   const matches = useMatches()
   const last = matches.at(-1)
@@ -20,7 +20,7 @@ export function RouteTitleTools({ children }: { children: ReactNode }) {
   const tools: TitleTools = {
     ...(target && {
       help: {
-        href: helpHref(target),
+        href: helpHref({ ...target, language: i18n.language }),
         label: t('title_tools.help_new_tab'),
         tooltip: t('title_tools.help'),
       },

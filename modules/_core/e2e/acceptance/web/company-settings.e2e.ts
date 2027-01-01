@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { openOwnCompany } from './company-shell/company-shell.test-support'
+import { MOBILE, openOwnCompanyAt, random } from './company-shell/company-shell.test-support'
 import {
   addPerson,
   LOCAL_ONLY,
@@ -10,13 +10,15 @@ import { isStaging } from './structure.test-support'
 
 test.use({ locale: 'es-ES' })
 
-// Tickets #303 and #809: Empresa › Configuración, from the menu to what everyone sees. Who may not, the names refused and the failures
-// are proved next to the page and the API.
-test('@id:companies-303-1 @id:companies-303-6 @id:companies-303-7 @id:companies-809-1 the owner changes the name, the time zone and the default language of the company', async ({
+// Tickets #303, #809 and #841: Empresa › Configuración, from the menu to what everyone sees. Who may not, the names refused and the
+// failures are proved next to the page and the API.
+test('@id:companies-303-1 @id:companies-303-6 @id:companies-303-7 @id:companies-809-1 @id:companies-841-2 the owner changes the name, the time zone and the default language of the company, and reads its whole address on a phone', async ({
   page,
 }) => {
   test.slow() // It waits for the queue that writes the entry of the name.
-  const { slug } = await openOwnCompany(page, 'Northwind')
+  // As long as an address may be, 40, with no hyphen near its end to break at.
+  const slug = `e2e-${'northwind'.repeat(3)}x${random()}`
+  await openOwnCompanyAt(page, { name: 'Northwind', slug })
   const sidebar = page.getByRole('complementary')
   await sidebar.getByRole('button', { name: 'Empresa', exact: true }).click()
   await sidebar.getByRole('link', { name: 'Configuración' }).click()
@@ -59,6 +61,26 @@ test('@id:companies-303-1 @id:companies-303-6 @id:companies-303-7 @id:companies-
   await page.reload()
   await expect(page.getByRole('radio', { name: 'English' })).toBeChecked()
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+
+  // On a phone the address goes on in another line: not cut, nor under its button, nor wider than the page.
+  await page.setViewportSize(MOBILE)
+  const address = page.getByText(`${new URL(page.url()).host}/c/${slug}`, { exact: true })
+  await expect(address).toBeVisible()
+  const shown = await address.evaluate((node) => {
+    const text = document.createRange()
+    text.selectNodeContents(node)
+    return {
+      lines: new Set([...text.getClientRects()].map(({ top }) => top)).size,
+      cut: node.scrollWidth > node.clientWidth || node.scrollHeight > node.clientHeight,
+      end: text.getBoundingClientRect().right,
+      page: document.documentElement.scrollWidth,
+    }
+  })
+  const copy = await page.getByRole('button', { name: 'Copy address' }).boundingBox()
+  expect(shown.lines).toBeGreaterThan(1)
+  expect(shown.cut).toBe(false)
+  expect(shown.end).toBeLessThanOrEqual(copy?.x ?? 0)
+  expect(shown.page).toBeLessThanOrEqual(MOBILE.width)
 })
 
 // Ticket #360: from the button to what each of the two has afterwards. Its other states are proved next to the page.

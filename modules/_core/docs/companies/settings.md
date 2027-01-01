@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Empresa › Configuración es la página donde se cambian los datos de la empresa: su nombre, su idioma por defecto y su zona horaria. Desde ella, el Propietario pasa la empresa a otra persona. Aquí está quién la abre, qué se cambia en ella y a quién le llega.
+Empresa › Configuración es la página donde se cambian los datos de la empresa: su nombre, su idioma por defecto y su zona horaria. También enseña su dirección web. Desde ella, el Propietario pasa la empresa a otra persona. Aquí está quién la abre, qué se cambia en ella y a quién le llega.
 
 La usan el Propietario y los administradores de toda la empresa. El nombre y el idioma que cambian los ven todas las personas de la empresa.
 
@@ -81,6 +81,30 @@ Example: Un nombre vacío
 Example: El cambio queda en el historial
   Given he cambiado el nombre de "Northwind" a "Northwind Logistics"
   Then Empresa › Historial tiene la entrada, con quién, cuándo y los dos nombres
+```
+
+### La dirección web
+
+#### La dirección web se ve y se copia, y no se cambia
+
+- Va entre el nombre y el idioma por defecto: la dirección completa de la app de la empresa, la misma que enseña [Inicio](pages.md).
+- Es texto normal, no un campo. En el móvil, una larga baja de línea y se lee entera.
+- A su derecha, el icono «Copiar dirección» la copia entera y lo dice con un aviso, como en Inicio.
+
+Último ticket: #841
+
+```gherkin
+@id:companies-841-1
+Example: Copiar la dirección
+  Given abro Configuración de "Sol Bakery"
+  When pulso el icono de copiar de "Dirección web"
+  Then se copia la dirección completa de "Sol Bakery" y un aviso dice "Enlace copiado"
+
+@id:companies-841-2
+Example: Una dirección larga, en el móvil
+  Given la dirección de mi empresa no cabe en una línea
+  When abro Configuración en el móvil
+  Then la dirección baja de línea y se lee entera, sin ensanchar la página
 ```
 
 ### El idioma por defecto

@@ -88,8 +88,7 @@ describe('«Sobre worKampo»', () => {
     const menu = await openAboutMenu()
 
     const link = within(menu).getByRole('menuitem', { name: 'Novedades' })
-    // With no language: the Worker answers in the account's.
-    expect(link.getAttribute('href')).toBe('/docs/changelog')
+    expect(link.getAttribute('href')).toBe('/docs/changelog?lang=es')
     expect(link.getAttribute('target')).toBe('_blank')
     expect(link.getAttribute('rel')).toContain('noopener')
   })
@@ -144,7 +143,7 @@ describe('«Sobre worKampo»', () => {
     const menu = await openAboutMenu()
 
     const link = within(menu).getByRole('menuitem', { name: 'Ayuda' })
-    expect(link.getAttribute('href')).toBe('/docs')
+    expect(link.getAttribute('href')).toBe('/docs?lang=es')
     expect(link.getAttribute('target')).toBe('_blank')
     expect(link.getAttribute('rel')).toContain('noopener')
   })

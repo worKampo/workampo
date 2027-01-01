@@ -17,19 +17,19 @@ describe('help coverage', () => {
 
   it('@id:public-site-779-1 every section the app opens is in its guide, in every language', () => {
     const asked = appHelpTargets(routeTree).filter(({ section }) => section !== undefined)
-    expect(asked.map(helpHref)).toEqual(
+    expect(asked.map((target) => helpHref({ ...target, language: 'es' }))).toEqual(
       expect.arrayContaining([
-        '/docs/team#invite',
-        '/docs/team#invitation',
-        '/docs/team#member',
-        '/docs/history#entry',
+        '/docs/team?lang=es#invite',
+        '/docs/team?lang=es#invitation',
+        '/docs/team?lang=es#member',
+        '/docs/history?lang=es#entry',
       ]),
     )
 
     const lost = ['es', 'en', 'ca'].flatMap((language) =>
       asked
         .filter(({ key, section = '' }) => !articleSections(language, key).includes(section))
-        .map((target) => `${language}: ${helpHref(target)}`),
+        .map((target) => helpHref({ ...target, language })),
     )
     expect(lost).toEqual([])
   })

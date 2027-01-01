@@ -3,17 +3,18 @@ title: "Configuració: les dades de la teva empresa"
 description: "Com canviar el nom, l’idioma per defecte i la zona horària de la teva empresa a {{appName}}, i passar la propietat a una altra persona."
 updated: 2027-01-01
 short:
+  address: "Veure l’adreça web"
   language: "Canviar l’idioma"
   owner: "Passar la propietat"
   missing: "Si no la veus"
 ---
 
-A **Empresa › Configuració** canvies el nom de la teva empresa, el seu idioma per defecte i la seva zona horària. També pots passar la propietat a una altra persona.
+A **Empresa › Configuració** canvies el nom de la teva empresa, el seu idioma per defecte i la seva zona horària. També en veus l’adreça web i pots passar la propietat a una altra persona.
 
 Cada dada es desa per separat, així que la canvies. Cada canvi queda a l’**Historial**, amb el que hi havia abans.
 
-![Configuració d’Empresa, amb el nom, l’idioma i la zona horària](./settings-light.png)
-![Configuració d’Empresa, amb el nom, l’idioma i la zona horària](./settings-dark.png)
+![Configuració d’Empresa, amb el nom, l’adreça web, l’idioma i la zona horària](./settings-light.png)
+![Configuració d’Empresa, amb el nom, l’adreça web, l’idioma i la zona horària](./settings-dark.png)
 
 <h2 id="name">Canviar el nom</h2>
 
@@ -22,6 +23,10 @@ Cada dada es desa per separat, així que la canvies. Cada canvi queda a l’**Hi
 3. Prem Enter o ✓ per desar, o Esc o ✕ per deixar el que hi havia. Si surts del camp, també es desa.
 
 El veurà tot el teu equip. L’adreça de l’empresa no canvia, de manera que els enllaços que ja tinguis continuen valent.
+
+<h2 id="address">Veure i copiar l’adreça web</h2>
+
+A **Adreça web** hi ha l’adreça amb què el teu equip obre l’empresa a {{appName}}. Prem **Copia l’adreça**, la icona de la seva dreta, per copiar-la sencera. També la tens a **Inici**.
 
 <h2 id="language">Canviar l’idioma per defecte</h2>
 

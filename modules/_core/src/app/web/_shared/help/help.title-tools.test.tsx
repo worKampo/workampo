@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { Page } from '@workampo/ui/layout'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { stubClipboard } from '../copy/copy.test-support'
-import { initI18n } from '../i18n/i18n'
+import { initI18n, switchLanguage } from '../i18n/i18n'
 import { rootRoute } from '../router/_shared/root-route'
 import { renderApp } from '../testing/_shared/render-app'
 import { warmAppBeforeAll } from '../testing/_shared/warm-app'
@@ -123,14 +123,35 @@ describe('the title tools of the real pages', () => {
     renderApp({ path: '/c/northwind', answer: memberApi, ...published })
     await screen.findByText(HOME)
 
-    expect(helpLink().getAttribute('href')).toBe('/docs/home')
+    expect(helpLink().getAttribute('href')).toBe('/docs/home?lang=es')
     expect(document.body.innerHTML).not.toContain('/docs/c/')
     cleanup()
 
     renderApp({ path: '/companies', answer: memberApi, ...published })
     await screen.findByRole('heading', { level: 1, name: 'Elige una empresa' })
 
-    expect(helpLink().getAttribute('href')).toBe('/docs/companies')
+    expect(helpLink().getAttribute('href')).toBe('/docs/companies?lang=es')
+  })
+
+  it('@id:public-site-841-1 the «?» asks for the language of the company when my account has none, and follows it', async () => {
+    const inCatalan = async (request: Request) => {
+      const { pathname } = new URL(request.url)
+      if (pathname === '/api/me')
+        return Response.json({ id: 'u1', email: 'ana@example.com', name: 'Ana', language: null })
+      const response = memberApi(request)
+      if (pathname !== '/api/t/northwind/') return response
+      return Response.json({ ...(await response.json<object>()), defaultLanguage: 'ca' })
+    }
+    try {
+      renderApp({ path: '/c/northwind', answer: inCatalan, ...published })
+
+      const link = await screen.findByRole('link', { name: /^Ajuda sobre aquesta pàgina/ })
+
+      await waitFor(() => expect(link.getAttribute('href')).toBe('/docs/home?lang=ca'))
+    } finally {
+      cleanup()
+      await switchLanguage('es')
+    }
   })
 
   it('@id:companies-359-7 E7 with the switch off there is no «?» on any page, and the link icon stays', async () => {
@@ -208,7 +229,7 @@ describe('the title tools of a page of the test', () => {
 
     await screen.findByRole('heading', { level: 1, name: 'Página de prueba' })
 
-    expect(helpLink().getAttribute('href')).toBe('/docs/home#primeros-pasos')
+    expect(helpLink().getAttribute('href')).toBe('/docs/home?lang=es#primeros-pasos')
   })
 
   it('@id:companies-359-6 E6 a page with no declaration takes its key from the route, with several params and the slug left out', async () => {
@@ -216,7 +237,7 @@ describe('the title tools of a page of the test', () => {
 
     await screen.findByRole('heading', { level: 1, name: 'Página de prueba' })
 
-    expect(helpLink().getAttribute('href')).toBe('/docs/ajustes')
+    expect(helpLink().getAttribute('href')).toBe('/docs/ajustes?lang=es')
     expect(screen.getByRole('button', { name: COPY_LABEL })).toBeTruthy()
   })
 
@@ -254,9 +275,9 @@ describe('the title tools of a page of the test', () => {
   it('@id:companies-359-6 E6 the «?» of a page with tabs follows the tab of the URL, the default when it is invalid', async () => {
     const tabs = { tabs: ['general', 'avanzado'] } as const
     for (const [path, href] of [
-      ['/c/northwind/ajustes', '/docs/ajustes/general'],
-      ['/c/northwind/ajustes?tab=avanzado', '/docs/ajustes/avanzado'],
-      ['/c/northwind/ajustes?tab=nope', '/docs/ajustes/general'],
+      ['/c/northwind/ajustes', '/docs/ajustes/general?lang=es'],
+      ['/c/northwind/ajustes?tab=avanzado', '/docs/ajustes/avanzado?lang=es'],
+      ['/c/northwind/ajustes?tab=nope', '/docs/ajustes/general?lang=es'],
     ] as const) {
       testApp({ path, staticData: tabs })
       await screen.findByRole('heading', { level: 1, name: 'Página de prueba' })

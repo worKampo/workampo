@@ -15,6 +15,9 @@
     "too_long": "El nombre tiene más de 80 caracteres.",
     "invalid": "El nombre tiene caracteres que no se pueden usar."
   },
+  "address": {
+    "label": "Dirección web"
+  },
   "language": {
     "label": "Idioma por defecto",
     "help": "Para los miembros que no han elegido idioma",

@@ -92,12 +92,12 @@ test('@id:companies-359-6 the «?» of Inicio leads to /docs/home with no slug, 
 }) => {
   await openHome(page)
   const help = page.getByRole('link', { name: HELP })
-  await expect(help).toHaveAttribute('href', '/docs/home')
+  await expect(help).toHaveAttribute('href', '/docs/home?lang=es')
 
   await page.goto('/companies')
 
   await expect(page.getByRole('heading', { level: 1, name: 'Elige una empresa' })).toBeVisible()
-  await expect(help).toHaveAttribute('href', '/docs/companies')
+  await expect(help).toHaveAttribute('href', '/docs/companies?lang=es')
 })
 
 // The real pages that name their own key: Estructura and Historial, and the section of their drawers.
@@ -106,15 +106,21 @@ test('@id:companies-359-11 a page that declares its help key links its «?» the
 }) => {
   const { company } = await ownNorthwind(page, { empty: true })
   await openStructure(page, company.slug)
-  await expect(page.getByRole('link', { name: HELP })).toHaveAttribute('href', '/docs/structure')
+  await expect(page.getByRole('link', { name: HELP })).toHaveAttribute(
+    'href',
+    '/docs/structure?lang=es',
+  )
 
   await page.getByRole('button', { name: 'Añadir unidad' }).click()
   await expect(page.getByRole('dialog').getByRole('link', { name: PANEL_HELP })).toHaveAttribute(
     'href',
-    '/docs/structure#new',
+    '/docs/structure?lang=es#new',
   )
 
   await page.goto(`/c/${company.slug}/history`)
   await expect(page.getByRole('heading', { level: 1, name: 'Historial' })).toBeVisible()
-  await expect(page.getByRole('link', { name: HELP })).toHaveAttribute('href', '/docs/history')
+  await expect(page.getByRole('link', { name: HELP })).toHaveAttribute(
+    'href',
+    '/docs/history?lang=es',
+  )
 })

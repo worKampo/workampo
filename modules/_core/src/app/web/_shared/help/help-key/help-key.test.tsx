@@ -81,11 +81,15 @@ describe('helpKeyOf', () => {
 })
 
 describe('helpHref', () => {
-  it('@id:companies-359-6 E6 is /docs/<key>, with the section after a hash', () => {
-    expect(helpHref({ key: 'home' })).toBe('/docs/home')
-    expect(helpHref({ key: 'settings/advanced' })).toBe('/docs/settings/advanced')
-    expect(helpHref({ key: 'home', section: 'primeros-pasos' })).toBe('/docs/home#primeros-pasos')
-    expect(helpHref({ key: 'bo/team' })).toBe('/docs/bo/team')
+  it('@id:companies-359-6 E6 is /docs/<key> in the language of the app, with the section after a hash', () => {
+    const language = 'ca'
+    expect(helpHref({ key: 'home', language })).toBe('/docs/home?lang=ca')
+    expect(helpHref({ key: 'settings/advanced', language })).toBe('/docs/settings/advanced?lang=ca')
+    expect(helpHref({ key: 'home', section: 'primeros-pasos', language })).toBe(
+      '/docs/home?lang=ca#primeros-pasos',
+    )
+    expect(helpHref({ key: 'bo/team', language })).toBe('/docs/bo/team?lang=ca')
+    expect(helpHref({ language })).toBe('/docs?lang=ca')
   })
 })
 
