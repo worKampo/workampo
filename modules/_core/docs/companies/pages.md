@@ -10,7 +10,7 @@ Antes de leer las reglas:
 
 - Un **drawer** es el panel que se abre a un lado, encima de la página, por ejemplo con una ficha.
 - Una **página de sistema** es la que sale cuando algo no existe o falla.
-- El **«?»** junto a un título abre la ayuda. Cada página tiene ya su **clave**, el nombre con el que se buscará su artículo, pero hoy el «?» lleva siempre a la portada de la ayuda.
+- El **«?»** junto a un título abre la ayuda. Cada página tiene su **clave**, el nombre con el que se busca su guía; si aún no la tiene, el «?» lleva a la más cercana o a la portada de la ayuda.
 - Los ejemplos usan casi siempre la misma empresa, [Northwind Logistics](README.md#la-empresa-de-los-ejemplos), con sus sedes.
 
 El menú lateral está en [el menú](menu.md); el teclado y la carga, en [ir de una página a otra](navigation.md), y lo que se ve al no tener permiso, en [permisos](permissions.md).
@@ -432,7 +432,7 @@ Example: Una página nueva sin título
 
 #### «Sobre worKampo» dice qué versión de la web tiene cargada el navegador, fuera del menú de usuario, que es solo de la cuenta
 
-También lleva a la ayuda, a las novedades y, cuando [están publicados](../public-site.md), a la privacidad y a los términos.
+También lleva a la ayuda, a las novedades y, cuando [están publicados](../public-site/legal.md), a la privacidad y a los términos.
 
 Su última línea lleva el logo del producto, su nombre y, debajo, la fecha de la versión y los 7 primeros caracteres de su código. Al pulsarla se copia el código entero.
 
@@ -485,7 +485,7 @@ Example: La copia falla y la versión se puede seleccionar
 
 ## Out of scope
 
-- Lo que dicen los artículos de la ayuda: contenido de producto, fuera de las specs. Dónde está la ayuda: [`public-site`](../public-site.md).
+- Lo que dicen los artículos de la ayuda: contenido de producto, fuera de las specs. Dónde está la ayuda: [`public-site`](../public-site/help.md).
 - La pantalla de entrada: [`access`](../access/README.md).
 - El foco al cambiar de página y lo que se ve mientras carga: [navigation.md](navigation.md).
 - «No tienes acceso a esto»: [permissions.md](permissions.md).

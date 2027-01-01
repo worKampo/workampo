@@ -1,4 +1,5 @@
 import { expect, type Page, test } from '@playwright/test'
+import { newEmail, signInWithCode } from '../../../../../../e2e/support/acceptance-support'
 import { chooseInUserMenu, openStructure, title } from './help.test-support'
 
 // Tickets #438 and #673: the help at /docs, its shared frame, its guides and the ways into it.
@@ -246,7 +247,7 @@ test('@id:public-site-438-5 @id:public-site-673-1 with my account in Catalan and
   await expect(title(tab, GUIDE.ca)).toBeVisible()
 })
 
-test('@id:public-site-779-1 the «?» of Equipo and of Historial opens their guides in Catalan, and the one of a panel its section', async ({
+test('@id:public-site-779-1 @id:public-site-835-1 @id:public-site-835-5 the «?» of each page opens its guide in Catalan, and the one of a panel its section', async ({
   page,
 }) => {
   await openStructure(page)
@@ -255,10 +256,12 @@ test('@id:public-site-779-1 the «?» of Equipo and of Historial opens their gui
   const ofPage = 'Ajuda sobre aquesta pàgina (s’obre en una altra pestanya)'
 
   for (const [key, name] of [
+    ['home', 'Primers passos de la teva empresa'],
     ['team', 'Equip: les persones de la teva empresa'],
+    ['settings', 'Configuració: les dades de la teva empresa'],
     ['history', 'Historial de l’empresa'],
   ] as const) {
-    await page.goto(`/c/${slug}/${key}`)
+    await page.goto(key === 'home' ? `/c/${slug}` : `/c/${slug}/${key}`)
     const tab = await pressHelp(page, ofPage)
 
     expect(pathOf(tab)).toBe(`/docs/${key}`)
@@ -271,6 +274,19 @@ test('@id:public-site-779-1 the «?» of Equipo and of Historial opens their gui
 
   expect(new URL(tab.url()).hash).toBe('#invite')
   await expect(tab.getByRole('heading', { level: 2, name: 'Convidar persones' })).toBeInViewport()
+})
+
+test('@id:public-site-835-2 the «?» of Mi cuenta opens its guide with no company too', async ({
+  page,
+}) => {
+  await signInWithCode(page, newEmail())
+  await page.goto('/account')
+  await expect(title(page, 'Mi cuenta')).toBeVisible()
+
+  const tab = await pressHelp(page, 'Ayuda sobre esta página (se abre en otra pestaña)')
+
+  expect(pathOf(tab)).toBe('/docs/account')
+  await expect(title(tab, 'Mi cuenta: tu nombre, tu idioma y tus empresas')).toBeVisible()
 })
 
 test.describe('on a phone', () => {
@@ -290,7 +306,7 @@ test.describe('on a phone', () => {
   })
 })
 
-test('@id:public-site-779-4 «next» and «previous» go through every published guide, in the order of the home', async ({
+test('@id:public-site-779-4 @id:public-site-835-4 «next» and «previous» go through every published guide, in the order of the home', async ({
   page,
 }) => {
   const around = page.getByRole('article').getByRole('navigation').getByRole('link')

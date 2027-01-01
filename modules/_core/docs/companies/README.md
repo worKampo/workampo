@@ -49,5 +49,5 @@ Empresa de los ejemplos de las unidades: «Northwind Logistics», con Sede Norte
 
 - Inicio de sesión, sesión y acceso del personal («Enter as»): [`access`](../access/README.md).
 - Planes, límites y pagos: [`billing`](../billing.md).
-- Contenido y publicación de la landing: [`public-site`](../public-site.md).
+- Contenido y publicación de la landing: [`public-site`](../public-site/README.md).
 - La pantalla puede estar en el backoffice, pero la regla vive aquí si `companies` posee el dato o la decisión (regla de propiedad).

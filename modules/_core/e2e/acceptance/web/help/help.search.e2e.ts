@@ -113,3 +113,14 @@ test('@id:public-site-779-3 whoever is invited finds how to join by searching «
 
   await expect(page).toHaveURL((url) => url.pathname === '/es/docs/invitation/')
 })
+
+test('@id:public-site-835-3 whoever has a new company finds its first steps by searching them', async ({
+  page,
+}) => {
+  await page.goto('/es/docs/')
+  await searchField(page).fill('primeros pasos')
+
+  await foundGuides(page).filter({ hasText: 'Primeros pasos de tu empresa' }).click()
+
+  await expect(page).toHaveURL((url) => url.pathname === '/es/docs/home/')
+})

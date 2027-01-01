@@ -258,7 +258,7 @@ Example: Manda el idioma que ya elegí
 
 ### Las pantallas de entrada tienen una barra arriba con el logo a la izquierda y el idioma a la derecha, la tarjeta en el centro y un pie legal
 
-En el pie, los términos y la privacidad enlazan a su texto, en otra pestaña, cuando [está publicado](../public-site.md).
+En el pie, los términos y la privacidad enlazan a su texto, en otra pestaña, cuando [está publicado](../public-site/legal.md).
 
 Último ticket: #672
 
