@@ -77,6 +77,7 @@
     },
     "sentences": {
       "_screen": "What happened, one sentence in the past tense whose subject, not written, is who did it. {{unit}}, {{parent}}, {{person}}, {{company}}, {{before}} and {{after}} are names the company chose (or two role names, in `access_changed`, and two languages, each by its own name, in `company_language_changed`).",
+      "company_confirmed": "They pressed «Está bien así» in the first steps: the company's name and default language are right, and nothing changed.",
       "ownership_transferred": "The ownership of the company went from the person {{before}} to the person {{after}}; who did it may be neither (our support).",
       "unit_moved_out": "The unit now hangs directly from the company.",
       "undone_name": "{{person}} is who had made the change that was undone; {{value}}, the name of the unit that is back.",

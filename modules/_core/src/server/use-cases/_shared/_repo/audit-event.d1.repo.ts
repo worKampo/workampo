@@ -62,7 +62,8 @@ export async function writeWithHistory<T extends Statement>(
 }
 
 type Write<T extends Statement> = {
-  change: readonly [T, ...Statement[]]
+  // None when the entry is all there is to keep: it then has no result.
+  change: readonly [T, ...Statement[]] | readonly []
   entries: readonly AuditEntry[]
 }
 
