@@ -86,6 +86,31 @@ for (const path of ['/es/', '/es/docs/']) {
   })
 }
 
+test('@id:public-site-834-4 without interestfor the list of languages stays while the keyboard is on it', async ({
+  page,
+}) => {
+  await forgetInterest(page)
+  await page.goto('/es/')
+  const button = page.getByRole('button', { name: 'Idioma: Español', exact: true })
+  const list = languages(page)
+
+  await button.hover()
+  await expect(list).toBeVisible()
+  await button.focus()
+  await page.keyboard.press('Tab')
+  await expect(list.getByRole('link', { name: 'English' })).toBeFocused()
+  await page.mouse.move(20, 400)
+  await page.waitForTimeout(500)
+  await expect(list).toBeVisible()
+  await page.keyboard.press('Tab')
+  await expect(list.getByRole('link', { name: 'Català' })).toBeFocused()
+  await page.waitForTimeout(500)
+  await expect(list).toBeVisible()
+
+  await page.keyboard.press('Tab')
+  await expect(list).toBeHidden()
+})
+
 test.describe('with a finger', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
 

@@ -117,7 +117,7 @@ Example: De quién es la foto
 
 ### Cada idioma tiene su dirección fija (`/es/`, `/en/`, `/ca/`) y la cabecera lleva a ellas
 
-En la cabecera, también en la de la ayuda, las novedades y los textos legales, un botón dice el idioma de la página y abre la lista de los otros dos. Cada uno es un enlace a la misma página en ese idioma. Se abre al pulsar, con el teclado y, en cualquier navegador, al pasar el ratón, siempre debajo del botón. Abierta con el ratón, se cierra al salir del botón y de la lista, salvo que se pulse: entonces se queda hasta pulsar otra vez. Al tocar en un móvil solo se abre pulsando. Sin scripts también se abre al pulsar y, donde el navegador lo sabe hacer solo, al pasar el ratón.
+En la cabecera, también en la de la ayuda, las novedades y los textos legales, un botón dice el idioma de la página y abre la lista de los otros dos. Cada uno es un enlace a la misma página en ese idioma. Se abre al pulsar, con el teclado y, en cualquier navegador, al pasar el ratón, siempre debajo del botón. Abierta con el ratón, se cierra al salir del botón y de la lista, salvo que se pulse: entonces se queda hasta pulsar otra vez. Tampoco se cierra mientras el teclado está en uno de sus idiomas. Al tocar en un móvil solo se abre pulsando. Sin scripts también se abre al pulsar y, donde el navegador lo sabe hacer solo, al pasar el ratón.
 
 Último ticket: #834
 
@@ -163,6 +163,13 @@ Example: Al tocar se abre solo pulsando
   When toco "Español" en la cabecera
   Then la lista se abre al levantar el dedo, y sigue abierta
   And se cierra al tocar "Español" otra vez
+
+@id:public-site-834-4
+Example: No se cierra con el teclado dentro
+  Given la lista de idiomas abierta al pasar el ratón, en un navegador que no lo hace por sí solo
+  When llego con el tabulador a uno de sus idiomas y saco el ratón
+  Then la lista sigue abierta
+  And se cierra cuando el teclado sale de ella
 ```
 
 ### Quien pide reducir el movimiento ve todo el contenido sin animaciones

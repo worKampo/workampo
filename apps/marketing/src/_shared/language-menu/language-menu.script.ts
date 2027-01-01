@@ -39,10 +39,18 @@ function openOnHover(button: HTMLButtonElement, list: HTMLElement) {
     stay()
     openedByHover = false
   }
-  const leave = ({ pointerType }: PointerEvent) => {
-    if (pointerType !== 'mouse') return
+  // Never under the mouse, nor with the keyboard on one of its languages.
+  const close = () => {
+    const inUse =
+      button.matches(':hover') || list.matches(':hover') || list.contains(document.activeElement)
+    if (!inUse) list.hidePopover()
+  }
+  const closeSoon = () => {
     stay()
-    if (openedByHover) waiting = window.setTimeout(() => list.hidePopover(), CLOSE_MS)
+    if (openedByHover) waiting = window.setTimeout(close, CLOSE_MS)
+  }
+  const leave = ({ pointerType }: PointerEvent) => {
+    if (pointerType === 'mouse') closeSoon()
   }
   button.addEventListener('pointerenter', ({ pointerType }) => {
     if (pointerType !== 'mouse') return
@@ -57,6 +65,7 @@ function openOnHover(button: HTMLButtonElement, list: HTMLElement) {
   button.addEventListener('click', forget)
   list.addEventListener('pointerenter', stay)
   list.addEventListener('pointerleave', leave)
+  list.addEventListener('focusout', closeSoon)
   list.addEventListener('toggle', (event) => {
     if ((event as ToggleEvent).newState === 'closed') forget()
   })
