@@ -1,12 +1,12 @@
 import { LEGAL_TEXTS } from '@workampo/core/domain'
 import { legalPath } from '../_shared/addresses'
-import { languageSelect } from '../_shared/language-select'
-import { legalOf, sitePath } from './site.page'
+import { languageMenu } from '../_shared/language-menu/language-menu.script'
+import { legalOf } from './site.page'
 
 // The site's only script: it asks nothing of the server. Without it the page reads whole.
 const COPIED_MS = 2000
 
-languageSelect(sitePath(window.location.pathname))
+languageMenu()
 legalSelect()
 
 for (const copy of document.querySelectorAll<HTMLButtonElement>('[data-copy-link]')) copyLink(copy)

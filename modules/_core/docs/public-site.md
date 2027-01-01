@@ -65,7 +65,9 @@ Example: Las capturas, como el sistema de quien visita
 
 ### Cada idioma tiene su dirección fija (`/es/`, `/en/`, `/ca/`) y la cabecera lleva a ellas
 
-Último ticket: #435
+En la cabecera, también en la de la ayuda, las novedades y los textos legales, un botón dice el idioma de la página y abre la lista de los otros dos. Cada uno es un enlace a la misma página en ese idioma. Se abre al pulsar, con el teclado y, donde el navegador lo permite, al pasar el ratón; también sin scripts.
+
+Último ticket: #794
 
 ```gherkin
 @id:public-site-435-5
@@ -73,6 +75,20 @@ Example: Tres idiomas
   Given la landing en español
   When elijo "Català" en la cabecera
   Then la landing se ve en catalán y la URL cambia a la de ese idioma
+
+@id:public-site-794-3
+Example: Cambiar de idioma desde la ayuda
+  Given estoy en la ayuda en español
+  When pulso "Español" en la cabecera
+  Then la lista ofrece solo "English" y "Català"
+  When elijo "Català"
+  Then veo la misma página en catalán
+
+@id:public-site-794-4
+Example: La lista se cierra donde se abrió
+  Given he abierto la lista de idiomas pulsando
+  When pulso otra vez, pulso fuera, o la tecla Escape
+  Then se cierra
 ```
 
 ### Quien pide reducir el movimiento ve todo el contenido sin animaciones

@@ -1,11 +1,11 @@
-import { languageSelect } from '../_shared/language-select'
+import { languageMenu } from '../_shared/language-menu/language-menu.script'
 
 // The landing's only script: it asks nothing of the server. Without it the page reads whole.
 const COPIED_MS = 2000
 // How much of a section shows before its ear tag swings.
 const SEEN_RATIO = 0.55
 
-languageSelect('')
+languageMenu()
 
 const copy = document.querySelector<HTMLButtonElement>('[data-copy]')
 let restoring: number | undefined

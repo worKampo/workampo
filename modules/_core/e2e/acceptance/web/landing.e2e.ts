@@ -30,6 +30,7 @@ const signInLink = (page: Page) =>
 // The cover's is the first of the two: the other closes the page.
 const createLink = (page: Page) =>
   page.getByRole('link', { name: 'Crear mi empresa', exact: true }).first()
+const languages = (page: Page) => page.locator('#languages')
 const captures = (page: Page) =>
   page.locator('picture:has(source[media*="prefers-color-scheme"]) img')
 const pathOf = (page: Page) => new URL(page.url()).pathname
@@ -145,7 +146,9 @@ test('@id:public-site-435-3 with the light theme chosen in the app and a light s
   await expectDark(page)
 })
 
-test('@id:public-site-435-3 it is dark without any script too', async ({ browser }) => {
+test('@id:public-site-435-3 @id:public-site-435-5 without any script it is dark too, and its language can be changed', async ({
+  browser,
+}) => {
   const { baseURL } = test.info().project.use
   const context = await browser.newContext({
     ...(baseURL ? { baseURL } : {}),
@@ -160,6 +163,9 @@ test('@id:public-site-435-3 it is dark without any script too', async ({ browser
 
   await expect(title(page)).toBeVisible()
   await expectDark(page)
+  await page.getByRole('button', { name: 'Idioma: Español', exact: true }).click()
+  await languages(page).getByRole('link', { name: 'Català', exact: true }).click()
+  await expect(title(page, TITLES.ca)).toBeVisible()
   await context.close()
 })
 
@@ -189,22 +195,37 @@ test('@id:public-site-435-5 choosing «Català» in the header shows the landing
   page,
 }) => {
   await page.goto('/')
-  const language = page.locator('header').getByRole('combobox', { name: /^(Idioma|Language)$/ })
-  await expect(language).toHaveAccessibleName('Idioma')
-  await expect(language.getByRole('option')).toHaveText(['English', 'Español', 'Català'])
-  await expect(language.locator('option:checked')).toHaveText('Español')
 
-  for (const [option, path, lang] of [
-    ['Català', '/ca/', 'ca'],
-    ['English', '/en/', 'en'],
-    ['Español', '/es/', 'es'],
+  for (const [button, option, path, lang] of [
+    ['Idioma: Español', 'Català', '/ca/', 'ca'],
+    ['Idioma: Català', 'English', '/en/', 'en'],
+    ['Language: English', 'Español', '/es/', 'es'],
   ] as const) {
-    await language.selectOption({ label: option })
+    await page.getByRole('button', { name: button, exact: true }).click()
+    await languages(page).getByRole('link', { name: option, exact: true }).click()
 
     await expect(page).toHaveURL((url) => url.pathname === path)
     await expect(page.locator('html')).toHaveAttribute('lang', lang)
     await expect(title(page, TITLES[lang])).toBeVisible()
-    await expect(language.locator('option:checked')).toHaveText(option)
+  }
+})
+
+test('@id:public-site-794-4 the list of languages closes with a second press, Escape or a press outside', async ({
+  page,
+}) => {
+  await page.goto('/')
+  const button = page.getByRole('button', { name: 'Idioma: Español', exact: true })
+  const closings = [
+    () => button.click(),
+    () => page.keyboard.press('Escape'),
+    () => page.mouse.click(20, 400),
+  ]
+
+  for (const close of closings) {
+    await button.click()
+    await expect(languages(page)).toBeVisible()
+    await close()
+    await expect(languages(page)).toBeHidden()
   }
 })
 
