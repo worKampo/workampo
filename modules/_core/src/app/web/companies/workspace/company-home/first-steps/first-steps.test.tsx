@@ -33,12 +33,14 @@ const stepsOf = ({ review = false, invite = false }: Done) =>
 
 // `read` and `confirm` answer the steps' two calls.
 async function openHome({
+  company = NORTHWIND,
   id = 'u1',
   role = 'owner',
   unit = null,
   read = () => stepsOf({}),
   confirm = () => new Response(null, { status: 204 }),
 }: Partial<{
+  company: typeof NORTHWIND
   id: string
   role: string | null
   unit: string | null
@@ -47,17 +49,19 @@ async function openHome({
 }> = {}) {
   const asked: string[] = []
   const access = { role: role ?? 'admin', unit, more: 0 }
-  const shell = shellApi({ id, context: () => Response.json({ ...NORTHWIND, role, access }) })
+  const shell = shellApi({ id })
+  const api = `/api/t/${company.slug}`
   const answer = (request: Request) => {
     const { pathname } = new URL(request.url)
     asked.push(`${request.method} ${pathname}`)
-    if (pathname === '/api/t/northwind/first-steps') return read()
-    if (pathname === '/api/t/northwind/first-steps/confirm') return confirm()
+    if (pathname === `${api}/`) return Response.json({ ...company, role, access })
+    if (pathname === `${api}/first-steps`) return read()
+    if (pathname === `${api}/first-steps/confirm`) return confirm()
 
     return shell(request)
   }
-  const app = renderApp({ path: '/c/northwind', answer })
-  await homeOf('Northwind Logistics')
+  const app = renderApp({ path: `/c/${company.slug}`, answer })
+  await homeOf(company.name)
 
   return { ...app, asked }
 }
@@ -184,7 +188,17 @@ describe('folding the steps', () => {
     expect(isOpen()).toBe(true)
   })
 
-  it('@id:companies-361-8 the line of the greeting unfolds them and takes the focus to their title', async () => {
+  it('is remembered for each company: folded in one, the same person finds them open in another', async () => {
+    await openHome()
+    await userEvent.click(title())
+    expect(isOpen()).toBe(false)
+
+    cleanup()
+    await openHome({ company: { ...NORTHWIND, name: 'Acme', slug: 'acme' } })
+    expect(isOpen()).toBe(true)
+  })
+
+  it('@id:companies-361-8the line of the greeting unfolds them and takes the focus to their title', async () => {
     await openHome()
     await userEvent.click(title())
 
