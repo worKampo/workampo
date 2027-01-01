@@ -122,7 +122,7 @@ Example: Sin conexión
 
 - Se elige entre las del país de la empresa: «Península y Baleares» y «Canarias». Cualquier otra se rechaza.
 - Una empresa nueva, y las que ya existían, empiezan con España y «Península y Baleares».
-- «Hoy» es el mismo día para toda la empresa, esté donde esté el ordenador de cada persona.
+- «Hoy» es el mismo día para toda la empresa, esté donde esté el ordenador de cada persona. El periodo del [Historial](history.md) no la sigue: su «Hoy» empieza a las 00:00 del ordenador de quien lo mira.
 - Cambiarla no cambia nada de lo ya guardado, ni el idioma o el formato de las fechas, que siguen el idioma de cada persona.
 - Si no se puede guardar, vuelve la anterior y el aviso ofrece «Reintentar».
 - El cambio y su entrada en el historial se guardan a la vez. No lleva «Deshacer».
