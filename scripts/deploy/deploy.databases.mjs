@@ -70,7 +70,7 @@ function rebuild({ databases, env }, io) {
 
   // Example data never reaches production (ADR-0044).
   if (env === 'stg') for (const database of databases) seed(database, io)
-  execute({ ...first, sql: `DROP TABLE ${PENDING}` }, io)
+  execute({ ...first, sql: `DROP TABLE IF EXISTS ${PENDING}` }, io)
   io.log(`Every database of ${env} is rebuilt.`)
 }
 

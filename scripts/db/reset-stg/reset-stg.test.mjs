@@ -117,5 +117,5 @@ test('drops the tables, re-applies migrations and seeds', () => {
     ['d1', 'migrations', 'apply', 'shard-1-stg', '--env', 'stg', '--remote'],
     ['d1', 'execute', 'shard-1-stg', '--env', 'stg', '--remote', '--file', '/s/1.sql'],
   ])
-  assert.match(wipeSql(['members']), /defer_foreign_keys[\s\S]*DROP TABLE "members"/)
+  assert.match(wipeSql(['members']), /defer_foreign_keys[\s\S]*DROP TABLE IF EXISTS "members"/)
 })
