@@ -4,6 +4,7 @@ import type { Language } from '@workampo/i18n'
 import { signInPath } from '../_shared/addresses'
 import photo from './img/prado.jpg'
 import photoSmall from './img/prado-1280.jpg'
+import Credit from './landing.credit.astro'
 
 type Props = { t: LandingTexts; lang: Language }
 
@@ -31,27 +32,36 @@ const dotPlace = words.join('').length + 1
     alt=""
   />
   <div class="words">
-    <h1>
-      <span class="sr-only">{cover.title_start} {cover.title_before} {cover.title_loose}</span>
-      <span aria-hidden="true">
-        {cover.title_start}<br />{cover.title_before}{' '}
-        {
-          loose.map(({ letters, isLast }) => (
-            <>
-              <span class="word">
-                {letters.map(({ letter, place }) => (
-                  <i class={`at-${place}`}>{letter}</i>
-                ))}
-                {isLast && <i class={`title-dot at-${dotPlace}`} />}
-              </span>
-              {!isLast && ' '}
-            </>
-          ))
-        }
-      </span>
-    </h1>
-    <a class="button main" href={signInPath(lang)}>{cover.create}</a>
+    <div>
+      <h1>
+        <span class="sr-only">{cover.title_start} {cover.title_before} {cover.title_loose}</span>
+        <span aria-hidden="true">
+          {cover.title_start}<br />{cover.title_before}{' '}
+          <span data-loose>
+            {
+              loose.map(({ letters, isLast }) => (
+                <>
+                  <span class="word">
+                    {letters.map(({ letter, place }) => (
+                      <i class={`at-${place}`}>{letter}</i>
+                    ))}
+                    {isLast && <i class={`title-dot at-${dotPlace}`} />}
+                  </span>
+                  {!isLast && ' '}
+                </>
+              ))
+            }
+          </span>
+        </span>
+      </h1>
+      <p>{cover.line}</p>
+    </div>
+    <div class="buttons">
+      <a class="button main" href={signInPath(lang)}>{cover.create}</a>
+      <a class="button outline" href="#contacto">{cover.talk}</a>
+    </div>
   </div>
+  <Credit t={t} />
 </section>
 
 <style>
@@ -111,10 +121,9 @@ const dotPlace = words.join('').length + 1
   .words {
     --size: min(7.2vw, 15.5svh, 120px);
     display: flex;
-    flex-wrap: wrap;
-    align-items: end;
-    justify-content: space-between;
-    gap: 2rem 4rem;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: clamp(1.1rem, 3svh, 1.75rem);
     margin-top: auto;
     padding: 0 var(--side) clamp(3rem, 6vh, 4.5rem);
   }
@@ -123,13 +132,43 @@ const dotPlace = words.join('').length + 1
     font-size: var(--size);
   }
 
-  /* Level with the last line of the title. */
-  .button {
-    margin-bottom: max(0px, calc(var(--size) * 0.42 - 29px));
+  p {
+    max-width: 34em;
+    margin: clamp(0.75rem, 2svh, 1.25rem) 0 0;
+    color: #d3dfca;
+    font-weight: 400;
+    font-size: min(1.1375rem + 0.5vw, 1.75rem);
+    line-height: 1.4;
+    text-wrap: balance;
   }
 
+  .buttons {
+    display: flex;
+    gap: 0.75rem;
+
+    & .button {
+      justify-content: center;
+    }
+
+    & .button.outline {
+      border: 1.5px solid #e9f1e1a6;
+
+      &:not(:hover) {
+        color: #fff;
+      }
+    }
+  }
+
+  /* Over the word, its fixed area: it stays under the pointer while the letters move. */
   .word {
+    position: relative;
     white-space: nowrap;
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0 -0.3em 0 0;
+    }
   }
 
   i {
@@ -148,14 +187,52 @@ const dotPlace = words.join('').length + 1
 
     .words {
       --size: min(10.7vw, 4.25rem);
+      gap: 1.5rem;
     }
 
     :global(:lang(en)) .words {
       --size: min(10.2vw, 4.25rem);
     }
 
-    .button {
-      margin-bottom: 0;
+    .buttons {
+      flex-direction: column;
+      gap: 0.6rem;
+      width: 100%;
+
+      & .button.outline {
+        min-height: 48px;
+        font-weight: 600;
+        font-size: 1.0625rem;
+      }
+    }
+  }
+
+  /* The title sits over the white cow: a shade behind it, only in its corner, and stronger on a low screen. */
+  @media (min-width: 761px) {
+    .cover {
+      --shade: 62%;
+
+      &::after {
+        background:
+          linear-gradient(
+            transparent 40%,
+            color-mix(in srgb, var(--field) 30%, transparent) 54%,
+            color-mix(in srgb, var(--field) 74%, transparent) 70%,
+            color-mix(in srgb, var(--field) 93%, transparent) 86%,
+            var(--field) 98%
+          ),
+          radial-gradient(
+            75% 62% at 14% 78%,
+            color-mix(in srgb, #0c1c0d var(--shade), transparent) 35%,
+            transparent
+          );
+      }
+    }
+  }
+
+  @media (min-width: 761px) and (max-height: 720px) {
+    .cover {
+      --shade: 72%;
     }
   }
 

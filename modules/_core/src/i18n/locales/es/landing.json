@@ -10,7 +10,14 @@
     "title_start": "Tu ganado al día,",
     "title_before": "sin",
     "title_loose": "papeles sueltos",
-    "create": "Crear mi empresa"
+    "line": "La historia y el sitio de cada animal, a mano de todo el equipo.",
+    "create": "Empieza gratis",
+    "talk": "¿Hablamos?"
+  },
+  "photo": {
+    "about": "Sobre la foto",
+    "credit": "Foto: ",
+    "edited": " (retocada)"
   },
   "number": {
     "title_1": "Con su número,",
@@ -18,25 +25,25 @@
     "title_3": "de ella",
     "text_start": "Busca el crotal o el número de la finca y ",
     "text_strong": "sale su ficha",
-    "text_end": ": quién es, en qué lote está, en qué sitio y qué le ha pasado.",
+    "text_end": ": quién es, dónde está y qué le ha pasado, sin buscar en la libreta.",
     "capture_alt": "Ficha de la vaca 0045 en {{appName}}: frisona, 4 años y 9 meses, en el lote Hospital y en La Cuadra Vieja"
   },
   "history": {
     "title_1": "Lo que le pasa,",
     "title_2": "con su fecha",
-    "text_start": "Apunta partos, tratamientos y cambios de sitio. Queda qué pasó, qué día y ",
-    "text_strong": "quién lo apuntó",
+    "text_start": "Apunta partos, tratamientos y cambios de sitio. Queda el día y quién lo apuntó: ",
+    "text_strong": "nadie tiene que acordarse",
     "capture_alt": "Historia de la vaca 0045 en {{appName}}: puesta en Hospital el 12 de diciembre, etiqueta Cojera el 11, etiqueta Muy mansa el 5 y crotal electrónico leído el 3"
   },
   "farm": {
     "title_1": "Sabes dónde",
     "title_2": "está cada una",
-    "text_start": "Crea tu finca con sus parcelas, naves y corrales. ",
-    "text_strong": "Cada lote tiene su sitio",
+    "text_start": "Crea tu finca con sus parcelas, naves y corrales. Quien te cubra un día sabe ",
+    "text_strong": "dónde está cada lote",
     "field": "Parcela Norte",
-    "field_group": "Secas del prado, 2 vacas",
+    "field_group": "2 vacas secas",
     "barn": "La Cuadra Vieja",
-    "barn_group": "Hospital, la 0045"
+    "barn_group": "La 0045"
   },
   "team": {
     "title_1": "Cada uno entra",
@@ -46,20 +53,18 @@
     "text_end": " en qué sitios entra y si puede apuntar o solo mirar.",
     "company": "Toda la empresa",
     "owner": "Lo decide todo",
-    "admin": "Invita y organiza",
-    "farm_initials": "FR",
     "farm": "Finca El Robledal",
     "editor": "Apunta lo que pasa",
-    "yard_initials": "CP",
     "yard": "Cebadero del pueblo",
-    "invited": "Invitación enviada"
+    "viewer": "Solo mira"
   },
   "start": {
     "title_1": "El primer número",
     "title_2": "lo pones tú",
     "text_start": "Entra con tu email y ",
     "text_strong": "crea tu empresa",
-    "text_end": ". La revisamos y, en cuanto esté activa, añades tu finca y tus animales."
+    "text_end": ". Después añades tu finca y tus animales.",
+    "pilot": "Estamos en fase piloto. Sin tarjeta."
   },
   "contact": {
     "title_1": "¿Prefieres",
@@ -85,8 +90,6 @@
       "dpa": "Encargo del tratamiento",
       "subprocessors": "Subencargados"
     },
-    "copyright": "© 2026 {{appName}}. Tus datos se guardan en la UE.",
-    "photo": "Foto: ",
-    "photo_edited": ", retocada"
+    "copyright": "© 2026 {{appName}}"
   }
 }

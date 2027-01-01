@@ -1,18 +1,26 @@
 {
   "header": {
     "_screen": "Top bar of the product's own landing (the web at /), for visitors who are not signed in.",
-    "language": "Accessible name of the language select.",
+    "language": "Before the current language, in the accessible name of the button that opens the list of languages.",
     "help": "Link to the help; also in the footer, and in the header and footer of the help itself.",
     "news": "Link to the changelog page; also in the footer, and in the header and footer of the help. The same words as the title of that page.",
-    "contact": "Link to the contact section of the same page; also in the footer.",
+    "contact": "Link to the contact section of the landing, in the footer of every public page.",
     "sign_in": "Link to the app: to the sign-in card, or straight in when the visitor already has a session, so it promises neither. Also in the footer, and in the header and footer of the other public pages."
   },
   "cover": {
-    "_screen": "Cover of the landing: one sentence in two lines over a photo, and the main button. The three title texts read as one sentence.",
+    "_screen": "Cover of the landing: one sentence in two lines over a photo, a line under it and two buttons. The three title texts read as one sentence.",
     "title_start": "First line of the sentence, with its comma.",
     "title_before": "Word before the loose letters («without»).",
     "title_loose": "Two words whose letters fall into place one by one; at most 14 letters in all.",
-    "create": "Main button, to sign in and create a company; also at the end of the page."
+    "line": "What the product is, in one line under the title. Also the description search engines and chats show.",
+    "create": "Main button, to sign in and create a company; also at the end of the page. Never «free forever».",
+    "talk": "Second button, down to the contact section."
+  },
+  "photo": {
+    "_screen": "Credit of the cover photo, which its licence asks for: a camera icon opens it. It reads credit + author, licence + edited.",
+    "about": "Name of the camera icon.",
+    "credit": "Before the author's link.",
+    "edited": "After the licence's link, with its space: the photo was changed."
   },
   "number": {
     "_screen": "Section with a cow's ear tag and her record on a phone. A title of three short lines and one paragraph, whose middle part is in bold; keep the spaces at the edges of the parts.",
@@ -25,24 +33,22 @@
   "farm": {
     "_screen": "Section with a drawing of the farm. A title of two short lines and one paragraph that ends in bold; the full stop is added after it.",
     "field": "Name of a field, on the drawing; short.",
-    "field_group": "Group of animals in that field and how many are drawn (two); short.",
+    "field_group": "The animals drawn in that field (two dry cows); short.",
     "barn": "Name of the barn, on the drawing; short.",
-    "barn_group": "Group in the barn and the cow of the other sections (0045); short."
+    "barn_group": "The cow in the barn, the one of the other sections (0045); short."
   },
   "team": {
-    "_screen": "Section with who enters where, as an example company. A title of two short lines and one paragraph whose middle part is in bold.",
-    "company": "Heading of the people who enter the whole company.",
+    "_screen": "Section with who enters where, as an example company: a list of three people, each with the place they enter and what they can do. A title of two short lines and one paragraph whose middle part is in bold.",
+    "company": "Where the first person enters: everywhere.",
     "owner": "What the owner does.",
-    "admin": "What an administrator does.",
-    "farm_initials": "Initials of the farm's name, two letters.",
     "farm": "Name of an example farm.",
     "editor": "What a person who can write does.",
-    "yard_initials": "Initials of the yard's name, two letters.",
     "yard": "Name of an example feedlot.",
-    "invited": "State of a person who has not accepted yet."
+    "viewer": "What a person who can only read does."
   },
   "start": {
-    "_screen": "Closing section with an empty ear tag and the main button. A title of two short lines and one paragraph whose middle part is in bold."
+    "_screen": "Closing section with an empty ear tag and the main button. A title of two short lines and one paragraph whose middle part is in bold.",
+    "pilot": "Under the button, while the pilot lasts."
   },
   "contact": {
     "_screen": "Contact section with the email address. A title of two short lines and one paragraph whose middle part is in bold.",
@@ -64,8 +70,6 @@
       "cookies": "Link to the cookie policy, by its short name.",
       "dpa": "Link, for companies, to the data processing agreement of the GDPR (article 28).",
       "subprocessors": "Link, for companies, to the list of the companies that process data for us."
-    },
-    "photo": "Before the author's link of the cover photo's credit, which its licence asks for.",
-    "photo_edited": "After the licence's link: the photo was changed."
+    }
   }
 }

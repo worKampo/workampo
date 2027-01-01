@@ -1,0 +1,132 @@
+---
+// The language of the header: a button with the current one and the list of the others, each a link to the
+// same page. The list opens with no script: on hover where the browser knows how (interestfor), and always on
+// a press or with the keyboard. Its colours are the header's (--menu-*).
+import { LANGUAGE_NAMES, LANGUAGES, type Language } from '@workampo/i18n'
+import type { PagePath } from '../addresses'
+
+type Props = { lang: Language; label: string; path: PagePath }
+
+const { lang, label, path } = Astro.props
+const others = LANGUAGES.filter((code) => code !== lang)
+---
+
+<button
+  type="button"
+  data-language
+  popovertarget="languages"
+  popovertargetaction="show"
+  interestfor="languages"
+  aria-label={`${label}: ${LANGUAGE_NAMES[lang]}`}
+>
+  {LANGUAGE_NAMES[lang]}
+  <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+</button>
+<div class="languages" id="languages" popover>
+  {
+    others.map((code) => (
+      <a href={`/${code}/${path}`} lang={code} hreflang={code}>
+        {LANGUAGE_NAMES[code]}
+      </a>
+    ))
+  }
+</div>
+
+<style>
+  button {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    color: inherit;
+    background: none;
+    font: inherit;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    interest-delay: 0.12s 0.3s;
+
+    &:hover {
+      color: var(--menu-strong);
+    }
+  }
+
+  svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .languages {
+    position: fixed;
+    inset: 4.2rem 1rem auto auto;
+    min-width: 7.5rem;
+    margin: 0;
+    padding: 0.3rem;
+    border: 1px solid var(--menu-edge);
+    border-radius: 10px;
+    color: var(--menu-text);
+    background: var(--menu-surface);
+    box-shadow: 0 12px 32px #0006;
+    font-weight: 400;
+    font-size: 1rem;
+    line-height: 1.4;
+
+    & a {
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0 0.7rem;
+      border-radius: 7px;
+      color: inherit;
+      text-decoration: none;
+
+      &:hover {
+        color: var(--menu-strong);
+        background: var(--menu-hover);
+      }
+
+      &:focus-visible {
+        outline-offset: -3px;
+      }
+    }
+  }
+
+  /* Under the button, with the text of both in line. */
+  @supports (position-area: bottom) {
+    .languages {
+      inset: auto;
+      position-area: bottom span-right;
+      margin-left: calc(-1rem - 1px);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    button {
+      transition: color 0.15s;
+    }
+
+    .languages {
+      opacity: 0;
+      transition:
+        opacity 0.16s ease-out,
+        display 0.16s allow-discrete,
+        overlay 0.16s allow-discrete;
+
+      &:popover-open {
+        opacity: 1;
+      }
+    }
+
+    @starting-style {
+      .languages:popover-open {
+        opacity: 0;
+      }
+    }
+  }
+</style>

@@ -20,17 +20,31 @@ La landing de cada empresa no tiene reglas todavía: las primeras llegan con el 
 
 ### La web de worKampo está en `/`, en el idioma del navegador (inglés si no es español, inglés ni catalán), y lleva a entrar
 
-Todos los enlaces de la web que llevan a la entrada, los de entrar y los de crear la empresa, le pasan el idioma de la página: [cómo lo usa la entrada](access/sign-in.md). En inglés el de entrar dice «Open app», porque con la sesión abierta lleva directo dentro.
+Todos los enlaces de la web que llevan a la entrada, los de entrar y los de «Empieza gratis», le pasan el idioma de la página: [cómo lo usa la entrada](access/sign-in.md). En inglés el de entrar dice «Open app», porque con la sesión abierta lleva directo dentro. Quien prefiere hablar antes tiene «¿Hablamos?» en la portada.
 
-Último ticket: #778
+La web dice que worKampo está en fase piloto y no pide tarjeta, solo al final, junto al botón. Nunca dice «gratis para siempre».
+
+Último ticket: #794
 
 ```gherkin
 @id:public-site-435-1
 Example: La landing en la raíz
   Given no tengo sesión y mi navegador pide español
   When abro "/"
-  Then veo "Tu ganado al día, sin papeles sueltos"
-  And "Entrar" en la cabecera y "Crear mi empresa" en la portada
+  Then veo "Tu ganado al día, sin papeles sueltos" y debajo su línea
+  And "Entrar" en la cabecera y "Empieza gratis" en la portada, que llevan a la entrada en español
+
+@id:public-site-794-1
+Example: Hablar antes de empezar
+  Given estoy en la portada de la landing
+  When pulso "¿Hablamos?"
+  Then bajo a la sección de contacto
+
+@id:public-site-794-2
+Example: Es una prueba piloto
+  When bajo hasta "El primer número lo pones tú"
+  Then junto al botón dice "Estamos en fase piloto. Sin tarjeta."
+  And en la portada no lo dice
 
 @id:public-site-435-2
 Example: Con sesión, "Entrar" lleva dentro
@@ -63,9 +77,49 @@ Example: Las capturas, como el sistema de quien visita
   And el resto de la página sigue oscuro
 ```
 
+### Al compartir la dirección de la landing salen su título y la línea de la portada, en el idioma de esa dirección, con una imagen
+
+La imagen es la misma en los tres idiomas: la foto de la portada y la marca, sin más texto.
+
+Último ticket: #794
+
+```gherkin
+@id:public-site-794-8
+Example: Compartir en catalán
+  When comparto la dirección de la landing en catalán
+  Then el título y la descripción salen en catalán, con la foto y la marca
+```
+
+### La landing cabe entera en un móvil de 320 px
+
+Último ticket: #794
+
+```gherkin
+@id:public-site-794-6
+Example: En un móvil de 320 px
+  When abro la landing
+  Then nada se corta ni hay scroll lateral
+```
+
+### La foto de la portada dice de quién es, en la propia foto
+
+Su autor y su licencia piden que se les nombre. Es provisional: se va con la foto propia.
+
+Último ticket: #794
+
+```gherkin
+@id:public-site-794-5
+Example: De quién es la foto
+  When pulso la cámara de la portada
+  Then veo su autor, su licencia y "(retocada)"
+  And en el pie ya no sale
+```
+
 ### Cada idioma tiene su dirección fija (`/es/`, `/en/`, `/ca/`) y la cabecera lleva a ellas
 
-Último ticket: #435
+En la cabecera, también en la de la ayuda, las novedades y los textos legales, un botón dice el idioma de la página y abre la lista de los otros dos. Cada uno es un enlace a la misma página en ese idioma. Se abre al pulsar, con el teclado y, donde el navegador lo permite, al pasar el ratón; también sin scripts.
+
+Último ticket: #794
 
 ```gherkin
 @id:public-site-435-5
@@ -73,11 +127,27 @@ Example: Tres idiomas
   Given la landing en español
   When elijo "Català" en la cabecera
   Then la landing se ve en catalán y la URL cambia a la de ese idioma
+
+@id:public-site-794-3
+Example: Cambiar de idioma desde la ayuda
+  Given estoy en la ayuda en español
+  When pulso "Español" en la cabecera
+  Then la lista ofrece solo "English" y "Català"
+  When elijo "Català"
+  Then veo la misma página en catalán
+
+@id:public-site-794-4
+Example: La lista se cierra donde se abrió
+  Given he abierto la lista de idiomas pulsando
+  When pulso otra vez, pulso fuera, o la tecla Escape
+  Then se cierra
 ```
 
 ### Quien pide reducir el movimiento ve todo el contenido sin animaciones
 
-Último ticket: #435
+Para los demás, las secciones se mueven con el scroll. La pantalla del historial sube desde abajo y, al volver hacia arriba, se esconde antes. Con ratón, al pasar por «papeles sueltos» sus letras se desordenan y vuelven a su sitio, una vez por pasada. Sin scripts se lee todo igual.
+
+Último ticket: #794
 
 ```gherkin
 @id:public-site-435-6
@@ -85,6 +155,12 @@ Example: Sin movimiento para quien lo pide
   Given mi dispositivo pide reducir el movimiento
   When abro la landing y bajo hasta el final
   Then nada se mueve y veo todo el contenido
+
+@id:public-site-794-7
+Example: Ni las letras ni la pantalla del historial
+  Given mi dispositivo pide reducir el movimiento
+  When paso el ratón por "papeles sueltos", y bajo y subo por la página
+  Then no se mueve nada
 ```
 
 ### El contacto es una dirección de email que se puede copiar

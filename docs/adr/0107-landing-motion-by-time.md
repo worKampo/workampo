@@ -21,3 +21,7 @@ The person approved this change on 2026-12-25 («Sí, como el prototipo», [note
 
 - Good: both movements look as the prototype does, and end at rest wherever the visitor stops.
 - Bad: without the script these two do not move.
+
+## Updates
+
+- 2026-12-30 (the person, asked «¿Permites que un script mueva las letras del título y la pantalla del historial de la landing?»: «Sí, permítelo», [ticket 794](https://github.com/worKampo/workampo/issues/794)): two more movements may use the landing's script. **The loose letters of the title** scatter again and fall back into line when a mouse goes over them, once each time it enters: the script moves them. **The screen of the history** rises with the scroll in CSS, and the script only marks which way the page goes, so that it hides earlier going back up. Nothing moves with reduced motion, and without the script all the content can be read.

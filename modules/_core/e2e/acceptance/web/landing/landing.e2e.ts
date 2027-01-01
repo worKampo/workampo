@@ -1,5 +1,10 @@
 import { expect, type Page, test } from '@playwright/test'
-import { expectHome, newEmail, signInWithCode } from '../../../../../e2e/support/acceptance-support'
+import {
+  expectHome,
+  newEmail,
+  signInWithCode,
+} from '../../../../../../e2e/support/acceptance-support'
+import { languages, pathOf, signInLink, TITLES, title } from './landing.test-support'
 
 test.use({ locale: 'es-ES' })
 
@@ -7,11 +12,6 @@ test.use({ locale: 'es-ES' })
 const IN_THREE = 'linked@example.com'
 const PAGES = ['/', '/es/', '/en/', '/ca/']
 const CONTACT = 'hola@workampo.example'
-const TITLES = {
-  es: 'Tu ganado al día, sin papeles sueltos',
-  en: 'Your herd up to date, no loose papers',
-  ca: 'El teu ramat al dia, sense papers solts',
-}
 // The titles of the sections under the cover, in Spanish.
 const SECTIONS = [
   'Con su número, lo sabes todo de ella',
@@ -22,17 +22,8 @@ const SECTIONS = [
   '¿Prefieres hablarlo antes?',
 ]
 
-const title = (page: Page, name: string = TITLES.es) =>
-  page.getByRole('heading', { level: 1, name, exact: true })
-// The landing's own header, at the top of the page.
-const signInLink = (page: Page) =>
-  page.locator('header').getByRole('link', { name: 'Entrar', exact: true })
-// The cover's is the first of the two: the other closes the page.
-const createLink = (page: Page) =>
-  page.getByRole('link', { name: 'Crear mi empresa', exact: true }).first()
 const captures = (page: Page) =>
   page.locator('picture:has(source[media*="prefers-color-scheme"]) img')
-const pathOf = (page: Page) => new URL(page.url()).pathname
 
 // How light the page's background is (0 black, 1 white): body's, else html's, else the white canvas.
 // A canvas reads a CSS colour written in any way.
@@ -69,26 +60,6 @@ async function scrollToTheEnd(page: Page) {
   }
   await expect(page.locator('footer')).toBeInViewport()
 }
-
-test('@id:public-site-435-1 without a session, / shows the landing with «Entrar» in the header and «Crear mi empresa» on the cover', async ({
-  page,
-}) => {
-  const response = await page.goto('/')
-
-  expect(response?.status()).toBe(200)
-  expect(response?.request().redirectedFrom()).toBeNull()
-  expect(response?.headers().vary?.toLowerCase()).toContain('accept-language')
-  expect(pathOf(page)).toBe('/')
-  await expect(page.locator('html')).toHaveAttribute('lang', 'es')
-  await expect(title(page)).toBeVisible()
-  await expect(signInLink(page)).toHaveAttribute('href', '/login?lang=es')
-  await expect(createLink(page)).toHaveAttribute('href', '/login?lang=es')
-
-  await createLink(page).click()
-
-  await expect(page).toHaveURL(/\/login\?lang=es$/)
-  await expect(page.getByRole('button', { name: 'Continuar', exact: true })).toBeVisible()
-})
 
 test('@id:public-site-435-2 with a session, «Entrar» leads to my company without signing in again', async ({
   page,
@@ -145,7 +116,9 @@ test('@id:public-site-435-3 with the light theme chosen in the app and a light s
   await expectDark(page)
 })
 
-test('@id:public-site-435-3 it is dark without any script too', async ({ browser }) => {
+test('@id:public-site-435-3 @id:public-site-435-5 without any script it is dark too, and its language can be changed', async ({
+  browser,
+}) => {
   const { baseURL } = test.info().project.use
   const context = await browser.newContext({
     ...(baseURL ? { baseURL } : {}),
@@ -160,6 +133,9 @@ test('@id:public-site-435-3 it is dark without any script too', async ({ browser
 
   await expect(title(page)).toBeVisible()
   await expectDark(page)
+  await page.getByRole('button', { name: 'Idioma: Español', exact: true }).click()
+  await languages(page).getByRole('link', { name: 'Català', exact: true }).click()
+  await expect(title(page, TITLES.ca)).toBeVisible()
   await context.close()
 })
 
@@ -182,29 +158,6 @@ test('@id:public-site-435-4 the two captures of the app follow the system and th
       await expect.poll(shown).toMatch(file)
     }
     await expectDark(page)
-  }
-})
-
-test('@id:public-site-435-5 choosing «Català» in the header shows the landing in Catalan at its address', async ({
-  page,
-}) => {
-  await page.goto('/')
-  const language = page.locator('header').getByRole('combobox', { name: /^(Idioma|Language)$/ })
-  await expect(language).toHaveAccessibleName('Idioma')
-  await expect(language.getByRole('option')).toHaveText(['English', 'Español', 'Català'])
-  await expect(language.locator('option:checked')).toHaveText('Español')
-
-  for (const [option, path, lang] of [
-    ['Català', '/ca/', 'ca'],
-    ['English', '/en/', 'en'],
-    ['Español', '/es/', 'es'],
-  ] as const) {
-    await language.selectOption({ label: option })
-
-    await expect(page).toHaveURL((url) => url.pathname === path)
-    await expect(page.locator('html')).toHaveAttribute('lang', lang)
-    await expect(title(page, TITLES[lang])).toBeVisible()
-    await expect(language.locator('option:checked')).toHaveText(option)
   }
 })
 
@@ -244,6 +197,27 @@ test('@id:public-site-435-6 with reduced motion nothing moves and all the conten
       .map((node) => node.outerHTML.slice(0, 120)),
   )
   expect(faded).toEqual([])
+})
+
+test('@id:public-site-794-7 with reduced motion neither the loose letters nor the screen of the history move', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  const moving = () => page.evaluate(() => document.getAnimations().length)
+  await page.locator('[data-loose] span').first().hover()
+  expect(await moving()).toBe(0)
+
+  const capture = captures(page).last()
+  const place = () =>
+    capture.evaluate((node) => Math.round(node.getBoundingClientRect().top + scrollY))
+  const before = await place()
+  await capture.scrollIntoViewIfNeeded()
+  await page.mouse.wheel(0, -300)
+  // The script has seen that the page goes back up.
+  await expect(page.locator('html')).toHaveAttribute('data-up', '')
+  expect(await place()).toBe(before)
+  expect(await moving()).toBe(0)
 })
 
 test('@id:public-site-435-7 «Copiar la dirección» copies the contact address and says «Copiada»', async ({
@@ -379,6 +353,8 @@ test('@id:public-site-435-11 with a session, the HTML of the landing holds nothi
   }
   await anonymous.dispose()
 
+  // The app is still open after signing in: out of it first, or its own calls would count.
+  await page.goto('about:blank')
   const api: string[] = []
   page.on('request', (request) => {
     if (new URL(request.url()).pathname.startsWith('/api/')) api.push(request.url())

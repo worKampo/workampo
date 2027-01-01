@@ -11,7 +11,7 @@ const { farm } = Astro.props.t
     <span>{farm.title_1}</span> <span>{farm.title_2}</span>
   </h2>
   <p>{farm.text_start}<b>{farm.text_strong}</b>.</p>
-  <svg class="map" viewBox="0 0 720 560" aria-hidden="true">
+  <svg class="map" viewBox="0 0 720 584" preserveAspectRatio="xMinYMax meet" aria-hidden="true">
     <defs>
     <clipPath id="farm-cow-body">
     <path d="M30 40C32 32 42 30 54 31C78 34 104 35 126 31C138 28 146 20 153 13C158 8 166 9 170 14L187 35C191 41 189 48 182 49L170 48C162 48 158 54 155 62C152 72 150 80 142 84C120 90 92 86 76 86C60 88 46 84 38 78C28 68 28 52 30 40Z"/>
@@ -45,63 +45,44 @@ const { farm } = Astro.props.t
     <path d="M178 30L187 35C192 41 190 50 182 50L172 49C169 43 172 34 178 30Z" fill="#efaaa2"/>
     <circle cx="184.500" cy="40" r="1.900" fill="#8a4440"/>
     </symbol>
-    <g id="farm-tree">
+    </defs>
+    <g class="drawing">
+    <circle class="sun" cx="448" cy="106" r="46" fill="#f25e18"/>
+    <g class="hills">
+    <path d="M-200 172H0C170 96 300 176 430 132S640 92 720 128C900 200 1200 90 1500 130V600H-200Z" fill="#224a22"/>
+    <g transform="translate(262 122) scale(0.6)">
     <ellipse cx="4" cy="62" rx="34" ry="6" fill="#0c1c0c" opacity=".4"/>
     <path d="M-4 26h8v36h-8z" fill="#4b3a26"/>
     <path d="M-26 14C-32-16-10-34 8-30C30-28 36-4 24 18C14 34-18 34-26 14Z" fill="#25552a"/>
     <path d="M8-30C30-28 36-4 24 18C18 28 4 32-6 30C14 20 20-8 8-30Z" fill="#1d4521"/>
     </g>
-    </defs>
-    <circle class="sun" cx="448" cy="106" r="46" fill="#f25e18"/>
-    <g class="hills">
-    <path d="M0 172C170 96 300 176 430 132S640 92 720 128C900 200 1200 90 1500 130V560H0Z" fill="#224a22"/>
-    <g transform="translate(560 96) scale(0.62)">
-    <use href="#farm-tree"/>
     </g>
-    <g transform="translate(604 104) scale(0.75)">
-    <use href="#farm-tree"/>
-    </g>
-    <g transform="translate(262 122) scale(0.6)">
-    <use href="#farm-tree"/>
-    </g>
-    </g>
-    <path d="M0 262C150 208 330 214 720 268C1000 300 1250 250 1500 270V560H0Z" fill="#2e5c27"/>
-    <g transform="translate(338 200) scale(1)">
-    <use href="#farm-tree"/>
-    </g>
-    <g transform="translate(392 214) scale(0.85)">
-    <use href="#farm-tree"/>
-    </g>
-    <path d="M300 300l-5-9M300 300v-12M300 300l5-9" class="grass"/>
-    <path d="M352 356l-5-9M352 356v-12M352 356l5-9" class="grass"/>
-    <path d="M24 372l-5-9M24 372v-12M24 372l5-9" class="grass"/>
-    <path d="M150 520l-5-9M150 520v-12M150 520l5-9" class="grass"/>
-    <path d="M352 546l-5-9M352 546v-12M352 546l5-9" class="grass"/>
-    <path d="M40 540l-5-9M40 540v-12M40 540l5-9" class="grass"/>
-    <path d="M250 268l-5-9M250 268v-12M250 268l5-9" class="grass"/>
-    <path d="M398 560C390 510 398 474 414 446L720 420C800 420 850 470 870 560Z" fill="#6b6347"/>
+    <path d="M-200 262H0C150 208 330 214 720 268C1000 300 1250 250 1500 270V1600H-200Z" fill="#2e5c27"/>
     <path d="M438 340h252v118H438z" fill="#1d1c17"/>
     <path d="M438 340h9v121h-9zM519 340h8v121h-8zM601 340h8v121h-8zM681 340h9v121h-9z" fill="#978b68"/>
     <path d="M446 280H682L708 344H420Z" fill="#87391f"/>
     <path d="M420 344H708V353H420Z" fill="#6c2c19"/>
     <path d="M493 280L476 344M541 280L532 344M588 280L592 344M635 280L650 344" stroke="#6c2c19" stroke-width="2"/>
-    <g class="cow-left">
+    <g class="field">
+    <g class="cow">
     <g transform="translate(34.2 368.5) scale(0.868 0.868)">
     <use href="#farm-cow" x="0" y="-10" width="200" height="140"/>
     </g>
     </g>
-    <g class="cow-right">
-    <g transform="translate(377.8 416.5) scale(-0.868 0.868)">
+    <g class="cow">
+    <g transform="translate(206 368.5) scale(0.868 0.868)">
     <use href="#farm-cow" x="0" y="-10" width="200" height="140"/>
     </g>
+    </g>
+    <text class="place" x="45" y="516">{farm.field}</text>
+    <text class="group" x="45" y="516" dy="1.25em">{farm.field_group}</text>
     </g>
     <g transform="translate(482.4 359.9) scale(0.896 0.896)">
     <use href="#farm-cow" x="0" y="-10" width="200" height="140"/>
     </g>
-    <text class="place" x="45" y="304">{farm.field}</text>
-    <text class="group" x="45" y="304" dy="1.25em">{farm.field_group}</text>
-    <text class="place" x="436" y="510">{farm.barn}</text>
-    <text class="group" x="436" y="510" dy="1.25em">{farm.barn_group}</text>
+    <text class="place" x="438" y="516">{farm.barn}</text>
+    <text class="group" x="438" y="516" dy="1.25em">{farm.barn_group}</text>
+    </g>
     </svg>
 </section>
 
@@ -113,14 +94,7 @@ const { farm } = Astro.props.t
   }
 
   .map {
-    position: absolute;
-    z-index: -1;
-    bottom: 0;
-    left: 0;
     display: block;
-    width: 100%;
-    max-width: 720px;
-    height: auto;
     overflow: visible;
 
     & text {
@@ -140,10 +114,36 @@ const { farm } = Astro.props.t
     font-size: 20px;
   }
 
-  .grass {
-    fill: none;
-    stroke: #4b7d3b;
-    stroke-width: 2;
+  /* The drawing on top and its words under it, on the meadow: the other way round from the history beside it. */
+  @media (min-width: 761px) {
+    .farm {
+      padding-top: 0;
+      padding-bottom: clamp(1.5rem, 4.5svh, 3rem);
+    }
+
+    .farm .title + p {
+      color: #d3e0ca;
+    }
+
+    .map {
+      position: relative;
+      z-index: -1;
+      flex: 1;
+      order: -1;
+      width: auto;
+      height: 0;
+      min-height: 0;
+      margin: 0 calc(-1 * var(--side) - var(--gutter)) clamp(0.4rem, 1.2svh, 1rem) 0;
+    }
+
+    .drawing {
+      translate: -66px 0;
+    }
+
+    /* The cows of the field and its name start where the title does. */
+    .field {
+      translate: 21px 0;
+    }
   }
 
   /* On a low window the title reaches the sun: it rises further right. */
@@ -171,9 +171,8 @@ const { farm } = Astro.props.t
     }
 
     .map {
-      position: static;
       width: calc(100% + 2 * var(--side));
-      max-width: none;
+      height: auto;
       margin: -1.1rem calc(-1 * var(--side)) 0;
     }
 
@@ -192,8 +191,7 @@ const { farm } = Astro.props.t
     @supports (animation-timeline: view()) {
       .hills,
       .sun,
-      .cow-left,
-      .cow-right {
+      .cow {
         animation: hills-up linear both;
         animation-timeline: --section;
         animation-range: entry 20% entry 100%;
@@ -204,14 +202,16 @@ const { farm } = Astro.props.t
         animation-range: entry 45% entry 100%;
       }
 
-      .cow-left,
-      .cow-right {
+      .cow {
         animation-name: walk-right;
         animation-range: entry 25% entry 100%;
       }
+    }
 
-      .cow-right {
-        animation-name: walk-left;
+    /* The title is at the foot of the section, so it rises later. */
+    @media (min-width: 761px) {
+      :global(.pair) .farm .title span {
+        --from: 66%;
       }
     }
   }
@@ -246,27 +246,6 @@ const { farm } = Astro.props.t
     }
     90% {
       translate: -23px -3px;
-    }
-  }
-
-  @keyframes walk-left {
-    0% {
-      translate: 170px 0;
-    }
-    20% {
-      translate: 136px -4px;
-    }
-    40% {
-      translate: 102px 0;
-    }
-    60% {
-      translate: 68px -4px;
-    }
-    80% {
-      translate: 34px 0;
-    }
-    90% {
-      translate: 17px -3px;
     }
   }
 </style>

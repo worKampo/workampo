@@ -9,6 +9,7 @@ import { landingTexts } from '@workampo/core/i18n'
 import { APP_NAME, type Language } from '@workampo/i18n'
 import { alternates, pageUrl } from '../_shared/addresses'
 import Contact from './contact/contact.astro'
+import share from './img/compartir.jpg'
 import Cover from './landing.cover.astro'
 import Farm from './landing.farm.astro'
 import Footer from './landing.footer.astro'
@@ -24,8 +25,18 @@ const { lang } = Astro.props
 const t = landingTexts[lang]
 const headline = `${t.cover.title_start} ${t.cover.title_before} ${t.cover.title_loose}`
 const title = `${APP_NAME}: ${headline}`
-const description = `${t.number.text_start}${t.number.text_strong}${t.number.text_end}`
 const url = pageUrl({ site: Astro.site, language: lang, path: '' })
+// What a chat shows of a shared address. One picture for every language, and whole addresses: a chat resolves none.
+const shared = {
+  'og:type': 'website',
+  'og:site_name': APP_NAME,
+  'og:title': title,
+  'og:description': t.cover.line,
+  'og:url': url,
+  'og:image': new URL(share.src, Astro.site).href,
+  'og:image:width': `${share.width}`,
+  'og:image:height': `${share.height}`,
+}
 ---
 
 <!doctype html>
@@ -34,7 +45,9 @@ const url = pageUrl({ site: Astro.site, language: lang, path: '' })
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
-    <meta name="description" content={description} />
+    <meta name="description" content={t.cover.line} />
+    {Object.entries(shared).map(([property, content]) => <meta property={property} content={content} />)}
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#0f1a11" />
     <link rel="canonical" href={url} />

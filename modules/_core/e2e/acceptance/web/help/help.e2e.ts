@@ -88,10 +88,10 @@ test('@id:public-site-438-1 the home has the four topics, the frame’s header a
     await expect(page.getByRole('heading', { level: 2, name, exact: true })).toBeVisible()
   await expect(headerLink(page, 'worKampo')).toHaveAttribute('href', '/es/')
   await expect(headerLink(page, 'Ayuda')).toHaveAttribute('aria-current', 'page')
-  await expect(headerLink(page, 'Contacto')).toBeVisible()
+  await expect(headerLink(page, 'Contacto')).toHaveCount(0)
   await expect(headerLink(page, 'Entrar')).toHaveAttribute('href', '/login?lang=es')
-  // The language is the only choice of the page: there is no theme switch.
-  await expect(page.getByRole('combobox')).toHaveCount(1)
+  // The language is the only choice of the header: there is no theme switch.
+  await expect(page.locator('header').getByRole('button')).toHaveText(['Español'])
 
   await expectPublishedLinks(page)
 })
@@ -117,18 +117,19 @@ test('@id:public-site-673-4 the home and the index of a guide link only to publi
   await expectPublishedLinks(page)
 })
 
-test('@id:public-site-438-1 the language of the header leads to each fixed address', async ({
+test('@id:public-site-794-3 the language of the header offers the other two and leads to the same page', async ({
   page,
 }) => {
   await page.goto('/docs')
-  const select = page.locator('header').getByRole('combobox', { name: /idioma|language/i })
 
-  for (const [option, language] of [
-    ['Català', 'ca'],
-    ['English', 'en'],
-    ['Español', 'es'],
+  for (const [button, others, option, language] of [
+    ['Idioma: Español', ['English', 'Català'], 'Català', 'ca'],
+    ['Idioma: Català', ['English', 'Español'], 'English', 'en'],
+    ['Language: English', ['Español', 'Català'], 'Español', 'es'],
   ] as const) {
-    await select.selectOption({ label: option })
+    await page.getByRole('button', { name: button, exact: true }).click()
+    await expect(page.locator('#languages').getByRole('link')).toHaveText([...others])
+    await headerLink(page, option).click()
 
     await expect(page).toHaveURL((url) => url.pathname === `/${language}/docs/`)
     await expectHelpIn(page, language)
@@ -141,7 +142,8 @@ test('@id:public-site-673-1 the language of the header keeps the guide the «?»
   // The address the «?» opens: no language, and no slash at the end.
   await page.goto('/docs/structure')
 
-  await page.locator('header').getByRole('combobox').selectOption({ label: 'Català' })
+  await page.getByRole('button', { name: 'Idioma: Español', exact: true }).click()
+  await headerLink(page, 'Català').click()
 
   await expect(page).toHaveURL((url) => url.pathname === '/ca/docs/structure/')
   await expect(title(page, GUIDE.ca)).toBeVisible()
