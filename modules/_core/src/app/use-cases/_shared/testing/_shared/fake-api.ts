@@ -3,7 +3,7 @@ import { createApiClient } from '../../api-client'
 export type Sent = { method: string; url: string; headers: Headers; body: unknown }
 
 // A fetch that answers like our API, recording what the client sent: never a module mock.
-export function fakeApi(answer: (sent: Sent) => Response) {
+export function fakeApi(answer: (sent: Sent) => Response | Promise<Response>) {
   const sent: Sent[] = []
   const fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
     const request = new Request(input, init)

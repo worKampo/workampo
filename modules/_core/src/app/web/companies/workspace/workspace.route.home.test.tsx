@@ -12,6 +12,7 @@ import {
   sessionEndsAfterFirstMe,
 } from '../../_shared/testing/_shared/render-app'
 import { warmAppBeforeAll } from '../../_shared/testing/_shared/warm-app'
+import { findCompanyName } from './workspace.route.switcher.test-support'
 import { workspaceApi } from './workspace.route.test-support'
 
 // The first visit downloads the lazy screen and its translations; under a busy check that is slow.
@@ -37,6 +38,7 @@ describe('the company home', () => {
     renderApp({ path: '/c/northwind', answer: workspaceApi({ northwind: name }) })
 
     expect(await homeOf(name)).toBeTruthy()
+    expect(await findCompanyName(name)).toBeTruthy()
     expect(document.querySelector('img[src="x"]')).toBeNull()
   })
 

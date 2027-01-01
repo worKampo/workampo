@@ -210,7 +210,8 @@ describe('the company language', () => {
       answer: languageApi({ language: 'ca', defaultLanguage: 'es' }),
     })
 
-    expect(await screen.findByText('Hola, Ana')).toBeTruthy()
+    // Not the greeting, which is the same in Spanish.
+    expect(await screen.findByText('La teva adreça')).toBeTruthy()
     expect(document.documentElement.lang).toBe('ca')
   })
 
