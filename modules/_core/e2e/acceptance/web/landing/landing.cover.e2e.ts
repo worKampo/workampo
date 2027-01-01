@@ -77,6 +77,24 @@ test('@id:public-site-794-5 the camera of the cover tells whose the photo is, an
   await expect(author).toBeHidden()
 })
 
+test('@id:public-site-794-5 on a phone, whose the photo is does not cover the buttons', async ({
+  page,
+}) => {
+  for (const width of [360, 375, 390]) {
+    await page.setViewportSize({ width, height: 740 })
+    for (const path of ['/es/', '/en/', '/ca/']) {
+      await page.goto(path)
+      await page.evaluate(() => document.fonts.ready)
+      await page.locator('[popovertarget="credit"]').click()
+      const credit = await page.locator('#credit').boundingBox()
+      const talk = await page.locator('.cover a[href="#contacto"]').boundingBox()
+      if (!credit || !talk) throw new Error(`Not on screen: ${path} at ${width}`)
+
+      expect(credit.y, `${path} at ${width}`).toBeGreaterThanOrEqual(talk.y + talk.height)
+    }
+  }
+})
+
 test('@id:public-site-794-6 on a phone 320 px wide nothing is cut and nothing scrolls sideways', async ({
   page,
 }) => {

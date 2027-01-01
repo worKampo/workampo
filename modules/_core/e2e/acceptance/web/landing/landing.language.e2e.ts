@@ -22,6 +22,32 @@ test('@id:public-site-435-5 choosing «Català» in the header shows the landing
   }
 })
 
+test('@id:public-site-794-4 the list of languages opens on hover, the first press keeps it and once closed it stays closed', async ({
+  page,
+}) => {
+  await page.goto('/')
+  const button = page.getByRole('button', { name: 'Idioma: Español', exact: true })
+
+  await button.hover()
+  await expect(languages(page)).toBeVisible()
+  await button.click()
+  // Time for the browser to act on the press, and for a hover to open the list again.
+  await page.waitForTimeout(500)
+  await expect(languages(page)).toBeVisible()
+  await button.click()
+  await expect(languages(page)).toBeHidden()
+
+  // Closed before the hover had opened it: a slower hover, so that the presses always come first.
+  await page.mouse.move(20, 400)
+  await button.evaluate((node) => node.style.setProperty('interest-delay', '1s 0.3s'))
+  await button.click()
+  await expect(languages(page)).toBeVisible()
+  await button.click()
+  await expect(languages(page)).toBeHidden()
+  await page.waitForTimeout(1500)
+  await expect(languages(page)).toBeHidden()
+})
+
 test('@id:public-site-794-4 the list of languages closes with a second press, Escape or a press outside', async ({
   page,
 }) => {

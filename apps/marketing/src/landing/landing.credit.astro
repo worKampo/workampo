@@ -123,6 +123,15 @@ const { photo } = Astro.props.t
         margin: 0 12px 0 0;
       }
     }
+
+    /* On a small phone, tighter: in two lines it would cover the button above. */
+    @media (max-width: 389px) {
+      p {
+        max-width: calc(100% - 0.5rem);
+        padding-inline: 0.5rem;
+        font-size: 0.8125rem;
+      }
+    }
   }
 
   /* On a phone, under the buttons. */
