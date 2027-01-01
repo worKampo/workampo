@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, type Page, test } from '@playwright/test'
 import { languages, TITLES, title } from './landing.test-support'
 
 test.use({ locale: 'es-ES' })
@@ -47,6 +47,113 @@ test('@id:public-site-794-4 the list of languages opens on hover, the first pres
   await page.waitForTimeout(1500)
   await expect(languages(page)).toBeHidden()
 })
+
+for (const path of ['/es/', '/es/docs/']) {
+  test(`@id:public-site-834-1 without interestfor the list of languages opens on hover at ${path}`, async ({
+    page,
+  }) => {
+    await forgetInterest(page)
+    await page.goto(path)
+    const button = page.getByRole('button', { name: 'Idioma: Español', exact: true })
+    const list = languages(page)
+
+    await button.hover()
+    await expect(list).toBeVisible()
+    await expect(list.getByRole('link')).toHaveText(['English', 'Català'])
+    const [above, below] = [await button.boundingBox(), await list.boundingBox()]
+    if (!above || !below) throw new Error('The button and its list have a place on the page')
+    expect(below.y).toBeGreaterThanOrEqual(above.y + above.height - 1)
+    expect(Math.abs(below.x - above.x)).toBeLessThan(30)
+
+    // From the button to the list, it stays; out of both, it closes.
+    await list.getByRole('link', { name: 'Català' }).hover()
+    await page.waitForTimeout(500)
+    await expect(list).toBeVisible()
+    await page.mouse.move(20, 400)
+    await expect(list).toBeHidden()
+
+    // The first press keeps it open with the mouse away, and the second one closes it for good.
+    await button.hover()
+    await expect(list).toBeVisible()
+    await button.click()
+    await page.mouse.move(20, 400)
+    await page.waitForTimeout(500)
+    await expect(list).toBeVisible()
+    await button.click()
+    await expect(list).toBeHidden()
+    await page.waitForTimeout(500)
+    await expect(list).toBeHidden()
+  })
+}
+
+test('@id:public-site-834-4 without interestfor the list of languages stays while the keyboard is on it', async ({
+  page,
+}) => {
+  await forgetInterest(page)
+  await page.goto('/es/')
+  const button = page.getByRole('button', { name: 'Idioma: Español', exact: true })
+  const list = languages(page)
+
+  await button.hover()
+  await expect(list).toBeVisible()
+  await button.focus()
+  await page.keyboard.press('Tab')
+  await expect(list.getByRole('link', { name: 'English' })).toBeFocused()
+  await page.mouse.move(20, 400)
+  await page.waitForTimeout(500)
+  await expect(list).toBeVisible()
+  await page.keyboard.press('Tab')
+  await expect(list.getByRole('link', { name: 'Català' })).toBeFocused()
+  await page.waitForTimeout(500)
+  await expect(list).toBeVisible()
+
+  await page.keyboard.press('Tab')
+  await expect(list).toBeHidden()
+})
+
+test.describe('with a finger', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
+
+  test('@id:public-site-834-3 without interestfor a touch opens the list of languages only as a press', async ({
+    page,
+  }) => {
+    await forgetInterest(page)
+    await page.goto('/es/')
+    const button = page.getByRole('button', { name: 'Idioma: Español', exact: true })
+    const list = languages(page)
+    const box = await button.boundingBox()
+    if (!box) throw new Error('The button has a place on the page')
+    const point = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+    const finger = await page.context().newCDPSession(page)
+
+    // The finger stays down longer than the wait of the hover: a quick tap would not tell them apart.
+    await finger.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] })
+    await page.waitForTimeout(250)
+    expect(await list.isVisible()).toBe(false)
+    await finger.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await expect(list).toBeVisible()
+    await page.waitForTimeout(500)
+    await expect(list).toBeVisible()
+
+    await button.tap()
+    await expect(list).toBeHidden()
+    await page.waitForTimeout(500)
+    await expect(list).toBeHidden()
+  })
+})
+
+// As a browser that does not know interestfor, such as Firefox: neither the attribute nor its property.
+async function forgetInterest(page: Page) {
+  await page.addInitScript(() => {
+    Reflect.deleteProperty(HTMLButtonElement.prototype, 'interestForElement')
+  })
+  await page.route('**/es/**', async (route) => {
+    if (route.request().resourceType() !== 'document') return route.fallback()
+    const response = await route.fetch()
+    const body = (await response.text()).replace(/ interestfor="[^"]*"/, '')
+    await route.fulfill({ response, body })
+  })
+}
 
 test('@id:public-site-794-4 the list of languages closes with a second press, Escape or a press outside', async ({
   page,

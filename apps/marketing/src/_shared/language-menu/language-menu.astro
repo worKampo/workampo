@@ -1,7 +1,7 @@
 ---
 // The language of the header: a button with the current one and the list of the others, each a link to the
 // same page. The list opens with no script: on hover where the browser knows how (interestfor), and always on
-// a press or with the keyboard. Its colours are the header's (--menu-*).
+// a press or with the keyboard. Elsewhere the script opens it on hover (language-menu.script.ts). Its colours are the header's (--menu-*).
 import { LANGUAGE_NAMES, LANGUAGES, type Language } from '@workampo/i18n'
 import type { PagePath } from '../addresses'
 
@@ -97,9 +97,15 @@ const others = LANGUAGES.filter((code) => code !== lang)
     }
   }
 
-  /* Under the button, with the text of both in line. */
+  /* Under the button, with the text of both in line. The button is named because a list opened by the script has
+     no button of its own for the browser to place it by. */
   @supports (position-area: bottom) {
+    button {
+      anchor-name: --languages;
+    }
+
     .languages {
+      position-anchor: --languages;
       inset: auto;
       position-area: bottom span-right;
       margin-left: calc(-1rem - 1px);
