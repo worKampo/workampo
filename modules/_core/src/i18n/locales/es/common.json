@@ -63,7 +63,11 @@
     "close": "Cerrar aviso"
   },
   "save": {
-    "failed": "No se ha podido guardar. Inténtalo de nuevo."
+    "failed": "No se ha podido guardar. Inténtalo de nuevo.",
+    "conflict": "Alguien ha puesto «{{theirs}}» mientras editabas. Guarda para dejar lo tuyo o descarta para quedarte con lo suyo.",
+    "conflict_picked": "Alguien lo ha cambiado mientras editabas y ahora ves lo suyo. Tu cambio no se ha guardado: si lo quieres, elígelo otra vez.",
+    "keep_mine": "Guardar lo mío",
+    "keep_theirs": "Dejar lo suyo"
   },
   "undo": {
     "action": "Deshacer",

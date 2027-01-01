@@ -43,7 +43,7 @@ const stored = async (company: Company, id: string) =>
 const entries = async (company: Company) => (await entriesOf(company.id)).length
 
 describe('the version of a unit', () => {
-  it('@id:companies-548-1 the list brings it, a change answers the next one and that one is good for another change', async () => {
+  it('@id:companies-548-6 the list brings it, a change answers the next one and that one is good for another change', async () => {
     const { owner, company, tree, api } = await example()
     const row = rowNamed(await page(owner.token, company.slug), 'Finanzas')
     expect(row.version).toBe(1)
@@ -57,7 +57,7 @@ describe('the version of a unit', () => {
     expect(await second.json()).toMatchObject({ name: 'Caja', kind: 'area', version: 3 })
   })
 
-  it('@id:companies-548-2 a change on an older one is refused, with no row and no history written', async () => {
+  it('@id:companies-548-6 a change on an older one is refused, with no row and no history written', async () => {
     const { company, tree, api } = await example()
     const { id } = tree.finanzas
     await api.update(id, { name: 'Norte 2', version: 1 })
@@ -68,7 +68,7 @@ describe('the version of a unit', () => {
     expect({ unit: await stored(company, id), entries: await entries(company) }).toEqual(before)
   })
 
-  it('@id:companies-548-2 two changes at once on the same one: one is saved and the other refused', async () => {
+  it('@id:companies-548-6 two changes at once on the same one: one is saved and the other refused', async () => {
     const { company, tree, api } = await example()
     const { id } = tree.finanzas
     const before = await entries(company)
@@ -85,7 +85,7 @@ describe('the version of a unit', () => {
     expect(await entries(company)).toBe(before + 1)
   })
 
-  it('@id:companies-548-2 another change between the check and the write: refused, nothing written', async () => {
+  it('@id:companies-548-6 another change between the check and the write: refused, nothing written', async () => {
     const { owner, company, tree, api } = await example()
     const { id } = tree.finanzas
     const racing = raceBefore(UPDATE, () => api.update(id, { kind: 'Área' }))
@@ -102,7 +102,7 @@ describe('the version of a unit', () => {
     expect(await stored(company, id)).toMatchObject({ name: 'Finanzas', version: 2 })
   })
 
-  it('@id:companies-548-3 the value someone else just put is no conflict, no new version and no second entry', async () => {
+  it('@id:companies-548-6 the value someone else just put is no conflict, no new version and no second entry', async () => {
     const { company, tree, api } = await example()
     const { id } = tree.finanzas
     await api.update(id, { name: 'Norte 2', version: 1 })
@@ -115,7 +115,7 @@ describe('the version of a unit', () => {
     expect(await entries(company)).toBe(before)
   })
 
-  it('@id:companies-548-4 without it, the last one wins as before', async () => {
+  it('@id:companies-548-6 without it, the last one wins as before', async () => {
     const { company, tree, api } = await example()
     await api.update(tree.finanzas.id, { name: 'Norte 2' })
 
@@ -126,7 +126,7 @@ describe('the version of a unit', () => {
     })
   })
 
-  it('@id:companies-548-5 moving, deactivating, reactivating and undoing count; a unit only carried by a move does not', async () => {
+  it('@id:companies-548-6 moving, deactivating, reactivating and undoing count; a unit only carried by a move does not', async () => {
     const { owner, company, tree, api } = await example()
     const who = { person: owner, company }
     const activation = deactivateApi(owner.token, company.slug)
@@ -168,7 +168,7 @@ describe('the version of a unit', () => {
     ['a field that does not exist', { name: 'Otro', colour: 'red' }],
     ['a version that is no number', { name: 'Otro', version: '1' }],
   ] as const)
-    it(`@id:companies-548-7 a change with ${what} is refused`, async () => {
+    it(`@id:companies-548-6 a change with ${what} is refused`, async () => {
       const { tree, api } = await example()
 
       await expectProblem(await api.update(tree.finanzas.id, body), {
@@ -177,7 +177,7 @@ describe('the version of a unit', () => {
       })
     })
 
-  it('@id:companies-548-5 a new unit is born at 1', async () => {
+  it('@id:companies-548-6 a new unit is born at 1', async () => {
     const { company, tree, api } = await example()
     const unit = await insertUnit(company, { name: 'Taller', kind: 'Sede', parent: tree.root })
     const response = await api.create({ name: 'Caja', kind: 'team', parentId: company.id })

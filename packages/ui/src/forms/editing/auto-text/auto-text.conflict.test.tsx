@@ -98,7 +98,7 @@ describe('AutoField changed by someone else meanwhile', () => {
     expect(onSave).toHaveBeenCalledTimes(1)
   })
 
-  it('@id:companies-548-5 leaving the field saves nothing: the notice and its two buttons stay', async () => {
+  it('@id:companies-548-4 leaving the field saves nothing: the notice and its two buttons stay', async () => {
     const { input, type, leave, onSave } = await inConflict()
     type('Finca Norte 3')
 
@@ -151,7 +151,7 @@ describe('AutoField changed by someone else meanwhile', () => {
     expect(input.value).toBe('Norte 2')
   })
 
-  it('@id:companies-548-6 a save of one’s own is where the next edit begins', async () => {
+  it('@id:companies-548-5 a save of one’s own is where the next edit begins', async () => {
     const { type, key, handle } = setup(vi.fn<Save>(() => ({ status: 'saved' })))
     type('Norte 2')
     await key('Enter')

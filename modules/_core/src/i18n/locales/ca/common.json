@@ -63,7 +63,11 @@
     "close": "Tanca l’avís"
   },
   "save": {
-    "failed": "No s’ha pogut desar. Torna-ho a provar."
+    "failed": "No s’ha pogut desar. Torna-ho a provar.",
+    "conflict": "Algú ha posat «{{theirs}}» mentre editaves. Desa per deixar el que has escrit o descarta per quedar-te amb el seu.",
+    "conflict_picked": "Algú ho ha canviat mentre editaves i ara veus el seu. El teu canvi no s’ha desat: si el vols, torna’l a triar.",
+    "keep_mine": "Desa el meu",
+    "keep_theirs": "Deixa el seu"
   },
   "undo": {
     "action": "Desfés",
