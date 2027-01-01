@@ -102,13 +102,14 @@ describe('the record of an entry', () => {
     // The last one loaded has nothing after.
     const next = within(dialog).getByRole<HTMLButtonElement>('button', { name: 'Siguiente · J' })
     expect(next.disabled).toBe(true)
-    // Looked for each time: its tooltip comes with the pointer and draws the button again.
-    const press = (name: string) => userEvent.click(within(dialog).getByRole('button', { name }))
-    await press('Anterior · K')
+    // Only the click: with the pointer comes the tooltip, which draws the button again, and `userEvent` would go on
+    // pressing the one that is gone.
+    const press = (name: string) => fireEvent.click(within(dialog).getByRole('button', { name }))
+    press('Anterior · K')
     await waitFor(() => expect(dialog.textContent).toContain('Unidad 1'))
-    await press('Siguiente · J')
+    press('Siguiente · J')
     await waitFor(() => expect(dialog.textContent).toContain('Unidad 2'))
-    await press('Anterior · K')
+    press('Anterior · K')
     await waitFor(() => expect(dialog.textContent).toContain('Unidad 1'))
     fireEvent.keyDown(dialog, { key: 'k' })
     await waitFor(() => expect(dialog.textContent).toContain('Unidad 0'))
