@@ -20,17 +20,17 @@ Antes de leer las reglas:
 
 #### Solo el Propietario y los administradores de toda la empresa abren Configuración y cambian sus datos
 
-- «Configuración» es siempre la última página de «Empresa» en el menú. La página se titula «Configuración de Empresa», y así sale también en «Recientes».
+- «Configuración» es la primera página de «Empresa» en el menú. La página se titula «Configuración de Empresa», y así sale también en «Recientes».
 - Quien no puede cambiarlos no la ve en el menú, y su dirección le dice «No tienes acceso a esto». Para quien no es de la empresa, no existe.
 
-Último ticket: #809
+Último ticket: #830
 
 ```gherkin
 @id:companies-303-4
-Example: La última página de Empresa
+Example: La primera página de Empresa
   Given soy propietario o administrador de toda la empresa
   When abro "Empresa" en el menú
-  Then "Configuración" es su última página
+  Then "Configuración" es su primera página
 
 @id:companies-303-5
 Example: Quien no puede cambiarlos

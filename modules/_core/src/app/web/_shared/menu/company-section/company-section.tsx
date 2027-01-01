@@ -19,20 +19,23 @@ export type CompanyEntry = {
   label: ParseKeys<'companies'>
   recentLabel?: ParseKeys<'companies'>
   to: string
+  /** The page «Empresa» itself opens, wherever it is in the list. */
+  isLanding?: true
   canOpen: (viewer: CompanyViewer) => boolean
 }
 
 // The section's order, fixed here: each page's ticket adds its entry in this position and no other.
-// Estructura, Equipo, Roles, Historial, Página pública, Facturación and Configuración last. Whatever else offers the pages
+// Configuración, Estructura, Equipo, Historial, Facturación, Roles and Página pública, as the first steps of a company
+// go (ticket #830). In the other sections Configuración is the last one. Whatever else offers the pages
 // of the section («Recientes», a command palette when there is one) takes them from here, never a list of its own.
 const COMPANY_ENTRY_ORDER = [
+  'settings',
   'structure',
   'team',
-  'roles',
   'history',
-  'public-page',
   'billing',
-  'settings',
+  'roles',
+  'public-page',
 ] as const
 
 // Estructura is open to every role (what a role cannot change it only reads), also a member with access only
@@ -40,9 +43,17 @@ const COMPANY_ENTRY_ORDER = [
 // who only administers a unit has no role here. A section with no page the person can open draws nothing.
 const companyEntries: CompanyEntry[] = [
   {
+    key: 'settings',
+    label: 'shell.pages.settings',
+    recentLabel: 'shell.pages.settings_recent',
+    to: '/c/$slug/settings',
+    canOpen: ({ role }) => role === 'owner' || role === 'admin',
+  },
+  {
     key: 'structure',
     label: 'shell.pages.structure',
     to: '/c/$slug/structure',
+    isLanding: true,
     canOpen: () => true,
   },
   {
@@ -52,23 +63,16 @@ const companyEntries: CompanyEntry[] = [
     canOpen: ({ seesPeople }) => seesPeople,
   },
   {
-    key: 'roles',
-    label: 'shell.pages.roles',
-    to: '/c/$slug/roles',
-    canOpen: () => true,
-  },
-  {
     key: 'history',
     label: 'shell.pages.history',
     to: '/c/$slug/history',
     canOpen: ({ role }) => role === 'owner' || role === 'admin',
   },
   {
-    key: 'settings',
-    label: 'shell.pages.settings',
-    recentLabel: 'shell.pages.settings_recent',
-    to: '/c/$slug/settings',
-    canOpen: ({ role }) => role === 'owner' || role === 'admin',
+    key: 'roles',
+    label: 'shell.pages.roles',
+    to: '/c/$slug/roles',
+    canOpen: () => true,
   },
 ]
 
@@ -116,6 +120,7 @@ export function CompanySection({
     return {
       href,
       label: t(entry.label),
+      landing: entry.isLanding ?? false,
       current: pathname === href || pathname.startsWith(`${href}/`),
       onClick: (event: { preventDefault: () => void }) => {
         event.preventDefault()
