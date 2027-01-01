@@ -34,14 +34,7 @@ export function openSettings({
   other: (request: Request) => Response | undefined | Promise<Response | undefined>
 }> = {}) {
   const sent: Sent[] = []
-  const company = {
-    ...NORTHWIND,
-    role,
-    seesPeople: role !== 'member',
-    defaultLanguage: 'es',
-    country: 'ES',
-    timeZone: 'Europe/Madrid',
-  }
+  const company = { ...NORTHWIND, role, seesPeople: role !== 'member', defaultLanguage: 'es' }
 
   const answer = async (request: Request) => {
     const { pathname } = new URL(request.url)

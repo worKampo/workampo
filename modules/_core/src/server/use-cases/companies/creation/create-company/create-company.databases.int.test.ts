@@ -232,6 +232,8 @@ describe('POST /api/companies gives the company its code', () => {
       access: { role: 'owner', unit: null, more: 0 },
       seesPeople: true,
       defaultLanguage: valid.defaultLanguage,
+      country: 'ES',
+      timeZone: 'Europe/Madrid',
     })
     expect(company.altKey).toMatch(ALT_KEY)
   })
