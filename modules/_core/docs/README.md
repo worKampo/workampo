@@ -4,12 +4,12 @@ One file per domain in `modules/_core/docs/`, or one folder with a file per topi
 
 ## Domains
 
-| Spec                               | Includes                                                                                                                                            |
-| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`access`](access/README.md)       | A folder, one file per topic: signing in and out, with staff access ("Enter as"), and each person's account                                         |
-| [`companies`](companies/README.md) | A folder, one file per topic: the company, menu, pages, table views, structure, roles and accesses, people, invitations, history, undoing, settings |
-| [`billing`](billing.md)            | Plans, plan limits and flags, payments, grace, plan changes                                                                                         |
-| [`public-site`](public-site.md)    | worKampo's website and help, and each company's landing: sections, publishing, SEO, its content                                                     |
+| Spec                                   | Includes                                                                                                                                            |
+| -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`access`](access/README.md)           | A folder, one file per topic: signing in and out, with staff access ("Enter as"), and each person's account                                         |
+| [`companies`](companies/README.md)     | A folder, one file per topic: the company, menu, pages, table views, structure, roles and accesses, people, invitations, history, undoing, settings |
+| [`billing`](billing.md)                | Plans, plan limits and flags, payments, grace, plan changes                                                                                         |
+| [`public-site`](public-site/README.md) | A folder, one file per topic: worKampo's website, help, changelog and legal texts, and each company's landing when it exists                        |
 
 Support labels (`area:platform`, `area:harness`, `area:content`, `area:backoffice`, `area:ganado`) have no spec: they only filter the board. A rule goes to the domain that owns it, never to a support label.
 

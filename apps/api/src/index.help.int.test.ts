@@ -30,6 +30,11 @@ const TITLES = {
     en: 'Join with an invitation',
     ca: 'Entrar amb una invitació',
   },
+  '/docs/home': {
+    es: 'Primeros pasos de tu empresa',
+    en: 'First steps of your company',
+    ca: 'Primers passos de la teva empresa',
+  },
   '/docs/team': {
     es: 'Equipo: las personas de tu empresa',
     en: 'Team: the people of your company',
@@ -45,10 +50,20 @@ const TITLES = {
     en: 'Units: the structure of your company',
     ca: 'Unitats: l’estructura de la teva empresa',
   },
+  '/docs/settings': {
+    es: 'Configuración: los datos de tu empresa',
+    en: 'Settings: the details of your company',
+    ca: 'Configuració: les dades de la teva empresa',
+  },
   '/docs/history': {
     es: 'Historial de la empresa',
     en: 'Company history',
     ca: 'Historial de l’empresa',
+  },
+  '/docs/account': {
+    es: 'Mi cuenta: tu nombre, tu idioma y tus empresas',
+    en: 'My account: your name, your language and your companies',
+    ca: 'El meu compte: el teu nom, el teu idioma i les teves empreses',
   },
   '/docs/changelog': {
     es: 'Novedades',
@@ -61,10 +76,13 @@ const PAGES = [
   '/docs',
   '/docs/bo',
   '/docs/invitation',
+  '/docs/home',
   '/docs/team',
   '/docs/roles',
   '/docs/structure',
+  '/docs/settings',
   '/docs/history',
+  '/docs/account',
   '/docs/changelog',
 ] as const
 
@@ -195,13 +213,12 @@ describe('@id:public-site-673-2 a key with no guide of its own goes up to the ne
 
 describe('@id:public-site-438-2 @id:public-site-673-3 a key with no guide above leads to the help’s home', () => {
   for (const key of [
-    'home',
     'companies',
     // Starts as a guide's, and is another word.
     'structures',
-    'home/structure',
-    'home/entry',
-    'home/entry/',
+    'companies/structure',
+    'companies/new',
+    'companies/new/',
     // Starts as the backoffice's, and is not one.
     'bogus',
     'board',
@@ -245,7 +262,7 @@ const HOSTILE = [
   ['an encoded line break', 'x%0D%0ALocation:%20https://evil.example'],
   ['a broken escape', '%zz%'],
   ['a null', '%00'],
-  ['a query', 'home?next=https://evil.example&url=//evil.example'],
+  ['a query', 'companies?next=https://evil.example&url=//evil.example'],
   ['a very long key', 'a'.repeat(8000)],
 ] as const
 

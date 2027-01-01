@@ -1,6 +1,6 @@
 # Procedure: a guide of the help
 
-A guide explains one screen of the app, at `/docs/<key>`, in every language. The «?» of the screen opens it. Why: [ADR-0025](../adr/0025-user-help-with-starlight.md), [ADR-0028](../adr/0028-images-in-documentation.md). Its rules: [public site](../../modules/_core/docs/public-site.md).
+A guide explains one screen of the app, at `/docs/<key>`, in every language. The «?» of the screen opens it. Why: [ADR-0025](../adr/0025-user-help-with-starlight.md), [ADR-0028](../adr/0028-images-in-documentation.md). Its rules: [the help](../../modules/_core/docs/public-site/help.md).
 
 ## When
 

@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { parseArgs } from 'node:util'
 import { SERVERS } from '../../dev/dev.mjs'
 import { signIn } from '../../dev/screens/screens.mjs'
-import { busyCompany, OWNER, PEOPLE, SCENES, TREES } from './screenshots.scenes.mjs'
+import { busyCompany, OWNER, PEOPLE, SCENES, TREES, WITH_COMPANIES } from './screenshots.scenes.mjs'
 
 const GUIDES = join('apps', 'marketing', 'src', 'content', 'docs')
 const THEMES = ['light', 'dark']
@@ -40,7 +40,7 @@ async function send(page, { method, path, data }) {
     { method, path, data },
   )
   if (!ok) throw new Error(`${path} contesta ${status}: ${text}`)
-  return JSON.parse(text)
+  return text ? JSON.parse(text) : undefined
 }
 
 const clientOf = (page) => ({
@@ -83,6 +83,11 @@ async function takeShots({ app, guides }) {
       ])
       return Object.fromEntries(await Promise.all(entries))
     }
+    let ofCompanies
+    const withCompanies = async () => {
+      ofCompanies ??= await enter(WITH_COMPANIES)
+      return { page: ofCompanies, person: clientOf(ofCompanies) }
+    }
     for (const language of Object.keys(TREES)) {
       let company
       const busy = async () => {
@@ -94,9 +99,9 @@ async function takeShots({ app, guides }) {
       await owner.patch('/api/me', { language })
       const guest = await open(language)
       for (const guide of guides) {
-        const shot = await SCENES[guide]({ owner, busy, language })
+        const shot = await SCENES[guide]({ owner, busy, withCompanies, language })
         const { path, height, top = 0, width: windowWidth = VIEWPORT.width } = shot
-        const screen = shot.guest ? guest : page
+        const screen = shot.page ?? (shot.guest ? guest : page)
         await screen.setViewportSize({ ...VIEWPORT, width: windowWidth })
         for (const theme of THEMES) {
           await screen.emulateMedia({ colorScheme: theme })

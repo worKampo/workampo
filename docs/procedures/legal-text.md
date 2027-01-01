@@ -1,6 +1,6 @@
 # Procedure: a legal text
 
-The legal texts of the product, at `/legal/<text>`, in every language. Who writes them and how they are versioned: [ADR-0027](../adr/0027-legal-and-data-protection.md). Their rules: [public site](../../modules/_core/docs/public-site.md).
+The legal texts of the product, at `/legal/<text>`, in every language. Who writes them and how they are versioned: [ADR-0027](../adr/0027-legal-and-data-protection.md). Their rules: [public site](../../modules/_core/docs/public-site/legal.md).
 
 ## Publishing or changing one
 

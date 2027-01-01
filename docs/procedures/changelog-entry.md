@@ -1,6 +1,6 @@
 # Procedure: an entry of the changelog
 
-An entry tells people a change they will notice, at `/docs/changelog` and in its RSS feed, in every language. When one is written and why: [ADR-0086](../adr/0086-user-changelog.md). Its rules: [public site](../../modules/_core/docs/public-site.md).
+An entry tells people a change they will notice, at `/docs/changelog` and in its RSS feed, in every language. When one is written and why: [ADR-0086](../adr/0086-user-changelog.md). Its rules: [public site](../../modules/_core/docs/public-site/changelog.md).
 
 ## Adding one
 
