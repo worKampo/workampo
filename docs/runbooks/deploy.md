@@ -65,6 +65,26 @@ Without `SENTRY_AUTH_TOKEN` the deploy still works and logs that the source maps
 
 The SHA in `/health` comes from the deploy tag (`CF_VERSION_METADATA.tag`); if the tag is empty, `/health` and the Sentry release use the `GIT_SHA` var that every deploy also sets, so the contract holds either way.
 
+### What is repeated alone
+
+Every Wrangler command that talks to Cloudflare (migrations, reads, publishing) and the upload of the source maps to Sentry run up to 3 times, with 10 and 30 seconds between them, in staging and in production. Only a failure of the network or of the service is repeated: a cut connection, a timeout or a 5xx. An SQL, configuration or permission error fails at once. Repeating is safe: an applied migration is not applied again, and publishing the same version changes nothing.
+
+Each repetition leaves a line in the log, with the failure and the attempt:
+
+```
+wrangler d1 migrations apply global-stg: network or service failure (fetch failed). Attempt 2 of 3 in 10 s.
+```
+
+When the deploy fails anyway, look at the end of its log:
+
+| The log says | Do |
+| --- | --- |
+| `attempt 3 of 3: no more attempts` | Look at [Cloudflare's status](https://www.cloudflarestatus.com) or [Sentry's](https://status.sentry.io), and when they are well, run the job again (Actions → the run → «Re-run failed jobs») |
+| An error and no line of attempts | It is a real error, and running it again gives the same: fix it with a PR |
+| An error with no line of attempts that does look like the network | Run the job again, and add its text to `FAILURES` in `scripts/deploy/retry/retry.mjs` |
+
+Nothing else of the job is repeated alone: installing, `git fetch`, the builds and the sign-in smoke.
+
 ### Rebuilding the databases
 
 While there are no customers, a ticket ADR-0033 names may write the migrations again from scratch ([ADR-0033](../adr/0033-expand-contract-migrations.md), Update of 2026-12-31). The deploy notices it alone:
@@ -165,6 +185,7 @@ GitHub disables a scheduled workflow after 60 days without activity in the repo.
 In pre-launch mode every ticket closes on staging, Worker or not ([ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md), points 5 and 7). When the staleness check of a staging run passes, `deploy.mjs` prints the output `current=true`; after the deploy and its smoke are green (a red smoke stops the job before), the `stg` job runs `node scripts/deploy/close-unobserved/close-unobserved.mjs`, which closes the tickets in the merge's `Refs:` trailers as completed with the comment "Staging y su smoke en verde: se cierra (ADR-0092, modo prelanzamiento)".
 
 - A stale run (a later commit on master changes a Worker) closes nothing: its commits travel with the later deploy, whose run closes them.
+- A run started again after it published the version (its smoke failed, for example) finds its own SHA in `/health`. `deploy.mjs` then asks Cloudflare which SHA staging served before (the tags of its last ten versions) and leaves it in `DEPLOY_PREVIOUS_SHA` for the closing step, which closes the tickets of the first range and skips the closed ones. If that SHA is not known, it says so and closes only the merge's own tickets.
 - Tickets merged before this existed (#45) are closed by hand.
 
 ### Secrets
