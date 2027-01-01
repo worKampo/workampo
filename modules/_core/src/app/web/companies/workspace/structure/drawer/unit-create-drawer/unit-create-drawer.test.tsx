@@ -37,6 +37,7 @@ const unit = (manageInside: boolean) =>
     code: null,
     isActive: true,
     isRoot: true,
+    version: 1,
     people: 1,
     admins: [],
     hasAdmin: false,

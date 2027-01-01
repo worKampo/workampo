@@ -33,6 +33,7 @@
     "unit_name_taken": "Ya hay una unidad con ese nombre en el mismo sitio.",
     "unit_move_cycle": "No se puede mover una unidad dentro de sí misma ni de lo que tiene dentro.",
     "unit_inactive_parent": "No se puede poner nada dentro de una unidad desactivada.",
+    "stale_version": "No se ha guardado: ha cambiado mientras editabas.",
     "change_superseded": "No se ha deshecho: ha cambiado después.",
     "change_not_undoable": "Este cambio no se puede deshacer.",
     "unit_kind_misplaced": "Ese tipo de unidad no puede ir ahí dentro.",

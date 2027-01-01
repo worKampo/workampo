@@ -31,6 +31,7 @@ export type UnitRow = {
   code: string | null
   isActive: boolean
   isRoot: boolean
+  version: number
   people?: number
   admins?: { name: string }[]
   hasAdmin?: boolean

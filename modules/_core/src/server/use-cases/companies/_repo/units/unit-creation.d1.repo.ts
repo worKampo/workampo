@@ -135,6 +135,7 @@ export async function unitCreationRepo(env: { DB_GLOBAL: D1Database }, shardId: 
           nameKey: key,
           logoKey: null,
           copiedAt: null,
+          version: 1,
         })
         const inserted = await writeWithHistory(db, {
           change: [db.insert(units).select(sql`${row} WHERE ${free}`).returning({ id: units.id })],
@@ -168,6 +169,7 @@ export async function unitCreationRepo(env: { DB_GLOBAL: D1Database }, shardId: 
               path,
               isActive: true,
               logoKey: null,
+              version: 1,
             },
           }
         const reason = await refusalOf({ tenantId, parent, idempotencyKey, key })

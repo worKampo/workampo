@@ -29,6 +29,7 @@ export const COMPANIES_ERROR_CODES = [
   'companies.invitation_expired',
   'companies.invitation_last_access',
   'companies.invitation_other_email',
+  'companies.stale_version',
   'companies.change_superseded',
   'companies.change_not_undoable',
   'companies.view_name_taken',

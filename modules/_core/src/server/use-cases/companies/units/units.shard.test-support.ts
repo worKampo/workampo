@@ -21,12 +21,13 @@ export type ShardUnit = {
   path: string
   is_active: number
   updated_at: string
+  version: number
 }
 
 // The company's units as the shard holds them, by id.
 export async function shardUnits(company: Company) {
   const { results } = await env.DB_SHARD_1.prepare(
-    'SELECT id, parent_id, name, kind, path, is_active, updated_at FROM core_unit WHERE tenant_id = ? ORDER BY id',
+    'SELECT id, parent_id, name, kind, path, is_active, updated_at, version FROM core_unit WHERE tenant_id = ? ORDER BY id',
   )
     .bind(company.id)
     .all<ShardUnit>()

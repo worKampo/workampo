@@ -8,6 +8,7 @@ import {
   rowExists,
   writeWithHistory,
 } from '../../../_shared/_repo/audit-event.d1.repo'
+import { nextVersion } from '../../../_shared/_repo/row-version.d1.repo'
 import { shardClient } from '../../../_shared/_repo/shard.d1.repo'
 import { activeSetIs } from './unit-active-set.d1.repo'
 
@@ -49,7 +50,12 @@ export async function unitActivationRepo(env: { DB_GLOBAL: D1Database }, shardId
         change: [
           db
             .update(units)
-            .set({ isActive: false, updatedAt: at, updatedBy: by.userId })
+            .set({
+              isActive: false,
+              version: nextVersion(units.version),
+              updatedAt: at,
+              updatedBy: by.userId,
+            })
             .where(where)
             .returning({ id: units.id }),
         ],
@@ -98,7 +104,12 @@ export async function unitActivationRepo(env: { DB_GLOBAL: D1Database }, shardId
         change: [
           db
             .update(units)
-            .set({ isActive: true, updatedAt: at, updatedBy: by.userId })
+            .set({
+              isActive: true,
+              version: nextVersion(units.version),
+              updatedAt: at,
+              updatedBy: by.userId,
+            })
             .where(where)
             .returning({ id: units.id }),
         ],
