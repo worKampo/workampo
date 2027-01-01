@@ -77,6 +77,19 @@ Example: Las capturas, como el sistema de quien visita
   And el resto de la página sigue oscuro
 ```
 
+### Al compartir la dirección de la landing salen su título y la línea de la portada, en el idioma de esa dirección, con una imagen
+
+La imagen es la misma en los tres idiomas: la foto de la portada y la marca, sin más texto.
+
+Último ticket: #794
+
+```gherkin
+@id:public-site-794-8
+Example: Compartir en catalán
+  When comparto la dirección de la landing en catalán
+  Then el título y la descripción salen en catalán, con la foto y la marca
+```
+
 ### La landing cabe entera en un móvil de 320 px
 
 Último ticket: #794

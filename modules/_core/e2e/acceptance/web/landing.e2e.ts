@@ -364,6 +364,42 @@ test('@id:public-site-794-7 with reduced motion neither the loose letters nor th
   expect(await moving()).toBe(0)
 })
 
+test('@id:public-site-794-8 sharing an address shows its title and line in its language, with the one picture', async ({
+  page,
+}) => {
+  const pictures = new Set<string>()
+  for (const [path, heading, line] of [
+    ['/es/', TITLES.es, 'La historia y el sitio de cada animal, a mano de todo el equipo.'],
+    ['/en/', TITLES.en, 'Every animal’s history and place, at hand for the whole team.'],
+    ['/ca/', TITLES.ca, 'La història i el lloc de cada animal, a mà de tot l’equip.'],
+  ] as const) {
+    await page.goto(path)
+    const shared = (property: string) =>
+      page.locator(`meta[property="og:${property}"]`).getAttribute('content')
+
+    expect(await shared('title')).toBe(await page.title())
+    expect(await shared('title')).toContain(heading)
+    expect(await shared('description')).toBe(line)
+    expect(new URL((await shared('url')) ?? '').pathname).toBe(path)
+    pictures.add((await shared('image')) ?? '')
+  }
+
+  expect(pictures.size).toBe(1)
+  // Its address is production's; the same file is served here.
+  const [picture = ''] = pictures
+  const response = await page.request.get(new URL(picture).pathname)
+  expect(response.headers()['content-type']).toBe('image/jpeg')
+  expect((await response.body()).length).toBeLessThan(300 * 1024)
+  const size = await page.evaluate(async (src) => {
+    const image = new Image()
+    image.src = src
+    await image.decode()
+
+    return [image.naturalWidth, image.naturalHeight]
+  }, new URL(picture).pathname)
+  expect(size).toEqual([1200, 630])
+})
+
 test('@id:public-site-435-7 «Copiar la dirección» copies the contact address and says «Copiada»', async ({
   page,
   context,
@@ -497,6 +533,8 @@ test('@id:public-site-435-11 with a session, the HTML of the landing holds nothi
   }
   await anonymous.dispose()
 
+  // The app is still open after signing in: out of it first, or its own calls would count.
+  await page.goto('about:blank')
   const api: string[] = []
   page.on('request', (request) => {
     if (new URL(request.url()).pathname.startsWith('/api/')) api.push(request.url())
