@@ -28,9 +28,10 @@ const CLEAN = {
   global: { '0000_user_and_session.sql': `${Object.values(OLD.global).join(';')}` },
   shard: { '0000_units.sql': OLD.shard['0000_units.sql'] },
 }
+// As every seed, they change nothing the second time (docs/procedures/seeds.md).
 const SEEDS = {
-  global: { 'g.sql': "INSERT INTO users VALUES ('seed')" },
-  shard: { 's.sql': "INSERT INTO units VALUES ('seed')" },
+  global: { 'g.sql': "INSERT INTO users VALUES ('seed') ON CONFLICT DO NOTHING" },
+  shard: { 's.sql': "INSERT INTO units VALUES ('seed') ON CONFLICT DO NOTHING" },
 }
 
 // Real SQLite behind the arguments wrangler receives. `failOn` makes the first call with it throw.
@@ -40,7 +41,8 @@ function environment(env = 'stg') {
     Object.values(names).map((name) => [name, new DatabaseSync(':memory:')]),
   )
 
-  function run({ migrations, customers = 'customers: false', failOn }) {
+  // `twice` runs each command again, as the deploy does when the answer of the first one was lost.
+  function run({ migrations, customers = 'customers: false', failOn, twice }) {
     const [calls, logs] = [[], []]
     const apply = (db, kind) => {
       db.exec('CREATE TABLE IF NOT EXISTS d1_migrations (name TEXT)')
@@ -67,7 +69,10 @@ function environment(env = 'stg') {
       return db.exec(`BEGIN; ${args.at(-1)}; COMMIT`)
     }
     const io = {
-      wrangler,
+      wrangler: (args) => {
+        if (twice) wrangler(args)
+        return wrangler(args)
+      },
       log: (line) => logs.push(line),
       readFile: () => customers,
       migrationFiles: (kind) => Object.keys(migrations[kind]),
@@ -160,13 +165,13 @@ test('E4 production without customers is rebuilt, with no seeds', () => {
 
 test('E5 a rebuild cut at any point is finished by the next deploy', () => {
   for (const failOn of [
-    'DROP TABLE "users"',
+    'DROP TABLE IF EXISTS "users"',
     'migrations apply global-stg',
-    'DROP TABLE "units"',
+    'DROP TABLE IF EXISTS "units"',
     'migrations apply shard-1-stg',
     '--file g.sql',
     '--file s.sql',
-    `DROP TABLE ${PENDING}`,
+    `DROP TABLE IF EXISTS ${PENDING}`,
   ]) {
     const stg = withOldHistory('stg')
     assert.match(stg.run({ migrations: CLEAN, failOn }).error.message, /cut at/, failOn)
@@ -178,6 +183,16 @@ test('E5 a rebuild cut at any point is finished by the next deploy', () => {
     assert.deepEqual(stg.rows('global', 'users'), ['seed'], failOn)
     assert.deepEqual(stg.rows('shard', 'units'), ['seed'], failOn)
   }
+})
+
+test('a rebuild is the same when every command runs twice, its first answer lost', () => {
+  const stg = withOldHistory('stg')
+
+  assert.equal(stg.run({ migrations: CLEAN, twice: true }).error, undefined)
+
+  isRebuilt(stg)
+  assert.deepEqual(stg.rows('global', 'users'), ['seed'])
+  assert.deepEqual(stg.rows('shard', 'units'), ['seed'])
 })
 
 test('a cut rebuild noted in another database is finished once, not on every deploy', () => {

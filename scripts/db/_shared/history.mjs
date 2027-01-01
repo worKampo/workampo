@@ -24,6 +24,8 @@ export function appliedMigrations({ db, where, tables }, wrangler) {
 export const unknownMigrations = ({ applied, known }) => applied.filter((n) => !known.includes(n))
 
 export function wipeSql(tables) {
-  // Deferred foreign keys let tables drop in any order.
-  return ['PRAGMA defer_foreign_keys = ON', ...tables.map((t) => `DROP TABLE "${t}"`)].join(';\n')
+  // Deferred foreign keys let tables drop in any order. IF EXISTS: the deploy repeats a command whose
+  // answer was lost, and the first one may have dropped them.
+  const drops = tables.map((t) => `DROP TABLE IF EXISTS "${t}"`)
+  return ['PRAGMA defer_foreign_keys = ON', ...drops].join(';\n')
 }

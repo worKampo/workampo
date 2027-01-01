@@ -42,6 +42,10 @@ export function fakeIo({
   config = SAMPLE_CONFIG,
   lsTree = LS_TREE,
   lastSpaCommit = '2026-01-01T10:00:00+01:00',
+  // The tags of the published versions, oldest first; an Error when they cannot be read.
+  versions = [],
+  // Those of them uploaded and never deployed.
+  neverServed = [],
 } = {}) {
   const calls = []
   const io = {
@@ -69,6 +73,19 @@ export function fakeIo({
       if (command === 'turbo') {
         const names = args.includes(`...[${SHA}...${tip}]`) ? affectedAfter : affected
         return JSON.stringify({ packages: { items: names.map((name) => ({ name })) } })
+      }
+      if (command === 'wrangler' && args[0] === 'versions') {
+        if (versions instanceof Error) throw versions
+        return JSON.stringify(
+          versions.map((tag, i) => ({ id: `v${i}`, annotations: { 'workers/tag': tag } })),
+        )
+      }
+      if (command === 'wrangler' && args[0] === 'deployments') {
+        const ids = versions.map((_, i) => `v${i}`)
+        const served = ids.filter((_, i) => !neverServed.includes(versions[i]))
+        return JSON.stringify(
+          served.map((id) => ({ versions: [{ version_id: id, percentage: 100 }] })),
+        )
       }
       // A database with no tables yet.
       if (command === 'wrangler' && args.includes('--json')) return '[{ "results": [] }]'

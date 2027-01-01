@@ -25,11 +25,17 @@ const TEXT = 'Staging y su smoke en verde: se cierra (ADR-0092, modo prelanzamie
 const marker = (sha) => `<!-- adr-0083-staging:${sha} -->`
 
 // Both come from the workflow (`from` from a Worker's /health): only full SHAs reach git.
-export function parseArgs(argv) {
+// A run started again after publishing finds its own SHA in /health: its range then starts at `previous`,
+// what was served before (previous-sha.mjs), or is the merge alone when that is not known.
+export function parseArgs(argv, previous = '') {
   const [sha, from = '', ...rest] = argv
-  if (!FULL_SHA.test(sha ?? '') || (from && !FULL_SHA.test(from)) || rest.length)
+  if (
+    !FULL_SHA.test(sha ?? '') ||
+    [from, previous].some((other) => other && !FULL_SHA.test(other)) ||
+    rest.length
+  )
     throw new Error(USAGE)
-  return { sha, from }
+  return { sha, from: from === sha ? previous : from }
 }
 
 // Returns the tickets that failed; a failure never closes a ticket.
@@ -71,7 +77,7 @@ const gh = (args, { input, env } = {}) =>
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   let args
   try {
-    args = parseArgs(process.argv.slice(2))
+    args = parseArgs(process.argv.slice(2), process.env.DEPLOY_PREVIOUS_SHA)
   } catch (error) {
     console.error(error.message)
     process.exit(1)
