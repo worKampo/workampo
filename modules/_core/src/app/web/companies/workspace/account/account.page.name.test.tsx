@@ -2,7 +2,7 @@ import { cleanup, configure, screen, waitFor, within } from '@testing-library/re
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { initI18n } from '../../../_shared/i18n/i18n'
-import { renderApp } from '../../../_shared/testing/_shared/render-app'
+import { problem, renderApp } from '../../../_shared/testing/_shared/render-app'
 import { warmAppBeforeAll } from '../../../_shared/testing/_shared/warm-app'
 import { companiesAnswer, NORTHWIND, openAccountMenu } from '../workspace.route.test-support'
 
@@ -41,8 +41,10 @@ async function openAccount({
       }
       if (pathname === '/api/me') return Response.json(me)
       if (pathname === '/api/companies') return companiesAnswer([NORTHWIND])
+      if (pathname === '/api/t/northwind/')
+        return Response.json({ ...NORTHWIND, defaultLanguage: 'es' })
 
-      return Response.json({ ...NORTHWIND, defaultLanguage: 'es' })
+      return problem({ status: 404, code: 'companies.not_found' })
     },
   })
   const field = await screen.findByRole<HTMLInputElement>('textbox', { name: 'Tu nombre' })

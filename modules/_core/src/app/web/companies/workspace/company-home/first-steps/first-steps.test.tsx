@@ -198,7 +198,7 @@ describe('folding the steps', () => {
     expect(isOpen()).toBe(true)
   })
 
-  it('@id:companies-361-8the line of the greeting unfolds them and takes the focus to their title', async () => {
+  it('@id:companies-361-8 the line of the greeting unfolds them and takes the focus to their title', async () => {
     await openHome()
     await userEvent.click(title())
 
