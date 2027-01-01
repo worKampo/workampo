@@ -133,8 +133,10 @@ shadcn `Input`, `Select`, `Textarea`, `InputGroup`, `Label`.
 | Value changed | Two icon buttons, ✓ (does what Enter does: saves) and ✕ (does what Esc does: puts back what is saved), 28 px each, monochrome in `--text-2`; on hover ✓ takes `--pos` on `--pos-bg` and ✕ `--neg` on `--neg-bg`; their tooltips name the key, «Guardar · Enter» and «Descartar cambios · Esc»; the text leaves them room. Back to the saved value, they go |
 | A refused value | Only ✕, to put back what is saved |
 | Saved | A green ✓ (`--pos`), 1.5 s |
+| Someone else changed it | ✓ and ✕, always in view, now «Guardar lo mío» and «Dejar lo suyo» |
 
-- Nothing below the field moves, except an error, which goes under it with the error ring (it is rare and must be read).
+- **Someone else changed it while it was being edited** (ticket 548; `onSave` answers `conflict` with `theirs` and `notice`): nothing is saved, what was written stays, the border is amber (`--warn-dot`) and the notice goes under the field in `--warn-text`, with its icon: «Alguien ha puesto «Norte 2» mientras editabas. Guarda para dejar lo tuyo o descarta para quedarte con lo suyo.» Enter and ✓ save mine, Esc and ✕ leave theirs, and leaving the field saves nothing. If it changed again, it says so again.
+- Nothing below the field moves, except an error or that notice, which goes under it with the error ring (it is rare and must be read).
 - It saves with Enter or on leaving the field; the same value saves nothing. Esc puts back what is saved and saves nothing.
 - While it saves, a second Enter or leaving does not save twice.
 - Refused: the value stays, unsaved, with the error under the field; after Enter the focus stays in the field; leaving it with a click does not bring the focus back.
@@ -171,12 +173,14 @@ shadcn `Input`, `Select`, `Textarea`, `InputGroup`, `Label`.
 | Saved | A green ✓ (`--pos`) for 1.5 s, in the right slot of a select or a date (the select's arrow makes room), at the top end corner of a group of checkboxes, outside its legend, so the group keeps its name |
 | Refused | The saved value again, with the error under it and the error ring, until the next change |
 | Failed, or `ask` | Back to the saved value; the screen's toast says why, or its dialog opens |
+| Someone else changed it (`AutoSelect`, ticket 548) | Their value, with the notice under it in `--warn-text` and its icon until the next change: «Alguien lo ha cambiado mientras editabas y ahora ves lo suyo. Tu cambio no se ha guardado: si lo quieres, elígelo otra vez.» A choice waiting behind it is not sent |
 
 - The ✓ appears and goes at once, with no motion ([motion](patterns.md#motion)).
 - A screen reader hears the ✓ as «Guardado» (`role="status"`) and the error, always-present live region; the error has its icon, as in a [field](#fields).
 - Read-only: a [data field](#data-field) with the option's label, the date as the screen formats it, or the checked options joined by commas.
 - Inside a [form](#edit-surface) it warns in development and fails a test.
-- `compact` (`AutoSelect`, ticket 413, the role of an access in `screens/app/Members.dc.html`): at the end of a line of a list, 28 high (44 on touch) and as wide as its options, with its label only as the accessible name («Rol en Sede Norte»). It has no room for an error: a refusal is said by the screen's toast. A line of a settings page that explains it (the time zone, ticket 809) passes the id of its text in `aria-describedby`.
+- `compact` (`AutoSelect`, ticket 413, the role of an access in `screens/app/Members.dc.html`): at the end of a line of a list, 28 high (44 on touch) and as wide as its options, with its label only as the accessible name («Rol en Sede Norte»). It has no room for an error: a refusal is said by the screen's toast; only the notice that someone else changed it goes under it. A line of a settings page that explains it (the time zone, ticket 809) passes the id of its text in `aria-describedby`.
+- A control with no `Field` of its own that saves when it is chosen, such as the `Segmented` of the company's language, puts that notice under its row with `ChangeNotice`, always there so a screen reader hears it.
 - `AutoSelect` takes a `handle`: `choose(value)` saves as if the person had chosen it. «Reintentar», in the toast of a failure, uses it (`retry` of `SavedSelect`), so a second attempt that works also shows and says the ✓.
 
 - **E2 of ticket 542, a select saves when it changes.** In a record, choosing another «Tipo» saves it at once, with the ✓ and the screen's toast with «Deshacer».
