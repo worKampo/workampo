@@ -19,7 +19,9 @@ Cómo se ve el «?» dentro de la app está en [las páginas](../companies/pages
 
 ### La ayuda está en `/docs`, en el idioma de la persona (con sesión, el de su cuenta; si no, el que eligió antes de entrar; si no, el del navegador, e inglés en último lugar; una sesión caducada o que no se puede leer cuenta como no tener sesión), y cada idioma tiene su dirección fija (`/es/docs/`, `/en/docs/`, `/ca/docs/`)
 
-Último ticket: #438
+Así la ve quien la abre por su cuenta. Desde la app se abre en el idioma que la app muestra, que va en la dirección (`?lang=ca`) y manda sobre los demás. Uno que no tenemos, o mal escrito, se ignora. Abrirla no cambia el idioma de la cuenta ni guarda nada.
+
+Último ticket: #841
 
 ```gherkin
 @id:public-site-438-1
@@ -27,11 +29,22 @@ Example: La portada en mi idioma
   Given que mi idioma es catalán
   When abro "/docs"
   Then veo la portada de la ayuda en catalán, con el contacto de soporte
+
+@id:public-site-841-3
+Example: Abrir la ayuda por mi cuenta
+  Given que no he elegido idioma y mi navegador está en inglés
+  When abro "/docs" escribiendo la dirección
+  Then la veo en inglés, aunque mi empresa tenga otro por defecto
+
+@id:public-site-841-4
+Example: Un idioma que no existe
+  When alguien abre la ayuda con un idioma que no tenemos en la dirección
+  Then la ve como si no lo llevara
 ```
 
-### Toda dirección de ayuda llega a una página de la ayuda: las claves de la app a la guía más cercana (`team/member`, a la de `team`) o, sin ninguna, a la portada (`/docs`), y las del backoffice a la suya (`/docs/bo`); solo se redirige a páginas publicadas, nunca a la dirección pedida
+### Toda dirección de ayuda llega a una página de la ayuda: las claves de la app a la guía más cercana (`team/member`, a la de `team`) o, sin ninguna, a la portada (`/docs`), y las del backoffice a la suya (`/docs/bo`); solo se redirige a páginas publicadas, nunca a la dirección pedida, y se conserva el idioma que llevaba
 
-Último ticket: #835
+Último ticket: #841
 
 ```gherkin
 @id:public-site-438-2
@@ -66,6 +79,12 @@ Example: Un rol en el móvil
   Given que estoy en Roles, en la pestaña de Administrador
   When pulso el «?»
   Then se abre la guía de Roles
+
+@id:public-site-841-2
+Example: Un panel sin guía propia
+  Given que veo la app en catalán y mi navegador está en inglés
+  When pulso el «?» de un panel cuya dirección lleva a la guía más cercana
+  Then esa guía se abre en catalán
 ```
 
 ### La portada y el índice de las guías enseñan solo las publicadas, y «anterior» y «siguiente» las recorren en el orden de la portada
@@ -145,13 +164,22 @@ Example: Cada idioma, lo suyo
   Then no sale ningún resultado
 ```
 
-### El «?» de la app abre la guía de la pantalla en otra pestaña, en mi idioma, y el de un panel, su apartado
+### El «?» de la app abre la guía de la pantalla en otra pestaña, en el idioma que muestra la app, y el de un panel, su apartado
+
+Da igual si ese idioma viene de la cuenta, de la empresa o del navegador. «Ayuda» y «Novedades», en «Sobre worKampo», hacen lo mismo.
 
 El del inicio de una empresa abre la de sus primeros pasos. El de Mi cuenta abre la misma dentro de una empresa y sin ninguna.
 
-Último ticket: #835
+Último ticket: #841
 
 ```gherkin
+@id:public-site-841-1
+Example: La ayuda, en el idioma de la empresa
+  Given que no he elegido idioma en mi cuenta y mi navegador está en inglés
+  And mi empresa tiene el español por defecto
+  When pulso el «?» de Configuración
+  Then se abre la guía de Configuración en español
+
 @id:public-site-438-5
 Example: El «?» lleva a la ayuda
   Given que estoy en Estructura

@@ -1,4 +1,5 @@
 import type { AnyRoute } from '@tanstack/react-router'
+import { LANGUAGE_PARAM } from '@workampo/i18n'
 import type { DrawerMeta, PageMeta } from '../../router/_shared/page-meta'
 
 type HelpTarget = { key: string; section?: string }
@@ -56,8 +57,13 @@ export function drawerHelpKeyOf(
   return section ? { key, section } : { key }
 }
 
-export function helpHref({ key, section }: HelpTarget): string {
-  return `/docs/${key}${section ? `#${section}` : ''}`
+// In the language the app shows: the help does not know the company it is opened from. With no key, the help's home.
+export function helpHref({
+  key,
+  section,
+  language,
+}: Partial<HelpTarget> & { language: string }): string {
+  return `/docs${key ? `/${key}` : ''}?${LANGUAGE_PARAM}=${language}${section ? `#${section}` : ''}`
 }
 
 type TreeRoute = {

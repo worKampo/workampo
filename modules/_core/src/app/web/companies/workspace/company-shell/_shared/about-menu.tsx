@@ -15,6 +15,7 @@ import {
 } from '@workampo/ui/overlays'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { helpHref } from '../../../../_shared/help/help-key/help-key'
 import { useToast } from '../../../../_shared/toast/toast'
 
 const workspaceRoute = getRouteApi('/c/$slug')
@@ -79,12 +80,11 @@ export function AboutMenu() {
         <AboutButton label={t('shell.about.trigger')} />
       </MenuTrigger>
       <MenuContent aria-label={t('shell.about.menu')}>
-        {/* With no language: the Worker answers in the account's. */}
-        <MenuLink icon="help" href="/docs">
+        <MenuLink icon="help" href={helpHref({ language: i18n.language })}>
           {t('shell.about.help')}
         </MenuLink>
         {newsPublished ? (
-          <MenuLink icon="megaphone" href="/docs/changelog">
+          <MenuLink icon="megaphone" href={helpHref({ key: 'changelog', language: i18n.language })}>
             {t('shell.about.news')}
           </MenuLink>
         ) : (

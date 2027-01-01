@@ -76,7 +76,7 @@ describe('the record of an entry', () => {
     const links = within(dialog).getAllByRole('link')
     expect(links.map((link) => link.getAttribute('href'))).toEqual([
       // The «?» of the record's title.
-      '/docs/history#entry',
+      '/docs/history?lang=es#entry',
       '/c/northwind/structure?unit=as',
       // Its icon, beside the unit the change is about (ticket #662).
       '/c/northwind/history?unit=as',

@@ -1,6 +1,6 @@
 import { HELP_GUIDES, LEGAL_TEXTS, nearestGuide } from '@workampo/core/domain'
 import { type AppEnv, accountLanguage } from '@workampo/core/server'
-import { LANGUAGE_COOKIE, type Language } from '@workampo/i18n'
+import { LANGUAGE_COOKIE, LANGUAGE_PARAM, type Language } from '@workampo/i18n'
 import { isLanguage, resolveLanguage } from '@workampo/i18n/resolve-language'
 import type { Context, Hono } from 'hono'
 import { getCookie } from 'hono/cookie'
@@ -20,21 +20,22 @@ export function mountWeb(app: Hono<AppEnv>) {
 
   // A key of the app leads to its nearest published guide or, with none, to the help's home; the backoffice's,
   // to its one page (ADR-0025). Where to is always one of ours, never what was asked: no key leads out of the web.
+  // Only the language goes on, and only one we have.
   app.get('/docs', (c) => personPage(c, 'docs/'))
   app.get('/docs/bo', (c) => personPage(c, 'docs/bo/'))
-  app.get('/docs/bo/*', (c) => c.redirect('/docs/bo'))
+  app.get('/docs/bo/*', (c) => toHelp(c, '/docs/bo'))
   // Built only when there is news to publish (ADR-0086); until then it is one more key with no guide.
   app.get('/docs/changelog', async (c) => {
     const page = await personPage(c, 'docs/changelog/')
 
-    return page.status === 404 ? c.redirect('/docs') : page
+    return page.status === 404 ? toHelp(c, '/docs') : page
   })
-  app.get('/docs/changelog/', (c) => c.redirect('/docs/changelog'))
+  app.get('/docs/changelog/', (c) => toHelp(c, '/docs/changelog'))
   for (const { key } of HELP_GUIDES) app.get(`/docs/${key}`, (c) => personPage(c, `docs/${key}/`))
   app.get('/docs/*', (c) => {
     const guide = nearestGuide(c.req.path.slice('/docs/'.length), HELP_GUIDES)
 
-    return c.redirect(guide ? `/docs/${guide}` : '/docs')
+    return toHelp(c, guide ? `/docs/${guide}` : '/docs')
   })
 
   // A text that this build does not publish has no page, so its address answers 404, as any other under /legal/.
@@ -64,11 +65,25 @@ async function invitePage(env: AppEnv['Bindings'], url: string) {
   return response
 }
 
-// The account's language with a session (the person, 2026-12-25), then the one chosen before signing in,
-// then the browser's. No cache may keep it for anyone else: the browser asks again every time.
+// The language the address asks for, when it is one of ours: the one the app shows.
+function askedLanguage(c: Context<AppEnv>) {
+  const asked = c.req.query(LANGUAGE_PARAM)
+
+  return asked && isLanguage(asked) ? asked : undefined
+}
+
+function toHelp(c: Context<AppEnv>, path: string) {
+  const language = askedLanguage(c)
+
+  return c.redirect(language ? `${path}?${LANGUAGE_PARAM}=${language}` : path)
+}
+
+// The address's language, then the account's with a session (the person, 2026-12-25), then the one chosen
+// before signing in, then the browser's. No cache may keep it for anyone else: the browser asks again every time.
 async function personPage(c: Context<AppEnv>, path: string) {
   const chosen = getCookie(c, LANGUAGE_COOKIE)
   const language =
+    askedLanguage(c) ??
     (await accountLanguage(c)) ??
     (chosen && isLanguage(chosen) ? chosen : resolveLanguage(c.req.header('Accept-Language')))
   const response = await webPage(c.env, {

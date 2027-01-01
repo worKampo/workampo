@@ -168,10 +168,10 @@ describe('the help and the link of the drawer', () => {
     openPage({ path: `${PAGE}?item=7` })
     const open = await dialog()
 
-    expect(drawerHelp(open)?.getAttribute('href')).toBe('/docs/ajustes/item')
+    expect(drawerHelp(open)?.getAttribute('href')).toBe('/docs/ajustes/item?lang=es')
     expect(drawerHelp(open)?.getAttribute('target')).toBe('_blank')
     expect(screen.getByRole('link', { name: HELP_LABEL }).getAttribute('href')).toBe(
-      '/docs/ajustes',
+      '/docs/ajustes?lang=es',
     )
     expect(within(open).getByRole('button', { name: COPY_LABEL })).toBeTruthy()
   })
@@ -182,7 +182,9 @@ describe('the help and the link of the drawer', () => {
       staticData: { tabs: ['general', 'avanzado'], ...ITEM },
     })
 
-    expect(drawerHelp(await dialog())?.getAttribute('href')).toBe('/docs/ajustes/avanzado/item')
+    expect(drawerHelp(await dialog())?.getAttribute('href')).toBe(
+      '/docs/ajustes/avanzado/item?lang=es',
+    )
   })
 
   it('@id:companies-369-6 E6 a declared help replaces the key, with its section', async () => {
@@ -191,7 +193,9 @@ describe('the help and the link of the drawer', () => {
       staticData: { drawers: [{ param: 'item', help: 'home#primeros-pasos' }] },
     })
 
-    expect(drawerHelp(await dialog())?.getAttribute('href')).toBe('/docs/home#primeros-pasos')
+    expect(drawerHelp(await dialog())?.getAttribute('href')).toBe(
+      '/docs/home?lang=es#primeros-pasos',
+    )
   })
 
   it('@id:companies-369-6 E6 help: false hides the «?» and leaves the copy button', async () => {
@@ -207,7 +211,7 @@ describe('the help and the link of the drawer', () => {
     const open = await dialog()
 
     expect(within(open).queryByRole('button', { name: COPY_LABEL })).toBeNull()
-    expect(drawerHelp(open)?.getAttribute('href')).toBe('/docs/ajustes/item')
+    expect(drawerHelp(open)?.getAttribute('href')).toBe('/docs/ajustes/item?lang=es')
   })
 
   it('@id:companies-369-6 E6 a param the route does not declare opens the drawer with no «?»', async () => {

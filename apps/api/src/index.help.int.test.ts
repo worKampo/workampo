@@ -190,6 +190,60 @@ describe('the help in the language of the account', () => {
   }
 })
 
+const langOf = async (path: string, asked: Asked = {}) =>
+  (await (await help(path, asked)).text()).match(/<html[^>]*\slang="(\w+)"/)?.[1]
+
+describe('the help opened from the app, in the language it shows', () => {
+  for (const path of PAGES)
+    it(`@id:public-site-841-1 ${path}?lang=ca is in Catalan, before the cookie and the browser`, async () => {
+      const asked = { acceptLanguage: 'en', cookie: `${COOKIE}=es` }
+
+      expect(await shownIn(`${path}?lang=ca`, asked)).toBe('ca')
+    })
+
+  it('@id:public-site-841-1 comes before the account’s too, which stays as it was', async () => {
+    const cookie = `__Host-session=${await sessionIn('es')}`
+
+    const response = await help('/docs/settings?lang=ca', { acceptLanguage: 'en', cookie })
+
+    expect(response.headers.get('Set-Cookie')).toBeNull()
+    expect(await response.text()).toMatch(/<html[^>]*\slang="ca"/)
+    expect(await shownIn('/docs/settings', { acceptLanguage: 'en', cookie })).toBe('es')
+  })
+
+  for (const [path, to] of [
+    ['/docs/structure/unit', '/docs/structure'],
+    ['/docs/roles/admin', '/docs/roles'],
+    ['/docs/companies', '/docs'],
+    ['/docs/bo/companies', '/docs/bo'],
+    ['/docs/changelog/', '/docs/changelog'],
+  ] as const)
+    it(`@id:public-site-841-2 ${path} keeps it on the way to ${to}`, async () => {
+      const response = await help(`${path}?lang=ca`, { acceptLanguage: 'en' })
+
+      expect(response.status).toBe(302)
+      expect(response.headers.get('Location')).toBe(`${to}?lang=ca`)
+    })
+
+  for (const bad of [
+    'fr',
+    '',
+    'CA',
+    'ca-ES',
+    '../ca',
+    '%zz',
+    '%00',
+    '//evil.example',
+    'ca%0D%0AX:1',
+  ])
+    it(`@id:public-site-841-4 a language we do not have (${bad}) counts as absent`, async () => {
+      expect(await langOf(`/docs/settings?lang=${bad}`, { acceptLanguage: 'es' })).toBe('es')
+
+      const sent = await help(`/docs/structure/unit?lang=${bad}`, { acceptLanguage: 'es' })
+      expect(sent.headers.get('Location')).toBe('/docs/structure')
+    })
+})
+
 // Whatever is asked, the Location is the constant.
 async function expectSentTo(path: string, to: (typeof PAGES)[number]) {
   for (const asked of [{}, { acceptLanguage: 'ca', cookie: `${COOKIE}=es` }]) {

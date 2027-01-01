@@ -98,7 +98,7 @@ export function RouteDrawer({
   footer?: ReactNode
   children: ReactNode
 }) {
-  const { t } = useTranslation('common')
+  const { t, i18n } = useTranslation('common')
   const { copyLink } = useCopy()
   const { value, close, move } = useRouteDrawer(param)
   const last = useMatches().at(-1)
@@ -112,7 +112,7 @@ export function RouteDrawer({
     ...(titleCopy && { datum: titleCopy }),
     ...(target && {
       help: {
-        href: helpHref(target),
+        href: helpHref({ ...target, language: i18n.language }),
         label: t('drawer.help_new_tab'),
         tooltip: t('drawer.help'),
       },
