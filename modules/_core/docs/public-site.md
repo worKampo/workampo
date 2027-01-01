@@ -156,6 +156,13 @@ Example: El clic la deja abierta
   When pulso "Español" y saco el ratón
   Then la lista sigue abierta
   And se cierra al pulsar "Español" otra vez
+
+@id:public-site-834-3
+Example: Al tocar se abre solo pulsando
+  Given un móvil con un navegador que no abre listas al pasar el ratón por sí solo
+  When toco "Español" en la cabecera
+  Then la lista se abre al levantar el dedo, y sigue abierta
+  And se cierra al tocar "Español" otra vez
 ```
 
 ### Quien pide reducir el movimiento ve todo el contenido sin animaciones

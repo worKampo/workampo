@@ -86,6 +86,37 @@ for (const path of ['/es/', '/es/docs/']) {
   })
 }
 
+test.describe('with a finger', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
+
+  test('@id:public-site-834-3 without interestfor a touch opens the list of languages only as a press', async ({
+    page,
+  }) => {
+    await forgetInterest(page)
+    await page.goto('/es/')
+    const button = page.getByRole('button', { name: 'Idioma: Español', exact: true })
+    const list = languages(page)
+    const box = await button.boundingBox()
+    if (!box) throw new Error('The button has a place on the page')
+    const point = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+    const finger = await page.context().newCDPSession(page)
+
+    // The finger stays down longer than the wait of the hover: a quick tap would not tell them apart.
+    await finger.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] })
+    await page.waitForTimeout(250)
+    expect(await list.isVisible()).toBe(false)
+    await finger.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await expect(list).toBeVisible()
+    await page.waitForTimeout(500)
+    await expect(list).toBeVisible()
+
+    await button.tap()
+    await expect(list).toBeHidden()
+    await page.waitForTimeout(500)
+    await expect(list).toBeHidden()
+  })
+})
+
 // As a browser that does not know interestfor, such as Firefox: neither the attribute nor its property.
 async function forgetInterest(page: Page) {
   await page.addInitScript(() => {
