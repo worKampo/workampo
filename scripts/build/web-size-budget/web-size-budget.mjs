@@ -49,6 +49,7 @@ import { gzipSync } from 'node:zlib'
 // Ticket 325 raised both for the route of Mi cuenta with the names of its texts' files and new pieces in the entry, and because the list of languages, which it shares with /login, became a chunk of its own; the page and its texts (`account` namespace) load only when opened (/login 205,934 and the shell 168,625; budgets 205,600 and 168,500 before).
 // Ticket 769 raised both for the route of Mi cuenta with no company open and the names of its pieces in the entry, and because the top bar's frame and the company's row, which Mi cuenta shares with the card screens, became pieces of their own; the page, its list and its texts load only when opened (/login 206,652 and the shell 169,587; budgets 206,000 and 168,700 before).
 // Ticket 770 raised the signed-in shell for the texts of the Inicio's greeting, role and address in `companies`, in the three languages, and the names of its new pieces in the entry; the page and its pieces load only when a company opens (169,963; budget 169,700 before).
+// Ticket 770's review raised it for saving the name and the language at once: each save takes from the answer only what it sent, in the hook the account menu loads from the start (170,016; budget 170,000 before).
 // A screen as the web's build manifest names it: relative to apps/web.
 const fromWeb = (path) => posix.relative('apps/web', path)
 
@@ -66,7 +67,7 @@ export const BUDGETS = [
       'modules/_core/src/app/web/companies/selection/company-picker/company-picker.page.tsx',
     ),
     namespaces: ['common', 'access', 'companies'],
-    maxBytes: 170_000,
+    maxBytes: 170_100,
   },
 ]
 
