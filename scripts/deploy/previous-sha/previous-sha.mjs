@@ -10,13 +10,16 @@ const FULL_SHA = /^[0-9a-f]{40}$/
 /** '' when it is not among the last versions, or they cannot be read: the deploy itself is done. */
 export function previousSha({ env, sha }, io) {
   try {
-    const versions = JSON.parse(
-      io.run('wrangler', ['versions', 'list', '--env', env, '--json'], {
-        cwd: join(ROOT, WORKERS[0].dir),
-      }),
-    )
-    // Wrangler gives the last ten, oldest first. The tag is the SHA; a changed secret leaves one without.
-    const tags = versions.map((version) => version.annotations?.['workers/tag']).reverse()
+    const cwd = join(ROOT, WORKERS[0].dir)
+    const list = (what) =>
+      JSON.parse(io.run('wrangler', [what, 'list', '--env', env, '--json'], { cwd }))
+    // The tag is the SHA; a changed secret leaves a version without one.
+    const tagOf = new Map(list('versions').map((v) => [v.id, v.annotations?.['workers/tag']]))
+    // Wrangler uploads a version and then deploys it, so a cut between both leaves one never served:
+    // only the deployments say what was. They come oldest first.
+    const tags = list('deployments')
+      .reverse()
+      .flatMap((deployment) => deployment.versions.map((v) => tagOf.get(v.version_id)))
     const previous = tags.find(
       (tag) =>
         tag !== sha &&
