@@ -69,14 +69,24 @@ test('the history’s screen rises with the scroll, and hides earlier going back
   await expect.poll(below).toBeGreaterThan(goingDown + 10)
 })
 
-// The letters of the title that the script is moving.
+// The letters of the title that the script takes out of their place, each looked at when it is furthest.
 const scattered = (page: Page) =>
   page.evaluate(
     () =>
       document
         .getAnimations()
         .filter((animation) => !(animation instanceof CSSAnimation))
-        .filter(({ effect }) => (effect as KeyframeEffect).target?.closest('[data-loose]')).length,
+        .filter((animation) => {
+          const letter = (animation.effect as KeyframeEffect).target
+          if (!letter?.closest('[data-loose]')) return false
+          const now = animation.currentTime
+          // The script's OUT_MS.
+          animation.currentTime = 240
+          const { translate } = getComputedStyle(letter)
+          animation.currentTime = now
+
+          return translate.split(' ').some((length) => Math.abs(Number.parseFloat(length)) > 1)
+        }).length,
   )
 const lettersAtRest = (page: Page) =>
   expect
