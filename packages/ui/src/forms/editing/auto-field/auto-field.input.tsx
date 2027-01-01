@@ -11,6 +11,8 @@ type Props = Omit<ComponentProps<'input'>, 'value' | 'onChange'> & {
   suggestions: Suggestion[] | undefined
   // Which of ✓ and ✕ show over the end of the box, which leaves them room.
   keys: 'none' | 'discard' | 'both'
+  // Someone else changed it meanwhile: the amber frame, and the keys without the focus too.
+  warned: boolean
   onText: (text: string) => void
   onPick: (text: string) => void
 }
@@ -21,6 +23,7 @@ export function AutoFieldInput({
   value,
   suggestions,
   keys,
+  warned,
   onText,
   onPick,
   ...rest
@@ -29,9 +32,10 @@ export function AutoFieldInput({
   const input = {
     ...rest,
     className: cx(
-      'pe-9 pointer-coarse:pe-3',
+      !warned && 'pe-9 pointer-coarse:pe-3',
       keys === 'discard' && 'focus:pe-9.5 pointer-coarse:focus:pe-9.5',
       keys === 'both' && 'focus:pe-16.5 pointer-coarse:focus:pe-16.5',
+      warned && 'border-warn-dot! pe-16.5 pointer-coarse:pe-16.5',
     ),
   }
   if (suggestions) {

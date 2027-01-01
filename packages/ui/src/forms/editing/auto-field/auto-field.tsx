@@ -1,15 +1,13 @@
-import { type FocusEvent, type KeyboardEvent, useEffect, useId, useRef, useState } from 'react'
+import { type FocusEvent, type KeyboardEvent, useId } from 'react'
 import { Field } from '../../field/field'
 import { SelfSaving } from '../_shared/self-saving'
+import { leavesToQuestion } from '../auto-text/auto-text.guard'
+import { useAutoText } from '../auto-text/auto-text.hook'
 import { DataField } from '../data-field/data-field'
 import { reportMisuse, useEditSurface, usePendingReport } from '../edit-surface/edit-surface'
-import { leavesToQuestion, normalizer, useMounted } from './auto-field.guard'
 import { AutoFieldInput } from './auto-field.input'
-import { useSavedValue } from './auto-field.saved-value'
 import { AutoFieldSlot } from './auto-field.slot'
-import type { AutoFieldProps, AutoFieldResult } from './auto-field.types'
-
-const SAVED_MS = 1500
+import type { AutoFieldProps } from './auto-field.types'
 
 // docs/design/components.md, "Field that saves itself": one datum of a record or a settings page that saves on its own.
 export function AutoField(props: AutoFieldProps) {
@@ -40,159 +38,73 @@ function EditableAutoField({
   suggestions,
   labels,
 }: AutoFieldProps) {
-  const normalize = normalizer(keepSpaces)
-  const input = useRef<HTMLInputElement>(null)
   const hintId = useId()
-  const [draft, setDraft] = useState<string | null>(null)
-  const [error, setError] = useState<string | null>(null)
-  const [done, setDone] = useState(false)
-  const saving = useRef(false)
-  // The last text typed (null after Esc): an answer that finds it changed leaves the person's edit alone.
-  const latest = useRef<string | null>(null)
-  const leaving = useRef(false)
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
-  const mounted = useMounted()
-  useEffect(() => () => clearTimeout(timer.current), [])
-  const { saved, keep } = useSavedValue({ value, handle, input })
-  const shown = draft ?? saved
-  const dirty = normalize(shown) !== normalize(saved)
-  // What a commit must already compare against: the closure's `saved` is the old one.
-  const current = useRef(saved)
-  current.current = saved
+  const text = useAutoText({ value, handle, keepSpaces, onSave })
+  const { input, dirty, error } = text
+  const warned = text.notice !== null
   // Typed and not saved: closing the record around it asks first.
   usePendingReport(dirty)
-  const showKeys = dirty || error !== null
   // A refused value shows only ✕.
   let keys: 'none' | 'discard' | 'both' = 'none'
-  if (showKeys) keys = error ? 'discard' : 'both'
-
-  // Out of the field without the save that leaving it does: its text may be saved written another way.
-  const leave = (field: HTMLInputElement | null) => {
-    leaving.current = true
-    field?.blur()
-    leaving.current = false
-  }
-
-  const commit = async (raw: string, fromEnter: boolean) => {
-    if (saving.current) return
-    const next = normalize(raw)
-    if (next === normalize(current.current)) {
-      setDraft(null)
-      setError(null)
-      return
-    }
-    saving.current = true
-    latest.current = raw
-    setDone(false) // a new attempt: the ✓ of the one before is over
-    clearTimeout(timer.current)
-    let result: AutoFieldResult
-    try {
-      result = await onSave(next)
-    } catch {
-      result = { status: 'failed' }
-    } finally {
-      saving.current = false
-    }
-    // Typed or put back meanwhile: the answer is about an older text.
-    const edited = latest.current !== raw
-    if (result.status === 'saved') {
-      const to = result.value ?? next
-      current.current = to
-      keep(to)
-      setDone(true)
-      clearTimeout(timer.current)
-      timer.current = setTimeout(() => setDone(false), SAVED_MS)
-    }
-    if (edited) {
-      // The person left before the answer: what they typed last saves now. Still in the field, leaving saves it.
-      const typed = latest.current
-      if (typed !== null && mounted.current && document.activeElement !== input.current) {
-        void commit(typed, false)
-      }
-      return
-    }
-    if (result.status === 'invalid') {
-      // Enter keeps the focus in the field, where Esc cancels; a click away is left alone.
-      setDraft(raw)
-      setError(result.error)
-      return
-    }
-    setDraft(null)
-    setError(null)
-    if (result.status === 'saved' && fromEnter) leave(input.current)
-  }
-
-  // Esc and ✕: back to what is saved, saving nothing; the blur that follows is not a leave that saves.
-  const discard = (field: HTMLInputElement) => {
-    setDraft(null)
-    setError(null)
-    latest.current = null
-    leave(field)
-  }
+  if (error !== null) keys = 'discard'
+  else if (dirty || warned) keys = 'both'
 
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key === 'Enter') {
       event.preventDefault()
-      void commit(event.currentTarget.value, true)
+      text.save()
     } else if (event.key === 'Escape') {
       // Clean, Esc is the dialog's or the page's: it closes what is around the field.
-      if (!dirty && error === null) return
+      if (keys === 'none') return
       event.preventDefault()
       event.stopPropagation()
-      discard(event.currentTarget)
+      text.discard()
     }
   }
 
   return (
-    <Field label={label} help={help || undefined} error={error}>
-      {(control) => {
-        const type = (text: string) => {
-          latest.current = text
-          setDraft(text)
-          setError(null)
-        }
-        const shared = {
-          ref: input,
-          placeholder,
-          maxLength,
-          'aria-describedby': hintId,
-          keys,
-          onKeyDown,
-          onBlur: (event: FocusEvent<HTMLInputElement>) => {
-            if (leaving.current) return
-            if (leavesToQuestion(event)) return
-            void commit(event.currentTarget.value, false)
-          },
-        }
-
-        return (
-          <div className="group relative">
-            <AutoFieldInput
-              {...shared}
-              control={control}
-              value={shown}
-              suggestions={suggestions}
-              onText={type}
-              onPick={(text) => void commit(text, true)}
-            />
-            <span id={hintId} className="sr-only">
-              {labels.hint}
-            </span>
-            <AutoFieldSlot
-              keys={keys}
-              done={done && !dirty}
-              labels={labels}
-              onEdit={() => input.current?.focus()}
-              onSave={() => {
-                if (input.current) void commit(input.current.value, true)
-              }}
-              onDiscard={() => {
-                if (input.current) discard(input.current)
-              }}
-            />
-          </div>
-        )
-      }}
+    <Field label={label} help={help || undefined} error={error} warning={text.notice}>
+      {(control) => (
+        <div className="group relative">
+          <AutoFieldInput
+            ref={input}
+            placeholder={placeholder}
+            maxLength={maxLength}
+            aria-describedby={hintId}
+            keys={keys}
+            warned={warned}
+            onKeyDown={onKeyDown}
+            onBlur={(event: FocusEvent<HTMLInputElement>) => {
+              if (!leavesToQuestion(event)) text.left(event.currentTarget.value)
+            }}
+            control={control}
+            value={text.shown}
+            suggestions={suggestions}
+            onText={text.type}
+            onPick={text.pick}
+          />
+          <span id={hintId} className="sr-only">
+            {labels.hint}
+          </span>
+          <AutoFieldSlot
+            keys={keys}
+            held={warned}
+            done={text.done && !dirty}
+            labels={
+              warned
+                ? {
+                    ...labels,
+                    save: labels.keepMine ?? labels.save,
+                    discard: labels.keepTheirs ?? labels.discard,
+                  }
+                : labels
+            }
+            onEdit={() => input.current?.focus()}
+            onSave={text.save}
+            onDiscard={text.discard}
+          />
+        </div>
+      )}
     </Field>
   )
 }

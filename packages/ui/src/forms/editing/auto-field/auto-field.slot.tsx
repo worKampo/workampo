@@ -1,4 +1,5 @@
 import type { MouseEvent } from 'react'
+import { cx } from '../../../_shared/cx'
 import { DeferredTooltip } from '../../../overlays/deferred-tooltip/deferred-tooltip'
 import { FormsIcons } from '../../forms-icons'
 
@@ -11,6 +12,7 @@ const holdFocus = (event: MouseEvent) => event.preventDefault()
 // The right slot of the field is its state: ✓ and ✕ once the value changed, the check after saving, the pencil on hover.
 export function AutoFieldSlot({
   keys,
+  held = false,
   done,
   labels,
   onEdit,
@@ -18,6 +20,8 @@ export function AutoFieldSlot({
   onDiscard,
 }: {
   keys: 'none' | 'discard' | 'both'
+  // ✓ and ✕ show without the focus too: the field waits for the person to choose.
+  held?: boolean
   done: boolean
   labels: { edit: string; saved: string; save: string; discard: string }
   onEdit: () => void
@@ -28,7 +32,12 @@ export function AutoFieldSlot({
     <>
       {keys !== 'none' && (
         // Out of the tab order: with a keyboard, Enter and Esc are there. On touch they show too, with no tooltip.
-        <span className="absolute end-1 top-1/2 hidden -translate-y-1/2 gap-0.5 group-focus-within:flex">
+        <span
+          className={cx(
+            'absolute end-1 top-1/2 -translate-y-1/2 gap-0.5',
+            held ? 'flex' : 'hidden group-focus-within:flex',
+          )}
+        >
           {keys === 'both' && (
             <DeferredTooltip content={`${labels.save} · Enter`}>
               <button
@@ -66,7 +75,7 @@ export function AutoFieldSlot({
           {FormsIcons.saved}
         </span>
       )}
-      {!done && (
+      {!done && !held && (
         <DeferredTooltip content={labels.edit}>
           <button
             type="button"

@@ -4,7 +4,7 @@ import { FormsIcons } from '../forms-icons'
 
 type ControlProps = { id: string; 'aria-invalid'?: true; 'aria-describedby'?: string }
 
-// The label, the address an input makes, a fixed hint, the status (error, success or help) and the ids
+// The label, the address an input makes, a fixed hint, the status (error, warning, success or help) and the ids
 // that tie them to the control. `address` is the full address under a slug field, with the slug in bold
 // (docs/design/components.md, "Address field"). `group` is for a control that names itself, such as a
 // radiogroup: the label is text, not a `label` that would point at nothing.
@@ -16,6 +16,7 @@ export function Field({
   help,
   success,
   error,
+  warning,
   group,
   beside,
   children,
@@ -28,6 +29,8 @@ export function Field({
   help?: ReactNode
   success?: ReactNode
   error?: ReactNode
+  // What is there is right and something about it needs a look, such as someone else's change.
+  warning?: ReactNode
   group?: boolean
   // At the right of the control, which takes the rest of the width: an icon about what is chosen.
   beside?: ReactNode
@@ -35,7 +38,7 @@ export function Field({
 }) {
   const id = useId()
   // || and not ??: a false or empty error or success means none, so the help still shows.
-  const message = error || success || help
+  const message = error || warning || success || help
   const messageId = `${id}-message`
   const hintId = `${id}-hint`
   const addressId = `${id}-address`
@@ -43,7 +46,8 @@ export function Field({
   const describedBy = [message && messageId, hint && hintId, address && addressId, count && countId]
     .filter(Boolean)
     .join(' ')
-  const positive = !error && Boolean(success)
+  const warned = !error && Boolean(warning)
+  const positive = !(error || warning) && Boolean(success)
   const alone = children({
     id,
     ...(error ? { 'aria-invalid': true } : {}),
@@ -112,14 +116,16 @@ export function Field({
         className={cx(
           'text-xs leading-4',
           Boolean(error) && 'flex items-start gap-1 text-neg',
+          warned && 'flex items-start gap-1.5 text-warn-text',
           positive && 'flex items-start gap-1 text-pos',
-          !(error || positive) && 'text-text-2',
+          !(error || warned || positive) && 'text-text-2',
           // Empty, it must not add the column gap under the control.
           !message && '-mt-1.5',
         )}
       >
         {/* The state is never told by colour alone (WCAG 1.4.1). */}
         {Boolean(error) && FormsIcons.error}
+        {warned && FormsIcons.warning}
         {positive && FormsIcons.positive}
         {message}
       </p>
