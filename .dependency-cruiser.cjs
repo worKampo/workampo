@@ -167,6 +167,7 @@ module.exports = {
         pathNot: [
           '^modules/_core/src/server/use-cases/access/identity/',
           '^modules/_core/src/server/use-cases/access/access\\.test-support\\.ts$',
+          '^modules/_core/src/server/use-cases/access/staff/staff\\.test-support\\.ts$',
           // The server/testing gate, which no-tests-in-production keeps out of production code.
           '^modules/_core/src/server/testing\\.ts$',
           '^apps/api/test/',

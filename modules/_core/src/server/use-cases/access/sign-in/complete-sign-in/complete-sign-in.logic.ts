@@ -15,7 +15,12 @@ import { hashSessionToken, newSessionToken } from '../../session/session-token/s
 // DB_GLOBAL, and the copy queue for a changed email.
 export type SignInEnv = CopiesEnv
 type Env = SignInEnv
-type SignIn = { identity: VerifiedIdentity; previousSessionToken?: string | undefined }
+type SignIn = {
+  identity: VerifiedIdentity
+  previousSessionToken?: string | undefined
+  /** The member of the staff who enters the backoffice: the session is of there, not of the app. */
+  staff?: { id: string; userId: string | null }
+}
 type User = { id: string; email: string }
 
 // One use case for the code and for Google: the provider has already verified the identity.
@@ -32,7 +37,7 @@ export async function completeSignIn(env: Env, signIn: SignIn) {
   }
 }
 
-async function signInOnce(env: Env, { identity, previousSessionToken }: SignIn) {
+async function signInOnce(env: Env, { identity, previousSessionToken, staff }: SignIn) {
   const now = new Date()
   const at = now.toISOString()
 
@@ -50,6 +55,9 @@ async function signInOnce(env: Env, { identity, previousSessionToken }: SignIn) 
   if (decision.kind === 'refuse') throw new AccessError(decision.code)
 
   const user = userOf({ decision, now, current: userBySubject })
+  // The email is the staff member's, and the account the provider opens is another.
+  if (staff?.userId && staff.userId !== user.id) throw new AccessError('access.not_staff')
+
   const emailChanged = decision.kind === 'open' && !!decision.newEmail
   const altKey = decision.kind === 'create' ? await freeAltKey(env) : null
   const sessionToken = newSessionToken()
@@ -63,6 +71,7 @@ async function signInOnce(env: Env, { identity, previousSessionToken }: SignIn) 
       },
     }),
     ...(emailChanged && { emailChange: { ...user, at } }),
+    ...(staff && { staffId: staff.id }),
     session: {
       id: newId(now),
       userId: user.id,

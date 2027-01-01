@@ -27,6 +27,7 @@
     "invalid_state": "No se ha podido completar la entrada. Vuelve a intentarlo.",
     "google_failed": "No se ha podido entrar con Google. Vuelve a intentarlo.",
     "unauthenticated": "Tu sesión ha terminado. Vuelve a entrar.",
-    "invalid_request": "No se ha podido guardar el cambio. Vuelve a intentarlo."
+    "invalid_request": "No se ha podido guardar el cambio. Vuelve a intentarlo.",
+    "not_staff": "Este email no tiene acceso al backoffice."
   }
 }

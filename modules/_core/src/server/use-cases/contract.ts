@@ -1,8 +1,9 @@
 import { Hono } from 'hono'
 import { retryAfter } from './_shared/rate-limit/retry-after/retry-after.middleware'
 import { accessRouter } from './access/access.router'
+import { staffRouter } from './access/staff.router'
 import { companiesRouter } from './companies/companies.router'
-import type { AppEnv } from './env'
+import type { AppEnv, BoEnv } from './env'
 
 // The core's routes under /api, as apps/api mounts them. app/use-cases imports AppType as a type only,
 // as #server/use-cases/contract: the typed contract of hc (ADR-0019).
@@ -13,3 +14,8 @@ export const coreApi = new Hono<AppEnv>()
   .route('/', companiesRouter)
 
 export type AppType = typeof coreApi
+
+// The backoffice's, mounted by apps/bo at its own host: nothing of the app's answers there.
+export const boApi = new Hono<BoEnv>().basePath('/api').use(retryAfter).route('/', staffRouter)
+
+export type BoAppType = typeof boApi

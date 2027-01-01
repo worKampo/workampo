@@ -12,5 +12,5 @@ export { purgeCreationRequests } from './server/use-cases/companies/creation/pur
 export { CompaniesError } from './server/use-cases/companies/errors'
 export { finishRemovals } from './server/use-cases/companies/members/finish-removals/finish-removals.logic'
 export { requireMember } from './server/use-cases/companies/require-member.middleware'
-export { coreApi } from './server/use-cases/contract'
-export { type AppEnv, parseCoreEnv } from './server/use-cases/env'
+export { boApi, coreApi } from './server/use-cases/contract'
+export { type AppEnv, type BoEnv, parseBoEnv, parseCoreEnv } from './server/use-cases/env'
