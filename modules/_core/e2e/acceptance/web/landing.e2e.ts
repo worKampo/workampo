@@ -343,6 +343,27 @@ test('@id:public-site-435-6 with reduced motion nothing moves and all the conten
   expect(faded).toEqual([])
 })
 
+test('@id:public-site-794-7 with reduced motion neither the loose letters nor the screen of the history move', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  const moving = () => page.evaluate(() => document.getAnimations().length)
+  await page.locator('[data-loose] span').first().hover()
+  expect(await moving()).toBe(0)
+
+  const capture = captures(page).last()
+  const place = () =>
+    capture.evaluate((node) => Math.round(node.getBoundingClientRect().top + scrollY))
+  const before = await place()
+  await capture.scrollIntoViewIfNeeded()
+  await page.mouse.wheel(0, -300)
+  // The script has seen that the page goes back up.
+  await expect(page.locator('html')).toHaveAttribute('data-up', '')
+  expect(await place()).toBe(before)
+  expect(await moving()).toBe(0)
+})
+
 test('@id:public-site-435-7 «Copiar la dirección» copies the contact address and says «Copiada»', async ({
   page,
   context,

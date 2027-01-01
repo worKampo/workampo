@@ -132,7 +132,9 @@ Example: La lista se cierra donde se abrió
 
 ### Quien pide reducir el movimiento ve todo el contenido sin animaciones
 
-Último ticket: #435
+Para los demás, las secciones se mueven con el scroll. La pantalla del historial sube desde abajo y, al volver hacia arriba, se esconde antes. Con ratón, al pasar por «papeles sueltos» sus letras se desordenan y vuelven a su sitio, una vez por pasada. Sin scripts se lee todo igual.
+
+Último ticket: #794
 
 ```gherkin
 @id:public-site-435-6
@@ -140,6 +142,12 @@ Example: Sin movimiento para quien lo pide
   Given mi dispositivo pide reducir el movimiento
   When abro la landing y bajo hasta el final
   Then nada se mueve y veo todo el contenido
+
+@id:public-site-794-7
+Example: Ni las letras ni la pantalla del historial
+  Given mi dispositivo pide reducir el movimiento
+  When paso el ratón por "papeles sueltos", y bajo y subo por la página
+  Then no se mueve nada
 ```
 
 ### El contacto es una dirección de email que se puede copiar

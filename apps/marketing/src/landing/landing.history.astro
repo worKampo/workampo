@@ -70,16 +70,56 @@ const { history } = Astro.props.t
   @media (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: view()) {
       .app {
-        animation: app-up linear both;
-        animation-timeline: --section;
-        animation-range: entry 20% entry 100%;
+        translate: 0 calc(var(--down) * (1 - var(--is-up)) + var(--back) * var(--is-up));
+        transition: --is-up 0.35s ease-out;
+        animation:
+          climb linear both,
+          sink linear both;
+        animation-timeline: --section, --section;
+        animation-range: entry 45% entry 106%, entry 85% entry 107%;
+      }
+
+      :global([data-up]) .app {
+        --is-up: 1;
+      }
+
+      @media (max-width: 760px) {
+        .app {
+          animation-range: entry 30% entry 92%, entry 74% entry 98%;
+        }
       }
     }
   }
 
-  @keyframes app-up {
+  /* The screen rises from the bottom edge with the scroll. Going back up (data-up, landing.script.ts) it follows
+     another path, which hides it earlier; --is-up goes from one to the other with no jump. */
+  @property --down {
+    syntax: "<percentage>";
+    inherits: false;
+    initial-value: 0%;
+  }
+
+  @property --back {
+    syntax: "<percentage>";
+    inherits: false;
+    initial-value: 0%;
+  }
+
+  @property --is-up {
+    syntax: "<number>";
+    inherits: false;
+    initial-value: 0;
+  }
+
+  @keyframes climb {
     from {
-      translate: 0 22%;
+      --down: 95%;
+    }
+  }
+
+  @keyframes sink {
+    from {
+      --back: 95%;
     }
   }
 </style>
