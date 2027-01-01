@@ -29,7 +29,7 @@ const signInLink = (page: Page) =>
   page.locator('header').getByRole('link', { name: 'Entrar', exact: true })
 // The cover's is the first of the two: the other closes the page.
 const createLink = (page: Page) =>
-  page.getByRole('link', { name: 'Crear mi empresa', exact: true }).first()
+  page.getByRole('link', { name: 'Empieza gratis', exact: true }).first()
 const languages = (page: Page) => page.locator('#languages')
 const captures = (page: Page) =>
   page.locator('picture:has(source[media*="prefers-color-scheme"]) img')
@@ -71,7 +71,7 @@ async function scrollToTheEnd(page: Page) {
   await expect(page.locator('footer')).toBeInViewport()
 }
 
-test('@id:public-site-435-1 without a session, / shows the landing with «Entrar» in the header and «Crear mi empresa» on the cover', async ({
+test('@id:public-site-435-1 without a session, / shows the landing with «Entrar» in the header and «Empieza gratis» on the cover', async ({
   page,
 }) => {
   const response = await page.goto('/')
@@ -82,6 +82,9 @@ test('@id:public-site-435-1 without a session, / shows the landing with «Entrar
   expect(pathOf(page)).toBe('/')
   await expect(page.locator('html')).toHaveAttribute('lang', 'es')
   await expect(title(page)).toBeVisible()
+  await expect(
+    page.getByText('La historia y el sitio de cada animal, a mano de todo el equipo.'),
+  ).toBeVisible()
   await expect(signInLink(page)).toHaveAttribute('href', '/login?lang=es')
   await expect(createLink(page)).toHaveAttribute('href', '/login?lang=es')
 
@@ -89,6 +92,79 @@ test('@id:public-site-435-1 without a session, / shows the landing with «Entrar
 
   await expect(page).toHaveURL(/\/login\?lang=es$/)
   await expect(page.getByRole('button', { name: 'Continuar', exact: true })).toBeVisible()
+})
+
+test('@id:public-site-794-1 «¿Hablamos?» on the cover goes down to the contact', async ({
+  page,
+}) => {
+  await page.goto('/')
+  const contact = page.getByRole('heading', { level: 2, name: '¿Prefieres hablarlo antes?' })
+  await expect(contact).not.toBeInViewport()
+
+  await page.getByRole('link', { name: '¿Hablamos?', exact: true }).click()
+
+  await expect(contact).toBeInViewport()
+})
+
+test('@id:public-site-794-2 the pilot is told once, beside the button that closes the page', async ({
+  page,
+}) => {
+  await page.goto('/')
+
+  const pilot = page.getByText('Estamos en fase piloto. Sin tarjeta.')
+  await expect(pilot).toHaveCount(1)
+  await expect(
+    page
+      .locator('section')
+      .filter({ has: page.getByRole('heading', { name: 'El primer número lo pones tú' }) })
+      .filter({ has: page.getByRole('link', { name: 'Empieza gratis', exact: true }) })
+      .filter({ has: pilot }),
+  ).toHaveCount(1)
+})
+
+test('@id:public-site-794-5 the camera of the cover tells whose the photo is, and the footer does not', async ({
+  page,
+}) => {
+  await page.goto('/')
+  const author = page.getByRole('link', { name: 'Vista Alegre baserria', exact: true })
+  const licence = page.getByRole('link', { name: 'CC BY-SA 3.0', exact: true })
+  await expect(author).toBeHidden()
+
+  await page.getByRole('button', { name: 'Sobre la foto', exact: true }).click()
+
+  await expect(author).toBeVisible()
+  await expect(licence).toBeVisible()
+  await expect(page.getByText('(retocada)')).toBeVisible()
+  await expect(page.locator('footer')).not.toContainText('Foto')
+
+  await page.keyboard.press('Escape')
+  await expect(author).toBeHidden()
+})
+
+test('@id:public-site-794-6 on a phone 320 px wide nothing is cut and nothing scrolls sideways', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+
+  for (const path of ['/es/', '/en/', '/ca/']) {
+    await page.goto(path)
+    await page.evaluate(() => document.fonts.ready)
+    // The page clips what sticks out, so each text is measured too.
+    const { width, cut } = await page.evaluate(() => ({
+      width: document.documentElement.scrollWidth,
+      cut: [...document.querySelectorAll('h1, h2, h2 span, p, a, button, li, svg text')]
+        .filter((node) => !node.closest('.sr-only') && node.checkVisibility())
+        .filter((node) => {
+          const { left, right } = node.getBoundingClientRect()
+
+          return left < 0 || right > innerWidth
+        })
+        .map((node) => node.outerHTML.slice(0, 120)),
+    }))
+    expect(width, path).toBe(320)
+    expect(cut, path).toEqual([])
+  }
 })
 
 test('@id:public-site-435-2 with a session, «Entrar» leads to my company without signing in again', async ({

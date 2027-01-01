@@ -10,7 +10,14 @@
     "title_start": "El teu ramat al dia,",
     "title_before": "sense",
     "title_loose": "papers solts",
-    "create": "Crea la meva empresa"
+    "line": "La història i el lloc de cada animal, a mà de tot l’equip.",
+    "create": "Comença gratis",
+    "talk": "En parlem?"
+  },
+  "photo": {
+    "about": "Sobre la foto",
+    "credit": "Foto: ",
+    "edited": " (retocada)"
   },
   "number": {
     "title_1": "Amb el número,",
@@ -18,25 +25,25 @@
     "title_3": "de la vaca",
     "text_start": "Busca el cròtal o el número de la finca i ",
     "text_strong": "surt la seva fitxa",
-    "text_end": ": qui és, en quin lot està, en quin lloc i què li ha passat.",
+    "text_end": ": qui és, on és i què li ha passat, sense buscar a la llibreta.",
     "capture_alt": "Fitxa de la vaca 0045 a {{appName}}: frisona, 4 anys i 9 mesos, al lot Hospital i a la quadra vella"
   },
   "history": {
     "title_1": "El que li passa,",
     "title_2": "amb la data",
-    "text_start": "Apunta parts, tractaments i canvis de lloc. Queda què va passar, quin dia i ",
-    "text_strong": "qui ho va apuntar",
+    "text_start": "Apunta parts, tractaments i canvis de lloc. Queda el dia i qui ho va apuntar: ",
+    "text_strong": "ningú ho ha de recordar",
     "capture_alt": "Història de la vaca 0045 a {{appName}}: posada a Hospital el 12 de desembre, etiqueta Coixesa l'11, etiqueta Molt mansa el 5 i cròtal electrònic llegit el 3"
   },
   "farm": {
     "title_1": "Saps on és",
     "title_2": "cada una",
-    "text_start": "Crea la teva finca amb les parcel·les, naus i corrals. ",
-    "text_strong": "Cada lot té el seu lloc",
+    "text_start": "Crea la teva finca amb les parcel·les, naus i corrals. Qui et cobreixi un dia sap ",
+    "text_strong": "on és cada lot",
     "field": "Parcel·la Nord",
-    "field_group": "Seques del prat, 2 vaques",
+    "field_group": "2 vaques eixutes",
     "barn": "La Quadra Vella",
-    "barn_group": "Hospital, la 0045"
+    "barn_group": "La 0045"
   },
   "team": {
     "title_1": "Cadascú entra",
@@ -46,20 +53,18 @@
     "text_end": " en quins llocs entra i si pot apuntar o només mirar.",
     "company": "Tota l’empresa",
     "owner": "Ho decideix tot",
-    "admin": "Convida i organitza",
-    "farm_initials": "FR",
     "farm": "Finca El Robledal",
     "editor": "Apunta el que passa",
-    "yard_initials": "EP",
     "yard": "Engreix del poble",
-    "invited": "Invitació enviada"
+    "viewer": "Només mira"
   },
   "start": {
     "title_1": "El primer número",
     "title_2": "el poses tu",
     "text_start": "Entra amb el teu correu i ",
     "text_strong": "crea la teva empresa",
-    "text_end": ". La revisem i, quan estigui activa, afegeixes la teva finca i els teus animals."
+    "text_end": ". Després afegeixes la teva finca i els teus animals.",
+    "pilot": "Estem en fase pilot. Sense targeta."
   },
   "contact": {
     "title_1": "T’estimes més",
@@ -85,8 +90,6 @@
       "dpa": "Encàrrec del tractament",
       "subprocessors": "Subencarregats"
     },
-    "copyright": "© 2026 {{appName}}. Les teves dades es guarden a la UE.",
-    "photo": "Foto: ",
-    "photo_edited": ", retocada"
+    "copyright": "© 2026 {{appName}}"
   }
 }

@@ -20,17 +20,31 @@ La landing de cada empresa no tiene reglas todavía: las primeras llegan con el 
 
 ### La web de worKampo está en `/`, en el idioma del navegador (inglés si no es español, inglés ni catalán), y lleva a entrar
 
-Todos los enlaces de la web que llevan a la entrada, los de entrar y los de crear la empresa, le pasan el idioma de la página: [cómo lo usa la entrada](access/sign-in.md). En inglés el de entrar dice «Open app», porque con la sesión abierta lleva directo dentro.
+Todos los enlaces de la web que llevan a la entrada, los de entrar y los de «Empieza gratis», le pasan el idioma de la página: [cómo lo usa la entrada](access/sign-in.md). En inglés el de entrar dice «Open app», porque con la sesión abierta lleva directo dentro. Quien prefiere hablar antes tiene «¿Hablamos?» en la portada.
 
-Último ticket: #778
+La web dice que worKampo está en fase piloto y no pide tarjeta, solo al final, junto al botón. Nunca dice «gratis para siempre».
+
+Último ticket: #794
 
 ```gherkin
 @id:public-site-435-1
 Example: La landing en la raíz
   Given no tengo sesión y mi navegador pide español
   When abro "/"
-  Then veo "Tu ganado al día, sin papeles sueltos"
-  And "Entrar" en la cabecera y "Crear mi empresa" en la portada
+  Then veo "Tu ganado al día, sin papeles sueltos" y debajo su línea
+  And "Entrar" en la cabecera y "Empieza gratis" en la portada, que llevan a la entrada en español
+
+@id:public-site-794-1
+Example: Hablar antes de empezar
+  Given estoy en la portada de la landing
+  When pulso "¿Hablamos?"
+  Then bajo a la sección de contacto
+
+@id:public-site-794-2
+Example: Es una prueba piloto
+  When bajo hasta "El primer número lo pones tú"
+  Then junto al botón dice "Estamos en fase piloto. Sin tarjeta."
+  And en la portada no lo dice
 
 @id:public-site-435-2
 Example: Con sesión, "Entrar" lleva dentro
@@ -61,6 +75,31 @@ Example: Las capturas, como el sistema de quien visita
   When abro la landing
   Then las dos capturas de la app se ven claras
   And el resto de la página sigue oscuro
+```
+
+### La landing cabe entera en un móvil de 320 px
+
+Último ticket: #794
+
+```gherkin
+@id:public-site-794-6
+Example: En un móvil de 320 px
+  When abro la landing
+  Then nada se corta ni hay scroll lateral
+```
+
+### La foto de la portada dice de quién es, en la propia foto
+
+Su autor y su licencia piden que se les nombre. Es provisional: se va con la foto propia.
+
+Último ticket: #794
+
+```gherkin
+@id:public-site-794-5
+Example: De quién es la foto
+  When pulso la cámara de la portada
+  Then veo su autor, su licencia y "(retocada)"
+  And en el pie ya no sale
 ```
 
 ### Cada idioma tiene su dirección fija (`/es/`, `/en/`, `/ca/`) y la cabecera lleva a ellas

@@ -17,6 +17,7 @@ const { start, cover } = t
     </h2>
     <p>{start.text_start}<b>{start.text_strong}</b>{start.text_end}</p>
     <a class="button main" href={signInPath(lang)}>{cover.create}</a>
+    <p class="pilot">{start.pilot}</p>
   </div>
   <div class="tag">
     <EarTag>
@@ -43,6 +44,15 @@ const { start, cover } = t
 
   .button {
     margin-top: clamp(1.1rem, 3.4svh, 2.25rem);
+  }
+
+  /* While the pilot lasts. */
+  .pilot {
+    margin: 0.7rem 0 0;
+    color: #9db094;
+    font-weight: 400;
+    font-size: 1rem;
+    line-height: 1.4;
   }
 
   .tag {
@@ -72,6 +82,10 @@ const { start, cover } = t
 
     .button {
       margin-top: 1.25rem;
+    }
+
+    .pilot {
+      text-align: center;
     }
 
     .tag {

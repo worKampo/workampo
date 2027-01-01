@@ -26,7 +26,7 @@ const { history } = Astro.props.t
     padding-right: var(--gutter);
     padding-left: var(--side);
     color: var(--paper);
-    background: #17291b;
+    background: var(--night);
   }
 
   .app {
@@ -34,10 +34,11 @@ const { history } = Astro.props.t
     min-height: 0;
     margin-top: clamp(1rem, 3.2svh, 2.25rem);
     overflow: hidden;
-    border: 9px solid var(--frame);
+    border: 9px solid var(--case);
     border-bottom: 0;
     border-radius: 32px 32px 0 0;
-    background: #1a1d1b;
+    background: var(--case);
+    box-shadow: 0 0 0 1px var(--case-edge);
 
     & img {
       display: block;

@@ -4,6 +4,8 @@
   color-scheme: dark;
   --field: #1b3d1d;
   --night: #0f1a11;
+  /* The footer, darker than the contact: the fence stands on the edge between the two. */
+  --ground: #0a100b;
   --paper: #e9f1e1;
   --ink: #17201b;
   /* The ear tag and the main button, nothing else. */
@@ -11,7 +13,9 @@
   --tag-edge: #c98f00;
   /* The logo's orange: only small round pieces and the line under a link. */
   --sun: #f25e18;
-  --frame: #2c3a2e;
+  /* The case of both captures of the app, the light one and the dark one: near black, with a faint light on its edge. */
+  --case: #0a0c0b;
+  --case-edge: #ffffff2e;
   --font-title: "Archivo Variable", Impact, sans-serif;
   --font-text: "Source Sans 3 Variable", system-ui, sans-serif;
   --gutter: clamp(1.25rem, 4.5vw, 5rem);
@@ -30,7 +34,7 @@ body {
 }
 
 html {
-  background: var(--night);
+  background: var(--ground);
 }
 
 body {

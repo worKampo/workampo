@@ -40,15 +40,7 @@ const legal = await footerLegal(lang)
       )
     }
   </div>
-  <div class="fine">{t.footer.copyright}</div>
-  <!-- The licence of the cover photo asks for its credit. -->
-  <div class="fine credit">
-    {t.footer.photo}<a href="https://commons.wikimedia.org/wiki/File:Behi_frisiarrak.jpg"
-      >Vista Alegre baserria</a
-    >, <a href="https://creativecommons.org/licenses/by-sa/3.0">CC BY-SA 3.0</a
-    >{t.footer.photo_edited}
-  </div>
-</footer>
+  <div class="fine">{t.footer.copyright}</div></footer>
 
 <style>
   footer {
@@ -58,7 +50,7 @@ const legal = await footerLegal(lang)
     padding: clamp(1.5rem, 4svh, 2.75rem) var(--side) clamp(1.25rem, 3.5svh, 2.25rem);
     border-top: 3px solid #2e5c27;
     color: var(--paper);
-    background: var(--night);
+    background: var(--ground);
     font-size: 1rem;
   }
 
@@ -117,24 +109,13 @@ const legal = await footerLegal(lang)
   }
 
   .fine {
+    grid-column: 1 / -1;
     margin-top: clamp(1.5rem, 4svh, 2.5rem);
     padding-top: 1.1rem;
     border-top: 1px solid #e9f1e11a;
     color: #7d9779;
     font-weight: 400;
     font-size: 0.875rem;
-
-    & a {
-      text-decoration-color: #7d977966;
-
-      &:hover {
-        color: var(--paper);
-      }
-    }
-  }
-
-  .credit {
-    text-align: right;
   }
 
   /* The two columns of the contact section above. */
@@ -148,10 +129,6 @@ const legal = await footerLegal(lang)
       display: grid;
       grid-template-columns: 1fr 1.3fr 0.85fr;
       gap: 1.5rem;
-    }
-
-    .credit {
-      text-align: left;
     }
   }
 
@@ -189,13 +166,6 @@ const legal = await footerLegal(lang)
 
     .fine {
       font-size: 0.875rem;
-    }
-
-    .credit {
-      margin-top: 0.3rem;
-      padding-top: 0;
-      border: 0;
-      text-align: left;
     }
   }
 
