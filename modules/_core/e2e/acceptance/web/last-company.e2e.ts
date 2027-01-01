@@ -1,5 +1,6 @@
 import { expect, type Page, test } from '@playwright/test'
 import {
+  expectHome,
   FAKE_VALID_CODE,
   newEmail,
   signInWithCode,
@@ -24,7 +25,7 @@ const home = (slug: string) => new RegExp(`/c/${slug}/?$`)
 
 async function openCompany(page: Page, { slug, name }: { slug: string; name: string }) {
   await page.goto(`/c/${slug}`)
-  await expect(page.getByRole('heading', { name: `Bienvenido a ${name}` })).toBeVisible()
+  await expectHome(page, name)
 }
 
 async function expectPicker(page: Page) {
@@ -58,13 +59,13 @@ test('@id:companies-730-1 @id:companies-730-2 the first time I choose, and after
   await page.goto('/home')
   await expectPicker(page)
   await page.getByRole('link', { name: /Sol Bakery/ }).click()
-  await expect(page.getByRole('heading', { name: 'Bienvenido a Sol Bakery' })).toBeVisible()
+  await expectHome(page, 'Sol Bakery')
 
   await signOut(page)
   await signInWithCode(page, email)
 
   await expect(page).toHaveURL(home(bakery.slug))
-  await expect(page.getByRole('heading', { name: 'Bienvenido a Sol Bakery' })).toBeVisible()
+  await expectHome(page, 'Sol Bakery')
 })
 
 test('@id:companies-730-4 @id:access-730-1 a link to a page wins over the last company, and the landing does not', async ({
@@ -76,7 +77,7 @@ test('@id:companies-730-4 @id:access-730-1 a link to a page wins over the last c
 
   await signInWithCodeAt(page, { email, path: '/login?returnTo=/' })
   await expect(page).toHaveURL(home(bakery.slug))
-  await expect(page.getByRole('heading', { name: 'Bienvenido a Sol Bakery' })).toBeVisible()
+  await expectHome(page, 'Sol Bakery')
   await signOut(page)
 
   const team = `/c/${northwind.slug}/team`

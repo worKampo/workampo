@@ -1,5 +1,9 @@
 import { type APIRequestContext, expect, type Page } from '@playwright/test'
-import { newEmail, signInWithCode } from '../../../../../../e2e/support/acceptance-support'
+import {
+  expectHome,
+  newEmail,
+  signInWithCode,
+} from '../../../../../../e2e/support/acceptance-support'
 
 export const MOBILE = { width: 375, height: 812 }
 // The shell's rail is 64 px wide (issue #92, "Anatomía").
@@ -24,6 +28,6 @@ export async function openOwnCompany(page: Page, name = 'Northwind Logistics') {
   const slug = `e2e-northwind-${random()}`
   await createCompany(page.request, { name, slug })
   await page.goto(`/c/${slug}`)
-  await expect(page.getByRole('heading', { name: `Bienvenido a ${name}` })).toBeVisible()
+  await expectHome(page, name)
   return { slug }
 }

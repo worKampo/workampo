@@ -1,5 +1,5 @@
 import { type APIRequestContext, expect, type Page, test } from '@playwright/test'
-import { newEmail, signInWithCode } from '../../../../../e2e/support/acceptance-support'
+import { expectHome, newEmail, signInWithCode } from '../../../../../e2e/support/acceptance-support'
 
 test.use({ locale: 'es-ES' })
 
@@ -18,14 +18,18 @@ async function createCompany(
 
 const visibleText = async (page: Page) => (await page.locator('body').textContent()) ?? ''
 
-test('@id:companies-90-1 the home of my company welcomes me with its name', async ({ page }) => {
+test('@id:companies-90-1 the home of my company greets me by my name, with my role', async ({
+  page,
+}) => {
   await signInWithCode(page, newEmail())
   const slug = `e2e-northwind-logistics-${random()}`
   await createCompany(page.request, { name: 'Northwind Logistics', slug })
 
   await page.goto(`/c/${slug}`)
 
-  await expect(page.getByText('Bienvenido a Northwind Logistics')).toBeVisible()
+  await expectHome(page, 'Northwind Logistics')
+  await expect(page.getByRole('heading', { level: 1, name: 'Hola, E2E' })).toBeVisible()
+  await expect(page.getByRole('main').getByRole('link', { name: /^Propietario/ })).toBeVisible()
 })
 
 test('@id:companies-90-1 a long name with unicode and markup is shown as text', async ({
@@ -38,7 +42,7 @@ test('@id:companies-90-1 a long name with unicode and markup is shown as text', 
 
   await page.goto(`/c/${slug}`)
 
-  await expect(page.getByText(`Bienvenido a ${name}`)).toBeVisible()
+  await expectHome(page, name)
   await expect(page.locator('b', { hasText: 'Ελλάδα' })).toHaveCount(0)
 })
 
@@ -69,7 +73,7 @@ test('@id:companies-90-12 another company shows the same system 404 as one that 
 
   expect(foreignText).not.toContain('E2E Sol Bakery')
   expect(foreignText).not.toContain(foreign)
-  expect(foreignText).not.toContain('Bienvenido')
+  expect(foreignText).not.toContain('Hola')
   expect(foreignText).toBe(missingText)
   expect((await page.request.get(`/api/t/${foreign}/`)).status()).toBe(404)
 })

@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test'
-import { enterCode, newEmail, validCode } from '../../../e2e/support/acceptance-support'
+import { enterCode, expectHome, newEmail, validCode } from '../../../e2e/support/acceptance-support'
 
 // Security checks of the interface language (R6, R10) in a real browser. Not acceptance
 // scenarios: they cite no @id.
@@ -91,11 +91,11 @@ test('R10 after choosing Spanish and signing out, /login is in the browser langu
   })
   expect(created.status()).toBe(201)
   await page.goto(`/c/${slug}`)
-  await expect(page.getByRole('heading', { name: `Welcome to ${COMPANY}` })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Hello, E2E' })).toBeVisible()
   await page.getByRole('button', { name: /E2E/ }).click()
   await expect(page.getByRole('menuitemradio', { name: 'Español' })).toBeVisible()
   await page.getByRole('menuitemradio', { name: 'Español' }).click()
-  await expect(page.getByRole('heading', { name: `Bienvenido a ${COMPANY}` })).toBeVisible()
+  await expectHome(page, COMPANY)
   await markDocument(page)
 
   await page.getByRole('menuitem', { name: 'Cerrar sesión' }).click()

@@ -1,7 +1,7 @@
 import { Button } from '@workampo/ui/actions'
 import { AlertDialog } from '@workampo/ui/overlays'
 import { useTranslation } from 'react-i18next'
-import { pageTitle } from '../../../_shared/page-title-focus/page-title-focus'
+import { pageTitle } from '../../../../_shared/page-title-focus/page-title-focus'
 
 // «¿Salir de X?». There is nothing to type: whoever leaves is invited again. Without connection it stays open to try again.
 export function LeaveDialog({

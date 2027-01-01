@@ -1,6 +1,6 @@
 import { expect, type Page, type Response, test } from '@playwright/test'
 import { APP_NAME } from '@workampo/i18n'
-import { signInWithCode } from '../../../e2e/support/acceptance-support'
+import { expectHome, signInWithCode } from '../../../e2e/support/acceptance-support'
 
 // Ticket 95: a new version of the web client in a real browser (docs/design/patterns.md, "New
 // version available"). Not an acceptance scenario: it cites no @id. The served version changes
@@ -87,9 +87,7 @@ test('E1 R10 with a new version the next navigation reloads at its destination, 
     .dispatchEvent('click')
   await expect(page).toHaveURL(/\/c\/northwind\/?$/)
   // The URL changes before the shell renders; until then the picker's own link is the first one.
-  await expect(
-    page.getByRole('heading', { level: 1, name: /^Bienvenido a Northwind/ }),
-  ).toBeVisible()
+  await expectHome(page, 'Northwind')
   expect(await isSameDocument(page)).toBe(true)
   expect(loads.count).toBe(0)
 

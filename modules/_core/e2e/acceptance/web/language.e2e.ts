@@ -8,6 +8,7 @@ import {
 } from '@playwright/test'
 import {
   enterCode,
+  expectHome,
   newEmail,
   signInWithCode,
   validCode,
@@ -134,7 +135,7 @@ test.describe('with the browser in Spanish', () => {
     await signInWithCode(page, email)
     const slug = await createCompany(page.request, 'es')
     await page.goto(`/c/${slug}`)
-    await expect(page.getByRole('heading', { name: `Bienvenido a ${COMPANY}` })).toBeVisible()
+    await expectHome(page, COMPANY)
     await page.getByRole('button', { name: /E2E/ }).click()
     await expect(page.getByRole('menuitemradio', { name: 'English' })).toBeVisible()
 
@@ -148,7 +149,7 @@ test.describe('with the browser in Spanish', () => {
     await expect(english).toHaveAttribute('aria-checked', 'true')
     await expect(english).toBeFocused()
     await expect(page.getByRole('menuitem', { name: 'Sign out' })).toBeVisible()
-    await expect(page.getByRole('heading', { name: `Welcome to ${COMPANY}` })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: 'Hello, E2E' })).toBeVisible()
 
     // With the keyboard the menu closes and the focus goes to the page, which marks the same language.
     await page.getByRole('menuitem', { name: 'My account' }).press('Enter')
@@ -160,7 +161,7 @@ test.describe('with the browser in Spanish', () => {
     const other = await newPage(browser, 'es-ES')
     await signInWithCode(other, email)
     await other.goto(`/c/${slug}`)
-    await expect(other.getByRole('heading', { name: `Welcome to ${COMPANY}` })).toBeVisible()
+    await expect(other.getByRole('heading', { level: 1, name: 'Hello, E2E' })).toBeVisible()
     await expect(other.locator('html')).toHaveAttribute('lang', 'en')
     await other.context().close()
   })
@@ -175,7 +176,7 @@ test('@id:access-94-4 without a chosen language the company default wins over th
 
   await page.goto(`/c/${slug}`)
 
-  await expect(page.getByRole('heading', { name: `Bienvenido a ${COMPANY}` })).toBeVisible()
+  await expectHome(page, COMPANY)
   await expect(page.locator('html')).toHaveAttribute('lang', 'es')
   expect(await savedLanguage(page)).toBeNull()
 })

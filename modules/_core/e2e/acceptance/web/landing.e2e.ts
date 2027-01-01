@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test'
-import { newEmail, signInWithCode } from '../../../../../e2e/support/acceptance-support'
+import { expectHome, newEmail, signInWithCode } from '../../../../../e2e/support/acceptance-support'
 
 test.use({ locale: 'es-ES' })
 
@@ -108,7 +108,7 @@ test('@id:public-site-435-2 with a session, «Entrar» leads to my company witho
   await signInLink(page).click()
 
   await expect(page).toHaveURL(new RegExp(`/c/${slug}/?$`))
-  await expect(page.getByText(`Bienvenido a E2E ${slug}`)).toBeVisible()
+  await expectHome(page, `E2E ${slug}`)
 })
 
 test('@id:public-site-435-3 with the light theme chosen in the app and a light system, the landing is dark from the first paint', async ({
@@ -267,9 +267,9 @@ test('@id:public-site-435-8 reloading a page of the app shows the app, not the l
   await expect(page).toHaveURL(/\/companies$/)
 
   await page.goto('/c/northwind')
-  await expect(page.getByText('Bienvenido a Northwind')).toBeVisible()
+  await expectHome(page, 'Northwind')
   expect((await page.reload())?.status()).toBe(200)
-  await expect(page.getByText('Bienvenido a Northwind')).toBeVisible()
+  await expectHome(page, 'Northwind')
   expect(pathOf(page)).toBe('/c/northwind')
   await expect(title(page)).toHaveCount(0)
 

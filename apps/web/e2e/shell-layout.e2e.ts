@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test'
-import { newEmail, signInWithCode } from '../../../e2e/support/acceptance-support'
+import { expectHome, newEmail, signInWithCode } from '../../../e2e/support/acceptance-support'
 
 // How the company shell lays out in a real browser: what jsdom cannot compute (boxes, styles, media
 // queries). Not an acceptance scenario: it cites no @id.
@@ -27,9 +27,7 @@ async function openOwnCompany(page: Page, { folded = false } = {}) {
     )
   }
   await page.goto(`/c/${slug}`)
-  await expect(
-    page.getByRole('heading', { name: 'Bienvenido a Northwind Logistics' }),
-  ).toBeVisible()
+  await expectHome(page, 'Northwind Logistics')
 }
 
 // The company's row in the sidebar: with one company, its name in a block and not a button.
