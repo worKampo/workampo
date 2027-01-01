@@ -7,6 +7,7 @@ import { requireCompanyEdit } from '../../require-company-edit'
 import type { CompanyVariables } from '../../require-member.middleware'
 import { changeDefaultLanguage } from './update-company.language.logic'
 import { renameCompany } from './update-company.rename.logic'
+import { changeTimeZone } from './update-company.time-zone.logic'
 
 type UpdateCompany = {
   company: CompanyVariables['company']
@@ -14,7 +15,7 @@ type UpdateCompany = {
   by: AuditActor
   limit: ChangeLimit
   // One at a time, as each field saves itself.
-  input: { name: string } | { defaultLanguage: Language }
+  input: { name: string } | { defaultLanguage: Language } | { timeZone: string }
 }
 
 // A setting of the company, changed by whoever may edit it: the owner, or an administrator of the whole company.
@@ -24,7 +25,8 @@ export async function updateCompany(
 ) {
   requireCompanyEdit(permissions, change.company.tenantId)
 
-  return 'name' in input
-    ? renameCompany(env, { ...change, ...input })
-    : changeDefaultLanguage(env, { ...change, ...input })
+  if ('name' in input) return renameCompany(env, { ...change, ...input })
+  if ('timeZone' in input) return changeTimeZone(env, { ...change, ...input })
+
+  return changeDefaultLanguage(env, { ...change, ...input })
 }

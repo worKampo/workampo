@@ -27,7 +27,7 @@ export async function changeDefaultLanguage(
   await countChange(env, { tenantId, area: 'settings', limit })
   await profile.changeDefaultLanguage({
     tenantId,
-    language: defaultLanguage,
+    value: defaultLanguage,
     by,
     at: new Date().toISOString(),
   })
