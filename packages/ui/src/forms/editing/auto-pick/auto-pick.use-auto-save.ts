@@ -37,7 +37,8 @@ export function useAutoSave<Value>({
   current.current = saved
   const editedFrom = useRef(saved)
 
-  const run = async (next: Value) => {
+  // `began`: what it held when `next` was chosen, for one that waited.
+  const run = async (next: Value, began = current.current) => {
     setNotice(null)
     if (same(next, current.current)) {
       setDraft(null)
@@ -45,7 +46,7 @@ export function useAutoSave<Value>({
       return
     }
     saving.current = true
-    editedFrom.current = current.current
+    editedFrom.current = began
     // What the screen had before this save: a value that arrives while it is in flight is not this one.
     const from = latest.current.value
     // A new attempt: the ✓ of the one before is over; only this one's `saved` answer shows it again.
@@ -70,7 +71,8 @@ export function useAutoSave<Value>({
     const waiting = queued.current
     queued.current = null
     if (waiting && result.status !== 'conflict') {
-      await run(waiting.value)
+      // It follows this one if it was saved; if not, it began where this one did, never at what someone else put since.
+      await run(waiting.value, result.status === 'saved' ? next : began)
       return
     }
     setDraft(null)

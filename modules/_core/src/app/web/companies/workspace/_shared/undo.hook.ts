@@ -19,33 +19,45 @@ const FINAL = [
   'api:errors.too_many_changes',
 ] as const
 
+// `onUndo` gets each attempt as it starts, that of «Reintentar» too; `onUndone` runs once what is on screen is up to date.
+type UndoWatch = {
+  onUndo?: ((undo: Promise<void>) => void) | undefined
+  onUndone?: (() => void) | undefined
+}
+
 // «Deshacer», the same from the toast of a save and from the history: it acts at once and a toast says how it went. It
-// goes on with its screen closed. `onUndone` runs once what is on screen is up to date.
+// goes on with its screen closed.
 export function useUndo(slug: string) {
   const { t } = useTranslation(['common', 'companies', 'api'])
   const { mutateAsync } = useUndoChange(slug)
   const toast = useToast()
 
   return useCallback(
-    async function undo(id: string, onUndone?: () => void): Promise<void> {
-      try {
-        await mutateAsync(id)
-      } catch (error) {
-        const key = errorKeyOf(error)
-        const final = FINAL.find((code) => code === key)
-        // The app already says so for every action (`ForbiddenActionWatch`).
-        if (key === 'companies:errors.forbidden') return
-        toast({
-          tone: 'error',
-          text: final ? t(final) : t('undo.failed'),
-          ...(!final && {
-            action: { label: t('undo.retry'), onAction: () => void undo(id, onUndone) },
-          }),
-        })
-        return
+    function undo(id: string, watch: UndoWatch = {}): Promise<void> {
+      const attempt = async () => {
+        try {
+          await mutateAsync(id)
+        } catch (error) {
+          const key = errorKeyOf(error)
+          const final = FINAL.find((code) => code === key)
+          // The app already says so for every action (`ForbiddenActionWatch`).
+          if (key === 'companies:errors.forbidden') return
+          toast({
+            tone: 'error',
+            text: final ? t(final) : t('undo.failed'),
+            ...(!final && {
+              action: { label: t('undo.retry'), onAction: () => void undo(id, watch) },
+            }),
+          })
+          return
+        }
+        toast({ tone: 'success', text: t('undo.done') })
+        watch.onUndone?.()
       }
-      toast({ tone: 'success', text: t('undo.done') })
-      onUndone?.()
+      const undoing = attempt()
+      watch.onUndo?.(undoing)
+
+      return undoing
     },
     [mutateAsync, toast, t],
   )

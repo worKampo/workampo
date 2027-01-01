@@ -12,6 +12,7 @@ const OPTIONS = [
   { key: 'nave', label: 'Nave' },
   { key: 'corral', label: 'Corral' },
   { key: 'pastizal', label: 'Pastizal' },
+  { key: 'bosque', label: 'Bosque' },
 ]
 
 const flush = () => act(async () => {})
@@ -88,5 +89,23 @@ describe('a select someone else changed meanwhile', () => {
     await flush()
 
     expect(from).toEqual(['nave', 'corral'])
+  })
+
+  it('@id:companies-548-7 a choice that waited behind a failed one began where that one did, not at theirs', async () => {
+    const from: (string | undefined)[] = []
+    let fail = () => {}
+    const { handle, pass } = open((value) => {
+      from.push(handle.current?.editedFrom())
+      if (value !== 'corral') return CONFLICT
+
+      return new Promise<AutoFieldResult>((resolve) => (fail = () => resolve({ status: 'failed' })))
+    })
+
+    choose('corral')
+    choose('bosque')
+    pass('pastizal')
+    await act(async () => fail())
+
+    expect(from).toEqual(['nave', 'nave'])
   })
 })

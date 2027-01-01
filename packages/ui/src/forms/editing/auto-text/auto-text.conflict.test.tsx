@@ -151,6 +151,54 @@ describe('AutoField changed by someone else meanwhile', () => {
     expect(input.value).toBe('Norte 2')
   })
 
+  it('@id:companies-548-2 a value refused after the notice shows the frame of the error, not the amber one', async () => {
+    const onSave = vi
+      .fn<Save>(() => ({ status: 'invalid', error: 'Escribe un nombre' }))
+      .mockImplementationOnce(() => CONFLICT)
+    const { input, type, key } = await inConflict(onSave)
+    expect(input.className).toContain('border-warn-text!')
+    type('')
+
+    await key('Enter')
+
+    expect(screen.getByText('Escribe un nombre')).toBeTruthy()
+    expect(input.className).not.toContain('border-warn-text!')
+  })
+
+  it('@id:companies-548-2 Esc while it is being saved does not lose where that edit began', async () => {
+    let answer: (result: AutoFieldResult) => void = () => {}
+    const onSave = vi.fn<Save>(() => new Promise((resolve) => (answer = resolve)))
+    const { type, key, pass, handle } = setup(onSave)
+    type('Finca')
+    await key('Enter')
+    pass('Norte 2')
+
+    await key('Escape')
+    expect(handle.current?.editedFrom()).toBe('Norte')
+    type('Otra')
+    expect(handle.current?.editedFrom()).toBe('Norte')
+
+    await act(async () => answer({ status: 'failed' }))
+    expect(handle.current?.editedFrom()).toBe('Norte 2')
+  })
+
+  it('@id:companies-548-5 a save that waits for an undo begins at what the undo leaves, also after Esc', async () => {
+    const onSave = vi
+      .fn<Save>(() => new Promise(() => {}))
+      .mockImplementationOnce(() => ({ status: 'saved' }))
+    const { type, key, pass, handle } = setup(onSave)
+    type('Norte 1')
+    await key('Enter')
+    pass('Norte 1')
+    type('Norte 3')
+    await key('Enter')
+    await key('Escape')
+
+    act(() => handle.current?.putBack())
+
+    expect(handle.current?.editedFrom()).toBe('Norte')
+  })
+
   it('@id:companies-548-5 a save of one’s own is where the next edit begins', async () => {
     const { type, key, handle } = setup(vi.fn<Save>(() => ({ status: 'saved' })))
     type('Norte 2')

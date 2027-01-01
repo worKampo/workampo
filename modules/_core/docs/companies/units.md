@@ -215,8 +215,9 @@ Example: Los cambios seguidos de una misma persona no chocan
 
 @id:companies-548-6
 Example: La API rechaza un cambio hecho sobre una versión antigua
-  Given dos cambios de la misma unidad llegan a la vez con la misma `version`
+  Given dos cambios de la misma unidad, con valores distintos, llegan a la vez con la misma `version`
   Then uno se guarda y el otro recibe 409 `companies.stale_version`, sin escribir la unidad ni el historial
+  And si los dos ponen el mismo valor, los dos van bien y solo se escribe una vez
   And un cambio sin `version` se guarda como siempre, y uno con solo `version` o con un campo que no existe recibe 400
 ```
 

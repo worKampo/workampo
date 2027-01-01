@@ -26,8 +26,9 @@ const NOTICE =
 
 type Datum = { name?: string; kind?: string }
 
-// `undoing`: what the undo waits for before it answers.
-async function openUnit(undoing?: Promise<void>) {
+// `undoing`: what the undo waits for, once it is written, before it answers. `failures`: how many undos fail first.
+async function openUnit(undoing?: Promise<void>, { failures = 0 } = {}) {
+  let failing = failures
   const items = NORTHWIND_TREE.map((unit) => ({ ...unit, version: 1 })) as typeof NORTHWIND_TREE
   const unit = items.find(({ id }) => id === 'almacen') as Record<string, unknown>
   const list = structureApi({ items })
@@ -39,8 +40,9 @@ async function openUnit(undoing?: Promise<void>) {
     path: '/c/northwind/structure?unit=almacen',
     answer: async (request) => {
       if (new URL(request.url).pathname.endsWith('/undo')) {
-        await undoing
+        if (failing-- > 0) return problem({ status: 500, code: 'api.internal' })
         write(before.at(-1) ?? {})
+        await undoing
         return Response.json({ id: 'undo' })
       }
       if (request.method !== 'PATCH') return list(request)
@@ -155,6 +157,22 @@ describe('two people changing one unit', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Deshacer', ...HIDDEN }))
 
     await rename('Finca Sur{Enter}')
+
+    await waitFor(() => expect(unit.name).toBe('Finca Sur'))
+    expect(screen.queryByText(/^Alguien/)).toBeNull()
+  })
+
+  it('@id:companies-548-5 a change made while the undo is tried again waits for it too', async () => {
+    let finishUndo = () => {}
+    const undoing = new Promise<void>((resolve) => (finishUndo = resolve))
+    const { unit, sent, rename } = await openUnit(undoing, { failures: 1 })
+    await rename('Finca Norte{Enter}')
+    await userEvent.click(await screen.findByRole('button', { name: 'Deshacer', ...HIDDEN }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Reintentar', ...HIDDEN }))
+
+    await rename('Finca Sur{Enter}')
+    expect(sent).toHaveLength(1)
+    finishUndo()
 
     await waitFor(() => expect(unit.name).toBe('Finca Sur'))
     expect(screen.queryByText(/^Alguien/)).toBeNull()

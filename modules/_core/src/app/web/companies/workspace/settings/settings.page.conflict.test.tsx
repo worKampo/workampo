@@ -29,7 +29,10 @@ const NOTICE =
 
 // Configuración over an API that keeps both versions as the real one: the name has its own, and the rest theirs.
 // `someone` changes a datum as another person would, without this page knowing.
-function openVersioned({ language = 'es' }: { language?: string | null } = {}) {
+function openVersioned({
+  language = 'es',
+  other,
+}: Pick<NonNullable<Parameters<typeof openSettings>[0]>, 'language' | 'other'> = {}) {
   const versions = { version: 1, configVersion: 1 }
   const answers: number[] = []
   const write = (change: Record<string, unknown>) => {
@@ -41,8 +44,16 @@ function openVersioned({ language = 'es' }: { language?: string | null } = {}) {
   }
   const page = openSettings({
     language,
+    ...(other && { other }),
     patch: ({ version, ...change }) => {
-      const isStale = version !== versions['name' in change ? 'version' : 'configVersion']
+      const key = 'name' in change ? 'version' : 'configVersion'
+      const held: Record<string, unknown> = page.company
+      // The value it already has writes nothing, whatever the version.
+      if (Object.entries(change).every(([datum, value]) => held[datum] === value)) {
+        answers.push(200)
+        return Response.json({ ...change, [key]: versions[key] })
+      }
+      const isStale = version !== versions[key]
       answers.push(isStale ? 409 : 200)
 
       return isStale
@@ -127,7 +138,7 @@ describe('Empresa › Configuración: two people at once', () => {
   })
 
   it('@id:companies-548-8 both choose the same language: saved, with no notice and nothing written twice', async () => {
-    const { someone, company } = openVersioned()
+    const { someone, company, answers } = openVersioned()
     await option('English')
     someone({ defaultLanguage: 'en' })
 
@@ -135,7 +146,33 @@ describe('Empresa › Configuración: two people at once', () => {
 
     expect(await screen.findByText('Idioma por defecto guardado')).toBeTruthy()
     expect(screen.queryByText(NOTICE)).toBeNull()
-    expect(company.defaultLanguage).toBe('en')
+    expect(company).toMatchObject({ defaultLanguage: 'en', configVersion: 2 })
+    expect(answers).toEqual([200])
+  })
+
+  it('@id:companies-548-7 the same zone as someone who also changed the language: their language is not overwritten', async () => {
+    // From the first change to the second, the page cannot read the company again: it still shows the language from before.
+    let changes = 0
+    const { someone, company } = openVersioned({
+      other: (request) => {
+        if (request.method === 'PATCH') changes++
+
+        return changes === 1 && request.method === 'GET'
+          ? problem({ status: 500, code: 'api.internal' })
+          : undefined
+      },
+    })
+    const zone = await screen.findByRole('combobox', { name: 'Zona horaria' })
+    someone({ defaultLanguage: 'ca' })
+    someone({ timeZone: 'Atlantic/Canary' })
+    await userEvent.selectOptions(zone, 'Atlantic/Canary')
+    await screen.findByText('Zona horaria guardada')
+
+    await userEvent.click(await option('English'))
+
+    expect(await screen.findByText(NOTICE)).toBeTruthy()
+    expect(await isMarked('Català')).toBe(true)
+    expect(company.defaultLanguage).toBe('ca')
   })
 
   it('@id:companies-548-8 my own quick choices do not meet each other', async () => {

@@ -52,8 +52,12 @@ export async function saveSetting(
   const current = await read()
   if (holds(current)) return current.version
   await countChange(env, { tenantId, area: 'settings', limit })
-  const left = await write(profiles, { tenantId, version, by, at: new Date().toISOString() })
-
-  // Nothing written: another change came between the read and the write, with the same value or with another.
-  return left ?? (await read()).version
+  for (;;) {
+    const left = await write(profiles, { tenantId, version, by, at: new Date().toISOString() })
+    if (left !== undefined) return left
+    // Nothing written: another change came between the read and the write. With another value there now, only a change
+    // without a version gets this far, and it is written again: the last one wins.
+    const now = await read()
+    if (holds(now)) return now.version
+  }
 }

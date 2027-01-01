@@ -35,7 +35,9 @@ export function AutoFieldInput({
       !warned && 'pe-9 pointer-coarse:pe-3',
       keys === 'discard' && 'focus:pe-9.5 pointer-coarse:focus:pe-9.5',
       keys === 'both' && 'focus:pe-16.5 pointer-coarse:focus:pe-16.5',
-      warned && 'border-warn-dot! pe-16.5 pointer-coarse:pe-16.5',
+      warned && 'pe-16.5 pointer-coarse:pe-16.5',
+      // The frame of an error wins over it.
+      warned && !control['aria-invalid'] && 'border-warn-text!',
     ),
   }
   if (suggestions) {

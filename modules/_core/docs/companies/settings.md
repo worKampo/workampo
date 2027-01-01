@@ -169,7 +169,7 @@ Example: Sin conexión al cambiar la zona
 - El idioma y la zona horaria pasan a mostrar lo que eligió la otra persona, con este aviso debajo hasta el siguiente cambio: «Alguien lo ha cambiado mientras editabas y ahora ves lo suyo. Tu cambio no se ha guardado: si lo quieres, elígelo otra vez.» Los lectores de pantalla lo anuncian.
 - Si las dos eligen lo mismo, no hay aviso ni segunda entrada en el historial. Los cambios seguidos de una misma persona tampoco chocan.
 - A quien ve el aviso del idioma no le cambia el idioma de la app: lo que elige otra persona se nota la próxima vez que se carga.
-- En la API, el nombre lleva su número, `version`, y el idioma y la zona horaria comparten otro, `configVersion`. Nacen en 1 y suben con cada cambio. Un cambio manda en `version` el de su dato y la respuesta trae el nuevo; si ya no es el último, recibe 409 `companies.stale_version` y no se escribe nada.
+- En la API, el nombre lleva su número, `version`, y el idioma y la zona horaria comparten otro, `configVersion`. Nacen en 1 y suben con cada cambio. Un cambio manda en `version` el de su dato y la respuesta trae el nuevo; si ya no es el último, recibe 409 `companies.stale_version` y no se escribe nada. Si el dato ya tiene ese mismo valor no hay choque: responde bien, con el número actual y sin escribir nada.
 
 Último ticket: #548
 

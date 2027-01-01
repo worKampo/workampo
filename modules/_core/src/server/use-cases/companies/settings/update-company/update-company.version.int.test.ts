@@ -132,6 +132,29 @@ describe('the versions of a company', () => {
     })
   })
 
+  it('@id:companies-548-8 without it, the version answered is that of the value answered, with others in between', async () => {
+    const { company, luis, update, read } = await example()
+    // Nothing before the first read; the same value before the write, and another before reading again.
+    const others = [undefined, { defaultLanguage: 'en' }, { defaultLanguage: 'ca' }]
+    const racing = raceBefore(
+      { write: /^(select|update) .*"core_company_config"/is, times: others.length },
+      async () => {
+        const next = others.shift()
+        if (next) await update(next)
+      },
+    )
+
+    const answer = await updateCompany(racing, {
+      ...(await asCaller(company, luis.userId)),
+      by: byUser(luis.userId),
+      limit: ampleLimit,
+      input: { defaultLanguage: 'en' },
+    })
+
+    expect(answer).toEqual({ defaultLanguage: 'en', configVersion: 4 })
+    expect(await read()).toMatchObject(answer)
+  })
+
   it('@id:companies-548-7 the other refusals come first: a zone that is not of its country', async () => {
     const { update } = await example()
     await update({ defaultLanguage: 'ca' })

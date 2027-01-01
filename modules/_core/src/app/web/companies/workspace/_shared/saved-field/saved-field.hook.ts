@@ -28,7 +28,7 @@ export type SavedChange = {
   retry?: (() => void) | undefined
   // A value picked and not written: the control shows the other person's at once, and its notice says so.
   picked?: boolean
-  // «Deshacer» was pressed: what ends with it.
+  // «Deshacer» was pressed, or its «Reintentar»: what ends with it.
   onUndo?: (undo: Promise<void>) => void
   onUndone?: () => void
 }
@@ -63,10 +63,7 @@ export function useSavedDatum(slug?: string) {
         ...(undoable && {
           action: {
             label: t('undo.action'),
-            onAction: () => {
-              const undoing = undo(undoable.id, onUndone)
-              onUndo?.(undoing)
-            },
+            onAction: () => void undo(undoable.id, { onUndo, onUndone }),
           },
         }),
       })

@@ -45,6 +45,13 @@ export function useUpdateCompany(slug: string) {
   })
 }
 
+// Whether someone else changed the settings since they were read: the answer brings one datum, so with its version the
+// others held here would pass for the last ones. The version held stays instead, which the API refuses, and they are
+// read again.
+function missesAChange(held: Context, saved: Awaited<ReturnType<typeof updateCompany>>) {
+  return 'configVersion' in saved && saved.configVersion > held.configVersion + 1
+}
+
 // The menu and the page say it at once; the lists that show it are asked for again when they are seen. An older answer
 // of the context still on its way would bring the previous value back.
 async function keepInCompany(
@@ -53,7 +60,16 @@ async function keepInCompany(
 ) {
   const context = companyContextQueryKey(slug)
   await queryClient.cancelQueries({ queryKey: context })
-  queryClient.setQueryData<Context>(context, (company) => company && { ...company, ...saved })
+  const held = queryClient.getQueryData<Context>(context)
+  if (held) {
+    const isBehind = missesAChange(held, saved)
+    queryClient.setQueryData<Context>(context, {
+      ...held,
+      ...saved,
+      ...(isBehind && { configVersion: held.configVersion }),
+    })
+    if (isBehind) void queryClient.invalidateQueries({ queryKey: context })
+  }
   // Whoever changes it does see it at once.
   if ('defaultLanguage' in saved) {
     queryClient.setQueryData(openedLanguageQueryKey(slug), saved.defaultLanguage)

@@ -135,7 +135,7 @@ shadcn `Input`, `Select`, `Textarea`, `InputGroup`, `Label`.
 | Saved | A green ✓ (`--pos`), 1.5 s |
 | Someone else changed it | ✓ and ✕, always in view, now «Guardar lo mío» and «Dejar lo suyo» |
 
-- **Someone else changed it while it was being edited** (ticket 548; `onSave` answers `conflict` with `theirs` and `notice`): nothing is saved, what was written stays, the border is amber (`--warn-dot`) and the notice goes under the field in `--warn-text`, with its icon: «Alguien ha puesto «Norte 2» mientras editabas. Guarda para dejar lo tuyo o descarta para quedarte con lo suyo.» Enter and ✓ save mine, Esc and ✕ leave theirs, and leaving the field saves nothing. If it changed again, it says so again.
+- **Someone else changed it while it was being edited** (ticket 548; `onSave` answers `conflict` with `theirs` and `notice`): nothing is saved, what was written stays, the border is amber (`--warn-text`; `--warn-dot` gives only 2.87:1 on the page and the drawer, below the 3:1 of a field's line), unless what is then saved is refused, when the error's wins, and the notice goes under the field in `--warn-text`, with its icon: «Alguien ha puesto «Norte 2» mientras editabas. Guarda para dejar lo tuyo o descarta para quedarte con lo suyo.» Enter and ✓ save mine, Esc and ✕ leave theirs, and leaving the field saves nothing. If it changed again, it says so again.
 - Nothing below the field moves, except an error or that notice, which goes under it with the error ring (it is rare and must be read).
 - It saves with Enter or on leaving the field; the same value saves nothing. Esc puts back what is saved and saves nothing.
 - While it saves, a second Enter or leaving does not save twice.

@@ -35,7 +35,7 @@ export function useAutoText({
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const mounted = useMounted()
   useEffect(() => () => clearTimeout(timer.current), [])
-  const { saved, keep, base, last } = useSavedValue({ value, handle, input })
+  const { saved, keep, base, sending, last } = useSavedValue({ value, handle, input })
   const shown = draft ?? saved
   // What a commit must already compare against: the closure's `saved` is the old one.
   const current = useRef(saved)
@@ -70,6 +70,7 @@ export function useAutoText({
       return
     }
     saving.current = true
+    sending.current = base.current
     latest.current = raw
     setDone(false) // a new attempt: the ✓ of the one before is over
     clearTimeout(timer.current)
@@ -80,6 +81,7 @@ export function useAutoText({
       result = { status: 'failed' }
     } finally {
       saving.current = false
+      sending.current = null
     }
     if (result.status === 'conflict') {
       show(result.theirs)
