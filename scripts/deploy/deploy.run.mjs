@@ -8,7 +8,7 @@ import { sleepSync, withRetries } from './retry/retry.mjs'
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url))
 const TEE = fileURLToPath(new URL('./retry/retry.tee.mjs', import.meta.url))
-const STATUS = new URL('./retry/retry.status.mjs', import.meta.url).href
+const STATUS = new URL('./retry/retry.wrangler-status.mjs', import.meta.url).href
 const MAX_OUTPUT = 64 * 1024 * 1024
 
 const require = createRequire(import.meta.url)

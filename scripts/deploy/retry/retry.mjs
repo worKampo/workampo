@@ -3,11 +3,10 @@
 import { stripVTControlCharacters } from 'node:util'
 
 export const ATTEMPTS = 3
-// Before the second and the third attempt.
 const WAITS_S = [10, 30]
 
 const FAILURES = [
-  // retry.status.mjs, for Wrangler, and sentry-cli.
+  // retry.wrangler-status.mjs, for Wrangler, and sentry-cli.
   /(?<=The Cloudflare API answered )HTTP 5\d\d\b/,
   /\bhttp status: 5\d\d\b/i,
   // Node and undici, as Wrangler shows them.
@@ -21,7 +20,6 @@ const FAILURES = [
   /(?<=^\s*(?:\d+: )?)\[(?:5|6|7|16|18|28|35|52|55|56|92)\] [\w /]+/m,
 ]
 
-/** What was cut, in the words of the error, or null when it is a real error. */
 export function networkFailure(written) {
   const text = stripVTControlCharacters(written)
   if (/SQLITE_/.test(text)) return null
@@ -32,7 +30,7 @@ export function networkFailure(written) {
   return null
 }
 
-/** `attempt` returns, or throws an error whose `written` is what the command wrote. */
+// It looks at `error.written`, what the command wrote: the message of Node only says that it failed.
 export function withRetries({ what, attempt }, { log, sleep }) {
   for (let n = 1; ; n++) {
     try {
