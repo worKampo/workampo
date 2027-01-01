@@ -24,10 +24,15 @@ export async function createCompany(
 
 // A new account that owns one company and is inside it, on its home.
 export async function openOwnCompany(page: Page, name = 'Northwind Logistics') {
-  await signInWithCode(page, newEmail())
   const slug = `e2e-northwind-${random()}`
-  await createCompany(page.request, { name, slug })
-  await page.goto(`/c/${slug}`)
-  await expectHome(page, name)
+  await openOwnCompanyAt(page, { name, slug })
   return { slug }
+}
+
+// The same, for who needs a given address.
+export async function openOwnCompanyAt(page: Page, company: { name: string; slug: string }) {
+  await signInWithCode(page, newEmail())
+  await createCompany(page.request, company)
+  await page.goto(`/c/${company.slug}`)
+  await expectHome(page, company.name)
 }

@@ -99,6 +99,12 @@ Example: Copiar la dirección
   Given abro Configuración de "Sol Bakery"
   When pulso el icono de copiar de "Dirección web"
   Then se copia la dirección completa de "Sol Bakery" y un aviso dice "Enlace copiado"
+
+@id:companies-841-2
+Example: Una dirección larga, en el móvil
+  Given la dirección de mi empresa no cabe en una línea
+  When abro Configuración en el móvil
+  Then la dirección baja de línea y se lee entera, sin ensanchar la página
 ```
 
 ### El idioma por defecto
