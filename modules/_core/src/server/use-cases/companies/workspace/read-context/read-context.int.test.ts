@@ -191,6 +191,8 @@ describe('GET /api/t/:slug/', () => {
       defaultLanguage: 'es',
       country: 'ES',
       timeZone: 'Europe/Madrid',
+      version: 1,
+      configVersion: 1,
       seesPeople: true,
     })
   })
@@ -268,6 +270,8 @@ describe('GET /api/t/:slug/', () => {
         defaultLanguage: 'es',
         country: 'ES',
         timeZone: 'Europe/Madrid',
+        version: 1,
+        configVersion: 1,
         seesPeople: true,
       })
     }

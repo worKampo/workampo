@@ -38,6 +38,7 @@ export function memberRepo(env: { DB_GLOBAL: D1Database }) {
           name: companies.name,
           altKey: companies.altKey,
           shardId: companies.shardId,
+          version: companies.version,
           memberId: memberships.id,
         })
         .from(companies)

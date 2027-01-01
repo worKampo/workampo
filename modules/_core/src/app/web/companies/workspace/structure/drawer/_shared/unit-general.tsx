@@ -12,7 +12,7 @@ import {
   KIND_INPUT_MAX,
   NAME_INPUT_MAX,
 } from '../unit-create-drawer/unit-create-drawer.input-limits'
-import { useUnitSaves } from './use-unit-saves'
+import { useUnitSaves } from './use-unit-saves/use-unit-saves'
 
 // «Ficha»: the name and the type save by themselves where the person manages the unit; elsewhere they only read.
 // Where it sits is read here and changed with «Mover…», which asks first what the move changes.

@@ -3,7 +3,7 @@ import type { UnitList, UnitRow } from '#app/use-cases/companies/units/units.typ
 import { useUpdateUnit } from '#app/use-cases/companies/units/update-unit/update-unit.hook'
 import { kindOf } from '#domain/companies/units/unit-kind/unit-kind'
 import { parseUnitKind, parseUnitName } from '#domain/companies/units/unit-name/unit-name'
-import { useKindField } from '../../_shared/use-kind-field/use-kind-field'
+import { useKindField } from '../../../_shared/use-kind-field/use-kind-field'
 
 // The two data of a record that save by themselves, as `SavedField` takes them: what was written is checked with the
 // API's own rules and sent. A type of the core written in any way shows then with its name.

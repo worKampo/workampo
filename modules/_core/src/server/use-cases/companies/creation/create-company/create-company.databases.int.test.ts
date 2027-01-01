@@ -230,6 +230,8 @@ describe('POST /api/companies gives the company its code', () => {
       altKey: company.altKey,
       role: 'owner',
       access: { role: 'owner', unit: null, more: 0 },
+      version: 1,
+      configVersion: 1,
       seesPeople: true,
       defaultLanguage: valid.defaultLanguage,
       country: 'ES',

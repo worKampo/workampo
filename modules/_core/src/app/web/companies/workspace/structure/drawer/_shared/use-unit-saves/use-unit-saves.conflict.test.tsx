@@ -2,10 +2,10 @@
 import { cleanup, configure, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
-import { initI18n } from '../../../../../_shared/i18n/i18n'
-import { problem, renderApp } from '../../../../../_shared/testing/_shared/render-app'
-import { warmAppBeforeAll } from '../../../../../_shared/testing/_shared/warm-app'
-import { NORTHWIND_TREE, structureApi } from '../../structure.page.test-support'
+import { initI18n } from '../../../../../../_shared/i18n/i18n'
+import { problem, renderApp } from '../../../../../../_shared/testing/_shared/render-app'
+import { warmAppBeforeAll } from '../../../../../../_shared/testing/_shared/warm-app'
+import { NORTHWIND_TREE, structureApi } from '../../../structure.page.test-support'
 
 // Ticket 548: two people change the same unit. The API here keeps a version as the real one does, and `someone` is the
 // other person, whose change the page does not know of until it reads again.

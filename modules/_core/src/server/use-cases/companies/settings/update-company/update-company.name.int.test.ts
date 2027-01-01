@@ -39,10 +39,11 @@ describe('changing the name of the company', () => {
     const response = await api.update(luis.token, { name: '  Northwind Global ' })
 
     expect(response.status).toBe(200)
-    expect(await response.json()).toEqual({ name: 'Northwind Global' })
+    expect(await response.json()).toEqual({ name: 'Northwind Global', version: 2 })
     expect(await (await context(luis.token, company.slug)).json()).toEqual({
       ...before,
       name: 'Northwind Global',
+      version: 2,
     })
     // Structure says it at once, before the copy arrives.
     const root = (await page(luis.token, company.slug)).items.find(({ isRoot }) => isRoot)

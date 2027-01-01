@@ -6,10 +6,18 @@ import {
   rowExists,
   writeWithHistory,
 } from '../../_shared/_repo/audit-event.d1.repo'
+import { isVersion, nextVersion } from '../../_shared/_repo/row-version.d1.repo'
 import { shardClient } from '../../_shared/_repo/shard.d1.repo'
 
 type Profile = typeof companyProfiles.$inferInsert
-type SettingChange<Value> = { tenantId: string; value: Value; by: AuditActor; at: string }
+type SettingChange<Value> = {
+  tenantId: string
+  value: Value
+  // The one the change was made on; without it, the last one wins.
+  version: number | undefined
+  by: AuditActor
+  at: string
+}
 
 // The data changed one at a time, each with its event and its name in the history.
 const SETTINGS = {
@@ -28,20 +36,31 @@ const SETTINGS = {
 export async function companyProfileRepo(env: { DB_GLOBAL: D1Database }, shardId: string) {
   const db = await shardClient(env, shardId)
 
-  // With its entry in the history, which tells the value really replaced. The one it already has writes nothing.
+  // With its entry in the history, which tells the value really replaced. The one it already has writes nothing,
+  // nor does a change made on another version. Answers the version it leaves, or nothing when it wrote nothing.
   const change = async (
     setting: keyof typeof SETTINGS,
-    { tenantId, value, by, at }: SettingChange<string>,
+    { tenantId, value, version, by, at }: SettingChange<string>,
   ) => {
     const { column, event, field } = SETTINGS[setting]
     const ofCompany = eq(companyProfiles.tenantId, tenantId)
-    const isAnother = and(ofCompany, sql`${column} <> ${value}`)
-    await writeWithHistory(db, {
+    const isAnother = and(
+      ofCompany,
+      sql`${column} <> ${value}`,
+      isVersion(companyProfiles.version, version),
+    )
+    const written = await writeWithHistory(db, {
       change: [
         db
           .update(companyProfiles)
-          .set({ [setting]: value, updatedAt: at, updatedBy: by.userId })
-          .where(isAnother),
+          .set({
+            [setting]: value,
+            updatedAt: at,
+            updatedBy: by.userId,
+            version: nextVersion(companyProfiles.version),
+          })
+          .where(isAnother)
+          .returning({ version: companyProfiles.version }),
       ],
       entries: [
         {
@@ -64,6 +83,8 @@ export async function companyProfileRepo(env: { DB_GLOBAL: D1Database }, shardId
         },
       ],
     })
+
+    return written[0]?.version
   }
 
   return {
@@ -76,6 +97,7 @@ export async function companyProfileRepo(env: { DB_GLOBAL: D1Database }, shardId
           defaultLanguage: companyProfiles.defaultLanguage,
           country: companyProfiles.country,
           timeZone: companyProfiles.timeZone,
+          version: companyProfiles.version,
         })
         .from(companyProfiles)
         .where(eq(companyProfiles.tenantId, tenantId))

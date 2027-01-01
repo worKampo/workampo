@@ -117,6 +117,8 @@ export const companies = sqliteTable(
     createdAt: text().notNull(),
     updatedAt: text().notNull(),
     updatedBy: text().notNull(),
+    // One more with each change of the row: a change made on an older one is refused.
+    version: integer().notNull().default(1),
   },
   (table) => [
     uniqueIndex('uq_core_company__slug').on(table.slug),

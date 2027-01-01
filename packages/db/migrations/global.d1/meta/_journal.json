@@ -113,6 +113,13 @@
       "when": 1798707479566,
       "tag": "0015_create_audit_event_support",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "6",
+      "when": 1798835959176,
+      "tag": "0016_add_company_version",
+      "breakpoints": true
     }
   ]
 }

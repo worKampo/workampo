@@ -131,6 +131,8 @@ export const companyProfiles = sqliteTable(
     // table, and the countries with their zones are listed only in the domain's `countries.ts`, which the API checks.
     country: text().$type<Country>().notNull().default('ES'),
     timeZone: text().$type<TimeZone>().notNull().default('Europe/Madrid'),
+    // One more with each change of the row, apart from that of the company's name.
+    version: integer().notNull().default(1),
   },
   (table) => [
     check(

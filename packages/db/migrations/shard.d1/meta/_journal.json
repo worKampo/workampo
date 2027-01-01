@@ -85,6 +85,13 @@
       "when": 1798835052296,
       "tag": "0011_add_unit_version",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "6",
+      "when": 1798835957704,
+      "tag": "0012_add_company_config_version",
+      "breakpoints": true
     }
   ]
 }

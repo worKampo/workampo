@@ -67,6 +67,7 @@ export async function asCaller(
       name: company.name,
       altKey: null,
       shardId,
+      version: 1,
       memberId: read.memberId,
     },
     permissions: read.permissions,
