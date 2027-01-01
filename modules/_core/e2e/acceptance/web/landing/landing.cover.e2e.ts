@@ -96,6 +96,41 @@ test('@id:public-site-794-5 on a phone, whose the photo is does not cover the bu
   }
 })
 
+test('@id:public-site-794-5 in a browser that cannot place it beside the camera, whose the photo is does not cover the buttons either', async ({
+  page,
+}) => {
+  for (const width of [320, 360, 390, 600, 768, 1280]) {
+    await page.setViewportSize({ width, height: 740 })
+    await page.goto('/es/')
+    await page.evaluate(() => document.fonts.ready)
+    // What such a browser skips.
+    const skipped = await page.evaluate(() => {
+      let count = 0
+      const skip = (owner: CSSStyleSheet | CSSGroupingRule) => {
+        for (let i = owner.cssRules.length - 1; i >= 0; i--) {
+          const rule = owner.cssRules[i]
+          if (rule instanceof CSSSupportsRule && rule.conditionText.includes('position-area')) {
+            owner.deleteRule(i)
+            count++
+          } else if (rule instanceof CSSGroupingRule) skip(rule)
+        }
+      }
+      for (const sheet of document.styleSheets) skip(sheet)
+
+      return count
+    })
+    expect(skipped).toBeGreaterThan(0)
+    await page.locator('[popovertarget="credit"]').click()
+    const credit = await page.locator('#credit').boundingBox()
+    const talk = await page.locator('.cover a[href="#contacto"]').boundingBox()
+    if (!credit || !talk) throw new Error(`Not on screen at ${width}`)
+
+    expect(credit.x, `at ${width}`).toBeGreaterThanOrEqual(0)
+    expect(credit.y, `at ${width}`).toBeGreaterThanOrEqual(talk.y + talk.height)
+    expect(credit.y + credit.height, `at ${width}`).toBeLessThanOrEqual(740)
+  }
+})
+
 test('@id:public-site-794-6 on a phone 320 px wide nothing is cut and nothing scrolls sideways', async ({
   page,
 }) => {

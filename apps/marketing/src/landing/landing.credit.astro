@@ -88,11 +88,13 @@ const { photo } = Astro.props.t
     stroke-linejoin: round;
   }
 
+  /* Where the browser cannot place it beside the camera: at the bottom, under the buttons and left of the camera. */
   p {
+    --right: calc(var(--side) + 36px);
     position: fixed;
-    inset: auto 1rem 3.5rem auto;
+    inset: auto var(--right) 0.25rem auto;
     width: max-content;
-    max-width: calc(100vw - 2rem);
+    max-width: calc(100vw - var(--right) - 0.5rem);
     margin: 0;
     padding: 0.5rem 0.8rem;
     border: 1px solid #e9f1e126;
@@ -106,6 +108,17 @@ const { photo } = Astro.props.t
   a {
     color: #fff;
     text-underline-offset: 0.2em;
+  }
+
+  /* On a phone, tighter: the system's letters decide if it takes one line or two, and two fit under the button. */
+  @media (max-width: 430px) {
+    p {
+      align-content: center;
+      min-height: 2.35rem;
+      padding: 0.2rem 0.5rem;
+      font-size: 0.8125rem;
+      line-height: 1.25;
+    }
   }
 
   @supports (position-area: top) {
@@ -124,15 +137,9 @@ const { photo } = Astro.props.t
       }
     }
 
-    /* On a phone, tighter: the system's letters decide if it takes one line or two, and two fit under the button. */
     @media (max-width: 430px) {
       p {
-        align-content: center;
-        min-height: 2.35rem;
         max-width: calc(100% - 0.5rem);
-        padding: 0.2rem 0.5rem;
-        font-size: 0.8125rem;
-        line-height: 1.25;
       }
     }
   }
