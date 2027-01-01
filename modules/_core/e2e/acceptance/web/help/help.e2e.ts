@@ -17,6 +17,7 @@ const GUIDE = {
 // Every published guide, in the order they are read.
 const GUIDES = [
   'Entrar con una invitación',
+  'Primeros pasos de tu empresa',
   'Equipo: las personas de tu empresa',
   'Roles: qué puede hacer cada uno',
   GUIDE.es,
@@ -163,7 +164,7 @@ test('@id:public-site-673-2 a key of Estructura with no guide of its own leads t
 test('@id:public-site-438-2 @id:public-site-673-3 a key with no guide leads to the help’s home in my language', async ({
   page,
 }) => {
-  for (const path of ['/docs/home/member', '/docs/home']) {
+  for (const path of ['/docs/companies/new', '/docs/companies']) {
     const response = await page.goto(path)
 
     expect(response?.status(), path).toBe(200)
@@ -203,7 +204,7 @@ test('@id:public-site-438-4 a key that is the URL of another domain leads to the
     '/evil.example',
     '%2F%2Fevil.example',
     '%5C%5Cevil.example',
-    'home?next=https://evil.example',
+    'companies?next=https://evil.example',
   ]) {
     const sent = await page.request.get(`/docs/${key}`, { maxRedirects: 0 })
     expect(sent.status(), key).toBe(302)

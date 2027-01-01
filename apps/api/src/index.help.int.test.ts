@@ -30,6 +30,11 @@ const TITLES = {
     en: 'Join with an invitation',
     ca: 'Entrar amb una invitació',
   },
+  '/docs/home': {
+    es: 'Primeros pasos de tu empresa',
+    en: 'First steps of your company',
+    ca: 'Primers passos de la teva empresa',
+  },
   '/docs/team': {
     es: 'Equipo: las personas de tu empresa',
     en: 'Team: the people of your company',
@@ -71,6 +76,7 @@ const PAGES = [
   '/docs',
   '/docs/bo',
   '/docs/invitation',
+  '/docs/home',
   '/docs/team',
   '/docs/roles',
   '/docs/structure',
@@ -207,13 +213,12 @@ describe('@id:public-site-673-2 a key with no guide of its own goes up to the ne
 
 describe('@id:public-site-438-2 @id:public-site-673-3 a key with no guide above leads to the help’s home', () => {
   for (const key of [
-    'home',
     'companies',
     // Starts as a guide's, and is another word.
     'structures',
-    'home/structure',
-    'home/entry',
-    'home/entry/',
+    'companies/structure',
+    'companies/new',
+    'companies/new/',
     // Starts as the backoffice's, and is not one.
     'bogus',
     'board',
@@ -257,7 +262,7 @@ const HOSTILE = [
   ['an encoded line break', 'x%0D%0ALocation:%20https://evil.example'],
   ['a broken escape', '%zz%'],
   ['a null', '%00'],
-  ['a query', 'home?next=https://evil.example&url=//evil.example'],
+  ['a query', 'companies?next=https://evil.example&url=//evil.example'],
   ['a very long key', 'a'.repeat(8000)],
 ] as const
 

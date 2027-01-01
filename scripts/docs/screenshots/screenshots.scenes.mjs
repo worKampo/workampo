@@ -108,6 +108,11 @@ export const SCENES = {
     top: 155,
     height: 445,
   }),
+  home: async ({ owner, language }) => {
+    const { slug } = await newCompany({ owner, language })
+    // Up to the steps: in Catalan their texts take one line less.
+    return { path: `/c/${slug}`, height: language === 'ca' ? 490 : 510 }
+  },
   team: async ({ busy }) => ({ path: `/c/${(await busy()).slug}/team`, height: 482 }),
   roles: async ({ busy }) => ({ path: `/c/${(await busy()).slug}/roles`, height: 545 }),
   structure: async ({ owner, language }) => {

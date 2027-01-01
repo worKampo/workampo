@@ -11,6 +11,7 @@ const MAX_BYTES = 500 * 1024
 test('with no guide asked, all of them; an unknown one is said', () => {
   assert.deepEqual(chosenGuides([]), [
     'invitation',
+    'home',
     'team',
     'roles',
     'structure',
