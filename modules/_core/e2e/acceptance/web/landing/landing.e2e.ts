@@ -1,5 +1,10 @@
 import { expect, type Page, test } from '@playwright/test'
-import { expectHome, newEmail, signInWithCode } from '../../../../../e2e/support/acceptance-support'
+import {
+  expectHome,
+  newEmail,
+  signInWithCode,
+} from '../../../../../../e2e/support/acceptance-support'
+import { languages, pathOf, signInLink, TITLES, title } from './landing.test-support'
 
 test.use({ locale: 'es-ES' })
 
@@ -7,11 +12,6 @@ test.use({ locale: 'es-ES' })
 const IN_THREE = 'linked@example.com'
 const PAGES = ['/', '/es/', '/en/', '/ca/']
 const CONTACT = 'hola@workampo.example'
-const TITLES = {
-  es: 'Tu ganado al día, sin papeles sueltos',
-  en: 'Your herd up to date, no loose papers',
-  ca: 'El teu ramat al dia, sense papers solts',
-}
 // The titles of the sections under the cover, in Spanish.
 const SECTIONS = [
   'Con su número, lo sabes todo de ella',
@@ -22,18 +22,8 @@ const SECTIONS = [
   '¿Prefieres hablarlo antes?',
 ]
 
-const title = (page: Page, name: string = TITLES.es) =>
-  page.getByRole('heading', { level: 1, name, exact: true })
-// The landing's own header, at the top of the page.
-const signInLink = (page: Page) =>
-  page.locator('header').getByRole('link', { name: 'Entrar', exact: true })
-// The cover's is the first of the two: the other closes the page.
-const createLink = (page: Page) =>
-  page.getByRole('link', { name: 'Empieza gratis', exact: true }).first()
-const languages = (page: Page) => page.locator('#languages')
 const captures = (page: Page) =>
   page.locator('picture:has(source[media*="prefers-color-scheme"]) img')
-const pathOf = (page: Page) => new URL(page.url()).pathname
 
 // How light the page's background is (0 black, 1 white): body's, else html's, else the white canvas.
 // A canvas reads a CSS colour written in any way.
@@ -70,102 +60,6 @@ async function scrollToTheEnd(page: Page) {
   }
   await expect(page.locator('footer')).toBeInViewport()
 }
-
-test('@id:public-site-435-1 without a session, / shows the landing with «Entrar» in the header and «Empieza gratis» on the cover', async ({
-  page,
-}) => {
-  const response = await page.goto('/')
-
-  expect(response?.status()).toBe(200)
-  expect(response?.request().redirectedFrom()).toBeNull()
-  expect(response?.headers().vary?.toLowerCase()).toContain('accept-language')
-  expect(pathOf(page)).toBe('/')
-  await expect(page.locator('html')).toHaveAttribute('lang', 'es')
-  await expect(title(page)).toBeVisible()
-  await expect(
-    page.getByText('La historia y el sitio de cada animal, a mano de todo el equipo.'),
-  ).toBeVisible()
-  await expect(signInLink(page)).toHaveAttribute('href', '/login?lang=es')
-  await expect(createLink(page)).toHaveAttribute('href', '/login?lang=es')
-
-  await createLink(page).click()
-
-  await expect(page).toHaveURL(/\/login\?lang=es$/)
-  await expect(page.getByRole('button', { name: 'Continuar', exact: true })).toBeVisible()
-})
-
-test('@id:public-site-794-1 «¿Hablamos?» on the cover goes down to the contact', async ({
-  page,
-}) => {
-  await page.goto('/')
-  const contact = page.getByRole('heading', { level: 2, name: '¿Prefieres hablarlo antes?' })
-  await expect(contact).not.toBeInViewport()
-
-  await page.getByRole('link', { name: '¿Hablamos?', exact: true }).click()
-
-  await expect(contact).toBeInViewport()
-})
-
-test('@id:public-site-794-2 the pilot is told once, beside the button that closes the page', async ({
-  page,
-}) => {
-  await page.goto('/')
-
-  const pilot = page.getByText('Estamos en fase piloto. Sin tarjeta.')
-  await expect(pilot).toHaveCount(1)
-  await expect(
-    page
-      .locator('section')
-      .filter({ has: page.getByRole('heading', { name: 'El primer número lo pones tú' }) })
-      .filter({ has: page.getByRole('link', { name: 'Empieza gratis', exact: true }) })
-      .filter({ has: pilot }),
-  ).toHaveCount(1)
-})
-
-test('@id:public-site-794-5 the camera of the cover tells whose the photo is, and the footer does not', async ({
-  page,
-}) => {
-  await page.goto('/')
-  const author = page.getByRole('link', { name: 'Vista Alegre baserria', exact: true })
-  const licence = page.getByRole('link', { name: 'CC BY-SA 3.0', exact: true })
-  await expect(author).toBeHidden()
-
-  await page.getByRole('button', { name: 'Sobre la foto', exact: true }).click()
-
-  await expect(author).toBeVisible()
-  await expect(licence).toBeVisible()
-  await expect(page.getByText('(retocada)')).toBeVisible()
-  await expect(page.locator('footer')).not.toContainText('Foto')
-
-  await page.keyboard.press('Escape')
-  await expect(author).toBeHidden()
-})
-
-test('@id:public-site-794-6 on a phone 320 px wide nothing is cut and nothing scrolls sideways', async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 320, height: 640 })
-  await page.emulateMedia({ reducedMotion: 'reduce' })
-
-  for (const path of ['/es/', '/en/', '/ca/']) {
-    await page.goto(path)
-    await page.evaluate(() => document.fonts.ready)
-    // The page clips what sticks out, so each text is measured too.
-    const { width, cut } = await page.evaluate(() => ({
-      width: document.documentElement.scrollWidth,
-      cut: [...document.querySelectorAll('h1, h2, h2 span, p, a, button, li, svg text')]
-        .filter((node) => !node.closest('.sr-only') && node.checkVisibility())
-        .filter((node) => {
-          const { left, right } = node.getBoundingClientRect()
-
-          return left < 0 || right > innerWidth
-        })
-        .map((node) => node.outerHTML.slice(0, 120)),
-    }))
-    expect(width, path).toBe(320)
-    expect(cut, path).toEqual([])
-  }
-})
 
 test('@id:public-site-435-2 with a session, «Entrar» leads to my company without signing in again', async ({
   page,
@@ -267,44 +161,6 @@ test('@id:public-site-435-4 the two captures of the app follow the system and th
   }
 })
 
-test('@id:public-site-435-5 choosing «Català» in the header shows the landing in Catalan at its address', async ({
-  page,
-}) => {
-  await page.goto('/')
-
-  for (const [button, option, path, lang] of [
-    ['Idioma: Español', 'Català', '/ca/', 'ca'],
-    ['Idioma: Català', 'English', '/en/', 'en'],
-    ['Language: English', 'Español', '/es/', 'es'],
-  ] as const) {
-    await page.getByRole('button', { name: button, exact: true }).click()
-    await languages(page).getByRole('link', { name: option, exact: true }).click()
-
-    await expect(page).toHaveURL((url) => url.pathname === path)
-    await expect(page.locator('html')).toHaveAttribute('lang', lang)
-    await expect(title(page, TITLES[lang])).toBeVisible()
-  }
-})
-
-test('@id:public-site-794-4 the list of languages closes with a second press, Escape or a press outside', async ({
-  page,
-}) => {
-  await page.goto('/')
-  const button = page.getByRole('button', { name: 'Idioma: Español', exact: true })
-  const closings = [
-    () => button.click(),
-    () => page.keyboard.press('Escape'),
-    () => page.mouse.click(20, 400),
-  ]
-
-  for (const close of closings) {
-    await button.click()
-    await expect(languages(page)).toBeVisible()
-    await close()
-    await expect(languages(page)).toBeHidden()
-  }
-})
-
 test('@id:public-site-435-6 with reduced motion nothing moves and all the content is visible', async ({
   page,
 }) => {
@@ -362,42 +218,6 @@ test('@id:public-site-794-7 with reduced motion neither the loose letters nor th
   await expect(page.locator('html')).toHaveAttribute('data-up', '')
   expect(await place()).toBe(before)
   expect(await moving()).toBe(0)
-})
-
-test('@id:public-site-794-8 sharing an address shows its title and line in its language, with the one picture', async ({
-  page,
-}) => {
-  const pictures = new Set<string>()
-  for (const [path, heading, line] of [
-    ['/es/', TITLES.es, 'La historia y el sitio de cada animal, a mano de todo el equipo.'],
-    ['/en/', TITLES.en, 'Every animal’s history and place, at hand for the whole team.'],
-    ['/ca/', TITLES.ca, 'La història i el lloc de cada animal, a mà de tot l’equip.'],
-  ] as const) {
-    await page.goto(path)
-    const shared = (property: string) =>
-      page.locator(`meta[property="og:${property}"]`).getAttribute('content')
-
-    expect(await shared('title')).toBe(await page.title())
-    expect(await shared('title')).toContain(heading)
-    expect(await shared('description')).toBe(line)
-    expect(new URL((await shared('url')) ?? '').pathname).toBe(path)
-    pictures.add((await shared('image')) ?? '')
-  }
-
-  expect(pictures.size).toBe(1)
-  // Its address is production's; the same file is served here.
-  const [picture = ''] = pictures
-  const response = await page.request.get(new URL(picture).pathname)
-  expect(response.headers()['content-type']).toBe('image/jpeg')
-  expect((await response.body()).length).toBeLessThan(300 * 1024)
-  const size = await page.evaluate(async (src) => {
-    const image = new Image()
-    image.src = src
-    await image.decode()
-
-    return [image.naturalWidth, image.naturalHeight]
-  }, new URL(picture).pathname)
-  expect(size).toEqual([1200, 630])
 })
 
 test('@id:public-site-435-7 «Copiar la dirección» copies the contact address and says «Copiada»', async ({
