@@ -80,7 +80,8 @@ test('@id:public-site-794-5 the camera of the cover tells whose the photo is, an
 test('@id:public-site-794-5 on a phone, whose the photo is does not cover the buttons', async ({
   page,
 }) => {
-  for (const width of [360, 375, 390]) {
+  // At 320 it always takes two lines; wider, one or two, depending on the system's letters.
+  for (const width of [320, 360, 375, 390]) {
     await page.setViewportSize({ width, height: 740 })
     for (const path of ['/es/', '/en/', '/ca/']) {
       await page.goto(path)

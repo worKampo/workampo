@@ -124,12 +124,15 @@ const { photo } = Astro.props.t
       }
     }
 
-    /* On a small phone, tighter: in two lines it would cover the button above. */
-    @media (max-width: 389px) {
+    /* On a phone, tighter: the system's letters decide if it takes one line or two, and two fit under the button. */
+    @media (max-width: 430px) {
       p {
+        align-content: center;
+        min-height: 2.35rem;
         max-width: calc(100% - 0.5rem);
-        padding-inline: 0.5rem;
+        padding: 0.2rem 0.5rem;
         font-size: 0.8125rem;
+        line-height: 1.25;
       }
     }
   }
