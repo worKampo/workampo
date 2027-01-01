@@ -124,7 +124,7 @@ describe('Mi cuenta: my companies', () => {
     expect(companies.queryByText(/Propietario|Administrador|Miembro|Lector/)).toBeNull()
   })
 
-  it('a company at another address opens there, and so do its Ajustes', async () => {
+  it('a company at another address opens there, and so does its Configuración', async () => {
     const url = 'https://acme.app.test/'
     const items = [{ ...company('Acme', 'owner'), url }]
     renderApp({ path: INSIDE, answer: accountApi(() => Response.json({ items, total: 1 })) })

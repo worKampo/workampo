@@ -19,3 +19,9 @@ it('@id:companies-92-11 LogoMark is the decorative colour logo of the size asked
   expect(container.textContent).toBe('')
   expect(new Set(ids).size).toBe(ids.length)
 })
+
+it('tight, it leaves out the air around the circle', () => {
+  const { container } = render(<LogoMark size={28} tight />)
+
+  expect(container.querySelector('svg')?.getAttribute('viewBox')).toBe('160 160 704 704')
+})

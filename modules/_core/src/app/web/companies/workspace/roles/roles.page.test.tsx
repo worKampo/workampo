@@ -115,7 +115,7 @@ describe('Empresa › Roles', () => {
     expect(admin.getAttribute('aria-checked')).toBe('true')
     await userEvent.click(screen.getByRole('radio', { name: 'Miembro' }))
     expect(router.state.location.search).toEqual({ tab: 'member' })
-    expect(screen.getByText(/No cambia accesos ni ajustes/)).toBeTruthy()
+    expect(screen.getByText(/No cambia accesos ni configuración/)).toBeTruthy()
     await userEvent.click(screen.getByRole('radio', { name: 'Administrador' }))
     expect(router.state.location.search).toEqual({})
   })

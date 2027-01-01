@@ -22,7 +22,7 @@ async function openAboutMenu(page: Page) {
   await page.getByRole('button', { name: 'Sobre worKampo' }).click()
 }
 
-test('@id:companies-266-1 «Sobre worKampo» is the ⓘ of the top row, opens downwards and shows the version of the web, not the user menu', async ({
+test('@id:companies-266-1 @id:companies-830-5 «Sobre worKampo» is the ⓘ of the top row, opens downwards and shows the version of the web, not the user menu', async ({
   page,
 }) => {
   await openAboutMenu(page)
@@ -38,12 +38,12 @@ test('@id:companies-266-1 «Sobre worKampo» is the ⓘ of the top row, opens do
   await expect(menu.getByRole('menuitem', { name: /Ayuda/ })).toBeVisible()
   await expect(menu.getByRole('menuitem', { name: 'Novedades' })).toBeVisible()
   await expect(
-    page.getByRole('menuitem', { name: `Versión del ${DATE} · ${version}` }),
+    page.getByRole('menuitem', { name: `worKampo ${DATE} · ${version.slice(0, 7)}` }),
   ).toBeVisible()
   await page.keyboard.press('Escape')
   await page.getByRole('button', { name: /E2E/ }).click()
   await expect(page.getByRole('menuitem', { name: 'Cerrar sesión' })).toBeVisible()
-  await expect(page.getByText(/Versión del/)).toHaveCount(0)
+  await expect(page.getByRole('menuitem', { name: /^worKampo/ })).toHaveCount(0)
 })
 
 test('@id:companies-266-3 @id:public-site-439-2 «Novedades» opens the changelog in another tab, in my language', async ({

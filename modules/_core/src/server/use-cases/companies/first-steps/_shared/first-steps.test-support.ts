@@ -6,7 +6,7 @@ import { coreApi } from '../../../contract'
 import { parseCoreEnv } from '../../../env'
 import { ORIGIN } from '../../creation/create-company/create-company.test-support'
 
-// Ticket #361: the first steps of a company as a browser reads them and says that its data is right.
+// Ticket #361: the first steps of a company as a browser reads them and says that one is right as it is.
 
 type Options = { bindings?: Record<string, string> }
 
@@ -33,6 +33,8 @@ export function firstStepsApi(slug: string, { bindings = {} }: Options = {}) {
   return {
     read,
     confirm: (token?: string) => call(token, { method: 'POST', path: '/confirm' }),
+    confirmStructure: (token?: string) =>
+      call(token, { method: 'POST', path: '/confirm-structure' }),
     // The steps already done, by their key.
     done: async (token: string) => {
       const response = await read(token)

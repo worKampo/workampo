@@ -58,7 +58,7 @@ const isMarked = async (name: string) =>
   (await option(name)).getAttribute('aria-checked') === 'true'
 const failed = () => problem({ status: 500, code: 'api.unknown' })
 
-describe('Empresa › Ajustes: the default language', () => {
+describe('Empresa › Configuración: the default language', () => {
   it('@id:companies-303-7 is saved when it is chosen, and says so', async () => {
     const { sent } = openSettings()
     expect(await isMarked('Español')).toBe(true)

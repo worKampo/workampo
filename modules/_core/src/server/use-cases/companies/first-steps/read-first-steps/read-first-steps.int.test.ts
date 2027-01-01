@@ -1,4 +1,4 @@
-import { exports } from 'cloudflare:workers'
+import { env, exports } from 'cloudflare:workers'
 import { expectProblem, newIp } from '@workampo/server/testing/api-requests'
 import { describe, expect, it } from 'vitest'
 import { COPIES_QUEUE, consume } from '../../copies/_shared/copies.test-support'
@@ -10,13 +10,13 @@ import {
   itemFor,
 } from '../../invitations/_shared/invitations-api.test-support'
 import { settingsApi } from '../../settings/update-company/update-company.test-support'
-import { addMember, ownCompany } from '../../units/units.test-support'
+import { addMember, insertUnit, ownCompany, rootOf } from '../../units/units.test-support'
 import { firstStepsApi } from '../_shared/first-steps.test-support'
 
 // Ticket #361: which first steps of a company are done, told from what has happened in it.
 
 describe('the first steps of a company', () => {
-  it('@id:companies-361-1 a company just created has the two, in order, and none done', async () => {
+  it('@id:companies-361-1 a company just created has the three, in order, and none done', async () => {
     const { company, owner } = await ownCompany()
 
     const response = await firstStepsApi(company.slug).read(owner.token)
@@ -25,6 +25,7 @@ describe('the first steps of a company', () => {
     expect(await response.json()).toEqual({
       items: [
         { key: 'review_company', isDone: false },
+        { key: 'organize_structure', isDone: false },
         { key: 'invite_team', isDone: false },
       ],
     })
@@ -48,6 +49,26 @@ describe('the first steps of a company', () => {
     expect(await steps.done(owner.token)).toEqual(['review_company'])
     await consume(COPIES_QUEUE, settings.sent)
     expect(await steps.done(owner.token)).toEqual(['review_company'])
+  })
+
+  it('@id:companies-830-2 a unit added leaves the structure organized for every administrator, also once deactivated', async () => {
+    const { company, owner } = await ownCompany()
+    const admin = await addMember(company, { roles: [{ role: 'admin' }] })
+    const steps = firstStepsApi(company.slug)
+    expect(await steps.done(owner.token)).not.toContain('organize_structure')
+
+    const unit = await insertUnit(company, {
+      name: 'Sede Norte',
+      kind: 'Sede',
+      parent: rootOf(company),
+    })
+
+    expect(await steps.done(owner.token)).toContain('organize_structure')
+    expect(await steps.done(admin.token)).toContain('organize_structure')
+    await env.DB_SHARD_1.prepare('UPDATE core_unit SET is_active = 0 WHERE id = ?')
+      .bind(unit.id)
+      .run()
+    expect(await steps.done(owner.token)).toContain('organize_structure')
   })
 
   it('@id:companies-361-3 an invitation sent is the team invited, also once cancelled', async () => {

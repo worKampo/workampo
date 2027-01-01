@@ -102,6 +102,11 @@ export const coreAuditEvents = /* @__PURE__ */ defineAuditEvents('core', {
     textKey: 'history:events.unit_kind_changed',
     undo: { from: 'toast-and-history', textKey: 'history:undone.unit_kind' },
   },
+  'core.units.confirmed': {
+    target: 'company',
+    textKey: 'history:events.structure_confirmed',
+    undo: { from: 'nowhere', because: 'it changes no data, and its step is done for good' },
+  },
   'core.units.moved': {
     target: 'unit',
     textKey: 'history:events.unit_moved',

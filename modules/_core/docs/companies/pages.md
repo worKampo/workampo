@@ -55,31 +55,32 @@ Example: Varios accesos
 
 #### Una empresa nueva ve en el inicio sus primeros pasos hasta que los termina
 
-- Son dos: «Revisa tu empresa» (el nombre y el idioma por defecto) e «Invita a tu equipo». Los ven el propietario y los administradores de toda la empresa; los demás leen «Todo en orden» y el servidor no les dice nada de los pasos.
-- Un paso está hecho cuando ha ocurrido, y para toda la empresa. El primero, si alguien cambió el nombre o el idioma por defecto, o pulsó «Está bien así». El segundo, si se envió alguna invitación, aunque se anulara, o si hay o ha habido más de una persona.
-- «Está bien así» es de quien puede cambiar esos datos, no cambia ninguno y queda en el [historial](history.md) una sola vez, sin «Deshacer».
+- Son tres, en el orden del menú de Empresa: «Revisa tu empresa» (el nombre y el idioma por defecto), «Organiza tu estructura» e «Invita a tu equipo». Van en una fila en ordenador y tableta, y uno debajo de otro en el móvil. Los ven el propietario y los administradores de toda la empresa; los demás leen «Todo en orden» y el servidor no les dice nada de los pasos.
+- Un paso está hecho cuando ha ocurrido, y para toda la empresa. El primero, si alguien cambió el nombre o el idioma por defecto, o pulsó «Está bien así». El segundo, si alguien añadió un lugar, aunque después se desactivara, o pulsó «Está bien así», para quien trabaja en un solo sitio. El tercero, si se envió alguna invitación, aunque se anulara, o si hay o ha habido más de una persona.
+- «Está bien así» es de quien puede cambiar los datos de la empresa, no cambia nada y queda en el [historial](history.md) una sola vez por paso, sin «Deshacer».
+- Las empresas que ya existían siguen la misma regla: a la que no tiene ningún lugar añadido le sale ese paso.
 - Cada persona los pliega en su navegador, para cada empresa. Al cerrar sesión se olvida, como lo plegado del menú.
-- Con los dos hechos desaparecen para siempre. Si no se pueden leer, el inicio sale sin ellos y sin su línea.
+- Con los tres hechos desaparecen para siempre. Si no se pueden leer, el inicio sale sin ellos y sin su línea.
 
-Último ticket: #361
+Último ticket: #830
 
 ```gherkin
 @id:companies-361-1
 Example: Una empresa recién creada
   Given acabo de crear "Acme"
   When abro el inicio
-  Then veo "Revisa tu empresa" e "Invita a tu equipo", ninguno hecho
-  And leo "Te quedan 2 pasos para ponerla en marcha"
+  Then veo los pasos, ninguno hecho
+  And leo "Te quedan 3 pasos para ponerla en marcha"
 
 @id:companies-361-2
 Example: El primer paso, hecho con un cambio
-  When cambio el idioma por defecto en Ajustes y vuelvo al inicio
+  When cambio el idioma por defecto en Configuración y vuelvo al inicio
   Then "Revisa tu empresa" dice "Hecho" y no tiene botones
-  And leo "Te queda 1 paso para ponerla en marcha"
+  And leo "Te quedan 2 pasos para ponerla en marcha"
 
 @id:companies-361-3
 Example: El último paso
-  Given "Revisa tu empresa" está hecho
+  Given "Revisa tu empresa" y "Organiza tu estructura" están hechos
   When envío la primera invitación y vuelvo al inicio
   Then los primeros pasos ya no están, tampoco para los demás administradores
   And leo "Todo en orden"
@@ -111,13 +112,33 @@ Example: Plegarlos
 @id:companies-361-8
 Example: El saludo lleva a los pasos
   Given los tengo plegados
-  When pulso "Te quedan 2 pasos para ponerla en marcha"
+  When pulso "Te quedan 3 pasos para ponerla en marcha"
   Then se despliegan y el foco va a su título
 
 @id:companies-361-9
 Example: Dos personas a la vez
   Given dos administradores pulsan "Está bien así" a la vez
   Then los dos ven el paso hecho y el historial tiene una sola entrada
+
+@id:companies-830-1
+Example: Los tres pasos, en orden
+  Given acabo de crear "Acme"
+  When abro el inicio
+  Then veo "Revisa tu empresa", "Organiza tu estructura" e "Invita a tu equipo", en ese orden
+
+@id:companies-830-2
+Example: Añadir un lugar completa el segundo paso
+  Given "Organiza tu estructura" está pendiente
+  When añado "Almacén Norte" y vuelvo al inicio
+  Then "Organiza tu estructura" dice "Hecho", también para los demás administradores
+  And sigue hecho aunque después lo desactive
+
+@id:companies-830-3
+Example: Quien trabaja en un solo sitio
+  Given una empresa nueva, sin ningún lugar añadido
+  When pulso "Está bien así" en "Organiza tu estructura"
+  Then dice "Hecho" para toda la empresa, sin que cambie nada
+  And el historial dice una sola vez "Dio por buena la estructura"
 ```
 
 #### La dirección de la empresa se copia desde su tarjeta del inicio
@@ -413,7 +434,9 @@ Example: Una página nueva sin título
 
 También lleva a la ayuda, a las novedades y, cuando [están publicados](../public-site.md), a la privacidad y a los términos.
 
-Último ticket: #672
+Su última línea lleva el logo del producto, su nombre y, debajo, la fecha de la versión y los 7 primeros caracteres de su código. Al pulsarla se copia el código entero.
+
+Último ticket: #830
 
 ```gherkin
 @id:companies-266-1
@@ -422,7 +445,7 @@ Example: «Sobre worKampo» muestra la versión de la web
   And la app está en español
   When abro «Sobre worKampo», el ⓘ junto a «Inicio» en la fila de arriba del menú lateral
   Then su menú se abre hacia abajo con Ayuda (con el «?» de la ayuda de la página) y Novedades (con un megáfono)
-  And veo "Versión del 4 dic 2026 · 3fa9c1e07b2d"
+  And su última línea dice "worKampo" con su logo y, debajo, "4 dic 2026 · 3fa9c1e"
   And mi menú de usuario no muestra la versión
 
 @id:companies-266-2
@@ -431,6 +454,12 @@ Example: La versión se copia con un clic
   When elijo la versión
   Then el portapapeles tiene "3fa9c1e07b2d"
   And veo un aviso de la app, fuera del menú, que dice que se ha copiado
+
+@id:companies-830-5
+Example: La versión sale corta y se copia entera
+  Given la última línea de «Sobre worKampo» dice "4 dic 2026 · 3fa9c1e"
+  When la pulso
+  Then el portapapeles tiene "3fa9c1e07b2d"
 
 @id:companies-266-3
 Example: Novedades abre el changelog

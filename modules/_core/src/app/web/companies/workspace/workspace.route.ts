@@ -126,7 +126,7 @@ const rolesRoute = createRoute({
   ),
 )
 
-// Ajustes has no list, so it waits as a title and a card. Only for whoever changes the company; the others get the 403 page.
+// Configuración has no list, so it waits as a title and a card. Only for whoever changes the company; the others get the 403 page.
 const settingsRoute = createRoute({
   getParentRoute: () => companyRoute,
   path: 'settings',

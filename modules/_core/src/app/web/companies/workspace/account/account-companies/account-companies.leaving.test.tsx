@@ -113,7 +113,7 @@ describe('Mi cuenta: leaving a company', () => {
     expect((await companies()).getByRole('link', { name: 'Acme' })).toBeTruthy()
   })
 
-  it('@id:access-768-2 the owner has no «Salir», and «Transferir la propiedad» opens its dialog in Ajustes', async () => {
+  it('@id:access-768-2 the owner has no «Salir», and «Transferir la propiedad» opens its dialog in Configuración', async () => {
     const { router } = openAccount()
     const list = await companies()
     expect(
@@ -125,7 +125,7 @@ describe('Mi cuenta: leaving a company', () => {
 
     expect(await screen.findByRole('dialog', { name: 'Transferir la propiedad' })).toBeTruthy()
     expect(router.state.location.pathname).toBe('/c/northwind/settings')
-    // Asked once: a reload finds Ajustes without it.
+    // Asked once: a reload finds Configuración without it.
     await waitFor(() => expect(router.state.location.search).toEqual({}))
     await userEvent.click(screen.getByRole('button', { name: 'Cancelar' }))
     expect(screen.queryByRole('dialog')).toBeNull()

@@ -2,6 +2,7 @@ import { Hono } from 'hono'
 import { requireSession } from '../../../access/require-session.middleware'
 import type { AppEnv } from '../../../env'
 import { confirmCompanyRoute } from '../../first-steps/confirm-company/confirm-company.route'
+import { confirmStructureRoute } from '../../first-steps/confirm-structure/confirm-structure.route'
 import { readFirstStepsRoute } from '../../first-steps/read-first-steps/read-first-steps.route'
 import { listHistoryRoute } from '../../history/list-history/list-history.route'
 import { listPeopleRoute } from '../../history/list-people/list-people.route'
@@ -29,6 +30,7 @@ export const workspaceRouter = new Hono<AppEnv>()
   .route('/', readContextRoute)
   .route('/', readFirstStepsRoute)
   .route('/', confirmCompanyRoute)
+  .route('/', confirmStructureRoute)
   .route('/', updateCompanyRoute)
   .route('/', listOwnerCandidatesRoute)
   .route('/', transferOwnershipRoute)

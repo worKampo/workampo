@@ -2,6 +2,7 @@ import { renderHook, waitFor } from '@testing-library/react'
 import { act } from 'react'
 import { describe, expect, it } from 'vitest'
 import { hookWrapper } from '../../_shared/testing/_shared/hook-wrapper'
+import { firstStepsQueryKey } from '../_api/query-keys'
 import { useCreateUnit } from './create-unit/create-unit.hook'
 import { useUnits } from './list-units/list-units.hook'
 import { useMovePreview } from './move-unit/_shared/move-preview.hook'
@@ -52,7 +53,22 @@ describe('units hooks', () => {
     await waitFor(() => expect(gets()).toBe(4))
   })
 
-  it('@id:companies-73-22 the accesses wait while disabled and read the unit when enabled', async () => {
+  it('@id:companies-830-2 a place added asks again for the first steps, which the home keeps', async () => {
+    const { wrapper, queryClient } = hookWrapper(() => Response.json({}, { status: 201 }))
+    queryClient.setQueryData(firstStepsQueryKey('northwind'), { items: [] })
+    const { result } = renderHook(() => useCreateUnit('northwind'), { wrapper })
+
+    await act(() =>
+      result.current.mutateAsync({
+        input: { parentId: 'c1', name: 'A', kind: 'B' },
+        idempotencyKey: crypto.randomUUID(),
+      }),
+    )
+
+    expect(queryClient.getQueryState(firstStepsQueryKey('northwind'))?.isInvalidated).toBe(true)
+  })
+
+  it('@id:companies-73-22the accesses wait while disabled and read the unit when enabled', async () => {
     const { wrapper, sent } = hookWrapper(() => Response.json({ here: [], above: [] }))
 
     const off = renderHook(() => useUnitAccess({ slug: 'northwind', id: 'u1', enabled: false }), {

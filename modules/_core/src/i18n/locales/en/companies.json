@@ -107,7 +107,6 @@
       "legal": "Legal",
       "privacy": "Privacy",
       "terms": "Terms",
-      "version": "Version of {{date}} · {{version}}",
       "copy": "Copy the version",
       "copied": "Version copied",
       "copy_failed": "Could not copy. Select the version and copy it."

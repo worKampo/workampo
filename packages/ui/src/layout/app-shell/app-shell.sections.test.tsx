@@ -1,5 +1,7 @@
-import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
+import { PlaceContext } from './app-shell.place-context'
+import { NavSection } from './sections/_shared/nav-section'
 import {
   COMPANY_PAGES,
   clickWithMouse,
@@ -239,6 +241,24 @@ it('@id:companies-446-3 on the rail a section is a link to its first option', as
 
   expect(link.getAttribute('href')).toBe('/c/northwind/ajustes')
   expect(within(rail()).queryByRole('button', { name: 'Empresa' })).toBeNull()
+})
+
+it('@id:companies-830-4 on the rail the link goes to the option the section opens, wherever it is', () => {
+  render(
+    <PlaceContext value={{ rail: true, menu: false }}>
+      <NavSection
+        id="company"
+        icon={null}
+        label="Empresa"
+        options={[
+          { href: '/settings', label: 'Configuración' },
+          { href: '/structure', label: 'Estructura', landing: true },
+        ]}
+      />
+    </PlaceContext>,
+  )
+
+  expect(screen.getByRole('link', { name: 'Empresa' }).getAttribute('href')).toBe('/structure')
 })
 
 it('@id:companies-446-3 on the rail the link goes to the first page the person can open', async () => {

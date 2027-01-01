@@ -107,7 +107,6 @@
       "legal": "Legal",
       "privacy": "Privacidad",
       "terms": "Términos",
-      "version": "Versión del {{date}} · {{version}}",
       "copy": "Copiar la versión",
       "copied": "Versión copiada",
       "copy_failed": "No se ha podido copiar. Selecciona la versión y cópiala."
@@ -121,8 +120,8 @@
       "team": "Equipo",
       "roles": "Roles",
       "history": "Historial",
-      "settings": "Ajustes",
-      "settings_recent": "Ajustes de Empresa"
+      "settings": "Configuración",
+      "settings_recent": "Configuración de Empresa"
     }
   }
 }

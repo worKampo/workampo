@@ -8,7 +8,7 @@ export type MenuPage = {
   to: string
   /** The name the menu gives it. */
   label: string
-  /** Its name in «Recientes» when the menu's needs its section to tell it apart («Ajustes de Empresa»). */
+  /** Its name in «Recientes» when the menu's needs its section to tell it apart («Configuración de Empresa»). */
   recentLabel?: string
 }
 

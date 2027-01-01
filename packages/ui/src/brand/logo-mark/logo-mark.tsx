@@ -1,13 +1,20 @@
 import { useId } from 'react'
 
 // docs/design/brand/logo-color.svg inline: transparent with the K cut out, so it works on light and dark.
-export function LogoMark({ size }: { size: number }) {
+// `tight` leaves out the air around the circle, so a small one lines up with the icons next to it.
+export function LogoMark({ size, tight = false }: { size: number; tight?: boolean }) {
   const id = useId()
   const mask = `${id}-mask`
   const clip = `${id}-clip`
 
   return (
-    <svg viewBox="0 0 1024 1024" width={size} height={size} aria-hidden="true">
+    <svg
+      viewBox={tight ? '160 160 704 704' : '0 0 1024 1024'}
+      width={size}
+      height={size}
+      aria-hidden="true"
+      className="shrink-0"
+    >
       <defs>
         <mask id={mask} maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
           <rect width="1024" height="1024" fill="white" />

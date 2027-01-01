@@ -92,16 +92,16 @@ describe('the «Empresa» section of the menu', () => {
   })
 
   // Ticket #410.
-  it('@id:companies-410-2 «Equipo» goes between «Estructura» and «Historial»', async () => {
+  it('@id:companies-830-4 @id:companies-410-2 the owner has the pages in the order of the first steps', async () => {
     await show(undefined, viewerOf('owner'))
 
     await screen.findByRole('link', { name: 'Equipo' })
     expect(screen.getAllByRole('link').map((link) => link.textContent)).toEqual([
+      'Configuración',
       'Estructura',
       'Equipo',
-      'Roles',
       'Historial',
-      'Ajustes',
+      'Roles',
     ])
   })
 
@@ -144,19 +144,25 @@ describe('the «Empresa» section of the menu', () => {
     })
     await show(
       [
-        at('settings', 'shell.home'),
+        at('public-page', 'shell.home'),
+        at('roles', 'shell.pages.roles'),
+        at('billing', 'shell.close_nav'),
         at('history', 'shell.pages.history'),
         at('team', 'shell.pages.team'),
         at('structure', 'shell.pages.structure'),
+        at('settings', 'shell.pages.settings'),
       ],
       viewerOf('owner'),
     )
 
     await screen.findByRole('link', { name: 'Estructura' })
     expect(screen.getAllByRole('link').map((link) => link.textContent)).toEqual([
+      'Configuración',
       'Estructura',
       'Equipo',
       'Historial',
+      'Cerrar menú',
+      'Roles',
       'Inicio',
     ])
   })

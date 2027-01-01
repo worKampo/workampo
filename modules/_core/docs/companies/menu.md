@@ -66,7 +66,9 @@ Example: Un nombre de empresa largo se corta y se lee entero en un tooltip
 
 Inicio se marca como cualquier otra opción y responde en toda su línea, hasta los iconos de su derecha.
 
-Último ticket: #729
+Las páginas de «Empresa» van en el orden de los primeros pasos: Configuración, Estructura, Equipo, Historial, Facturación, Roles y Página pública. Facturación y Página pública aún no existen. En las demás secciones, Configuración es la última. Con el menú plegado en iconos, el de «Empresa» abre Estructura, aunque no sea la primera; desplegado, «Empresa» solo abre y cierra su lista.
+
+Último ticket: #830
 
 ```gherkin
 @id:companies-446-1
@@ -91,8 +93,15 @@ Example: El orden de una sección
   Given un menú con la sección «Empresa» y sus páginas de prueba
   And que soy propietario
   When abro «Empresa»
-  Then veo Estructura, Equipo, Roles, Historial, Página pública, Facturación y Ajustes, en ese orden
+  Then veo sus páginas en el orden de la regla
   And solo las que puedo abrir
+
+@id:companies-830-4
+Example: El orden de Empresa
+  Given soy propietario
+  When abro "Empresa" en el menú
+  Then veo Configuración, Estructura, Equipo, Historial y Roles, en ese orden
+  And con el menú plegado, su icono me lleva a Estructura
 ```
 
 #### Inicio, Notificaciones, «Sobre worKampo» y Buscar comparten la fila de arriba del sidebar, y el botón de cuenta de las pantallas de tarjeta dice quién ha entrado
@@ -308,4 +317,4 @@ Example: Solo lo que puedo abrir
 
 - El idioma, el tema y «Sobre worKampo»: [pages.md](pages.md).
 - La pantalla para elegir empresa al entrar: [company.md](company.md).
-- A quién le salen Equipo, Roles, Historial y Ajustes: [members.md](members.md), [roles.md](roles.md), [history.md](history.md) y [settings.md](settings.md).
+- A quién le salen Equipo, Roles, Historial y Configuración: [members.md](members.md), [roles.md](roles.md), [history.md](history.md) y [settings.md](settings.md).

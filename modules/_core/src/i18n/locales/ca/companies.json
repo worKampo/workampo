@@ -107,7 +107,6 @@
       "legal": "Legal",
       "privacy": "Privacitat",
       "terms": "Termes",
-      "version": "Versió del {{date}} · {{version}}",
       "copy": "Copia la versió",
       "copied": "Versió copiada",
       "copy_failed": "No s’ha pogut copiar. Selecciona la versió i copia-la."

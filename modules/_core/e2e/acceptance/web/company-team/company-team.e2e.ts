@@ -34,7 +34,7 @@ test('@id:companies-410-1 the owner has «Equipo» in the menu, after Estructura
   const sidebar = page.getByRole('complementary')
   await openCompanySection(sidebar)
   const entries = (await sidebar.getByRole('link').allInnerTexts()).map((text) => text.trim())
-  const known = ['Estructura', 'Equipo', 'Roles', 'Historial', 'Ajustes']
+  const known = ['Configuración', 'Estructura', 'Equipo', 'Historial', 'Roles']
   expect(entries.filter((entry) => known.includes(entry))).toEqual(known)
 
   await sidebar.getByRole('link', { name: 'Equipo' }).click()

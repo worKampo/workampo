@@ -16,5 +16,5 @@ export async function confirmCompany(env: GlobalDbEnv, caller: Caller) {
   if ((await steps.read({ tenantId, name })).isReviewed) return
 
   await countChange(env, { tenantId, area: 'settings', limit })
-  await steps.confirm({ tenantId, name, by: { userId, requestId }, at })
+  await steps.confirmCompany({ tenantId, name, by: { userId, requestId }, at })
 }

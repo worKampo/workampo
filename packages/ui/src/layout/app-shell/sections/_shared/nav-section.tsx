@@ -21,12 +21,14 @@ export type SectionOption = {
   href: string
   label: string
   current?: boolean
+  /** The option the section itself opens; without one, its first. */
+  landing?: boolean
   onClick?: (event: MouseEvent<HTMLAnchorElement>) => void
 }
 
 // A section of the menu: a button that opens and closes its options and never navigates. `open` is what the
 // person decided; `undefined` means open only when it holds the current page. A mouse peek opens it without
-// saying so. On the rail it is a link to its first option. With no option, nothing is drawn.
+// saying so. On the rail it is a link to its landing option. With no option, nothing is drawn.
 export function NavSection({
   id,
   icon,
@@ -107,16 +109,16 @@ export function NavSection({
     },
   }
 
-  const first = options[0]
-  if (!first) return null
+  const landing = options.find((option) => option.landing) ?? options[0]
+  if (!landing) return null
 
   if (rail)
     return (
       <NavItem
         ref={railLink}
         {...track}
-        href={first.href}
-        onClick={first.onClick}
+        href={landing.href}
+        onClick={landing.onClick}
         icon={icon}
         label={label}
         current={holdsCurrent}

@@ -31,7 +31,7 @@ Entrar en worKampo, los planes y la web pública están fuera de esta carpeta: a
 | [invitation-link.md](invitation-link.md) | El enlace de una invitación, para quien lo recibe: abrirlo, aceptar, y qué pasa si ya no sirve |
 | [history.md](history.md)                 | Historial: qué se guarda, quién lo lee, la página, la ficha de un cambio, los filtros          |
 | [undo.md](undo.md)                       | Deshacer un cambio, desde el aviso y desde el historial                                        |
-| [settings.md](settings.md)               | Ajustes: cambiar el nombre, el idioma por defecto y la zona horaria de la empresa              |
+| [settings.md](settings.md)               | Configuración: cambiar el nombre, el idioma por defecto y la zona horaria de la empresa        |
 
 ### La empresa de los ejemplos
 

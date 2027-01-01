@@ -124,7 +124,7 @@ Example: La ficha del propietario dice dónde se pasa la propiedad
   Given abro la ficha del propietario
   When voy a la pestaña "Accesos"
   Then sus accesos se ven en solo lectura
-  And dice "La propiedad se pasa a otra persona desde Empresa › Ajustes"
+  And dice "La propiedad se pasa a otra persona desde Empresa › Configuración"
 
 @id:companies-685-1
 Example: La ficha va en pestañas

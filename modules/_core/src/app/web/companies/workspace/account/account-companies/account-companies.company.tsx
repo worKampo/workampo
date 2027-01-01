@@ -10,7 +10,7 @@ import { inAppPath } from '../../../../_shared/router/in-app-path/in-app-path'
 
 type Company = { name: string; slug: string; url: string; role: string | null }
 
-// One of my companies: the row opens it, and at its end the way out. The owner's is to give it to someone else, in its Ajustes.
+// One of my companies: the row opens it, and at its end the way out. The owner's is to give it to someone else, in its Configuración.
 export function AccountCompany({ company, onLeave }: { company: Company; onLeave: () => void }) {
   const { t } = useTranslation(['account', 'companies'])
   const { name, slug, url, role } = company

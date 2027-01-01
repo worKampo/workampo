@@ -1,8 +1,8 @@
-# Los ajustes de la empresa
+# La configuración de la empresa
 
 ## Purpose
 
-Empresa › Ajustes es la página donde se cambian los datos de la empresa: su nombre, su idioma por defecto y su zona horaria. Desde ella, el Propietario pasa la empresa a otra persona. Aquí está quién la abre, qué se cambia en ella y a quién le llega.
+Empresa › Configuración es la página donde se cambian los datos de la empresa: su nombre, su idioma por defecto y su zona horaria. Desde ella, el Propietario pasa la empresa a otra persona. Aquí está quién la abre, qué se cambia en ella y a quién le llega.
 
 La usan el Propietario y los administradores de toda la empresa. El nombre y el idioma que cambian los ven todas las personas de la empresa.
 
@@ -18,24 +18,24 @@ Antes de leer las reglas:
 
 ### Quién los cambia
 
-#### Solo el Propietario y los administradores de toda la empresa abren Ajustes y cambian sus datos
+#### Solo el Propietario y los administradores de toda la empresa abren Configuración y cambian sus datos
 
-- «Ajustes» es siempre la última página de «Empresa» en el menú. La página se titula «Ajustes de Empresa», y así sale también en «Recientes».
+- «Configuración» es la primera página de «Empresa» en el menú. La página se titula «Configuración de Empresa», y así sale también en «Recientes».
 - Quien no puede cambiarlos no la ve en el menú, y su dirección le dice «No tienes acceso a esto». Para quien no es de la empresa, no existe.
 
-Último ticket: #809
+Último ticket: #830
 
 ```gherkin
 @id:companies-303-4
-Example: La última página de Empresa
+Example: La primera página de Empresa
   Given soy propietario o administrador de toda la empresa
   When abro "Empresa" en el menú
-  Then "Ajustes" es su última página
+  Then "Configuración" es su primera página
 
 @id:companies-303-5
 Example: Quien no puede cambiarlos
   Given soy miembro, o administrador solo de "Sede Norte"
-  Then "Empresa" no lleva "Ajustes" y su dirección dice "No tienes acceso a esto"
+  Then "Empresa" no lleva "Configuración" y su dirección dice "No tienes acceso a esto"
   And una petición que cambia el nombre o el idioma se rechaza sin cambiar nada
 
 @id:companies-809-5
@@ -61,7 +61,7 @@ Example: Tampoco cambian la zona horaria
 @id:companies-303-1
 Example: Cambiar el nombre
   Given soy propietario de "Northwind"
-  When en Empresa › Ajustes cambio el nombre a "Northwind Logistics" y pulso Enter
+  When en Empresa › Configuración cambio el nombre a "Northwind Logistics" y pulso Enter
   Then un aviso dice "Nombre guardado"
   And el menú, el selector de empresas y la raíz de Estructura dicen "Northwind Logistics"
   And la dirección de la empresa no cambia
@@ -165,7 +165,7 @@ Example: Sin conexión al cambiar la zona
 
 #### Solo el Propietario pasa la propiedad, y solo a un administrador de toda la empresa
 
-- Al final de Ajustes, él tiene el botón «Transferir la propiedad…»; desde su fila de [«Mi cuenta»](../access/account.md) se llega aquí con el diálogo ya abierto. Los demás no lo ven, y su petición se rechaza.
+- Al final de Configuración, él tiene el botón «Transferir la propiedad…»; desde su fila de [«Mi cuenta»](../access/account.md) se llega aquí con el diálogo ya abierto. Los demás no lo ven, y su petición se rechaza.
 - El diálogo lista a los administradores de toda la empresa, con su email. Quien lo es solo de una unidad no sale, ni quien está desactivado o saliendo de la empresa.
 - El botón se activa al elegir a alguien, y dice a quién: «Transferir a Luis». No hay que escribir nada. Pulsar fuera no cierra el diálogo.
 - Si no hay ninguno, el diálogo lo dice y ofrece «Ir a Equipo».
@@ -219,7 +219,7 @@ Example: Pasar la propiedad
   Given soy el propietario y "Luis" es administrador de toda la empresa
   When abro "Transferir la propiedad…", elijo a "Luis" y pulso "Transferir a Luis"
   Then un aviso dice que "Luis" es ahora el propietario y yo, administrador
-  And "Transferir la propiedad…" desaparece de mi página de Ajustes
+  And "Transferir la propiedad…" desaparece de mi página de Configuración
 
 @id:companies-360-6
 Example: Queda en el historial y cambia el contacto principal

@@ -5,7 +5,7 @@ import { newSession, ORIGIN } from '../../creation/create-company/create-company
 import { northwindWithPeople } from '../../members/_shared/northwind.test-support'
 import { addMember, type Company, ownCompany } from '../../units/units.test-support'
 
-// Ticket #360: who the owner may pass the company to, as the dialog of Ajustes lists them.
+// Ticket #360: who the owner may pass the company to, as the dialog of Configuración lists them.
 
 const ask = ({ token, company }: { token?: string; company: Company }) =>
   exports.default.fetch(`${ORIGIN}/api/t/${company.slug}/owner-candidates`, {

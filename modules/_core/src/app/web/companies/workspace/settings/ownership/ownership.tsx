@@ -8,7 +8,7 @@ import { OwnershipDialog } from './ownership.dialog'
 
 type Company = { name: string; role: string | null }
 
-// The end of Ajustes, for the owner: the button that gives the company to someone else. It goes, with its dialog, as
+// The end of Configuración, for the owner: the button that gives the company to someone else. It goes, with its dialog, as
 // soon as whoever looks is no longer the owner.
 export function Ownership({ slug, company }: { slug: string; company: Company }) {
   const { t } = useTranslation('settings')

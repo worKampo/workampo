@@ -1,6 +1,6 @@
 {
   "page": {
-    "_screen": "Empresa › Ajustes: the company settings, for its owner and the administrators of the whole company.",
+    "_screen": "Empresa › Configuración: the company settings, for its owner and the administrators of the whole company.",
     "title": "Title of the page and of the browser tab. It says its section because each module has a settings page too; the menu says only «Settings»."
   },
   "name": {

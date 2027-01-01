@@ -465,6 +465,6 @@ Example: Lo que es de prueba no se publica ni se enlaza
 
 ## Out of scope
 
-- Ajustes de la empresa y quién puede editar la página: `companies`.
+- Configuración de la empresa y quién puede editar la página: `companies`.
 - Límites de plan sobre la landing: `billing`.
 - El contenido de la ayuda (portada y guías), el de las novedades y los textos legales: contenido de producto, fuera de las specs.
