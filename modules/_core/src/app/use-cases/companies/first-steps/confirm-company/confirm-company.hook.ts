@@ -7,14 +7,15 @@ import { isForbidden } from '../../_shared/forbidden'
 import type { FirstSteps } from '../read-first-steps/read-first-steps.hook'
 
 // «Está bien así»: the step is done at once, for the whole company. A refusal says the role on screen is no longer so.
-export function useConfirmCompany(slug: string) {
+// The company goes with each call: the person may open another one before the answer arrives.
+export function useConfirmCompany() {
   const client = useApiClient()
   const queryClient = useQueryClient()
-  const steps = firstStepsQueryKey(slug)
 
   return useMutation({
-    mutationFn: () => confirmCompany(client, slug),
-    onSuccess: async () => {
+    mutationFn: (slug: string) => confirmCompany(client, slug),
+    onSuccess: async (_, slug) => {
+      const steps = firstStepsQueryKey(slug)
       // An older answer still on its way would bring the step back.
       await queryClient.cancelQueries({ queryKey: steps })
       queryClient.setQueryData<FirstSteps>(
@@ -29,7 +30,7 @@ export function useConfirmCompany(slug: string) {
       for (const queryKey of [historyQueryKeys(slug), latestChangesQueryPrefix(slug)])
         void queryClient.invalidateQueries({ queryKey })
     },
-    onError: (error) => {
+    onError: (error, slug) => {
       if (isForbidden(error))
         void queryClient.invalidateQueries({ queryKey: companyContextQueryKey(slug) })
     },

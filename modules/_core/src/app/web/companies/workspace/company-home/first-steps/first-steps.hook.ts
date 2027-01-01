@@ -24,7 +24,7 @@ export function useFirstSteps(slug: string) {
   const { data: me } = useMe()
   const isHidden = company !== undefined && !seesFirstSteps(company)
   const { data } = useReadFirstSteps(slug, { enabled: seesFirstSteps(company) })
-  const confirmation = useConfirmCompany(slug)
+  const confirmation = useConfirmCompany()
   const toast = useToast()
   const title = useRef<HTMLButtonElement>(null)
   // How each person sees the screen, in this browser: with the menu's memory, so signing out forgets it too.
@@ -36,7 +36,7 @@ export function useFirstSteps(slug: string) {
 
   const confirm = () => {
     if (confirmation.isPending) return
-    confirmation.mutate(undefined, {
+    confirmation.mutate(slug, {
       // The button pressed is gone, and with the last step the whole band.
       onSuccess: () => focusTitleIfLost(() => title.current),
       onError: (error) => toast({ tone: 'error', text: te(errorKeyOf(error)) }),
