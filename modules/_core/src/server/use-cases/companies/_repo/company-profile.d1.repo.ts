@@ -23,14 +23,16 @@ export async function companyProfileRepo(env: { DB_GLOBAL: D1Database }, shardId
     // Unawaited, for a batch(); a retried creation keeps the first profile.
     create: (profile: Profile) => db.insert(companyProfiles).values(profile).onConflictDoNothing(),
 
-    findDefaultLanguage: async (tenantId: string) =>
-      (
-        await db
-          .select({ defaultLanguage: companyProfiles.defaultLanguage })
-          .from(companyProfiles)
-          .where(eq(companyProfiles.tenantId, tenantId))
-          .get()
-      )?.defaultLanguage,
+    find: async (tenantId: string) =>
+      db
+        .select({
+          defaultLanguage: companyProfiles.defaultLanguage,
+          country: companyProfiles.country,
+          timeZone: companyProfiles.timeZone,
+        })
+        .from(companyProfiles)
+        .where(eq(companyProfiles.tenantId, tenantId))
+        .get(),
 
     // With its entry in the history, which tells the language really replaced. The one it already has writes nothing.
     changeDefaultLanguage: async ({ tenantId, language, by, at }: LanguageChange) => {

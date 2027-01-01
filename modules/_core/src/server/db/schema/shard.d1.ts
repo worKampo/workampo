@@ -8,6 +8,7 @@ import {
   text,
   uniqueIndex,
 } from 'drizzle-orm/sqlite-core'
+import type { Country, TimeZone } from '#domain/companies/countries/countries'
 
 // Company ids and member ids come from DB_GLOBAL: ids only, never a foreign key across databases.
 
@@ -124,6 +125,10 @@ export const companyProfiles = sqliteTable(
     createdAt: text().notNull(),
     updatedAt: text().notNull(),
     updatedBy: text().notNull(),
+    // Where every company starts, also those created before these columns. With no CHECK: adding one rebuilds the
+    // table, and the countries with their zones are listed only in the domain's `countries.ts`, which the API checks.
+    country: text().$type<Country>().notNull().default('ES'),
+    timeZone: text().$type<TimeZone>().notNull().default('Europe/Madrid'),
   },
   (table) => [
     check(

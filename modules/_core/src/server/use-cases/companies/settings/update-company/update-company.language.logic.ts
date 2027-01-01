@@ -21,7 +21,8 @@ export async function changeDefaultLanguage(
 ) {
   const { tenantId, shardId } = company
   const profile = await companyProfileRepo(env, shardId)
-  if ((await profile.findDefaultLanguage(tenantId)) === defaultLanguage) return { defaultLanguage }
+  if ((await profile.find(tenantId))?.defaultLanguage === defaultLanguage)
+    return { defaultLanguage }
 
   await countChange(env, { tenantId, area: 'settings', limit })
   await profile.changeDefaultLanguage({
