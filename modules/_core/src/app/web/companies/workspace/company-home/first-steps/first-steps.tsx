@@ -5,6 +5,17 @@ import { useTranslation } from 'react-i18next'
 import type { useFirstSteps } from './first-steps.hook'
 
 type Steps = ReturnType<typeof useFirstSteps>
+type StepKey = NonNullable<Steps['steps']>[number]['key']
+
+const MINUTES: Record<StepKey, number> = {
+  review_company: 1,
+  organize_structure: 2,
+  invite_team: 1,
+}
+const PAGES = {
+  review_company: '/c/$slug/settings',
+  organize_structure: '/c/$slug/structure',
+} as const
 
 // What is left to set a new company going (ticket #361). With nothing left it is gone for good.
 export function FirstSteps({ slug, first }: { slug: string; first: Steps }) {
@@ -30,7 +41,7 @@ export function FirstSteps({ slug, first }: { slug: string; first: Steps }) {
           heading={t(`first_steps.${key}.title`)}
           position={t(`first_steps.position.${state}`, { number: index + 1, total })}
           done={t('first_steps.done')}
-          time={t('first_steps.time')}
+          time={t('first_steps.time', { minutes: MINUTES[key] })}
           actions={<StepActions slug={slug} step={key} first={first} isNext={state === 'next'} />}
         >
           {t(`first_steps.${key}.body`)}
@@ -47,7 +58,7 @@ function StepActions({
   isNext,
 }: {
   slug: string
-  step: NonNullable<Steps['steps']>[number]['key']
+  step: StepKey
   first: Steps
   isNext: boolean
 }) {
@@ -63,16 +74,16 @@ function StepActions({
 
   return (
     <>
-      <Link to="/c/$slug/settings" params={{ slug }} className={className}>
-        {t('first_steps.review_company.go')}
+      <Link to={PAGES[step]} params={{ slug }} className={className}>
+        {t(`first_steps.${step}.go`)}
       </Link>
       <Button
         variant="secondary"
         size="small"
-        aria-busy={first.isConfirming}
-        onClick={first.confirm}
+        aria-busy={first.isConfirming(step)}
+        onClick={() => first.confirm(step)}
       >
-        {t('first_steps.review_company.confirm')}
+        {t(`first_steps.${step}.confirm`)}
       </Button>
     </>
   )

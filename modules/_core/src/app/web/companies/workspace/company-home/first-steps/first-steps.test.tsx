@@ -21,17 +21,18 @@ afterEach(() => {
   localStorage.clear()
 })
 
-type Done = { review?: boolean; invite?: boolean }
+type Done = { review?: boolean; organize?: boolean; invite?: boolean }
 
-const stepsOf = ({ review = false, invite = false }: Done) =>
+const stepsOf = ({ review = false, organize = false, invite = false }: Done) =>
   Response.json({
     items: [
       { key: 'review_company', isDone: review },
+      { key: 'organize_structure', isDone: organize },
       { key: 'invite_team', isDone: invite },
     ],
   })
 
-// `read` and `confirm` answer the steps' two calls.
+// `read` and `confirm` answer the steps' calls.
 async function openHome({
   company = NORTHWIND,
   id = 'u1',
@@ -56,7 +57,7 @@ async function openHome({
     asked.push(`${request.method} ${pathname}`)
     if (pathname === `${api}/`) return Response.json({ ...company, role, access })
     if (pathname === `${api}/first-steps`) return read()
-    if (pathname === `${api}/first-steps/confirm`) return confirm()
+    if (pathname.startsWith(`${api}/first-steps/confirm`)) return confirm()
 
     return shell(request)
   }
@@ -73,20 +74,26 @@ const card = (heading: string) => {
   return within(found)
 }
 const review = () => card('Revisa tu empresa')
+const organize = () => card('Organiza tu estructura')
 const invite = () => card('Invita a tu equipo')
 
 describe('the first steps of a company', () => {
-  it('@id:companies-361-1 a new company has two steps to do, and the greeting says so', async () => {
+  it('@id:companies-361-1 @id:companies-830-1 a new company has three steps to do, in order, and the greeting says so', async () => {
     await openHome()
 
-    expect(review().getByText('Paso 1 de 2, siguiente')).toBeTruthy()
-    expect(invite().getByText('Paso 2 de 2, pendiente')).toBeTruthy()
-    expect(screen.getByRole('img', { name: '0 de 2 hechos' })).toBeTruthy()
+    expect(review().getByText('Paso 1 de 3, siguiente')).toBeTruthy()
+    expect(organize().getByText('Paso 2 de 3, pendiente')).toBeTruthy()
+    expect(organize().getByText('2 min')).toBeTruthy()
+    expect(invite().getByText('Paso 3 de 3, pendiente')).toBeTruthy()
+    expect(screen.getByRole('img', { name: '0 de 3 hechos' })).toBeTruthy()
     expect(
-      screen.getByRole('button', { name: 'Te quedan 2 pasos para ponerla en marcha' }),
+      screen.getByRole('button', { name: 'Te quedan 3 pasos para ponerla en marcha' }),
     ).toBeTruthy()
-    expect(review().getByRole('link', { name: 'Ir a Ajustes' }).getAttribute('href')).toBe(
+    expect(review().getByRole('link', { name: 'Ir a Configuración' }).getAttribute('href')).toBe(
       '/c/northwind/settings',
+    )
+    expect(organize().getByRole('link', { name: 'Ir a Estructura' }).getAttribute('href')).toBe(
+      '/c/northwind/structure',
     )
     expect(invite().getByRole('link', { name: 'Invitar miembros' }).getAttribute('href')).toBe(
       '/c/northwind/team?panel=invite',
@@ -94,20 +101,23 @@ describe('the first steps of a company', () => {
   })
 
   it('@id:companies-361-2 a step done says so and has no buttons', async () => {
-    await openHome({ read: () => stepsOf({ review: true }) })
+    await openHome({ read: () => stepsOf({ review: true, organize: true }) })
 
     expect(review().getByText('Hecho')).toBeTruthy()
-    expect(review().getByText('Paso 1 de 2, hecho')).toBeTruthy()
+    expect(review().getByText('Paso 1 de 3, hecho')).toBeTruthy()
     expect(review().queryByRole('link')).toBeNull()
     expect(review().queryByRole('button')).toBeNull()
-    expect(invite().getByText('Paso 2 de 2, siguiente')).toBeTruthy()
+    expect(invite().getByText('Paso 3 de 3, siguiente')).toBeTruthy()
     expect(
       screen.getByRole('button', { name: 'Te queda 1 paso para ponerla en marcha' }),
     ).toBeTruthy()
   })
 
-  it('@id:companies-361-3 with both done the band is gone and all is in order', async () => {
-    await openHome({ role: 'admin', read: () => stepsOf({ review: true, invite: true }) })
+  it('@id:companies-361-3 with all done the band is gone and all is in order', async () => {
+    await openHome({
+      role: 'admin',
+      read: () => stepsOf({ review: true, organize: true, invite: true }),
+    })
 
     expect(screen.getByText('Todo en orden')).toBeTruthy()
     expect(screen.queryByText('Primeros pasos')).toBeNull()
@@ -150,8 +160,18 @@ describe('«Está bien así»', () => {
     await waitFor(() => expect(document.activeElement).toBe(title()))
   })
 
+  it('@id:companies-830-3 on the structure does only that step', async () => {
+    const { asked } = await openHome()
+
+    await userEvent.click(organize().getByRole('button', { name: 'Está bien así' }))
+
+    expect(await organize().findByText('Hecho')).toBeTruthy()
+    expect(asked).toContain('POST /api/t/northwind/first-steps/confirm-structure')
+    expect(review().getByText('Paso 1 de 3, siguiente')).toBeTruthy()
+  })
+
   it('as the last step, the band goes and the focus is on the title of the page', async () => {
-    await openHome({ read: () => stepsOf({ invite: true }) })
+    await openHome({ read: () => stepsOf({ organize: true, invite: true }) })
 
     await press()
 
@@ -181,7 +201,7 @@ describe('folding the steps', () => {
     cleanup()
     await openHome()
     expect(isOpen()).toBe(false)
-    expect(screen.getByRole('img', { name: '0 de 2 hechos' })).toBeTruthy()
+    expect(screen.getByRole('img', { name: '0 de 3 hechos' })).toBeTruthy()
 
     cleanup()
     await openHome({ id: 'u2' })
@@ -202,7 +222,7 @@ describe('folding the steps', () => {
     await openHome()
     await userEvent.click(title())
 
-    await userEvent.click(screen.getByRole('button', { name: /^Te quedan 2 pasos/ }))
+    await userEvent.click(screen.getByRole('button', { name: /^Te quedan 3 pasos/ }))
 
     expect(isOpen()).toBe(true)
     expect(document.activeElement).toBe(title())

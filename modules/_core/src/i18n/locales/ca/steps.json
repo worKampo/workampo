@@ -6,7 +6,7 @@
     "left_other": "Et queden {{count}} passos per posar-la en marxa",
     "in_order": "Tot en ordre",
     "done": "Fet",
-    "time": "1 min",
+    "time": "{{minutes}} min",
     "position": {
       "done": "Pas {{number}} de {{total}}, fet",
       "next": "Pas {{number}} de {{total}}, següent",
@@ -16,6 +16,12 @@
       "title": "Revisa la teva empresa",
       "body": "Comprova’n el nom i l’idioma per defecte. Canvia el que calgui o dona-ho per bo.",
       "go": "Ves a Configuració",
+      "confirm": "Ja està bé així"
+    },
+    "organize_structure": {
+      "title": "Organitza la teva estructura",
+      "body": "Afegeix els llocs on treballes. Si només en tens un, dona’l per bo.",
+      "go": "Ves a Estructura",
       "confirm": "Ja està bé així"
     },
     "invite_team": {

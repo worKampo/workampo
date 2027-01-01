@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useApiClient } from '../../../_shared/api-client-context'
+import { firstStepsQueryKey } from '../../_api/query-keys'
 import { unitsQueryKey } from '../../_api/unit-query-keys'
 import { createUnit } from '../../_api/units.api'
 
@@ -14,6 +15,11 @@ export function useCreateUnit(slug: string) {
 
   return useMutation({
     mutationFn: (variables: CreateUnitVariables) => createUnit(client, { slug, ...variables }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: unitsQueryKey(slug) }),
+    onSuccess: () => {
+      // The first place added does a step of the company.
+      void queryClient.invalidateQueries({ queryKey: firstStepsQueryKey(slug) })
+
+      return queryClient.invalidateQueries({ queryKey: unitsQueryKey(slug) })
+    },
   })
 }

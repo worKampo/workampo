@@ -239,6 +239,7 @@ test('@id:companies-74-21 an admin only of Sede Norte gets nobody of Sede Sur, A
       'POST /api/t/:slug/units/:id/reactivate': {},
       // These read no body; the empty JSON one gets a request with no Origin past the CSRF check.
       'POST /api/t/:slug/first-steps/confirm': {},
+      'POST /api/t/:slug/first-steps/confirm-structure': {},
       'POST /api/t/:slug/history/:id/undo': {},
     })[`${route.method} ${route.path}`]
   // The marks of real previews, asked by the owner: the request is valid in everything but who sends it. The root

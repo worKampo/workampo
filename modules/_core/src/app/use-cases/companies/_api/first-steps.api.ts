@@ -10,3 +10,9 @@ export async function readFirstSteps(client: ApiClient, slug: string) {
 export async function confirmCompany(client: ApiClient, slug: string) {
   await send(() => client.api.t[':slug']['first-steps'].confirm.$post({ param: { slug } }))
 }
+
+export async function confirmStructure(client: ApiClient, slug: string) {
+  await send(() =>
+    client.api.t[':slug']['first-steps']['confirm-structure'].$post({ param: { slug } }),
+  )
+}

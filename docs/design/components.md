@@ -76,7 +76,7 @@ Custom (`StatusLine` in `packages/ui/src/content/`; ticket 361, `prototype` `scr
 
 ### Steps band
 
-Custom (`StepsBand` and `StepCard` in `packages/ui/src/content/`; ticket 361, `prototype` `screens/app/AppHome.dc.html`). The [first steps](patterns.md#home) of something new: a band in `--info-bg` with an `--info-border` line and one card per step, in one column on a phone, two on a tablet and three on a desktop, never stretched to fill the row.
+Custom (`StepsBand` and `StepCard` in `packages/ui/src/content/`; ticket 361, `prototype` `screens/app/AppHome.dc.html`). The [first steps](patterns.md#home) of something new: a band in `--info-bg` with an `--info-border` line and one card per step, in one column on a phone and three from a tablet up, never stretched to fill the row.
 
 - **Title**: a button (`aria-expanded`) with a chevron beside the text that folds and unfolds the band with `--motion-section`, as a menu section; folded, only its line is left. What is folded is `inert`.
 - **Progress**: at the end of that line, one segment per step and no text: green done, blue the next, grey the later ones. «1 de 2 hechos» is its tooltip, which also opens by keyboard, and its accessible name.

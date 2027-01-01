@@ -134,7 +134,7 @@ Every home greets the same, the app's and the backoffice's (ticket 770; `prototy
 
 The browser tab says «Inicio», never the greeting. Below come the home's own cards.
 
-**First steps** (ticket 361): a new company's home has, first under the head, a [steps band](components.md#steps-band) with what is left to set it going. Only for whoever can do the steps. A step is done when it has happened, never by hand-ticking, and for the whole company; folding the band is each person's, remembered in the browser as the menu's sections. With all done it is gone for good, and there is no «Ocultar». The greeting's line unfolds it and moves the focus to its title. Only the next step has a primary button.
+**First steps** (ticket 361): a new company's home has, first under the head, a [steps band](components.md#steps-band) with what is left to set it going, in the order of the menu of Empresa. Only for whoever can do the steps. A step is done when it has happened, never by hand-ticking, and for the whole company; folding the band is each person's, remembered in the browser as the menu's sections. With all done it is gone for good, and there is no «Ocultar». The greeting's line unfolds it and moves the focus to its title. Only the next step has a primary button.
 
 ## Lists
 

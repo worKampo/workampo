@@ -4,7 +4,10 @@ import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { errorKeyOf } from '#app/use-cases/_shared/error-key/error-key'
 import { useMe } from '#app/use-cases/access/me.hook'
-import { useConfirmCompany } from '#app/use-cases/companies/first-steps/confirm-company/confirm-company.hook'
+import {
+  type ConfirmableStep,
+  useConfirmStep,
+} from '#app/use-cases/companies/first-steps/confirm-step/confirm-step.hook'
 import { useReadFirstSteps } from '#app/use-cases/companies/first-steps/read-first-steps/read-first-steps.hook'
 import { useCompanyContext } from '#app/use-cases/companies/workspace/read-context/read-context.hook'
 import { focusTitleIfLost } from '../../../../_shared/page-title-focus/page-title-focus'
@@ -24,7 +27,11 @@ export function useFirstSteps(slug: string) {
   const { data: me } = useMe()
   const isHidden = company !== undefined && !seesFirstSteps(company)
   const { data } = useReadFirstSteps(slug, { enabled: seesFirstSteps(company) })
-  const confirmation = useConfirmCompany()
+  // One each, so that one under way does not hold the other.
+  const confirmations = {
+    review_company: useConfirmStep('review_company'),
+    organize_structure: useConfirmStep('organize_structure'),
+  }
   const toast = useToast()
   const title = useRef<HTMLButtonElement>(null)
   // How each person sees the screen, in this browser: with the menu's memory, so signing out forgets it too.
@@ -34,7 +41,8 @@ export function useFirstSteps(slug: string) {
   const next = items?.find(({ isDone }) => !isDone)
   const steps = items?.map((step) => ({ key: step.key, state: stateOf(step, next) }))
 
-  const confirm = () => {
+  const confirm = (step: ConfirmableStep) => {
+    const confirmation = confirmations[step]
     if (confirmation.isPending) return
     confirmation.mutate(slug, {
       // The button pressed is gone, and with the last step the whole band.
@@ -56,7 +64,7 @@ export function useFirstSteps(slug: string) {
     show,
     title,
     confirm,
-    isConfirming: confirmation.isPending,
+    isConfirming: (step: ConfirmableStep) => confirmations[step].isPending,
   }
 }
 

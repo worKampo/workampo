@@ -73,7 +73,7 @@ export function StepsBand({
       </div>
       <div id={panel} inert={!open} data-open={open ? '' : undefined} className="nav-section-fold">
         <div className="min-h-0 overflow-hidden">
-          <ol className="grid gap-4 pt-3 sm:grid-cols-2 lg:grid-cols-3">{children}</ol>
+          <ol className="grid gap-4 pt-3 md:grid-cols-3">{children}</ol>
         </div>
       </div>
     </section>

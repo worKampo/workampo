@@ -51,6 +51,7 @@ describe('what happened, in a sentence', () => {
       'Cambió la zona horaria de Península y Baleares a America/Santiago.',
     ],
     ['core.company.confirmed', [], 'Dio por buenos los datos de la empresa.'],
+    ['core.units.confirmed', [], 'Dio por buena la estructura.'],
     [
       'core.units.created',
       [change('name', { after: 'Finanzas' }), change('kind', { after: 'Equipo' })],
