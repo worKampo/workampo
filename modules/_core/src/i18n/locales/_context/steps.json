@@ -1,19 +1,21 @@
 {
-  "_screen": "The first steps of a new company, in its home: a soft blue band with one card per step, and a line under the greeting that says how many are left. Only the owner and the administrators of the whole company see them; they go for good once all are done.",
-  "title": "Title of the band and the button that folds and unfolds it.",
-  "progress": "Tooltip and accessible name of the progress line, which has no text. {{done}} and {{total}} are numbers.",
-  "left": "The line under the greeting while some step is left; «it» is the company. {{count}} is how many. Pressing it shows the steps.",
-  "in_order": "The same line when there is nothing left to do, and for whoever does not see the steps.",
-  "done": "In a step done, in place of its buttons.",
-  "time": "How long a step takes.",
-  "position": "Read by a screen reader in place of the big number of each card: which step it is, of how many, and whether it is done, the next one or still to do.",
-  "review_company": {
-    "body": "The name and the default language were chosen when creating the company; this step is to check them.",
-    "go": "Button to the company’s settings; use the name that page has in the menu.",
-    "confirm": "Secondary button: the data are right, so the step is done without changing anything."
-  },
-  "invite_team": {
-    "body": "The link of an invitation lasts 7 days.",
-    "go": "Button that opens the invitation form; the same text as its title."
+  "first_steps": {
+    "_screen": "The first steps of a new company, in its home: a soft blue band with one card per step, and a line under the greeting that says how many are left. Only the owner and the administrators of the whole company see them; they go for good once all are done.",
+    "title": "Title of the band and the button that folds and unfolds it.",
+    "progress": "Tooltip and accessible name of the progress line, which has no text. {{done}} and {{total}} are numbers.",
+    "left": "The line under the greeting while some step is left; «it» is the company. {{count}} is how many. Pressing it shows the steps.",
+    "in_order": "The same line when there is nothing left to do, and for whoever does not see the steps.",
+    "done": "In a step done, in place of its buttons.",
+    "time": "How long a step takes.",
+    "position": "Read by a screen reader in place of the big number of each card: which step it is, of how many, and whether it is done, the next one or still to do.",
+    "review_company": {
+      "body": "The name and the default language were chosen when creating the company; this step is to check them.",
+      "go": "Button to the company’s settings; use the name that page has in the menu.",
+      "confirm": "Secondary button: the data are right, so the step is done without changing anything."
+    },
+    "invite_team": {
+      "body": "The link of an invitation lasts 7 days.",
+      "go": "Button that opens the invitation form; the same text as its title."
+    }
   }
 }

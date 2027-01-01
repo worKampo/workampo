@@ -9,7 +9,7 @@ export type FirstSteps = Awaited<ReturnType<typeof readFirstSteps>>
 // What the page's loader has just brought is not asked for again as the page draws.
 const JUST_READ_MS = 2_000
 
-export const areAllDone = (steps: FirstSteps | undefined) =>
+const areAllDone = (steps: FirstSteps | undefined) =>
   steps?.items.every(({ isDone }) => isDone) ?? false
 
 // Also for the home's loader, which runs outside React. A step done is never undone, so with all of them done there is

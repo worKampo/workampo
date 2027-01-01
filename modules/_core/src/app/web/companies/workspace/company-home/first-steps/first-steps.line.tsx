@@ -13,9 +13,11 @@ export function FirstStepsLine({
   if (left)
     return (
       <StatusLine tone="info" onPress={show}>
-        {t('left', { count: left })}
+        {t('first_steps.left', { count: left })}
       </StatusLine>
     )
 
-  return isHidden || left === 0 ? <StatusLine tone="positive">{t('in_order')}</StatusLine> : null
+  return isHidden || left === 0 ? (
+    <StatusLine tone="positive">{t('first_steps.in_order')}</StatusLine>
+  ) : null
 }

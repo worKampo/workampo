@@ -15,8 +15,8 @@ export function FirstSteps({ slug, first }: { slug: string; first: Steps }) {
 
   return (
     <StepsBand
-      heading={t('title')}
-      progress={t('progress', { done: total - left, total })}
+      heading={t('first_steps.title')}
+      progress={t('first_steps.progress', { done: total - left, total })}
       steps={steps.map(({ state }) => state)}
       open={first.open}
       onOpenChange={first.setOpen}
@@ -27,13 +27,13 @@ export function FirstSteps({ slug, first }: { slug: string; first: Steps }) {
           key={key}
           number={index + 1}
           state={state}
-          heading={t(`${key}.title`)}
-          position={t(`position.${state}`, { number: index + 1, total })}
-          done={t('done')}
-          time={t('time')}
+          heading={t(`first_steps.${key}.title`)}
+          position={t(`first_steps.position.${state}`, { number: index + 1, total })}
+          done={t('first_steps.done')}
+          time={t('first_steps.time')}
           actions={<StepActions slug={slug} step={key} first={first} isNext={state === 'next'} />}
         >
-          {t(`${key}.body`)}
+          {t(`first_steps.${key}.body`)}
         </StepCard>
       ))}
     </StepsBand>
@@ -57,14 +57,14 @@ function StepActions({
   if (step === 'invite_team')
     return (
       <Link to="/c/$slug/team" params={{ slug }} search={{ panel: 'invite' }} className={className}>
-        {t('invite_team.go')}
+        {t('first_steps.invite_team.go')}
       </Link>
     )
 
   return (
     <>
       <Link to="/c/$slug/settings" params={{ slug }} className={className}>
-        {t('review_company.go')}
+        {t('first_steps.review_company.go')}
       </Link>
       <Button
         variant="secondary"
@@ -72,7 +72,7 @@ function StepActions({
         aria-busy={first.isConfirming}
         onClick={first.confirm}
       >
-        {t('review_company.confirm')}
+        {t('first_steps.review_company.confirm')}
       </Button>
     </>
   )
