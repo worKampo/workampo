@@ -8,6 +8,7 @@ import {
   rowExists,
   writeWithHistory,
 } from '../../../_shared/_repo/audit-event.d1.repo'
+import { nextVersion } from '../../../_shared/_repo/row-version.d1.repo'
 import { shardClient } from '../../../_shared/_repo/shard.d1.repo'
 import { activeSetIs } from './unit-active-set.d1.repo'
 
@@ -25,7 +26,7 @@ export async function unitPlacementRepo(env: { DB_GLOBAL: D1Database }, shardId:
     // was read themselves: the first writes the unit's new parent and path only while the unit and the target are
     // at the paths read, the target is active, outside the branch, not its parent and holds no unit with the unit's
     // name, and the units on at or above the unit are `unitOn`, those its effect counted; the second rewrites the
-    // paths of the rest of the branch only once the unit moved. False when nothing was written: a change won.
+    // paths of the rest of the branch only once the unit moved, with their version as it was: nobody changed them. False when nothing was written: a change won.
     move: async ({
       tenantId,
       unit,
@@ -57,7 +58,13 @@ export async function unitPlacementRepo(env: { DB_GLOBAL: D1Database }, shardId:
       const change = [
         db
           .update(units)
-          .set({ parentId: target.id, path: newPath, updatedAt: at, updatedBy: by.userId })
+          .set({
+            parentId: target.id,
+            path: newPath,
+            version: nextVersion(units.version),
+            updatedAt: at,
+            updatedBy: by.userId,
+          })
           .where(movable)
           .returning({ id: units.id }),
         db

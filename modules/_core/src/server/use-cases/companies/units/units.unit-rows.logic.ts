@@ -31,6 +31,8 @@ export type UnitRow = {
   code: string | null
   isActive: boolean
   isRoot: boolean
+  // What a change of the unit sends back, so it is refused when the unit has changed since.
+  version: number
   logoKey?: string
   people?: number
   admins?: { name: string }[]
@@ -115,6 +117,7 @@ function rowOf(unit: Unit, { company, scope, accesses, names, unitNames }: RowCo
     code: unit.altKey,
     isActive: unit.isActive,
     isRoot,
+    version: unit.version,
     ...(isRoot && unit.logoKey && { logoKey: unit.logoKey }),
     manage: scope.allows(manageUnit(unit.path)),
     manageInside: scope.allows(manageInside(unit.path)),

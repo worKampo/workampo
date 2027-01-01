@@ -161,6 +161,35 @@ Example: Sin conexión al cambiar la zona
   Then vuelve la anterior y el aviso lo dice, con "Reintentar"
 ```
 
+### Dos personas a la vez
+
+#### Si dos personas cambian a la vez el mismo dato de la empresa, no se pisa sin avisar; si cambian datos distintos, se guardan los dos sin aviso
+
+- El nombre avisa y espera a que se elija, como el [nombre de una unidad](units.md).
+- El idioma y la zona horaria pasan a mostrar lo que eligió la otra persona, con este aviso debajo hasta el siguiente cambio: «Alguien lo ha cambiado mientras editabas y ahora ves lo suyo. Tu cambio no se ha guardado: si lo quieres, elígelo otra vez.» Los lectores de pantalla lo anuncian.
+- Si las dos eligen lo mismo, no hay aviso ni segunda entrada en el historial. Los cambios seguidos de una misma persona tampoco chocan.
+- A quien ve el aviso del idioma no le cambia el idioma de la app: lo que elige otra persona se nota la próxima vez que se carga.
+- En la API, el nombre lleva su número, `version`, y el idioma y la zona horaria comparten otro, `configVersion`. Nacen en 1 y suben con cada cambio. Un cambio manda en `version` el de su dato y la respuesta trae el nuevo; si ya no es el último, recibe 409 `companies.stale_version` y no se escribe nada. Si el dato ya tiene ese mismo valor no hay choque: responde bien, con el número actual y sin escribir nada.
+
+Último ticket: #548
+
+```gherkin
+@id:companies-548-7
+Example: El mismo idioma
+  Given Ana y Luis tienen abierta Configuración, con el idioma en English
+  And Luis lo cambia a Español
+  When Ana elige Català
+  Then queda marcado Español, con el aviso debajo
+  And no se ha guardado nada de Ana
+
+@id:companies-548-8
+Example: El nombre y el idioma
+  Given Ana y Luis tienen abierta Configuración
+  And Luis cambia el idioma
+  When Ana cambia el nombre
+  Then se guardan los dos sin aviso
+```
+
 ### La propiedad
 
 #### Solo el Propietario pasa la propiedad, y solo a un administrador de toda la empresa

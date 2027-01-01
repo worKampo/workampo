@@ -5,6 +5,8 @@ const SAVED_MS = 1500
 
 // A control that saves when it changes: what it shows, the error, the ✓ and the save itself. A change made while
 // saving waits for the answer and then saves too; a refused, failed or asked value shows the saved one again.
+// So does one that met someone else's change, with `notice` until the next change; what waited behind it is not sent,
+// for it was chosen without seeing theirs.
 export function useAutoSave<Value>({
   value,
   same,
@@ -16,6 +18,7 @@ export function useAutoSave<Value>({
 }) {
   const [draft, setDraft] = useState<{ value: Value } | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [notice, setNotice] = useState<string | null>(null)
   const [done, setDone] = useState(false)
   // What was just saved, until the screen passes it back as `value`.
   const [pending, setPending] = useState<{ from: Value; to: Value } | null>(null)
@@ -32,14 +35,18 @@ export function useAutoSave<Value>({
   const saved = pending ? pending.to : value
   const current = useRef(saved)
   current.current = saved
+  const editedFrom = useRef(saved)
 
-  const run = async (next: Value) => {
+  // `began`: what it held when `next` was chosen, for one that waited.
+  const run = async (next: Value, began = current.current) => {
+    setNotice(null)
     if (same(next, current.current)) {
       setDraft(null)
       setError(null)
       return
     }
     saving.current = true
+    editedFrom.current = began
     // What the screen had before this save: a value that arrives while it is in flight is not this one.
     const from = latest.current.value
     // A new attempt: the ✓ of the one before is over; only this one's `saved` answer shows it again.
@@ -62,13 +69,18 @@ export function useAutoSave<Value>({
       timer.current = setTimeout(() => setDone(false), SAVED_MS)
     }
     const waiting = queued.current
-    if (waiting) {
-      queued.current = null
-      await run(waiting.value)
+    queued.current = null
+    if (waiting && result.status !== 'conflict') {
+      // It follows this one if it was saved; if not, it began where this one did, never at what someone else put since.
+      await run(waiting.value, result.status === 'saved' ? next : began)
       return
     }
     setDraft(null)
     setError(result.status === 'invalid' ? result.error : null)
+    if (result.status === 'conflict') {
+      setPending(null)
+      setNotice(result.notice)
+    }
   }
 
   const change = (next: Value) => {
@@ -80,5 +92,13 @@ export function useAutoSave<Value>({
     void run(next)
   }
 
-  return { shown: draft ? draft.value : saved, error, done, change }
+  return {
+    shown: draft ? draft.value : saved,
+    error,
+    notice,
+    done,
+    change,
+    // What it held when the change being saved was made.
+    editedFrom: () => editedFrom.current,
+  }
 }

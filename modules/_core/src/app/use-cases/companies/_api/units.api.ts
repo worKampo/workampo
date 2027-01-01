@@ -34,7 +34,7 @@ export async function createUnit(
 
 export async function updateUnit(
   client: ApiClient,
-  args: OfUnit & { input: { name?: string; kind?: string } },
+  args: OfUnit & { input: { name?: string; kind?: string; version?: number | undefined } },
 ) {
   const response = await send(() =>
     client.api.t[':slug'].units[':id'].$patch({

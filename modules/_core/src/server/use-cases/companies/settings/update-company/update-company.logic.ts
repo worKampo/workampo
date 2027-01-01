@@ -14,8 +14,10 @@ type UpdateCompany = {
   permissions: MemberPermissions
   by: AuditActor
   limit: ChangeLimit
-  // One at a time, as each field saves itself.
-  input: { name: string } | { defaultLanguage: Language } | { timeZone: string }
+  // One at a time, as each field saves itself, with the version of its row it was made on.
+  input: ({ name: string } | { defaultLanguage: Language } | { timeZone: string }) & {
+    version?: number | undefined
+  }
 }
 
 // A setting of the company, changed by whoever may edit it: the owner, or an administrator of the whole company.

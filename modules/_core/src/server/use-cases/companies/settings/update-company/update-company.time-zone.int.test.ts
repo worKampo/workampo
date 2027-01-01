@@ -35,7 +35,7 @@ describe('changing the time zone', () => {
     const response = await api.update(luis.token, { timeZone: 'Atlantic/Canary' })
 
     expect(response.status).toBe(200)
-    expect(await response.json()).toEqual({ timeZone: 'Atlantic/Canary' })
+    expect(await response.json()).toEqual({ timeZone: 'Atlantic/Canary', configVersion: 2 })
     expect(await timeZoneOf()).toBe('Atlantic/Canary')
     expect(await timeZoneOf({ token: other.luis.token, slug: other.company.slug })).toBe(
       'Europe/Madrid',

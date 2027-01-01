@@ -167,6 +167,60 @@ Example: Un tipo nuevo se guarda y sale entre las sugerencias
   And "Departamento" sale entre las sugerencias del tipo en las demás fichas
 ```
 
+#### Si dos personas cambian a la vez el mismo dato, la segunda lo sabe antes de pisarlo y elige; si cambian datos distintos, se guardan los dos sin avisar
+
+- Vale para el nombre y el tipo de una unidad, y para los datos de la empresa ([settings.md](settings.md)).
+- Mientras dura el aviso, salir del campo no guarda nada. Si al guardar lo mío alguien lo ha vuelto a cambiar, avisa otra vez.
+- Si las dos ponen lo mismo, no hay aviso ni segunda entrada en el historial.
+- Lo demás responde como siempre: un nombre cogido, un permiso que ya no se tiene o una unidad movida dicen lo suyo, no este aviso.
+- Cada unidad lleva un número, `version`, que nace en 1 y sube con cada cambio, también al moverla, desactivarla, reactivarla o deshacer. En las unidades de dentro de una que se mueve no sube: solo cambia su ruta.
+
+Último ticket: #548
+
+```gherkin
+@id:companies-548-1
+Example: Dos datos distintos se guardan los dos
+  Given Ana y Luis abren la ficha de "Almacén Norte"
+  And Luis cambia su tipo
+  When Ana cambia su nombre
+  Then se guardan los dos cambios y nadie ve un aviso
+
+@id:companies-548-2
+Example: El mismo dato avisa y no se pisa
+  Given Ana está cambiando el nombre de una unidad a "Finca Norte"
+  And Luis lo ha cambiado a "Norte 2"
+  When Ana pulsa Enter
+  Then el campo conserva "Finca Norte", con el borde en ámbar y «Alguien ha puesto «Norte 2» mientras editabas. Guarda para dejar lo tuyo o descarta para quedarte con lo suyo.»
+  And ✓ («Guardar lo mío») y ✕ («Dejar lo suyo») quedan a la vista
+  And no se ha guardado nada de Ana
+
+@id:companies-548-3
+Example: Enter otra vez guarda lo mío
+  Given el aviso de "Norte 2"
+  When Ana pulsa Enter o ✓
+  Then el nombre es "Finca Norte" y el historial tiene las dos entradas
+
+@id:companies-548-4
+Example: Esc deja lo suyo, y salir del campo no guarda nada
+  Given el aviso de "Norte 2"
+  When Ana pulsa en otro sitio de la pantalla
+  Then no se guarda nada y el aviso sigue ahí
+  And al pulsar Esc o ✕ el campo pone "Norte 2"
+
+@id:companies-548-5
+Example: Los cambios seguidos de una misma persona no chocan
+  When Ana cambia el nombre y, sin esperar, el tipo
+  Then se guardan los dos sin aviso
+  And tampoco hay aviso si deshace su cambio y pone otro
+
+@id:companies-548-6
+Example: La API rechaza un cambio hecho sobre una versión antigua
+  Given dos cambios de la misma unidad, con valores distintos, llegan a la vez con la misma `version`
+  Then uno se guarda y el otro recibe 409 `companies.stale_version`, sin escribir la unidad ni el historial
+  And si los dos ponen el mismo valor, los dos van bien y solo se escribe una vez
+  And un cambio sin `version` se guarda como siempre, y uno con solo `version` o con un campo que no existe recibe 400
+```
+
 ### Los tipos
 
 #### El tipo se edita en la ficha con los mismos controles que el nombre y además se puede elegir de una lista que el nombre no tiene: los tipos del core que pueden ir ahí y, detrás, los propios que ya usa la empresa

@@ -1,5 +1,6 @@
 import type { AutoFieldResult } from '@workampo/ui/forms'
 import { useTranslation } from 'react-i18next'
+import { EditConflict } from '#app/use-cases/_shared/edit-version/edit-version'
 import { errorKeyOf } from '#app/use-cases/_shared/error-key/error-key'
 import type { AuditUndo } from '#domain/_shared/audit-event/audit-event'
 import { coreAuditEvents } from '#module'
@@ -25,12 +26,17 @@ export type SavedChange = {
   failure?: ((error: unknown) => string | undefined) | undefined
   // Its failure offers «Reintentar», which does this.
   retry?: (() => void) | undefined
+  // A value picked and not written: the control shows the other person's at once, and its notice says so.
+  picked?: boolean
+  // «Deshacer» was pressed, or its «Reintentar»: what ends with it.
+  onUndo?: (undo: Promise<void>) => void
   onUndone?: () => void
 }
 
 // The one way a datum that saves by itself is saved: it sends it, says how it went and, when the change it left can be
 // undone (module.ts), offers «Deshacer». `refusals` are the API's answers about the value: they stay in the field.
-// `failure` is what the toast says of another error, where the general text does not say it well. What is of the person and not of a company has no `slug`: it leaves no history, so
+// `failure` is what the toast says of another error, where the general text does not say it well. Someone else's change of
+// the same datum (`EditConflict`) is no failure: the control says it, with no toast. What is of the person and not of a company has no `slug`: it leaves no history, so
 // there is nothing to undo.
 export function useSavedDatum(slug?: string) {
   const { t } = useTranslation(['common', 'companies', 'access', 'api'])
@@ -43,6 +49,8 @@ export function useSavedDatum(slug?: string) {
     refusals = [],
     failure,
     retry,
+    picked = false,
+    onUndo,
     onUndone,
   }: SavedChange): Promise<AutoFieldResult> => {
     try {
@@ -53,7 +61,10 @@ export function useSavedDatum(slug?: string) {
         tone: 'success',
         text: answer.note ? `${saved}. ${answer.note}` : saved,
         ...(undoable && {
-          action: { label: t('undo.action'), onAction: () => void undo(undoable.id, onUndone) },
+          action: {
+            label: t('undo.action'),
+            onAction: () => void undo(undoable.id, { onUndo, onUndone }),
+          },
         }),
       })
 
@@ -62,6 +73,12 @@ export function useSavedDatum(slug?: string) {
         ...(answer.value !== undefined && { value: answer.value }),
       }
     } catch (error) {
+      if (error instanceof EditConflict) {
+        const { theirs } = error
+        const notice = picked ? t('save.conflict_picked') : t('save.conflict', { theirs })
+
+        return { status: 'conflict', theirs, notice }
+      }
       const key = errorKeyOf(error)
       if (refusals.includes(key)) return { status: 'invalid', error: t(key) }
       const general = key === 'api:errors.too_many_changes' ? t(key) : t('save.failed')

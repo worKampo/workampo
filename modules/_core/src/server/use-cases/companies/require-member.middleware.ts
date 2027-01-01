@@ -19,6 +19,8 @@ export type CompanyVariables = {
     name: string
     altKey: string | null
     shardId: string
+    // Of its row in DB_GLOBAL, which holds the name.
+    version: number
     memberId: string
   }
   // The caller's permissions in the company, read on every request: what can() receives (#591).

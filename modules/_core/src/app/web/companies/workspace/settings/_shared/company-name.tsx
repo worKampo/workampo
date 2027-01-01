@@ -15,11 +15,14 @@ export function CompanyName({ slug, name }: { slug: string; name: string }) {
   const { t } = useTranslation('settings')
   const update = useUpdateCompany(slug)
 
-  const send = async (text: string) => {
+  const send = async (text: string, from: string | null) => {
     const parsed = parsePersonText(text, NAME_MAX)
     if (!parsed.ok) return { error: t(`name.${parsed.reason}`) }
     if (!nameSchema.safeParse(text).success) return { error: t('name.invalid') }
-    await update.mutateAsync({ name: parsed.value })
+    await update.mutateAsync({
+      change: { name: parsed.value },
+      edited: { shown: (company) => company.name, from, mine: parsed.value },
+    })
 
     return { value: parsed.value }
   }

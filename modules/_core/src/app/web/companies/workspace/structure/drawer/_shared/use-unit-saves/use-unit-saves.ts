@@ -3,7 +3,7 @@ import type { UnitList, UnitRow } from '#app/use-cases/companies/units/units.typ
 import { useUpdateUnit } from '#app/use-cases/companies/units/update-unit/update-unit.hook'
 import { kindOf } from '#domain/companies/units/unit-kind/unit-kind'
 import { parseUnitKind, parseUnitName } from '#domain/companies/units/unit-name/unit-name'
-import { useKindField } from '../../_shared/use-kind-field/use-kind-field'
+import { useKindField } from '../../../_shared/use-kind-field/use-kind-field'
 
 // The two data of a record that save by themselves, as `SavedField` takes them: what was written is checked with the
 // API's own rules and sent. A type of the core written in any way shows then with its name.
@@ -20,22 +20,32 @@ export function useUnitSaves({
   const update = useUpdateUnit(slug)
   const { nameOf, misplacedIn } = useKindField(units)
 
-  const sendName = async (text: string) => {
+  const sendName = async (text: string, from: string | null) => {
     const parsed = parseUnitName(text)
     if (!parsed.ok) return { error: t(`errors.name_${parsed.reason}`) }
+    const { changes } = await update.mutateAsync({
+      id: row.id,
+      input: { name: parsed.value },
+      edited: { shown: (unit) => unit.name, from, mine: parsed.value },
+    })
 
-    return update.mutateAsync({ id: row.id, input: { name: parsed.value } }).then(changesOf)
+    return { changes, value: parsed.value }
   }
 
-  const sendKind = async (text: string) => {
+  const sendKind = async (text: string, from: string | null) => {
     const parsed = parseUnitKind(text)
     if (!parsed.ok) return { error: t(`errors.kind_${parsed.reason}`) }
     const kind = kindOf(parsed.value)
     const misplaced = kind === row.kind ? undefined : misplacedIn(parsed.value, row.parentId)
     if (misplaced) return { error: misplaced }
-    const { changes } = await update.mutateAsync({ id: row.id, input: { kind: parsed.value } })
+    const value = nameOf(kind)
+    const { changes } = await update.mutateAsync({
+      id: row.id,
+      input: { kind: parsed.value },
+      edited: { shown: (unit) => nameOf(unit.kind), from, mine: value },
+    })
 
-    return { changes, value: nameOf(kind) }
+    return { changes, value }
   }
 
   return {
@@ -47,5 +57,3 @@ export function useUnitSaves({
 // What the API answers when a value is taken or cannot go there: it stays in the field with its message, no toast.
 const NAME_REFUSALS = ['companies:errors.unit_name_taken'] as const
 const KIND_REFUSALS = ['companies:errors.unit_kind_misplaced'] as const
-
-const changesOf = <Changes>({ changes }: { changes: Changes }) => ({ changes })

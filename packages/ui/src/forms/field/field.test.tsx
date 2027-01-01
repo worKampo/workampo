@@ -130,6 +130,20 @@ describe('Field hint and success', () => {
     expect(screen.getByLabelText('URL').getAttribute('aria-invalid')).toBeNull()
   })
 
+  it('@id:companies-548-2 a warning leaves the control valid, says it in amber with its mark and goes over the help', () => {
+    const { container } = render(
+      <Field label="Name" help="Seen by all" warning="Someone else changed it">
+        {(props) => <Input {...props} />}
+      </Field>,
+    )
+
+    const region = container.querySelector('[aria-live="polite"]')
+    expect(region?.textContent).toBe('Someone else changed it')
+    expect(region?.className).toContain('text-warn-text')
+    expect(region?.querySelector('svg')).not.toBeNull()
+    expect(screen.getByLabelText('Name').getAttribute('aria-invalid')).toBeNull()
+  })
+
   it('@id:companies-166-3 the status shows the error over success, and success over help', () => {
     const { container, rerender } = render(
       urlField({ help: 'Checking', success: 'Available', error: 'Not valid' }),

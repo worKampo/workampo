@@ -35,7 +35,7 @@ describe('changing the default language', () => {
     const response = await api.update(luis.token, { defaultLanguage: 'en' })
 
     expect(response.status).toBe(200)
-    expect(await response.json()).toEqual({ defaultLanguage: 'en' })
+    expect(await response.json()).toEqual({ defaultLanguage: 'en', configVersion: 2 })
     expect(await languageOf()).toBe('en')
     expect(await languageOf({ token: other.luis.token, slug: other.company.slug })).toBe('es')
     const entry = onlyEntry(await entriesOf(company.id), CHANGED)

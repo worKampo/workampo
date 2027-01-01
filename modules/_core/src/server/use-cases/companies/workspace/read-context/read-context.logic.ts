@@ -42,7 +42,7 @@ async function contextOf(
   env: GlobalDbEnv,
   { company, permissions }: { company: Company; permissions: MemberPermissions },
 ) {
-  const { tenantId, slug, name, altKey, shardId, memberId } = company
+  const { tenantId, slug, name, altKey, shardId, version, memberId } = company
   // On the root it is the role of the whole company; a member whose accesses all lie below it enters with no role in
   // it (null). With no access on an active unit there is no context.
   // shortcut: until can() in PRD #71
@@ -53,10 +53,12 @@ async function contextOf(
 
   const profile = await (await companyProfileRepo(env, shardId)).find(tenantId)
   if (!profile) return undefined
+  // Two rows in two databases, each with its version: `version` goes with the name, `configVersion` with the rest.
+  const { version: configVersion, ...settings } = profile
 
   // Whether Equipo opens for them. The creator completed right now had no access yet when the request read it.
   const seesPeople =
     role === 'owner' || holdsAnywhere(permissions, coreModule.actions['core.members.view'])
 
-  return { name, slug, altKey, role, access, ...profile, seesPeople }
+  return { name, version, slug, altKey, role, access, ...settings, configVersion, seesPeople }
 }

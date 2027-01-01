@@ -11,6 +11,7 @@ import {
   type ChangeLimit,
   countChange,
 } from '../../../_shared/rate-limit/company-change/company-change'
+import { isStale } from '../../../_shared/row-version'
 import { pastChangeRepo } from '../../_repo/history/past-change.d1.repo'
 import { unitTreeRepo } from '../../_repo/units/unit-tree.d1.repo'
 import { CompaniesError } from '../../errors'
@@ -25,7 +26,11 @@ import {
   textOf,
 } from '../units.unit-scope.logic'
 
-type UpdateUnitInput = { name?: string | undefined; kind?: string | undefined }
+type UpdateUnitInput = {
+  name?: string | undefined
+  kind?: string | undefined
+  version?: number | undefined
+}
 
 // A unit that moves between the read and the write is read once more and decided again.
 const ATTEMPTS = 2
@@ -36,12 +41,14 @@ type Read = {
   path: string
   name: string | null
   kind: string
+  version: number
 }
 
 // The name or the kind of a unit, or both. Only whoever manages the unit, so never the root, and never
 // a sibling's name nor a core type that cannot go where the unit is (ADR-0072); one already so stays until its type
 // changes. The same values again write nothing. The write itself checks the unit is still
-// where it was read and no sibling took the name since. Answers the row and the entries it left in the history.
+// where it was read and no sibling took the name since. Given the version the change was made on, a unit that has
+// another is a 409, after every other refusal: who can no longer make the change is told that. Answers the row and the entries it left in the history.
 export async function updateUnit(env: GlobalDbEnv, asked: UpdateUnit) {
   const changes = await writeUnit(env, asked)
   const row = await rowIn(env, {
@@ -114,6 +121,9 @@ export async function writeUnit(
     )
       throw new CompaniesError('companies.change_superseded')
   }
+  const refuseStale = (unit: Read) => {
+    if (isStale(unit, input.version)) throw new CompaniesError('companies.stale_version')
+  }
   // Nothing written. An undo has nothing left to put back: the value changed since, whoever changed it.
   const nothing = () => {
     if (undoes) throw new CompaniesError('companies.change_superseded')
@@ -130,10 +140,11 @@ export async function writeUnit(
     await refuseTaken(unit)
     // The values it already has are no change: nothing to write, nor to count for the limit.
     if (isSame(unit)) return nothing()
+    refuseStale(unit)
     if (attempt === 1) await countChange(env, { tenantId, area: 'units', limit })
     const written = await tree.update({
       tenantId,
-      unit,
+      unit: { id, path: unit.path, version: input.version },
       ...(name !== undefined && { name }),
       // The same type goes as it is stored: no change by itself, and still the last write if another came since.
       ...(kind !== undefined && { kind: isSameKind(unit) ? unit.kind : kind }),
@@ -142,11 +153,12 @@ export async function writeUnit(
       undoes: undoes && { ...undoes, held: name === undefined ? unit.kind : unit.name },
     })
     if (written.length > 0) return written
-    // Nothing written: the same values since, a sibling that took the name since, or a move.
+    // Nothing written: the same values since, a sibling that took the name since, another change, or a move.
     const again = await read()
     if (again.path === unit.path) {
       await refuseSuperseded(again)
       await refuseTaken(again)
+      if (!isSame(again)) refuseStale(again)
 
       return nothing()
     }

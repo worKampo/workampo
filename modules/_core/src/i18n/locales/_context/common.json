@@ -71,7 +71,11 @@
   },
   "save": {
     "_screen": "What the app says when a field saves by itself, whatever its screen.",
-    "failed": "Error toast when it could not be saved."
+    "failed": "Error toast when it could not be saved.",
+    "conflict": "Notice in amber under a text field: someone else saved {{theirs}} in it while the person was typing another value, which is still there unsaved. It says what each of the two buttons beside it does.",
+    "conflict_picked": "Notice in amber under a control where a value is picked (buttons or a list): someone else saved another value meanwhile, and the control now shows that one. Nothing of the person was saved.",
+    "keep_mine": "The ✓ button of the field while that notice lasts: saves what the person typed over the other value. Short, an imperative.",
+    "keep_theirs": "The ✕ button of the field while that notice lasts: leaves the value the other person put. Short, an imperative."
   },
   "undo": {
     "_screen": "Undoing a change that was just saved, from the notice that says so or from its record in the history. It asks nothing first.",

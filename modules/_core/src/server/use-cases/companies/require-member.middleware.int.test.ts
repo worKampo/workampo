@@ -120,6 +120,7 @@ describe('requireMember', () => {
       name: 'Northwind Logistics',
       altKey: company.altKey,
       shardId: 'shard-1',
+      version: 1,
       memberId: member?.id,
     })
   })

@@ -1,7 +1,7 @@
 import { problem, renderApp } from '../../../_shared/testing/_shared/render-app'
 import { ANA, NORTHWIND } from '../workspace.route.test-support'
 
-type Sent = Record<string, string>
+type Sent = Record<string, unknown>
 
 // Two companies, so the menu has its switcher.
 const myCompanies = ({ name, role }: { name: string; role: string | null }) => ({

@@ -3,6 +3,7 @@ import { requestIdOf } from '@workampo/server/http/request-id'
 import { Hono } from 'hono'
 import { z } from 'zod'
 import { changeLimit } from '../../../_shared/rate-limit/company-change/company-change'
+import { rowVersion } from '../../../_shared/row-version'
 import type { SessionVariables } from '../../../access/require-session.middleware'
 import type { AppEnv } from '../../../env'
 import { CompaniesError } from '../../errors'
@@ -11,7 +12,11 @@ import { updateUnit } from './update-unit.logic'
 
 // One field at a time from the field that saves itself, or both; at least one.
 const updateUnitSchema = z
-  .object({ name: z.string().optional(), kind: z.string().optional() })
+  .strictObject({
+    name: z.string().optional(),
+    kind: z.string().optional(),
+    version: rowVersion,
+  })
   .refine((body) => body.name !== undefined || body.kind !== undefined)
 
 export const updateUnitRoute = new Hono<

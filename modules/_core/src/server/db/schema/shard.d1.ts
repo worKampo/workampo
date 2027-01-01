@@ -47,6 +47,8 @@ export const units = sqliteTable(
     // Null on the root. Its index is not unique either, so the migration stays additive (ADR-0033): the
     // insert, the rename and the move check it themselves.
     nameKey: text(),
+    // One more with each change of the unit, not when only its path is worked out again (ADR-0098).
+    version: integer().notNull().default(1),
   },
   (table) => [
     uniqueIndex('uq_core_unit__tenant_id').on(table.tenantId).where(sql`${table.parentId} IS NULL`),
@@ -129,6 +131,8 @@ export const companyProfiles = sqliteTable(
     // table, and the countries with their zones are listed only in the domain's `countries.ts`, which the API checks.
     country: text().$type<Country>().notNull().default('ES'),
     timeZone: text().$type<TimeZone>().notNull().default('Europe/Madrid'),
+    // One more with each change of the row, apart from that of the company's name.
+    version: integer().notNull().default(1),
   },
   (table) => [
     check(

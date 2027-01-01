@@ -18,7 +18,7 @@ export function RecordUndo({ slug, id }: { slug: string; id: string }) {
   const press = async (event: MouseEvent<HTMLElement>) => {
     focusDrawerTitle(event.currentTarget)
     setUndoing(true)
-    await undo(id, () => setUndone(true))
+    await undo(id, { onUndone: () => setUndone(true) })
     setUndoing(false)
   }
 

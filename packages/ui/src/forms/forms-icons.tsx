@@ -14,6 +14,21 @@ export const FormsIcons = {
       <path d="M8 5v3.5M8 11h.01" />
     </svg>
   ),
+  // ...the one that needs a look, a triangle...
+  warning: (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 16 16"
+      className="mt-px size-3.5 shrink-0"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M8 2.5 14.5 13.5h-13zM8 6.5v3M8 11.5h.01" />
+    </svg>
+  ),
   // ...and the one that is right, its own.
   positive: (
     <svg

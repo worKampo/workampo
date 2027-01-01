@@ -11,7 +11,10 @@ import {
   rowExists,
   writeTellingEntries,
 } from '../../../_shared/_repo/audit-event.d1.repo'
+import { isVersion, nextVersion } from '../../../_shared/_repo/row-version.d1.repo'
 import { shardClient } from '../../../_shared/_repo/shard.d1.repo'
+
+type CreationKey = { tenantId: string; idempotencyKey: string }
 
 // A unit as the units feature reads it; `parentId` null is the company's root.
 export const UNIT = {
@@ -23,6 +26,7 @@ export const UNIT = {
   path: units.path,
   isActive: units.isActive,
   logoKey: units.logoKey,
+  version: units.version,
 }
 
 // The company's tree of units as the units feature reads it, and the name and kind of a unit. Every
@@ -34,13 +38,7 @@ export async function unitTreeRepo(env: { DB_GLOBAL: D1Database }, shardId: stri
       .select(UNIT)
       .from(units)
       .where(and(eq(units.id, id), eq(units.tenantId, tenantId)))
-  const createdWithQuery = ({
-    tenantId,
-    idempotencyKey,
-  }: {
-    tenantId: string
-    idempotencyKey: string
-  }) =>
+  const createdWithQuery = ({ tenantId, idempotencyKey }: CreationKey) =>
     db
       .select({ id: units.id, bodyHash: units.bodyHash })
       .from(units)
@@ -64,20 +62,11 @@ export async function unitTreeRepo(env: { DB_GLOBAL: D1Database }, shardId: stri
     find: async (unit: { tenantId: string; id: string }) => (await findQuery(unit))[0],
 
     // The unit created with an Idempotency-Key, and the hash of the body that created it.
-    createdWith: async (key: { tenantId: string; idempotencyKey: string }) =>
-      (await createdWithQuery(key))[0],
+    createdWith: async (key: CreationKey) => (await createdWithQuery(key))[0],
 
     // What a creation reads first, in one batch: the unit an Idempotency-Key already created (with the hash of
     // the body that created it), the parent, and the units right under it.
-    placeIn: async ({
-      tenantId,
-      idempotencyKey,
-      parentId,
-    }: {
-      tenantId: string
-      idempotencyKey: string
-      parentId: string
-    }) => {
+    placeIn: async ({ tenantId, idempotencyKey, parentId }: CreationKey & { parentId: string }) => {
       const [[stored], [parent], siblings] = await db.batch([
         createdWithQuery({ tenantId, idempotencyKey }),
         findQuery({ tenantId, id: parentId }),
@@ -103,7 +92,7 @@ export async function unitTreeRepo(env: { DB_GLOBAL: D1Database }, shardId: stri
 
     // Writes the name and the kind given of a unit other than the root, only when one of them changes,
     // the unit is still at the path read (so whoever was allowed to change it there still is) and, given
-    // a name, no other unit under its parent, active or not, holds it. Each of the two that changes leaves
+    // its version, at that one, and, given a name, no other unit under its parent, active or not, holds it. Each of the two that changes leaves
     // its own entry in the history, with the value it replaced: those entries, and none when nothing was
     // written, which says nothing of why. With `undoes`, the value goes back to what that change replaced, only while
     // it is still the last one of its datum and the value is still `held`, the one read: of two at once, one writes.
@@ -117,7 +106,7 @@ export async function unitTreeRepo(env: { DB_GLOBAL: D1Database }, shardId: stri
       undoes,
     }: {
       tenantId: string
-      unit: { id: string; path: string }
+      unit: { id: string; path: string; version?: number | undefined }
       name?: string
       kind?: string
       at: string
@@ -137,6 +126,7 @@ export async function unitTreeRepo(env: { DB_GLOBAL: D1Database }, shardId: stri
         eq(units.id, unit.id),
         eq(units.tenantId, tenantId),
         eq(units.path, unit.path),
+        isVersion(units.version, unit.version),
         isNotNull(units.parentId),
         name === undefined
           ? undefined
@@ -151,6 +141,7 @@ export async function unitTreeRepo(env: { DB_GLOBAL: D1Database }, shardId: stri
             .set({
               ...(name !== undefined && { name, nameKey: nameKey(name) }),
               ...(kind !== undefined && { kind }),
+              version: nextVersion(units.version),
               updatedAt: at,
               updatedBy: by.userId,
             })
