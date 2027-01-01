@@ -97,9 +97,15 @@ const others = LANGUAGES.filter((code) => code !== lang)
     }
   }
 
-  /* Under the button, with the text of both in line. */
+  /* Under the button, with the text of both in line. The button is named because a list opened by the script has
+     no button of its own for the browser to place it by. */
   @supports (position-area: bottom) {
+    button {
+      anchor-name: --languages;
+    }
+
     .languages {
+      position-anchor: --languages;
       inset: auto;
       position-area: bottom span-right;
       margin-left: calc(-1rem - 1px);
