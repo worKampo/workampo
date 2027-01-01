@@ -22,6 +22,7 @@ const GUIDES = [
   GUIDE.es,
   'Configuración: los datos de tu empresa',
   'Historial de la empresa',
+  'Mi cuenta: tu nombre, tu idioma y tus empresas',
 ]
 const TOPICS = ['Empezar', 'Equipo y roles', 'Tu empresa', 'Tu cuenta y tus datos']
 const LANGUAGES = ['es', 'en', 'ca'] as const

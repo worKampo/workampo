@@ -55,6 +55,11 @@ const TITLES = {
     en: 'Company history',
     ca: 'Historial de l’empresa',
   },
+  '/docs/account': {
+    es: 'Mi cuenta: tu nombre, tu idioma y tus empresas',
+    en: 'My account: your name, your language and your companies',
+    ca: 'El meu compte: el teu nom, el teu idioma i les teves empreses',
+  },
   '/docs/changelog': {
     es: 'Novedades',
     en: 'What’s new',
@@ -71,6 +76,7 @@ const PAGES = [
   '/docs/structure',
   '/docs/settings',
   '/docs/history',
+  '/docs/account',
   '/docs/changelog',
 ] as const
 

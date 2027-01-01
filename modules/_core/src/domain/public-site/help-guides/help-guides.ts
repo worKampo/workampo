@@ -15,6 +15,7 @@ export const HELP_GUIDES = [
   { key: 'structure', topic: 'company' },
   { key: 'settings', topic: 'company' },
   { key: 'history', topic: 'company' },
+  { key: 'account', topic: 'account' },
 ] as const satisfies Guide[]
 
 export type GuideKey = (typeof HELP_GUIDES)[number]['key']

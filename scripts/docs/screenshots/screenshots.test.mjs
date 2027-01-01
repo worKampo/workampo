@@ -16,6 +16,7 @@ test('with no guide asked, all of them; an unknown one is said', () => {
     'structure',
     'settings',
     'history',
+    'account',
   ])
   assert.deepEqual(chosenGuides(['structure']), ['structure'])
   assert.throws(() => chosenGuides(['nope']), /nope/)
