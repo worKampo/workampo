@@ -1,6 +1,7 @@
 import { Hono } from 'hono'
 import { requireSession } from '../../../access/require-session.middleware'
 import type { AppEnv } from '../../../env'
+import { readFirstStepsRoute } from '../../first-steps/read-first-steps/read-first-steps.route'
 import { listHistoryRoute } from '../../history/list-history/list-history.route'
 import { listPeopleRoute } from '../../history/list-people/list-people.route'
 import { readEntryRoute } from '../../history/read-entry/read-entry.route'
@@ -25,6 +26,7 @@ import { readContextRoute } from '../read-context/read-context.route'
 export const workspaceRouter = new Hono<AppEnv>()
   .use(requireSession, requireMember)
   .route('/', readContextRoute)
+  .route('/', readFirstStepsRoute)
   .route('/', updateCompanyRoute)
   .route('/', listOwnerCandidatesRoute)
   .route('/', transferOwnershipRoute)
