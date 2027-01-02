@@ -2,9 +2,9 @@ import { CardList } from '@workampo/ui/content'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { HistoryEntry } from '#app/use-cases/companies/history/_shared/history.types'
+import { languageText, type T, timeZoneText } from '../../../../_shared/history-names'
 import { BeforeAfter } from '../../../../_shared/record/_shared/before-after'
 import { RecordSection } from '../../../../_shared/record/record-section/record-section'
-import { languageText, type T, timeZoneText } from '../../_shared/history-names'
 import { RecordValue } from './record.value'
 
 type Value = HistoryEntry['changes'][number]['after']

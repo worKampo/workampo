@@ -8,6 +8,12 @@ export type Entry = HistoryRow & {
   undoes?: { id: string; actorId: string } | null
 }
 
+// The oldest first, as SQLite compares them: by code unit, never by language.
+export function byDate(a: Entry, b: Entry): number {
+  if (a.createdAt !== b.createdAt) return a.createdAt < b.createdAt ? -1 : 1
+  return a.id < b.id ? -1 : 1
+}
+
 // `left` is out of the company, and `deleted` has no account any more, so no name. `invited` has no user yet: its id is
 // the invitation's and its name, the email.
 export type HistoryPerson = {

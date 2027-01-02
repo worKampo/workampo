@@ -5,7 +5,7 @@ import type { useRouteDrawer } from '../../../../web/_shared/drawer/route-drawer
 import { pageTitle } from '../../../../web/_shared/page-title-focus/page-title-focus'
 import { nameBesideRow } from '../../../../web/_shared/row-focus'
 import { useToast } from '../../../../web/_shared/toast/toast'
-import { useSettingNames } from './_shared/setting-names.hook'
+import { useSettingNames } from '../../../_shared/limits/_shared/setting-names.hook'
 
 type Done = { text: string; removed?: { id: string; beside: HTMLElement | null } }
 

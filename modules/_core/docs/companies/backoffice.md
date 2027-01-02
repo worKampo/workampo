@@ -8,7 +8,7 @@ Lo usan el Propietario, los Administradores y Soporte del [backoffice](../access
 
 Antes de leer las reglas:
 
-- Aquí solo se mira: no se cambia nada de ninguna empresa. Sus límites se cambian en [Configuración](limits-backoffice.md).
+- Lo único que se cambia de una empresa son sus límites, en su ficha o en [Configuración](limits-backoffice.md). Lo demás solo se mira.
 - La página es Clientes › Empresas, en `/companies` del backoffice, y funciona como las demás tablas de la app.
 
 ## Rules
@@ -48,7 +48,7 @@ Example: Buscar entre las nuevas
   Then solo sale "Northwind Logistics"
 ```
 
-### La ficha de una empresa solo se lee
+### En la ficha no se cambian los datos ni los accesos de una empresa
 
 - Se abre en un panel con su propia dirección, que se puede copiar y enviar a otra persona del equipo. Lleva el código de la empresa, así que sigue valiendo si la empresa cambia de dirección.
 - «Ficha» tiene su estado, cuándo se creó, su idioma y quién es su propietario, con su email; su fila abre su cuenta.
@@ -65,6 +65,48 @@ Example: Las personas de una empresa
   When abro su ficha y paso a Personas
   Then veo las 5 primeras y "Ver 3 más"
   And no hay nada con lo que cambiar sus accesos
+```
+
+### «Límites» dice lo que usa la empresa, y ahí mismo se cambia
+
+- Es la última pestaña. De cada límite se ve lo que usa la empresa, la cifra que le vale y si es la general o una excepción. Las invitaciones pendientes cuentan como personas, igual que al invitar.
+- Las vistas guardadas se cuentan por persona y tabla, así que de ellas solo se ve la cifra.
+- Desde el 80 % la pestaña lleva un aviso, y otro cuando algo está lleno. En la lista de empresas no sale ninguno.
+- Crear una excepción, cambiarla o quitarla es lo mismo aquí que en [Configuración](limits-backoffice.md): los mismos diálogos, con su motivo, para los tres papeles. El límite general no se cambia desde una ficha.
+- «Ver en Configuración» abre esa lista solo con las excepciones de la empresa.
+
+Último ticket: #851
+
+```gherkin
+@id:companies-851-1
+Example: Subir el límite desde la ficha
+  Given soy de Soporte, el límite general de personas es 3 y "Northwind" está llena
+  When le pongo 10 desde su ficha con un motivo
+  Then puede invitar hasta 10, y la excepción sale en Configuración
+  And su Historial dice quién fue y por qué
+
+@id:companies-851-2
+Example: Cerca del límite
+  Given "Northwind" usa 8 de 10 personas
+  When abro su ficha
+  Then la pestaña Límites lleva un aviso
+```
+
+### «Historial» junta lo que hace su gente y lo que hace el soporte
+
+- Van los últimos primero: 5, y «Ver N más» hasta los 50 últimos.
+- De lo que hizo el soporte se ve qué persona del equipo fue y el motivo. También salen los cambios de los límites de la empresa, y los de una persona solo en esa empresa.
+- La empresa, en [su historial](history.md), no ve quién del soporte fue, ni el motivo, ni los cambios de sus límites.
+
+Último ticket: #851
+
+```gherkin
+@id:companies-851-4
+Example: Todo junto, por fecha
+  Given el propietario de "Northwind" le cambió el nombre entre dos visitas del soporte
+  When abro su Historial
+  Then veo las tres cosas por fecha
+  And de las visitas, quién del equipo fue y por qué
 ```
 
 ### Con una sesión de la app no se ve ninguna empresa de otro
@@ -88,5 +130,5 @@ Example: Una sesión de la app no vale
 
 ## Out of scope
 
-- Suspender una empresa, pasar su propiedad, ver sus invitaciones, su historial o lo que usa de sus límites, y entrar como ella: no existe todavía.
-- Cambiar sus límites: [limits-backoffice.md](limits-backoffice.md).
+- Suspender una empresa, pasar su propiedad, ver sus invitaciones y entrar como ella: no existe todavía.
+- Las reglas de cada cambio de un límite: [limits-backoffice.md](limits-backoffice.md).

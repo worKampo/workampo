@@ -4,7 +4,7 @@ import type { SettingRow } from '#app/use-cases/companies/backoffice/platform-se
 import { Row } from '../../../../../../web/_shared/layout/_shared/row'
 import { Stack } from '../../../../../../web/_shared/layout/_shared/stack'
 import { HighlightedText } from '../../../../../../web/_shared/layout/highlight/highlight.text'
-import { personName } from '../../_shared/setting-names.hook'
+import { personName } from '../../../../../_shared/limits/_shared/setting-names.hook'
 
 // For whom a setting is: everyone, or the company or the person of the exception, with the company it is in.
 export function WhoCell({ row: { company, person }, query }: { row: SettingRow; query: string }) {

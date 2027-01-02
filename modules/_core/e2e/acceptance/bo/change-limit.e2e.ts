@@ -29,7 +29,9 @@ test('someone of Support gives a company a limit of its own, changes it and take
   await change.getByRole('radio', { name: 'Sin límite' }).click()
   await change.getByRole('textbox', { name: 'Motivo' }).fill('Ya no caben')
   await change.getByRole('button', { name: 'Guardar' }).click()
-  await expect(record.getByText('Pasó de 300 a sin límite.')).toBeVisible()
+  // The value, which is new, and not the history, where an earlier run left the same line.
+  await expect(record.getByRole('definition').filter({ hasText: /^Sin límite$/ })).toBeVisible()
+  await expect(record.getByText('Pasó de 300 a sin límite.').first()).toBeVisible()
 
   await record.getByRole('button', { name: 'Quitar la excepción…' }).click()
   const remove = page.getByRole('alertdialog', { name: 'Quitar la excepción de Sol Bakery' })

@@ -8,7 +8,7 @@ import {
   timeZoneText,
   unitText,
   whereText,
-} from '../../_shared/history-names'
+} from '../../../../_shared/history-names'
 
 type Value = HistoryEntry['changes'][number]['after']
 

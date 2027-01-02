@@ -2,7 +2,7 @@ import { Text } from '@workampo/ui/content'
 import { useTranslation } from 'react-i18next'
 import type { SettingRow } from '#app/use-cases/companies/backoffice/platform-settings/list-settings/list-settings.hook'
 import { Stack } from '../../../../../../web/_shared/layout/_shared/stack'
-import { ChangeTime } from '../../_shared/change-time'
+import { ChangeTime } from '../../../../../_shared/limits/_shared/change-time'
 
 // Why a setting was last changed and, under it, who did it and when.
 export function LastChangeCell({ row: { lastChange } }: { row: SettingRow }) {

@@ -10,8 +10,8 @@ import {
 import { useTranslation } from 'react-i18next'
 import type { SettingRow } from '#app/use-cases/companies/backoffice/platform-settings/list-settings/list-settings.hook'
 import { RowIcons } from '../../../../../../web/_shared/layout/_shared/row-icons'
+import { useSettingNames } from '../../../../../_shared/limits/_shared/setting-names.hook'
 import { useCanChange } from '../../_shared/can-change.hook'
-import { useSettingNames } from '../../_shared/setting-names.hook'
 
 // What a row offers without opening it. A general setting is never removed, and for whoever cannot change it there is no
 // menu.

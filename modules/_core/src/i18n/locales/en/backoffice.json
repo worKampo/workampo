@@ -69,6 +69,8 @@
       "general": "Details",
       "people": "People",
       "people_count": "People ({{count}})",
+      "history_lead": "The latest things done by its people and by support. The company does not see who of support it was or the reason, nor the changes of its limits.",
+      "history_none": "Nothing has happened yet.",
       "language": "Language",
       "no_language": "Not chosen",
       "person_singular": "person",
@@ -128,7 +130,11 @@
       "no_language": "Not chosen",
       "own_help": "Only the person changes their name and language, in My account. The email cannot be changed.",
       "no_companies": "Not in any company.",
-      "suspended": "Deactivated"
+      "suspended": "Deactivated",
+      "tabs": "Sections of the account",
+      "companies_count": "Companies ({{count}})",
+      "history_lead": "The changes of their limits. Those they have only in one company are in the record of that company.",
+      "history_none": "Nobody has changed their limits."
     }
   },
   "platform_settings": {
@@ -189,8 +195,25 @@
       "removed": "Removed the exception: {{value}}.",
       "reason": "Reason:",
       "none": "Nobody has changed it: it is the first figure.",
+      "loading": "Loading the history",
+      "load_error": "The history could not be loaded.",
       "more_one": "See {{count}} more",
       "more_other": "See {{count}} more"
+    },
+    "limits": {
+      "title": "Limits",
+      "lead": "What is used of each limit, and the figure that applies.",
+      "see_in_settings": "See in Settings",
+      "loading": "Loading the limits",
+      "load_error": "The limits could not be loaded.",
+      "used_of": "{{used}} of {{max}}",
+      "used_no_limit": "{{used}}, no limit",
+      "general": "General",
+      "exception": "Exception",
+      "near": "Near the limit",
+      "full": "Full",
+      "near_notice": "something is near its limit",
+      "full_notice": "something is full"
     },
     "form": {
       "limit": "Limit",

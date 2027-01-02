@@ -16,6 +16,13 @@ export const LayoutIcons = {
       <path d="M12 10v4.5M12 17.2v.1" />
     </svg>
   ),
+  // The same sign, small, beside the name of a tab that has something to look at.
+  notice: (
+    <svg aria-hidden="true" {...svg} className="size-4">
+      <path d="M12 3.5 2.8 19.5h18.4z" />
+      <path d="M12 10v4.5M12 17.2v.1" />
+    </svg>
+  ),
   info: (
     <svg aria-hidden="true" {...svg}>
       <circle cx="12" cy="12" r="8.5" />

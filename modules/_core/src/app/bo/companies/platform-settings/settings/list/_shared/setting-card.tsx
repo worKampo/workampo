@@ -4,7 +4,7 @@ import type { SettingRow } from '#app/use-cases/companies/backoffice/platform-se
 import { NameLink } from '../../../../../../web/_shared/layout/_shared/name-link'
 import { Row } from '../../../../../../web/_shared/layout/_shared/row'
 import { Stack } from '../../../../../../web/_shared/layout/_shared/stack'
-import { useSettingNames } from '../../_shared/setting-names.hook'
+import { useSettingNames } from '../../../../../_shared/limits/_shared/setting-names.hook'
 import { LastChangeCell } from './last-change-cell'
 
 // A setting on a phone: what it is with its figure, for whom and, under it, its last change.

@@ -58,6 +58,18 @@ export function limitFrom(setting: LimitSetting, changes: readonly SettingChange
 // How much there is of what a limit counts, and the limit.
 export type Usage = { used: number; max: number | null }
 
+// From this part of a limit on, it is near.
+const NEAR = 0.8
+
+export type UsageLevel = 'ok' | 'near' | 'full'
+
+// How close what there is comes to its limit.
+export function levelOf({ used, max }: Usage): UsageLevel {
+  if (max === null || used < max * NEAR) return 'ok'
+
+  return used < max ? 'near' : 'full'
+}
+
 // How many more fit: none when there are more than allowed, which stay. Null is no limit.
 export const roomIn = ({ used, max }: Usage): number | null =>
   max === null ? null : Math.max(0, max - used)

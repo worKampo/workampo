@@ -10,7 +10,7 @@ import {
   userIdsOf,
 } from './history-entry.logic'
 
-type Company = CompanyVariables['company']
+type Company = Pick<CompanyVariables['company'], 'tenantId' | 'shardId' | 'name'>
 type OwnRead = Awaited<ReturnType<Awaited<ReturnType<typeof historyRepo>>['read']>>
 
 // How to name what the entries hold: what came with them from the shard, and what they name besides.

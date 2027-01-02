@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { SettingRow } from '#app/use-cases/companies/backoffice/platform-settings/list-settings/list-settings.hook'
 import type { PlatformSettingKey } from '#domain/companies/platform-settings/platform-settings'
+import type { SettingStep } from '#domain/companies/platform-settings/setting-history/setting-history'
 
 type Whom = Pick<SettingRow, 'company' | 'person'>
 
@@ -25,8 +26,23 @@ export function useSettingNames() {
       return company?.name ?? t('platform_settings.everyone')
     }
 
+    const inline = (value: number | null) =>
+      value === null ? t('platform_settings.no_limit_inline') : number.format(value)
+
     return {
       nameOf,
+      // What was done with a setting, as its history says it.
+      doneOf: (step: SettingStep) => {
+        if (step.kind === 'created')
+          return t('platform_settings.history.created', { value: inline(step.after) })
+        if (step.kind === 'removed')
+          return t('platform_settings.history.removed', { value: inline(step.before) })
+
+        return t('platform_settings.history.changed', {
+          before: inline(step.before),
+          after: inline(step.after),
+        })
+      },
       doesOf: (key: PlatformSettingKey) => t(`limits:${key}.does`),
       whoOf,
       // «Personas por empresa, Northwind»: for a button that only shows an icon.
@@ -35,8 +51,7 @@ export function useSettingNames() {
       // Alone in its place, and inside a phrase.
       figure: (value: number | null) =>
         value === null ? t('platform_settings.no_limit') : number.format(value),
-      inline: (value: number | null) =>
-        value === null ? t('platform_settings.no_limit_inline') : number.format(value),
+      inline,
     }
   }, [t, i18n.language])
 }

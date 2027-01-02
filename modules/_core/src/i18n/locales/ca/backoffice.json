@@ -69,6 +69,8 @@
       "general": "Fitxa",
       "people": "Persones",
       "people_count": "Persones ({{count}})",
+      "history_lead": "L'últim que han fet la seva gent i el suport. L'empresa no veu qui del suport va ser ni el motiu, ni els canvis dels seus límits.",
+      "history_none": "Encara no ha passat res.",
       "language": "Idioma",
       "no_language": "Sense triar",
       "person_singular": "persona",
@@ -128,7 +130,11 @@
       "no_language": "Sense triar",
       "own_help": "El nom i l'idioma només els canvia la persona, des d'El meu compte. El correu no es pot canviar.",
       "no_companies": "No és a cap empresa.",
-      "suspended": "Desactivat"
+      "suspended": "Desactivat",
+      "tabs": "Seccions del compte",
+      "companies_count": "Empreses ({{count}})",
+      "history_lead": "Els canvis dels seus límits. Els que té només en una empresa són a la fitxa d'aquella empresa.",
+      "history_none": "Ningú no ha canviat els seus límits."
     }
   },
   "platform_settings": {
@@ -189,8 +195,25 @@
       "removed": "Va treure l'excepció: {{value}}.",
       "reason": "Motiu:",
       "none": "Ningú no ho ha canviat: és la xifra inicial.",
+      "loading": "S'està carregant l'historial",
+      "load_error": "No s'ha pogut carregar l'historial.",
       "more_one": "Mostra'n {{count}} més",
       "more_other": "Mostra'n {{count}} més"
+    },
+    "limits": {
+      "title": "Límits",
+      "lead": "El que fa servir de cada límit i la xifra que li val.",
+      "see_in_settings": "Veure a Configuració",
+      "loading": "S'estan carregant els límits",
+      "load_error": "No s'han pogut carregar els límits.",
+      "used_of": "{{used}} de {{max}}",
+      "used_no_limit": "{{used}}, sense límit",
+      "general": "General",
+      "exception": "Excepció",
+      "near": "A prop del límit",
+      "full": "Ple",
+      "near_notice": "alguna cosa és a prop del límit",
+      "full_notice": "alguna cosa és plena"
     },
     "form": {
       "limit": "Límit",

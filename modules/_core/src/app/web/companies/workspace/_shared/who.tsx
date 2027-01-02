@@ -1,9 +1,9 @@
 import { Text } from '@workampo/ui/content'
 import { useTranslation } from 'react-i18next'
 import type { HistoryEntry } from '#app/use-cases/companies/history/_shared/history.types'
+import { personText } from '../../../_shared/history-names'
 import { Row } from '../../../_shared/layout/_shared/row'
 import { Stack } from '../../../_shared/layout/_shared/stack'
-import { personText } from './history-names'
 import { PersonAvatar } from './person-avatar'
 import { SupportBadge } from './support-badge'
 

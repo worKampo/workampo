@@ -8,8 +8,8 @@ import {
   SETTING_KEYS,
 } from '#domain/companies/platform-settings/platform-settings'
 import { RouteDrawer } from '../../../../../web/_shared/drawer/route-drawer/route-drawer'
-import { LimitFields } from '../_shared/limit-fields'
-import { useSettingNames } from '../_shared/setting-names.hook'
+import { LimitFields } from '../../../../_shared/limits/_shared/limit-fields'
+import { useSettingNames } from '../../../../_shared/limits/_shared/setting-names.hook'
 import { CompanyField } from './_shared/company-field'
 import { PersonField } from './_shared/person-field'
 import { useCreateForm } from './create-form.hook'

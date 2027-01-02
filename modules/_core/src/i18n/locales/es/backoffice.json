@@ -69,6 +69,8 @@
       "general": "Ficha",
       "people": "Personas",
       "people_count": "Personas ({{count}})",
+      "history_lead": "Lo último que han hecho su gente y el soporte. La empresa no ve quién del soporte fue ni el motivo, ni los cambios de sus límites.",
+      "history_none": "Todavía no ha pasado nada.",
       "language": "Idioma",
       "no_language": "Sin elegir",
       "person_singular": "persona",
@@ -128,7 +130,11 @@
       "no_language": "Sin elegir",
       "own_help": "El nombre y el idioma solo los cambia la persona, desde Mi cuenta. El email no se puede cambiar.",
       "no_companies": "No está en ninguna empresa.",
-      "suspended": "Desactivado"
+      "suspended": "Desactivado",
+      "tabs": "Secciones de la cuenta",
+      "companies_count": "Empresas ({{count}})",
+      "history_lead": "Los cambios de sus límites. Los que tiene solo en una empresa están en la ficha de esa empresa.",
+      "history_none": "Nadie ha cambiado sus límites."
     }
   },
   "platform_settings": {
@@ -189,8 +195,25 @@
       "removed": "Quitó la excepción: {{value}}.",
       "reason": "Motivo:",
       "none": "Nadie lo ha cambiado: es la cifra inicial.",
+      "loading": "Cargando el historial",
+      "load_error": "No se ha podido cargar el historial.",
       "more_one": "Ver {{count}} más",
       "more_other": "Ver {{count}} más"
+    },
+    "limits": {
+      "title": "Límites",
+      "lead": "Lo que usa de cada límite y la cifra que le vale.",
+      "see_in_settings": "Ver en Configuración",
+      "loading": "Cargando los límites",
+      "load_error": "No se han podido cargar los límites.",
+      "used_of": "{{used}} de {{max}}",
+      "used_no_limit": "{{used}}, sin límite",
+      "general": "General",
+      "exception": "Excepción",
+      "near": "Cerca del límite",
+      "full": "Lleno",
+      "near_notice": "algo está cerca del límite",
+      "full_notice": "algo está lleno"
     },
     "form": {
       "limit": "Límite",

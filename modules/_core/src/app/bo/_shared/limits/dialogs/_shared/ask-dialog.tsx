@@ -3,8 +3,8 @@ import { Form } from '@workampo/ui/forms'
 import { AlertDialog } from '@workampo/ui/overlays'
 import { type ReactNode, useId } from 'react'
 import { useTranslation } from 'react-i18next'
-import { pageTitle } from '../../../../../../web/_shared/page-title-focus/page-title-focus'
-import { menuButtonOf } from '../../../../../../web/_shared/row-focus'
+import { pageTitle } from '../../../../../web/_shared/page-title-focus/page-title-focus'
+import { menuButtonOf } from '../../../../../web/_shared/row-focus'
 
 // What every change of a limit asks before it is done: its fields, and a button that waits for them to be right.
 export function AskDialog({

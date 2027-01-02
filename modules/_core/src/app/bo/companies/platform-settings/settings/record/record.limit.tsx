@@ -7,8 +7,8 @@ import { Row } from '../../../../../web/_shared/layout/_shared/row'
 import { Stack } from '../../../../../web/_shared/layout/_shared/stack'
 import { Facts } from '../../../../../web/_shared/record/_shared/facts'
 import { RecordName } from '../../../../../web/_shared/record/_shared/record-name'
+import { useSettingNames } from '../../../../_shared/limits/_shared/setting-names.hook'
 import { useCanChange } from '../_shared/can-change.hook'
-import { useSettingNames } from '../_shared/setting-names.hook'
 
 // The figure of a setting beside the one it is measured against, what it means and, for whoever may, to change it or to
 // remove the exception.
