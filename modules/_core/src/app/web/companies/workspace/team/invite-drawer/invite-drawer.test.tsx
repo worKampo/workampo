@@ -295,6 +295,30 @@ describe('Invitar miembros', () => {
     expect(drawer.queryByRole('button', { name: /^Crear/ })).toBeNull()
   })
 
+  it('@id:companies-829-1 more people are asked for in the same notice', async () => {
+    const people = { used: 3, max: 3, request: null as unknown }
+    const sent: unknown[] = []
+    const api = teamApi({ limit: { people } })
+    renderApp({
+      path: '/c/northwind/team?panel=invite',
+      answer: async (request) => {
+        if (!request.url.endsWith('/api/t/northwind/requests')) return api(request)
+        sent.push(await request.json())
+        const at = new Date().toISOString()
+        people.request = { status: 'waiting', at, by: { name: 'Ana', isMe: true } }
+
+        return Response.json({ request: people.request }, { status: 201 })
+      },
+    })
+    const drawer = within(await screen.findByRole('dialog', { name: 'Invitar miembros' }))
+    await userEvent.click(await drawer.findByRole('button', { name: 'Pedir más' }))
+    await userEvent.type(drawer.getByLabelText('¿Cuántas personas necesitas en total?'), '40')
+    await userEvent.click(drawer.getByRole('button', { name: 'Enviar petición' }))
+
+    expect(await drawer.findByText('Ya pediste más hoy.')).toBeTruthy()
+    expect(sent).toEqual([{ key: 'core.max-people', asked: 40, purpose: '' }])
+  })
+
   it('inviting the last one who fits shows its result, not the notice', async () => {
     const limit = { people: { used: 24, max: 25 } }
     const { drawer, field } = await openForm({

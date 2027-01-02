@@ -131,5 +131,33 @@
       "settings": "Configuració",
       "settings_recent": "Configuració d’Empresa"
     }
+  },
+  "limit_notice": {
+    "ask": "Demana’n més",
+    "asked_by": "{{name}} ja en va demanar més {{when}}.",
+    "asked_by_me": "Ja en vas demanar més {{when}}.",
+    "asked_by_someone": "Algú ja en va demanar més {{when}}.",
+    "asked_text": "Quan l’ampliem, podràs continuar des d’aquí. Mentrestant, tot el que tens funciona igual.",
+    "kept": {
+      "people_one": "De moment el límit continua en {{count, number}} persona.",
+      "people_other": "De moment el límit continua en {{count, number}} persones.",
+      "places_one": "De moment el límit continua en {{count, number}} lloc.",
+      "places_other": "De moment el límit continua en {{count, number}} llocs.",
+      "companies_one": "De moment el límit continua en {{count, number}} empresa en propietat.",
+      "companies_other": "De moment el límit continua en {{count, number}} empreses en propietat."
+    },
+    "answer": "Resposta a la teva petició: «{{answer}}»",
+    "total": {
+      "people": "Quantes persones necessites en total?",
+      "places": "Quants llocs necessites en total?",
+      "companies": "Quantes empreses necessites en total?"
+    },
+    "more_than": "Més de {{max}}.",
+    "at_most": "Un número, com a màxim {{max}}.",
+    "purpose": "Per a què? (opcional)",
+    "send": "Envia la petició",
+    "cancel": "Cancel·la",
+    "sent": "Petició enviada",
+    "changed": "No s’ha enviat: el límit ha canviat. Revisa la xifra."
   }
 }

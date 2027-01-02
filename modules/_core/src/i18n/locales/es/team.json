@@ -146,7 +146,7 @@
     "no_room": "Ya no cabe nadie más en tu empresa: {{over}}.",
     "full_title_one": "Has llegado al límite: tu empresa tiene {{count, number}} persona.",
     "full_title_other": "Has llegado al límite: tu empresa tiene {{count, number}} personas.",
-    "full_text": "Cuentan también las invitaciones pendientes. Para invitar a alguien más, quita a una persona o cancela una invitación.",
+    "full_text": "Cuentan también las invitaciones pendientes. Para invitar a alguien más, quita a una persona o cancela una invitación, o pídenos más.",
     "role": "Rol",
     "role_admin": "Gestiona a las personas y la estructura de donde tiene el acceso.",
     "role_member": "Usa la app donde tiene el acceso. No cambia accesos ni configuración.",

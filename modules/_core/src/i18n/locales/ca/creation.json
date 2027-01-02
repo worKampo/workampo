@@ -19,7 +19,7 @@
     "loading": "Carregant el formulari…",
     "full_title_one": "Has arribat al límit: ja tens {{count, number}} empresa en propietat.",
     "full_title_other": "Has arribat al límit: ja tens {{count, number}} empreses en propietat.",
-    "full_text": "Pots continuar entrant-hi, i també a les d'altres persones.",
+    "full_text": "Pots continuar entrant a les d’altres persones. Per crear-ne una altra, demana’ns-en més.",
     "back_to_companies": "Torna a les meves empreses",
     "back_to_account": "Torna al meu compte"
   }

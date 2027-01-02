@@ -146,7 +146,7 @@
     "no_room": "Ja no hi cap ningú més a la teva empresa: {{over}}.",
     "full_title_one": "Has arribat al límit: la teva empresa té {{count, number}} persona.",
     "full_title_other": "Has arribat al límit: la teva empresa té {{count, number}} persones.",
-    "full_text": "També compten les invitacions pendents. Per convidar algú més, treu una persona o cancel·la una invitació.",
+    "full_text": "També compten les invitacions pendents. Per convidar algú més, treu una persona o cancel·la una invitació, o demana’ns-en més.",
     "role": "Rol",
     "role_admin": "Gestiona les persones i l'estructura d'on té l'accés.",
     "role_member": "Fa servir l'app on té l'accés. No canvia accessos ni configuració.",

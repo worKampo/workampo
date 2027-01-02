@@ -29,6 +29,7 @@ export function Banner({
   variant,
   icon,
   action,
+  foot,
   className,
   children,
   ...props
@@ -38,6 +39,8 @@ export function Banner({
   icon?: 'mail'
   /** A button at the end; it drops below the text when they do not fit on one line. */
   action?: ReactNode
+  /** What is done in it, under the text: a button or a short form (ticket 829). */
+  foot?: ReactNode
 }) {
   const tone = VARIANTS[variant]
   const glyph = icon === 'mail' ? FeedbackIcons.bannerMail : tone.glyph
@@ -56,7 +59,10 @@ export function Banner({
       {...props}
     >
       {glyph(cx('size-4 shrink-0', !action && 'mt-0.5', tone.icon))}
-      <div className="min-w-0 grow">{children}</div>
+      <div className="min-w-0 grow">
+        {children}
+        {foot && <div className="mt-3">{foot}</div>}
+      </div>
       {action && <div className="ms-auto shrink-0">{action}</div>}
     </div>
   )

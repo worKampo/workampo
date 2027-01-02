@@ -19,7 +19,10 @@ vi.mock('#app/use-cases/companies/units/create-unit/create-unit.hook', () => ({
   useCreateUnit: () => ({ isPending: false, mutate }),
 }))
 
-// The limit has its own tests, in structure.create.test.tsx.
+// The limit has its own tests, in structure.create.test.tsx and structure.ask.test.tsx.
+vi.mock('#app/use-cases/companies/limit-requests/ask-for-company/ask-for-company.hook', () => ({
+  useAskForCompany: () => ({ isPending: false, mutateAsync: vi.fn() }),
+}))
 vi.mock('#app/use-cases/companies/units/read-unit-limit/read-unit-limit.hook', () => ({
   useUnitLimit: () => ({
     data: { used: 1, max: 200 },

@@ -19,7 +19,7 @@
     "loading": "Cargando el formulario…",
     "full_title_one": "Has llegado al límite: ya tienes {{count, number}} empresa en propiedad.",
     "full_title_other": "Has llegado al límite: ya tienes {{count, number}} empresas en propiedad.",
-    "full_text": "Puedes seguir entrando en ellas y en las de otras personas.",
+    "full_text": "Puedes seguir entrando en las de otras personas. Para crear otra, pídenos más.",
     "back_to_companies": "Volver a mis empresas",
     "back_to_account": "Volver a Mi cuenta"
   }

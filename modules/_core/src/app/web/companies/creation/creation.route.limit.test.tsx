@@ -37,6 +37,30 @@ describe('creating a company at the limit of those a person may own', () => {
     expect(router.state.location.pathname).toBe('/companies')
   })
 
+  it('@id:companies-829-5 more companies are asked for by the person, and the way back stays', async () => {
+    const limit = { used: 2, max: 2, request: null as unknown }
+    const sent: unknown[] = []
+    const api = companiesApi({ name: 'Ana', limit: () => Response.json(limit) })
+    renderApp({
+      path: '/companies/new',
+      answer: async (request) => {
+        if (new URL(request.url).pathname !== '/api/requests') return api(request)
+        sent.push(await request.json())
+        const at = new Date().toISOString()
+        limit.request = { status: 'waiting', at, by: { name: 'Ana', isMe: true } }
+
+        return Response.json({ request: limit.request }, { status: 201 })
+      },
+    })
+    await userEvent.click(await screen.findByRole('button', { name: 'Pedir más' }))
+    await userEvent.type(screen.getByLabelText('¿Cuántas empresas necesitas en total?'), '5')
+    await userEvent.click(screen.getByRole('button', { name: 'Enviar petición' }))
+
+    expect(await screen.findByText('Ya pediste más hoy.')).toBeTruthy()
+    expect(sent).toEqual([{ key: 'core.max-owned', asked: 5, purpose: '' }])
+    expect(screen.getByRole('link', { name: 'Volver a mis empresas' })).toBeTruthy()
+  })
+
   it('@id:companies-827-4 before the limit nothing is said of it', async () => {
     open({ limit: () => Response.json({ used: 1, max: 2 }) })
 

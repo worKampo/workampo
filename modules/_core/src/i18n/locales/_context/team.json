@@ -88,7 +88,7 @@
     "over_other": "How many people are over the limit.",
     "room_other": "Under the addresses, when more are written than people fit in the company; {{over}} is over_*: «Solo cabe 1 persona más en tu empresa: sobra 1.»",
     "full_title_other": "Title of the notice shown instead of the form when the company has as many people as it may; {{count}} is how many it has, pending invitations included.",
-    "full_text": "Under that title: what counts, and the two ways to make room.",
+    "full_text": "Under that title: what counts, the two ways to make room, and asking the team of {{appName}} for more.",
     "where": "Label of the unit where the role is given.",
     "company_note": "Beside the name of the company, in the list of units."
   },

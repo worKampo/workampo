@@ -2,6 +2,7 @@ import { Button } from '@workampo/ui/actions'
 import type { UnitPickerOption } from '@workampo/ui/forms'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useAskForCompany } from '#app/use-cases/companies/limit-requests/ask-for-company/ask-for-company.hook'
 import { useUnits } from '#app/use-cases/companies/units/list-units/list-units.hook'
 import { useCompanyContext } from '#app/use-cases/companies/workspace/read-context/read-context.hook'
 import { RouteDrawer } from '../../../../_shared/drawer/route-drawer/route-drawer'
@@ -20,7 +21,8 @@ const FORM_ID = 'invite-members'
 const PARAM = 'panel'
 
 // «Invitar miembros»: who may invite somewhere gets the form with the places where they can; anyone else who comes by a
-// link, why not. When the company has as many people as it may, the notice goes instead of the form (#827).
+// link, why not. When the company has as many people as it may, the notice goes instead of the form (#827), and
+// more is asked for in it (#829).
 export function InviteDrawer({
   slug,
   onCreated,
@@ -78,6 +80,7 @@ function Inviting({
       onCreated(invitations)
     },
   })
+  const ask = useAskForCompany(slug, 'core.max-people')
   const step = useLimitGate(form.limit, form.people)
 
   if (created)
@@ -101,6 +104,9 @@ function Inviting({
       <RouteDrawer param={PARAM} title={t('invite.title')}>
         {step === 'full' ? (
           <LimitNotice
+            of="people"
+            limit={form.people}
+            ask={ask}
             title={t('invite.full_title', { count: form.people?.used ?? 0 })}
             text={t('invite.full_text')}
           />

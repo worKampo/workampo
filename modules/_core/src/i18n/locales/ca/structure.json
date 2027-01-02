@@ -103,7 +103,7 @@
     "loading": "Carregant el formulari…",
     "full_title_one": "Has arribat al límit: la teva empresa té {{count, number}} lloc.",
     "full_title_other": "Has arribat al límit: la teva empresa té {{count, number}} llocs.",
-    "full_text": "També compten els desactivats. Pots canviar els que ja tens."
+    "full_text": "Pots canviar els que ja tens. Per afegir-ne un altre, demana’ns-en més."
   },
   "move": {
     "title": "Mou {{name}}",

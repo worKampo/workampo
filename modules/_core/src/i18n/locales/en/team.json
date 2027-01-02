@@ -146,7 +146,7 @@
     "no_room": "Nobody else fits in your company: {{over}}.",
     "full_title_one": "You have reached the limit: your company has {{count, number}} person.",
     "full_title_other": "You have reached the limit: your company has {{count, number}} people.",
-    "full_text": "Pending invitations count too. To invite someone else, remove a person or cancel an invitation.",
+    "full_text": "Pending invitations count too. To invite someone else, remove a person or cancel an invitation, or ask us for more.",
     "role": "Role",
     "role_admin": "Manages the people and the structure where they have the access.",
     "role_member": "Uses the app where they have the access. Does not change accesses or settings.",
