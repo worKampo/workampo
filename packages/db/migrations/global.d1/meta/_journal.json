@@ -127,6 +127,13 @@
       "when": 1798877871270,
       "tag": "0017_create_platform_setting",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "6",
+      "when": 1798883029734,
+      "tag": "0018_add_platform_setting_user_index",
+      "breakpoints": true
     }
   ]
 }

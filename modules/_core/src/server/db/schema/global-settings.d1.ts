@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm'
-import { sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core'
+import { index, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core'
 import { companies, users } from './global.d1'
 
 // What worKampo's staff changed of the platform's settings (ADR-0109): each is declared in the code of its module, and
@@ -35,5 +35,7 @@ export const platformSettings = sqliteTable(
       table.userId,
       table.key,
     ),
+    // For the foreign key: deleting a person finds theirs in every company, which the partial one above leaves out.
+    index('idx_core_platform_setting__user_id').on(table.userId),
   ],
 )
