@@ -1,4 +1,4 @@
-import { and, eq, isNull, lte, ne, or, type SQL, sql } from 'drizzle-orm'
+import { and, eq, gt, isNull, lte, ne, or, type SQL, sql } from 'drizzle-orm'
 import { coreAuditEvents } from '#module'
 import { memberAccesses, members, units } from '#server/db/schema/shard.d1'
 import { invitationAccesses, invitations } from '#server/db/schema/shard-invitations.d1'
@@ -8,6 +8,8 @@ import {
   writeWithHistory,
 } from '../../../_shared/_repo/audit-event.d1.repo'
 import { shardClient } from '../../../_shared/_repo/shard.d1.repo'
+import { onePersonFits } from '../company-usage.d1.repo'
+import { accessesStill, type ReadAccesses } from './accesses-still.d1.repo'
 
 export type StoredInvitations = Awaited<
   ReturnType<Awaited<ReturnType<typeof invitationRepo>>['find']>
@@ -19,22 +21,12 @@ export type InvitationRef = { by: 'id' | 'altKey'; value: string }
 type Change = {
   tenantId: string
   id: string
-  // Every access it has, with the path its unit was read at.
-  accesses: readonly { roleKey: string; unitId: string; unitPath: string }[]
+  accesses: ReadAccesses
   // The units above those of its accesses.
   above: readonly string[]
   by: AuditActor
   at: string
 }
-
-// The invitation still has only the accesses read, each unit where it was: what the caller may change was decided on
-// those, so a unit moved meanwhile leaves the invitation as it is.
-const accessesStill = ({ tenantId, id, accesses }: Pick<Change, 'tenantId' | 'id' | 'accesses'>) =>
-  sql`not exists (select 1 from core_invitation_access a where a.tenant_id = ${tenantId} and a.invitation_id = ${id}
-    and not exists (select 1 from json_each(${JSON.stringify(accesses)}) seen
-      join core_unit u on u.tenant_id = ${tenantId} and u.id = json_extract(seen.value, '$.unitId')
-        and u.path = json_extract(seen.value, '$.unitPath')
-      where u.id = a.unit_id and json_extract(seen.value, '$.roleKey') = a.role_key))`
 
 // The invitations of a company. A token only travels in the values of a `batch()`: the error of a single query names
 // its values, and would take the link to the error tracker.
@@ -168,18 +160,25 @@ export async function invitationRepo(env: { DB_GLOBAL: D1Database }, shardId: st
     },
 
     // Another link for the same invitation, the old one gone, only while it is open and was not renewed after
-    // `renewedBefore`: the update checks both itself, so two renewals at once make one.
+    // `renewedBefore`: the update checks both itself, so two renewals at once make one. An expired one takes a place
+    // again, so it also counts the people itself: several at once do not pass `maxPeople` (null, no limit).
     renew: (
       change: Change,
       {
         token,
         expiresAt,
         renewedBefore,
-      }: { token: string; expiresAt: string; renewedBefore: string },
+        maxPeople,
+      }: { token: string; expiresAt: string; renewedBefore: string; maxPeople: number | null },
     ) =>
       write(change, {
         set: { token, expiresAt, renewedAt: change.at },
-        where: or(isNull(invitations.renewedAt), lte(invitations.renewedAt, renewedBefore)),
+        where: and(
+          or(isNull(invitations.renewedAt), lte(invitations.renewedAt, renewedBefore)),
+          maxPeople === null
+            ? undefined
+            : or(gt(invitations.expiresAt, change.at), onePersonFits(change, maxPeople)),
+        ),
         event: coreAuditEvents['core.members.invitation_renewed'],
         changes: [],
       }),

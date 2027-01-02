@@ -7,6 +7,9 @@ import { ownedCompaniesRepo } from '../_repo/owned-companies.d1.repo'
 
 type Company = { tenantId: string; shardId: string }
 
+export const maxPeopleOf = (env: GlobalDbEnv, tenantId: string) =>
+  readLimit(env, { setting: coreLimits['core.max-people'], tenantId })
+
 // The people of a company, those invited too, and how many it may have.
 export async function peopleUsage(
   env: GlobalDbEnv,
@@ -14,7 +17,7 @@ export async function peopleUsage(
 ): Promise<Usage> {
   const [used, max] = await Promise.all([
     companyUsageRepo(env, shardId).then((repo) => repo.people({ tenantId, at: at.toISOString() })),
-    readLimit(env, { setting: coreLimits['core.max-people'], tenantId }),
+    maxPeopleOf(env, tenantId),
   ])
 
   return { used, max }

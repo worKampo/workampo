@@ -41,7 +41,12 @@ async function world() {
   const by = { userId: owner.userId, requestId: 'request-411' }
   const access = { roleKey: 'member', unitId: almacenNorte.id, unitPath: almacenNorte.path }
   const change = { tenantId: company.id, id: invitation.id, above: [], by, at: AT }
-  const renewal = { token: 'another-token', expiresAt: EXPIRES, renewedBefore: AT }
+  const renewal = {
+    token: 'another-token',
+    expiresAt: EXPIRES,
+    renewedBefore: AT,
+    maxPeople: null,
+  }
 
   return { company, tree, caller, invitation, by, access, change, renewal }
 }

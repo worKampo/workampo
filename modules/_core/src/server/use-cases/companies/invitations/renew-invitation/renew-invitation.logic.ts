@@ -3,7 +3,7 @@ import { fits } from '#domain/_shared/platform-setting/platform-setting'
 import { invitationExpiry } from '#domain/companies/invitations/invitation-expiry/invitation-expiry'
 import type { AuditActor } from '../../../_shared/_repo/audit-event.d1.repo'
 import type { ChangeLimit } from '../../../_shared/rate-limit/company-change/company-change'
-import { peopleUsage } from '../../_shared/company-usage'
+import { maxPeopleOf, peopleUsage } from '../../_shared/company-usage'
 import { CompaniesError } from '../../errors'
 import { newInvitationToken } from '../_shared/invitation-link.logic'
 import type { InvitationReader } from '../_shared/invitation-view.logic'
@@ -28,6 +28,7 @@ export async function renewInvitation(
   const { tenantId } = reader.company
   const now = new Date()
   const renewedBefore = new Date(now.getTime() - limit.windowSeconds * 1000).toISOString()
+  const maxPeople = await maxPeopleOf(env, tenantId)
   await changeInvitation(env, {
     reader,
     id,
@@ -46,7 +47,12 @@ export async function renewInvitation(
     write: ({ repo, accesses, above }) =>
       repo.renew(
         { tenantId, id, accesses, above, by, at: now.toISOString() },
-        { token: newInvitationToken(tenantId), expiresAt: invitationExpiry(now), renewedBefore },
+        {
+          token: newInvitationToken(tenantId),
+          expiresAt: invitationExpiry(now),
+          renewedBefore,
+          maxPeople,
+        },
       ),
   })
 

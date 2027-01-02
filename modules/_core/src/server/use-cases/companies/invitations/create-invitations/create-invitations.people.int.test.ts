@@ -98,6 +98,25 @@ describe('the people a company may have', () => {
     expect((await api.renew(expired.id)).status).toBe(200)
   })
 
+  it('several expired renewed at once: only those that fit, and the others say why', async () => {
+    const { company, api } = await northwind({ max: 3 })
+    const expired: string[] = []
+    for (let n = 0; n < 4; n++) {
+      const { id } = await invited(api, company)
+      await age(company, { id, days: 8 })
+      expired.push(id)
+    }
+    const entries = (await entriesOf(company.id)).length
+
+    const answers = await Promise.all(expired.map((id) => api.renew(id)))
+
+    expect(answers.map(({ status }) => status).sort()).toEqual([200, 200, 409, 409])
+    for (const refused of answers.filter(({ status }) => status === 409))
+      await expectProblem(refused, FULL)
+    expect(await usageOf(api)).toEqual({ used: 3, max: 3 })
+    expect(await entriesOf(company.id)).toHaveLength(entries + 2)
+  })
+
   it('lowered under those there are, they all stay and nobody is added', async () => {
     const { company, api } = await northwind({ max: 1, others: 2 })
 

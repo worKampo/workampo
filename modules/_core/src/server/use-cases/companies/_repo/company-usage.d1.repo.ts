@@ -1,33 +1,36 @@
-import { and, count, eq, gt, isNotNull, ne } from 'drizzle-orm'
+import { and, count, eq, gt, isNotNull, ne, type SQL, sql } from 'drizzle-orm'
 import { members, units } from '#server/db/schema/shard.d1'
 import { invitations } from '#server/db/schema/shard-invitations.d1'
 import { shardClient } from '../../_shared/_repo/shard.d1.repo'
+
+type PeopleAsked = { tenantId: string; at: string }
+
+// Its people, but those leaving, and its open invitations that have not expired.
+const inside = ({ tenantId }: PeopleAsked) =>
+  and(eq(members.tenantId, tenantId), ne(members.status, 'leaving'))
+const invited = ({ tenantId, at }: PeopleAsked) =>
+  and(
+    eq(invitations.tenantId, tenantId),
+    eq(invitations.status, 'pending'),
+    gt(invitations.expiresAt, at),
+  )
+
+// Whether one more fits under `max`, for a write that checks it itself: several at once do not pass it.
+export const onePersonFits = (asked: PeopleAsked, max: number): SQL =>
+  sql`((SELECT count(*) FROM ${members} WHERE ${inside(asked)}) + (SELECT count(*) FROM ${invitations} WHERE ${invited(asked)})) < ${max}`
 
 // How much a company has of what its limits count, in its shard.
 export async function companyUsageRepo(env: { DB_GLOBAL: D1Database }, shardId: string) {
   const db = await shardClient(env, shardId)
 
   return {
-    // Its people, but those leaving, and its open invitations that have not expired.
-    people: async ({ tenantId, at }: { tenantId: string; at: string }) => {
-      const [[inside], [invited]] = await db.batch([
-        db
-          .select({ people: count() })
-          .from(members)
-          .where(and(eq(members.tenantId, tenantId), ne(members.status, 'leaving'))),
-        db
-          .select({ people: count() })
-          .from(invitations)
-          .where(
-            and(
-              eq(invitations.tenantId, tenantId),
-              eq(invitations.status, 'pending'),
-              gt(invitations.expiresAt, at),
-            ),
-          ),
+    people: async (asked: PeopleAsked) => {
+      const [[here], [coming]] = await db.batch([
+        db.select({ people: count() }).from(members).where(inside(asked)),
+        db.select({ people: count() }).from(invitations).where(invited(asked)),
       ])
 
-      return (inside?.people ?? 0) + (invited?.people ?? 0)
+      return (here?.people ?? 0) + (coming?.people ?? 0)
     },
     // Its units, those turned off too, but never the company itself.
     places: async (tenantId: string) => {

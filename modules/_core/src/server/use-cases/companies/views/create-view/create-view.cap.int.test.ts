@@ -1,6 +1,9 @@
 import { expectProblem } from '@workampo/server/testing/api-requests'
 import { describe, expect, it } from 'vitest'
-import { addMember, ownCompany } from '../../units/units.test-support'
+import { coreLimits } from '#module'
+import { changeLimitTo } from '../../../_shared/read-limit/read-limit.test-support'
+import { newSlug, post, valid } from '../../creation/create-company/create-company.test-support'
+import { addMember, type Company, ownCompany } from '../../units/units.test-support'
 import {
   apiOf,
   capViews,
@@ -46,6 +49,28 @@ describe('the cap of saved views', () => {
     await savedView(apiOf(other.owner, other.company), { name: 'Una' })
 
     expect(await namesOf(apiOf(owner, company))).toEqual(['Una'])
+  })
+
+  it('@id:companies-827-7 a person with no limit in a company saves all they want there, and only there', async () => {
+    const { owner: sara, company, api } = await northwindViews({ cap: 1 })
+    const luis = apiOf(await addMember(company, { roles: [{ role: 'admin' }] }), company)
+    const created = await post(sara.token, { body: { ...valid, slug: newSlug('granja-sur') } })
+    const granjaSur = await created.json<Company>()
+    await capViews(granjaSur, 1)
+    const elsewhere = apiOf(sara, granjaSur)
+    await changeLimitTo(null, {
+      key: coreLimits['core.max-views'].key,
+      tenantId: company.id,
+      userId: sara.userId,
+    })
+
+    for (const name of ['Una', 'Dos', 'Tres']) await savedView(api, { name })
+
+    expect(await listed(api)).toMatchObject({ items: { length: 3 }, full: false })
+    for (const limited of [luis, elsewhere]) {
+      await savedView(limited, { name: 'Una' })
+      await expectProblem(await limited.create(body('Dos')), FULL)
+    }
   })
 
   it('@id:companies-356-8 deleting one leaves room for another', async () => {
