@@ -20,5 +20,7 @@ export const allCompaniesList = defineList({
     state: { options: COMPANY_STATES },
     created: { options: ['week'] },
     people: { options: COMPANY_SIZES },
+    // A request for a higher limit waits for an answer.
+    asks: { options: ['more'] },
   },
 })

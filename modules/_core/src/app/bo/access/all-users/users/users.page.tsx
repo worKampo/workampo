@@ -1,5 +1,12 @@
 import { useNavigate, useSearch } from '@tanstack/react-router'
-import { DataList, type ListState, listStateFromSearch, listStateToSearch } from '@workampo/ui/data'
+import {
+  DataList,
+  FiguresSummary,
+  type ListState,
+  listStateFromSearch,
+  listStateToSearch,
+  useFiguresOpen,
+} from '@workampo/ui/data'
 import { Page } from '@workampo/ui/layout'
 import { useTranslation } from 'react-i18next'
 import {
@@ -23,12 +30,13 @@ export function UsersPage() {
   const navigate = useNavigate()
   const labels = useListLabels()
   const record = useRouteDrawer('user')
+  const [figuresOpen, setFiguresOpen] = useFiguresOpen('accounts')
   const onOpen = (row: UserRow) => record.open(row.altKey ?? row.id)
   const own = useUsersListConfig({ onOpen, hrefOf: record.hrefOf })
   const state = listStateFromSearch(own.config, address)
   const q = useSettledValue(state.q)
   const users = useAllUsers(usersQuery({ ...state, q }))
-  const config = own.withCompanies(users.data?.companies)
+  const config = own.withPage(users.data)
   const title = t('users.title')
   useDocumentTitle(title)
 
@@ -71,7 +79,18 @@ export function UsersPage() {
     )
 
   return (
-    <Page title={title}>
+    <Page
+      title={title}
+      meta={
+        <FiguresSummary
+          config={config}
+          labels={labels}
+          data={users.data}
+          open={figuresOpen}
+          onOpenChange={setFiguresOpen}
+        />
+      }
+    >
       {users.isRefetchError && loadError}
       <DataList
         config={config}
@@ -80,6 +99,8 @@ export function UsersPage() {
         data={users.data}
         busy={users.isPlaceholderData || q !== state.q}
         labels={labels}
+        figuresOpen={figuresOpen}
+        onFiguresOpenChange={setFiguresOpen}
         onRowOpen={onOpen}
         openId={open?.id}
       />

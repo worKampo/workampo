@@ -7,11 +7,13 @@ import type {
 } from '#app/use-cases/companies/backoffice/list-all-companies/list-all-companies.hook'
 import { allCompaniesList } from '#domain/companies/all-companies-list'
 import { HighlightedText } from '../../../../../../web/_shared/layout/highlight/highlight.text'
+import { AsksMoreBadge } from '../../../../../_shared/limits/asks-more-badge'
 import { StateBadge } from '../../_shared/state-badge'
 import { COMPANY_VIEWS } from '../../companies.search'
 import { companiesFilters, withoutRare } from './companies-filters'
 import { CompanyCard } from './company-card'
 import { CompanyCell } from './company-cell'
+import { CompanyState } from './company-state'
 import { CreatedCell } from './created-cell'
 import { OwnerCell } from './owner-cell'
 
@@ -75,7 +77,7 @@ export function useCompaniesListConfig({
           label: t('companies.list.state'),
           width: 150,
           sort: 'state',
-          cell: (row) => <StateBadge state={row.state} />,
+          cell: (row) => <CompanyState row={row} />,
         },
         {
           id: 'people',
@@ -101,6 +103,13 @@ export function useCompaniesListConfig({
       },
       filters: companiesFilters(t),
       views: [
+        {
+          id: 'asking',
+          label: t('asking.companies'),
+          fig: t('asking.figure'),
+          status: <AsksMoreBadge />,
+          set: COMPANY_VIEWS.asking,
+        },
         {
           id: 'new',
           label: t('companies.list.new'),
@@ -146,6 +155,7 @@ function withValue(view: ListView, counts: Counts): ListView {
   if (!counts) return view
   const { active = 0, deleting = 0 } = counts.state ?? {}
   const values: Record<string, number> = {
+    asking: counts.asks?.more ?? 0,
     new: counts.created?.week ?? 0,
     active,
     all: active + deleting,

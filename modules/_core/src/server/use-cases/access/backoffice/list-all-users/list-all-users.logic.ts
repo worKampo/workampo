@@ -6,7 +6,8 @@ import { allUsersRepo } from '../../_repo/all-users.d1.repo'
 // Every account, each with the first of its companies by name and how many it has. `companies`: the ones somebody is
 // in, to filter by them.
 export async function listAllUsers(env: GlobalDbEnv, query: ListQuery) {
-  const { rows, total, bySome, byLanguage, inCompany } = await allUsersRepo(env).page(query)
+  const { rows, total, bySome, byLanguage, inCompany, askingMore } =
+    await allUsersRepo(env).page(query)
 
   return {
     items: rows.map(({ companyName, companyRole, companies, ...user }) => ({
@@ -19,6 +20,7 @@ export async function listAllUsers(env: GlobalDbEnv, query: ListQuery) {
       company: inCompany,
       companies: bySome,
       language: byLanguage,
+      asks: [{ value: 'more', count: askingMore }],
     }),
     companies: inCompany.map(({ value, name }) => ({ id: value, name })),
   }

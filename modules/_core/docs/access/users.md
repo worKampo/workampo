@@ -17,10 +17,11 @@ Antes de leer las reglas:
 
 - De cada una se ve la persona con su email, sus empresas y su estado, que hoy es siempre «Activa».
 - «Empresas» enseña la primera por nombre, «+N» si hay más, y debajo el rol de la persona en ella. «Ninguna» si no está en ninguna.
-- Se busca por nombre o email, y la búsqueda se suma a los filtros: una empresa, tener alguna o ninguna, y el idioma.
+- Se busca por nombre o email, y la búsqueda se suma a los filtros: una empresa, tener alguna o ninguna, el idioma, y si pide más.
+- Hay dos vistas, cada una con su cifra: «Piden más», quienes esperan respuesta a su petición de tener más empresas en propiedad; y «Todas», donde se abre. Quien pide más lo dice en su fila, como [una empresa](../companies/backoffice.md). Lo que pide una empresa no sale en las cuentas de su gente.
 - Marcar cuentas no abre su ficha: deja imprimir las marcadas.
 
-Último ticket: #342
+Último ticket: #829
 
 ```gherkin
 @id:access-342-1

@@ -117,7 +117,8 @@
       "noun_plural": "accounts",
       "noun_none": "No account matches",
       "empty_text": "Try another name or email, or remove the filters.",
-      "all": "All accounts"
+      "all": "All accounts",
+      "all_figure": "All"
     },
     "record": {
       "title": "Account",
@@ -279,5 +280,12 @@
       "confirm": "Answer",
       "done": "Answer sent: {{who}} stays at {{max}}"
     }
+  },
+  "asking": {
+    "badge": "Asks for more",
+    "figure": "Ask for more",
+    "companies": "Companies asking for more",
+    "people": "Accounts asking for more",
+    "filter": "Limits"
   }
 }

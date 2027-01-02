@@ -7,8 +7,9 @@ import type {
 } from '#app/use-cases/access/backoffice/list-all-users/list-all-users.hook'
 import { NONE, USER_COMPANIES, USER_LANGUAGES } from '#domain/access/all-users-list'
 import { languageName } from '../../../../../_shared/language-name'
+import { AsksMoreBadge } from '../../../../../_shared/limits/asks-more-badge'
 
-// A company, having some or none, and the language. The companies come with the list: one that an address brings and
+// A company, having some or none, the language and asking for a higher limit. The companies come with the list: one that an address brings and
 // nobody is in is kept, to be removed.
 export const usersFilters = (
   t: TFunction<'backoffice'>,
@@ -39,5 +40,10 @@ export const usersFilters = (
       value: language,
       label: language === NONE ? t('users.record.no_language') : languageName(language),
     })),
+  },
+  {
+    id: 'asks',
+    label: t('asking.filter'),
+    options: [{ value: 'more', label: t('asking.badge'), badge: <AsksMoreBadge /> }],
   },
 ]

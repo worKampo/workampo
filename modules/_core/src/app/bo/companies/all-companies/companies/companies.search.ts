@@ -13,6 +13,7 @@ import {
 
 // The views, which are the figures too.
 export const COMPANY_VIEWS = {
+  asking: { asks: ['more'] },
   new: { created: ['week'] },
   active: { state: ['active'] },
   all: {},
@@ -30,6 +31,7 @@ const ADDRESS: ListConfig<never> = {
     { id: 'state', label: '', options: optionsOf(COMPANY_STATES) },
     { id: 'created', label: '', options: optionsOf(['week']) },
     { id: 'people', label: '', options: optionsOf(COMPANY_SIZES) },
+    { id: 'asks', label: '', options: optionsOf(['more']) },
   ],
   views: Object.entries(COMPANY_VIEWS).map(([id, set]) => ({ id, label: '', set })),
   startView: 'all',

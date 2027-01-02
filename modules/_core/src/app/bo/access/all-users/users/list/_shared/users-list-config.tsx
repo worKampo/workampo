@@ -1,4 +1,4 @@
-import type { ListConfig } from '@workampo/ui/data'
+import type { ListConfig, ListView } from '@workampo/ui/data'
 import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import type {
@@ -6,14 +6,16 @@ import type {
   UsersPage,
 } from '#app/use-cases/access/backoffice/list-all-users/list-all-users.hook'
 import { allUsersList } from '#domain/access/all-users-list'
-import { ActiveBadge } from './active-badge'
+import { AsksMoreBadge } from '../../../../../_shared/limits/asks-more-badge'
+import { USER_VIEWS } from '../../users.search'
 import { CompaniesCell } from './companies-cell'
 import { UserCard } from './user-card'
 import { UserCell } from './user-cell'
+import { UserState } from './user-state'
 import { usersFilters } from './users-filters'
 
-// The table of every account. `withCompanies` is the same one with the companies that can be filtered by, which come
-// with the list.
+// The table of every account. `withPage` is the same one with what comes with the list: the companies that can be
+// filtered by, and the figures.
 export function useUsersListConfig({
   onOpen,
   hrefOf,
@@ -65,7 +67,7 @@ export function useUsersListConfig({
           id: 'state',
           label: t('users.list.state'),
           width: 150,
-          cell: () => <ActiveBadge />,
+          cell: (row) => <UserState row={row} />,
         },
       ],
       select: { bulk: [], print: { title: t('users.title') } },
@@ -75,6 +77,22 @@ export function useUsersListConfig({
         placeholder: t('users.list.search_placeholder'),
       },
       filters: usersFilters(t, []),
+      views: [
+        {
+          id: 'asking',
+          label: t('asking.people'),
+          fig: t('asking.figure'),
+          status: <AsksMoreBadge />,
+          set: USER_VIEWS.asking,
+        },
+        {
+          id: 'all',
+          label: t('users.list.all'),
+          fig: t('users.list.all_figure'),
+          set: USER_VIEWS.all,
+        },
+      ],
+      startView: 'all',
       // No view of one's own here, nor anything to export.
       menu: ['columns', 'sort', 'reset'],
       export: 'off',
@@ -82,13 +100,23 @@ export function useUsersListConfig({
     }
   }, [t, hrefOf])
 
-  const withCompanies = useCallback(
-    (companies: UsersPage['companies'] | undefined): ListConfig<UserRow> => ({
+  const withPage = useCallback(
+    (page: UsersPage | undefined): ListConfig<UserRow> => ({
       ...config,
-      filters: usersFilters(t, companies ?? []),
+      filters: usersFilters(t, page?.companies ?? []),
+      views: (config.views ?? []).map((view) => withValue(view, page?.counts)),
     }),
     [config, t],
   )
 
-  return { config, withCompanies }
+  return { config, withPage }
+}
+
+// A figure counts every account, whatever the search and the filters.
+function withValue(view: ListView, counts: UsersPage['counts'] | undefined): ListView {
+  if (!counts) return view
+  const { some = 0, none = 0 } = counts.companies ?? {}
+  const values: Record<string, number> = { asking: counts.asks?.more ?? 0, all: some + none }
+
+  return { ...view, value: values[view.id] ?? 0 }
 }

@@ -11,6 +11,8 @@ const state = sql<CompanyState>`CASE core_company.status WHEN 'deleting' THEN 'd
 const people = sql<number>`(SELECT count(*) FROM core_user_membership m WHERE m.tenant_id = core_company.id AND m.status <> 'leaving')`
 const size = sql<string>`CASE WHEN ${people} > 1 THEN 'team' ELSE 'alone' END`
 const ownerId = sql`(SELECT m.user_id FROM core_user_membership m WHERE m.tenant_id = core_company.id AND m.main_role = 'owner' AND m.status <> 'leaving' LIMIT 1)`
+// Asks for a higher limit, and nobody has answered yet.
+const asksMore = sql`EXISTS (SELECT 1 FROM core_request r WHERE r.tenant_id = core_company.id AND r.kind = 'limit' AND r.status = 'waiting')`
 
 // Every company, for worKampo's team only: nothing here is tied to one company, so no route of the app may use it.
 // Only DB_GLOBAL is read (ADR-0095): the owner and the number of people are its copies.
@@ -35,12 +37,13 @@ export function allCompaniesRepo(env: { DB_GLOBAL: D1Database }) {
 
     page: async ({ query, newSince }: { query: ListQuery; newSince: string }) => {
       const isNew = gte(companies.createdAt, newSince)
-      const { state: states = [], created = [], people: sizes = [] } = query.filters
+      const { state: states = [], created = [], people: sizes = [], asks = [] } = query.filters
       const q = foldedText(query.q)
       const asked = and(
         states.length > 0 ? inArray(state, states) : undefined,
         created.length > 0 ? isNew : undefined,
         sizes.length > 0 ? inArray(size, sizes) : undefined,
+        asks.length > 0 ? asksMore : undefined,
         // Apart, not one text: D1 limits how deep an expression goes, and only the names have accents.
         or(
           listSearch(foldedColumn(companies.name), q),
@@ -48,7 +51,7 @@ export function allCompaniesRepo(env: { DB_GLOBAL: D1Database }) {
           listSearch(users.email, q),
         ),
       )
-      const [rows, [counted], byState, bySize, [fresh]] = await db.batch([
+      const [rows, [counted], byState, bySize, [fresh], [asking]] = await db.batch([
         db
           .select({
             id: companies.id,
@@ -57,6 +60,7 @@ export function allCompaniesRepo(env: { DB_GLOBAL: D1Database }) {
             slug: companies.slug,
             state: state.as('company_state'),
             people: people.as('people'),
+            asksMore: asksMore.mapWith(Boolean).as('asks_more'),
             createdAt: companies.createdAt,
             // D1 reads the rows of a batch by the name of each column, so none may repeat.
             ownerId: sql<string | null>`${users.id}`.as('owner_id'),
@@ -94,6 +98,7 @@ export function allCompaniesRepo(env: { DB_GLOBAL: D1Database }) {
           .from(companies)
           .groupBy(size),
         db.select({ count: count() }).from(companies).where(isNew),
+        db.select({ count: count() }).from(companies).where(asksMore),
       ])
 
       return {
@@ -102,6 +107,7 @@ export function allCompaniesRepo(env: { DB_GLOBAL: D1Database }) {
         byState,
         bySize,
         newCompanies: fresh?.count ?? 0,
+        askingMore: asking?.count ?? 0,
       }
     },
   }

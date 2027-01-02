@@ -117,7 +117,8 @@
       "noun_plural": "comptes",
       "noun_none": "Cap compte no coincideix",
       "empty_text": "Prova amb un altre nom o email, o treu els filtres.",
-      "all": "Tots els comptes"
+      "all": "Tots els comptes",
+      "all_figure": "Tots"
     },
     "record": {
       "title": "Compte",
@@ -279,5 +280,12 @@
       "confirm": "Respon",
       "done": "Resposta enviada: {{who}} continua en {{max}}"
     }
+  },
+  "asking": {
+    "badge": "En demana més",
+    "figure": "En demanen més",
+    "companies": "Empreses que en demanen més",
+    "people": "Comptes que en demanen més",
+    "filter": "Límits"
   }
 }

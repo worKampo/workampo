@@ -57,7 +57,7 @@
     "companies_count_one": "On a phone, how many companies an account is in.",
     "states": "State of an account, feminine in Spanish and masculine in Catalan. active: in use.",
     "filters": "The filters. company: one company; any_company: nothing chosen (feminine); search_company: its search box; other_company: a chosen one nobody is in. some and none: options of «Companies», whether the account is in any.",
-    "list": "The table. person, companies and state head its columns. search and search_placeholder: its search box. noun_*: what is counted («4 accounts») and the title when nothing matches, with empty_text under it. all: name of its only view.",
+    "list": "The table. person, companies and state head its columns. search and search_placeholder: its search box. noun_*: what is counted («4 accounts») and the title when nothing matches, with empty_text under it. all: name of the view with every account; all_figure: the same, short, under its figure.",
     "record": "The record of an account, in a drawer. title: while its name is not known. registered: label over the date the account was created. language: the one of the account; no_language: it has not chosen one. own_help: under those; My account is the page of the app where a person changes their name and language; the email cannot be changed, not even there. no_companies: instead of its companies. suspended: the person is turned off in that company. copy_email: button beside the email; email_copied: toast after it. tabs: names its tabs, for a screen reader. companies_count: the first tab; {{count}} is how many. history_lead: under the tab History, which only has the changes of their own limits; history_none: instead of them."
   },
   "platform_settings": {
@@ -83,5 +83,13 @@
     "change": "The dialog that changes a limit. ask: opens it. {{who}}: a company or a person; {{name}}: the setting. done: toast, «Northwind: 80».",
     "remove": "The dialog that removes an exception, which goes back to the general figure. ask: opens it; {{from}} and {{to}}: figures or «no limit»; text_short: while the general one is not known.",
     "create": "The drawer of a new exception. open: its button and its title. for_company: an option of «For whom», every person of a company. pick_* and company_first: inside the empty fields. pick_from_list: error of a name that was written and not chosen. exists: that exception is already there; see: opens it."
+  },
+  "asking": {
+    "_screen": "Companies and accounts that ask the team for a higher limit and wait for an answer: in the lists of Companies and Users, the menu and the home of the backoffice. Only the team of {{appName}} sees it, never a customer.",
+    "badge": "In the row of a company or an account, beside its state, and the only option of the filter: it asks for a higher limit.",
+    "figure": "Short name of the view, under its figure: how many ask for a higher limit.",
+    "companies": "Name of that view in the list of companies.",
+    "people": "Name of that view in the list of accounts.",
+    "filter": "Name of the filter whose only option is «Asks for more»."
   }
 }

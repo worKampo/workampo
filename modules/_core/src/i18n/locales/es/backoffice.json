@@ -117,7 +117,8 @@
       "noun_plural": "cuentas",
       "noun_none": "Ninguna cuenta coincide",
       "empty_text": "Prueba con otro nombre o email, o quita los filtros.",
-      "all": "Todas las cuentas"
+      "all": "Todas las cuentas",
+      "all_figure": "Todas"
     },
     "record": {
       "title": "Cuenta",
@@ -279,5 +280,12 @@
       "confirm": "Responder",
       "done": "Respuesta enviada: {{who}} sigue en {{max}}"
     }
+  },
+  "asking": {
+    "badge": "Pide más",
+    "figure": "Piden más",
+    "companies": "Empresas que piden más",
+    "people": "Cuentas que piden más",
+    "filter": "Límites"
   }
 }
