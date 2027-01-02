@@ -197,6 +197,7 @@
       "a_figure": "Una cifra",
       "start_is": "El inicial es {{value}}.",
       "general_is": "El general es {{value}}.",
+      "changed_meanwhile": "No se ha guardado: alguien lo ha cambiado a {{value}} mientras editabas. Si aún quieres tu cambio, confírmalo otra vez.",
       "out_of_range": "Escribe un número del {{min}} al {{max}}.",
       "reason": "Motivo",
       "reason_placeholder": "Por qué, para el historial",

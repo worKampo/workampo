@@ -25,7 +25,7 @@ const create = (target = general) =>
     by,
     at: '2027-01-02T10:00:00.000Z',
   })
-const row: SettingRow = { ...general, value: '30', updatedAt: '2027-01-02T10:00:00.000Z' }
+const row: SettingRow = { ...general, value: '30', version: 2 }
 
 beforeEach(async () => {
   await env.DB_GLOBAL.batch([
@@ -64,8 +64,8 @@ describe('a setting and its history', () => {
     const write = { reason: 'Tarde', by, at: '2027-01-02T11:00:00.000Z' }
 
     for (const stale of [
-      { ...row, value: '20' },
-      { ...row, updatedAt: '2027-01-02T09:00:00.000Z' },
+      { ...row, version: 1 },
+      { ...row, version: 3 },
     ]) {
       expect(
         await repo.change(stale, {
@@ -92,7 +92,7 @@ describe('a setting and its history', () => {
     expect(await settings()).toMatchObject([{ value: null }])
     expect(
       await repo.remove(
-        { ...row, value: null, updatedAt: at },
+        { ...row, value: null, version: 3 },
         { step: { kind: 'removed', before: null }, reason: 'Fin', by, at },
       ),
     ).toBe(true)

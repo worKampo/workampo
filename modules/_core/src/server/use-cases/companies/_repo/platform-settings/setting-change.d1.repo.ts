@@ -10,12 +10,16 @@ import {
 import { staffAuditEvents, supportAuditEvents } from '#server/db/schema/global-audit.d1'
 import { platformSettings } from '#server/db/schema/global-settings.d1'
 import { type AuditActor, rowExists, selectRow } from '../../../_shared/_repo/audit-event.d1.repo'
+import { isVersion, nextVersion } from '../../../_shared/_repo/row-version.d1.repo'
+
+// A general setting nobody has changed has no row, and is read at the version a row is born with.
+export const UNCHANGED_VERSION = 1
 
 // For whom a setting is: neither, everyone; one of them, that company or person; both, that person in that company.
 export type SettingTarget = { key: string; tenantId: string | null; userId: string | null }
 
 // A setting as it was read: it is only written while it is still so.
-export type SettingRow = SettingTarget & { id: string; value: string | null; updatedAt: string }
+export type SettingRow = SettingTarget & { id: string; value: string | null; version: number }
 
 type Write = { step: SettingStep; reason: string; by: AuditActor; at: string }
 type ValueWrite = Write & { value: number | null }
@@ -26,7 +30,7 @@ const ROW = {
   tenantId: platformSettings.tenantId,
   userId: platformSettings.userId,
   value: platformSettings.value,
-  updatedAt: platformSettings.updatedAt,
+  version: platformSettings.version,
 }
 
 const stored = (figure: number | null) => (figure === null ? null : String(figure))
@@ -67,9 +71,11 @@ export function settingChangeRepo(env: { DB_GLOBAL: D1Database }) {
         )
         .get(),
 
-    // Throws UniqueViolationError when there is already one for the same, or with the same id.
+    // Throws UniqueViolationError when there is already one for the same, or with the same id. The row of a general one
+    // is already its first change, so it is born at the next version.
     add: async ({ id, ...target }: SettingTarget & { id: string }, write: ValueWrite) => {
       const { at, by, value } = write
+      const isGeneral = target.tenantId === null && target.userId === null
       await db
         .batch([
           entry(db, { target, write, when: sql`1` }),
@@ -80,6 +86,7 @@ export function settingChangeRepo(env: { DB_GLOBAL: D1Database }) {
             createdAt: at,
             updatedAt: at,
             updatedBy: by.userId,
+            version: isGeneral ? UNCHANGED_VERSION + 1 : 1,
           }),
         ])
         .catch(rethrowUniqueViolation)
@@ -92,7 +99,12 @@ export function settingChangeRepo(env: { DB_GLOBAL: D1Database }) {
         entry(db, { target: row, write, when: rowExists(platformSettings, asRead(row)) }),
         db
           .update(platformSettings)
-          .set({ value: stored(value), updatedAt: at, updatedBy: by.userId })
+          .set({
+            value: stored(value),
+            updatedAt: at,
+            updatedBy: by.userId,
+            version: nextVersion(platformSettings.version),
+          })
           .where(asRead(row)),
       ])
 
@@ -111,12 +123,8 @@ export function settingChangeRepo(env: { DB_GLOBAL: D1Database }) {
   }
 }
 
-const asRead = ({ id, value, updatedAt }: SettingRow) =>
-  and(
-    eq(platformSettings.id, id),
-    eq(platformSettings.updatedAt, updatedAt),
-    sql`${platformSettings.value} IS ${value}`,
-  )
+const asRead = ({ id, version }: SettingRow) =>
+  and(eq(platformSettings.id, id), isVersion(platformSettings.version, version))
 
 type Entry = { target: SettingTarget; write: Write; when: SQL }
 

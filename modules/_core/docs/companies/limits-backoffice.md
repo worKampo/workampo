@@ -52,6 +52,8 @@ Example: Sin límite
 - Sin motivo no se guarda. Si el cambio no se puede guardar, lo escrito sigue ahí.
 - Bajar una cifra no borra nada, y el diálogo lo dice.
 - El diálogo no se cierra al pulsar fuera, para no perder lo escrito.
+- Si otra persona del equipo ha cambiado ese límite mientras tanto, no se guarda ni se quita nada: se avisa de la cifra que hay ahora, y hay que confirmarlo otra vez.
+- En la API, cada límite lleva su número, `version`, que sube con cada cambio. Cambiarlo o quitarlo con uno que ya no es el último responde 409 `companies.stale_version`.
 
 Último ticket: #828
 
@@ -69,6 +71,14 @@ Example: Cambiar el general
   When cambio el límite general de lugares
   Then vale para todas las empresas sin excepción
   And "Northwind Logistics" se queda como está
+
+@id:companies-828-7
+Example: Dos personas cambian el mismo límite a la vez
+  Given dos del equipo abren la excepción de "Northwind Logistics", de 50
+  And una la cambia a 80
+  When la otra guarda 60
+  Then no se guarda, y se le avisa de que ahora es 80
+  And si lo confirma otra vez, queda en 60
 ```
 
 ### Los generales los cambian solo el Propietario y los Administradores

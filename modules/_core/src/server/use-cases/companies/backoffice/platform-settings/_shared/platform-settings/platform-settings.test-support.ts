@@ -12,6 +12,7 @@ export type Setting = {
   company: { id: string; name: string } | null
   person: { id: string; name: string | null; email: string } | null
   value: number | null
+  version: number
   lastChange: { at: string; by: string | null; reason: string | null } | null
 }
 export type SettingRecord = Setting & {
@@ -60,18 +61,24 @@ export async function settingsAs(role: StaffRole) {
       headers: { 'Idempotency-Key': key },
       body: { companyId: null, personId: null, reason: 'Crecen', ...input },
     })
-  const change = (id: string, input: { value: unknown; reason?: string }) =>
+  const change = (id: string, input: { value: unknown; reason?: string; version?: number }) =>
     bo(`/settings/${id}`, { method: 'PATCH', cookie, body: { reason: 'Por su plan', ...input } })
 
   return {
     email,
     create,
     change,
-    remove: (id: string, reason = 'Ya no hace falta') =>
-      bo(`/settings/${id}/remove`, { method: 'POST', cookie, body: { reason } }),
+    remove: (id: string, input: { reason?: string; version?: number } = {}) =>
+      bo(`/settings/${id}/remove`, {
+        method: 'POST',
+        cookie,
+        body: { reason: 'Ya no hace falta', ...input },
+      }),
     created: async (input: object) => body<SettingRecord>(await create(input), 201),
-    changed: async (id: string, input: { value: number | null; reason?: string }) =>
-      body<SettingRecord>(await change(id, input)),
+    changed: async (
+      id: string,
+      input: { value: number | null; reason?: string; version?: number },
+    ) => body<SettingRecord>(await change(id, input)),
     list: async (query = '') => body<Listed>(await bo(`/settings${query}`, { cookie })),
     record: async (id: string) => body<SettingRecord>(await bo(`/settings/${id}`, { cookie })),
     ask: (id: string) => bo(`/settings/${id}`, { cookie }),

@@ -3,11 +3,12 @@ import { foldedColumn, foldedText } from '@workampo/server/db/d1-fold-sql'
 import { globalDb } from '@workampo/server/db/d1-global-db'
 import { listOrderBy, listSearch } from '@workampo/server/db/d1-list-sql'
 import { and, type SQL, sql } from 'drizzle-orm'
+import { UNCHANGED_VERSION } from './setting-change.d1.repo'
 
 // A setting as the code declares it, in the order of the list.
 export type DeclaredSetting = { key: string; start: number }
 
-const CHANGE = sql`p.value, p.updated_at AS changed_at, p.updated_by AS changed_by`
+const CHANGE = sql`p.value, p.updated_at AS changed_at, p.updated_by AS changed_by, coalesce(p.version, ${sql.raw(String(UNCHANGED_VERSION))}) AS version`
 
 // The general one of each, changed or not, and the exceptions. Null is no limit, so what nobody changed is told apart
 // by its date.
@@ -54,6 +55,7 @@ const COLUMNS = {
   personName: sql<string | null>`n.person_name`.as('person_name'),
   personEmail: sql<string | null>`n.person_email`.as('person_email'),
   value: sql<string | null>`n.figure`.as('figure'),
+  version: sql<number>`n.version`.as('setting_version'),
   changedAt: sql<string | null>`n.changed_at`.as('changed_at'),
   changedBy: sql<string | null>`n.changed_by_name`.as('changed_by_name'),
   reason: reason.as('change_reason'),

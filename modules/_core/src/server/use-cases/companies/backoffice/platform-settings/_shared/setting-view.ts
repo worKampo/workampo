@@ -28,6 +28,7 @@ export function settingView(row: SettingRead) {
     person:
       userId === null ? null : { id: userId, name: row.personName, email: row.personEmail ?? '' },
     value: figureOf(row.value),
+    version: row.version,
     lastChange:
       changedAt === null ? null : { at: changedAt, by: row.changedBy, reason: row.reason },
   }

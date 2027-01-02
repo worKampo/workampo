@@ -113,6 +113,48 @@ describe('Plataforma › Configuración', () => {
     expect(reason.isConnected && reason.value).toBe('Otra sede')
   })
 
+  it('@id:companies-828-7 what somebody else changed meanwhile is said, and only confirming again replaces it', async () => {
+    const { sent, answer, changedByOther } = settingsApi()
+    renderBackoffice({ path: '/settings', answer })
+
+    const dialog = await choose(OF_NORTHWIND, 'Cambiar…')
+    const save = within(dialog).getByRole('button', { name: 'Guardar' })
+    const figure = within(dialog).getByRole('textbox', {
+      name: 'Personas por empresa',
+    }) as HTMLInputElement
+    await userEvent.clear(figure)
+    await userEvent.type(figure, '60')
+    await userEvent.type(within(dialog).getByRole('textbox', { name: 'Motivo' }), 'Otra sede')
+    changedByOther('s1', 80)
+    await userEvent.click(save)
+
+    expect(await screen.findByText(/alguien lo ha cambiado a 80 mientras editabas/)).toBeTruthy()
+    expect(figure.isConnected && figure.value).toBe('60')
+    await userEvent.click(save)
+
+    expect(await screen.findByText('Northwind: 60')).toBeTruthy()
+    expect(sent.map(({ body }) => body)).toMatchObject([{ version: 1 }, { version: 2 }])
+  })
+
+  it('an exception somebody else changed meanwhile is only removed by confirming again', async () => {
+    const { answer, changedByOther } = settingsApi()
+    renderBackoffice({ path: '/settings?setting=s1', answer })
+
+    const record = await screen.findByRole('dialog', { name: /Personas por empresa/ })
+    await userEvent.click(
+      await within(record).findByRole('button', { name: 'Quitar la excepción…' }),
+    )
+    const dialog = await screen.findByRole('alertdialog')
+    await userEvent.type(within(dialog).getByRole('textbox', { name: 'Motivo' }), 'Ya no')
+    changedByOther('s1', 80)
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Quitar' }))
+
+    expect(await within(dialog).findByText(/pasa de 80 al general, 25/)).toBeTruthy()
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Quitar' }))
+
+    expect(await screen.findByText('Northwind vuelve al límite general')).toBeTruthy()
+  })
+
   it('@id:companies-828-4 Support changes the exceptions, and only reads what is for everyone', async () => {
     const { answer } = settingsApi({ role: 'support' })
     renderBackoffice({ path: '/settings?setting=core.max-people', answer })

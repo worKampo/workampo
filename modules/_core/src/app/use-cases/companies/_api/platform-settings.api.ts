@@ -44,7 +44,7 @@ export async function createException(
 
 export async function changeSetting(
   client: ApiClient,
-  args: { id: string; input: { value: number | null; reason: string } },
+  args: { id: string; input: { value: number | null; reason: string; version: number } },
 ) {
   const param = settingId(args.id)
   const response = await send(() => settingsOf(client)[':id'].$patch({ param, json: args.input }))
@@ -52,7 +52,10 @@ export async function changeSetting(
   return await response.json()
 }
 
-export async function removeException(client: ApiClient, args: { id: string; reason: string }) {
+export async function removeException(
+  client: ApiClient,
+  args: { id: string; input: { reason: string; version: number } },
+) {
   const param = settingId(args.id)
-  await send(() => settingsOf(client)[':id'].remove.$post({ param, json: { reason: args.reason } }))
+  await send(() => settingsOf(client)[':id'].remove.$post({ param, json: args.input }))
 }

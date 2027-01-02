@@ -197,6 +197,7 @@
       "a_figure": "Una xifra",
       "start_is": "L'inicial és {{value}}.",
       "general_is": "El general és {{value}}.",
+      "changed_meanwhile": "No s'ha desat: algú ho ha canviat a {{value}} mentre editaves. Si encara vols el teu canvi, confirma'l una altra vegada.",
       "out_of_range": "Escriu un número del {{min}} al {{max}}.",
       "reason": "Motiu",
       "reason_placeholder": "Per què, per a l'historial",

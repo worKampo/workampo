@@ -197,6 +197,7 @@
       "a_figure": "A figure",
       "start_is": "The first one is {{value}}.",
       "general_is": "The general one is {{value}}.",
+      "changed_meanwhile": "It was not saved: someone changed it to {{value}} while you were editing. If you still want your change, confirm it again.",
       "out_of_range": "Write a number from {{min}} to {{max}}.",
       "reason": "Reason",
       "reason_placeholder": "Why, for the history",

@@ -14,6 +14,7 @@ export const PEOPLE: SettingRow = {
   company: null,
   person: null,
   value: 25,
+  version: 1,
   lastChange: null,
 }
 
@@ -51,14 +52,20 @@ export function settingsApi({
   const asked: URLSearchParams[] = []
   const sent: Sent[] = []
 
+  const put = (id: string, value: number | null) => {
+    rows = rows.map((row) => (row.id === id ? { ...row, value, version: row.version + 1 } : row))
+  }
+
   function write({ method, path, body }: Omit<Sent, 'key'>) {
     const id = path.replace('/api/settings/', '').replace('/remove', '')
+    const row = rows.find((one) => one.id === id)
+    if (row && row.version !== (body as { version: number }).version)
+      return Response.json({ status: 409, code: 'companies.stale_version' }, { status: 409 })
     if (path.endsWith('/remove')) {
-      rows = rows.filter((row) => row.id !== id)
+      rows = rows.filter((one) => one.id !== id)
       return new Response(null, { status: 204 })
     }
-    const { value } = body as { value: number | null }
-    rows = rows.map((row) => (row.id === id ? { ...row, value } : row))
+    put(id, (body as { value: number | null }).value)
     return Response.json({}, { status: method === 'POST' ? 201 : 200 })
   }
 
@@ -106,5 +113,6 @@ export function settingsApi({
     } satisfies SettingRecord)
   }
 
-  return { asked, sent, answer }
+  // `changedByOther`: somebody else of the team changes one meanwhile.
+  return { asked, sent, answer, changedByOther: put }
 }

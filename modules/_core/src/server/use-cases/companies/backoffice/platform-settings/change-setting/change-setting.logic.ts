@@ -4,7 +4,11 @@ import type { StaffRole } from '#domain/access/staff'
 import type { PlatformSettingKey } from '#domain/companies/platform-settings/platform-settings'
 import { coreLimits } from '#module'
 import type { AuditActor } from '../../../../_shared/_repo/audit-event.d1.repo'
-import { settingChangeRepo } from '../../../_repo/platform-settings/setting-change.d1.repo'
+import { isStale } from '../../../../_shared/row-version'
+import {
+  settingChangeRepo,
+  UNCHANGED_VERSION,
+} from '../../../_repo/platform-settings/setting-change.d1.repo'
 import { CompaniesError } from '../../../errors'
 import { figureOf } from '../_shared/setting-view'
 import { checkedReason, checkedValue, isException, isSettingKey } from '../_shared/setting-write'
@@ -13,7 +17,8 @@ import { settingRecord } from '../setting-record/setting-record.logic'
 type Change = { value: number | null; reason: string; by: AuditActor; at: string }
 
 // Changes an exception, by its id, or a general setting, by its key, which Support may not. Who already has more than
-// the new figure keeps it: only adding is refused. The figure it already has changes nothing and leaves no entry.
+// the new figure keeps it: only adding is refused. The figure it already has changes nothing and leaves no entry;
+// any other is refused when somebody changed the setting since the `version` it was read at.
 export async function changeSetting(
   env: GlobalDbEnv,
   {
@@ -23,7 +28,7 @@ export async function changeSetting(
     by,
   }: {
     id: string
-    input: { value: number | null; reason: string }
+    input: { value: number | null; reason: string; version?: number | undefined }
     staff: { role: StaffRole }
     by: AuditActor
   },
@@ -43,9 +48,14 @@ export async function changeSetting(
     at: new Date().toISOString(),
   }
 
+  const before = row ? figureOf(row.value) : coreLimits[key].start
+  if (before === change.value) return settingRecord(env, id)
+  if (isStale(row ?? { version: UNCHANGED_VERSION }, input.version))
+    throw new CompaniesError('companies.stale_version')
+
   if (!row) await changeForTheFirstTime(env, { key, change })
-  else if (figureOf(row.value) !== change.value) {
-    const step = { kind: 'changed', before: figureOf(row.value), after: change.value } as const
+  else {
+    const step = { kind: 'changed', before, after: change.value } as const
     if (!(await repo.change(row, { ...change, step })))
       throw new CompaniesError('companies.stale_version')
   }
@@ -59,7 +69,6 @@ async function changeForTheFirstTime(
   { key, change }: { key: PlatformSettingKey; change: Change },
 ) {
   const { start } = coreLimits[key]
-  if (change.value === start) return
 
   try {
     await settingChangeRepo(env).add(

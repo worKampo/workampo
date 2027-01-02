@@ -1,5 +1,6 @@
 import { Hono } from 'hono'
 import { z } from 'zod'
+import { rowVersion } from '../../../../_shared/row-version'
 import { requireStaff, type StaffVariables } from '../../../../access/require-staff.middleware'
 import type { BoEnv } from '../../../../env'
 import { settingBody, staffActor } from '../_shared/setting-write'
@@ -9,11 +10,11 @@ import { removeException } from './remove-exception.logic'
 export const removeExceptionRoute = new Hono<BoEnv & { Variables: StaffVariables }>().post(
   '/settings/:id/remove',
   requireStaff,
-  settingBody(z.strictObject({ reason: z.string() })),
+  settingBody(z.strictObject({ reason: z.string(), version: rowVersion })),
   async (c) => {
     await removeException(c.env, {
       id: c.req.param('id'),
-      reason: c.req.valid('json').reason,
+      input: c.req.valid('json'),
       by: staffActor(c),
     })
 

@@ -23,6 +23,7 @@ beforeEach(forgetSettings)
 
 const INVALID = { status: 400, code: 'companies.invalid_request' }
 const NOT_FOUND = { status: 404, code: 'companies.not_found' }
+const STALE = { status: 409, code: 'companies.stale_version' }
 const FORBIDDEN = { status: 403, code: 'companies.forbidden' }
 
 const peopleOf = (tenantId: string) => readLimit(env, { setting: coreLimits[PEOPLE], tenantId })
@@ -184,7 +185,7 @@ describe('a change', () => {
     for (const reason of ['', '   ', 'x'.repeat(501)]) {
       await expectProblem(await owner.change(id, { value: 60, reason: reason }), INVALID)
       await expectProblem(await owner.change(PLACES, { value: 60, reason: reason }), INVALID)
-      await expectProblem(await owner.remove(id, reason), INVALID)
+      await expectProblem(await owner.remove(id, { reason }), INVALID)
       await expectProblem(
         await owner.create({ key: PLACES, companyId, value: 60, reason }),
         INVALID,
@@ -205,6 +206,28 @@ describe('a change', () => {
       lastChange: null,
       history: [],
     })
+  })
+
+  it('@id:companies-828-7 made on a figure somebody else has changed since is refused, and so is removing it', async () => {
+    const [ana, leo] = [await settingsAs('owner'), await settingsAs('admin')]
+    const companyId = await addCompany('Northwind')
+    const { id } = await ana.created({ key: PEOPLE, companyId, value: 50 })
+
+    for (const setting of [id, PEOPLE]) {
+      const { version } = await leo.record(setting)
+      const saved = await ana.changed(setting, { value: 80, version })
+      expect(saved.version).toBe(version + 1)
+
+      await expectProblem(await leo.change(setting, { value: 60, version }), STALE)
+      // What they both wanted is no conflict.
+      expect((await leo.changed(setting, { value: 80, version })).version).toBe(version + 1)
+      expect((await leo.record(setting)).history).toHaveLength(saved.history.length)
+      expect((await leo.changed(setting, { value: 60, version: saved.version })).value).toBe(60)
+    }
+
+    await expectProblem(await leo.remove(id, { version: 1 }), STALE)
+    expect((await leo.record(id)).value).toBe(60)
+    expect((await leo.remove(id, { version: 3 })).status).toBe(204)
   })
 
   it('of what is not there is not found', async () => {
