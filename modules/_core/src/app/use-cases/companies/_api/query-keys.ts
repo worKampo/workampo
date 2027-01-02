@@ -15,6 +15,7 @@ export const rolesQueryKey = (slug: string) => ['companies', 'roles', slug] as c
 export const slugAvailabilityQueryKey = (slug: string) =>
   ['companies', 'slug-availability', slug] as const
 export const companyAddressQueryKey = ['companies', 'address'] as const
+export const ownedLimitQueryKey = ['companies', 'owned-limit'] as const
 export const myCompaniesQueryPrefix = ['companies', 'mine'] as const
 export const myCompaniesQueryKey = (query: ListQuery) => [...myCompaniesQueryPrefix, query] as const
 export const openLinkQueryKey = (token: string) => ['companies', 'invitation-link', token] as const

@@ -194,6 +194,20 @@ Example: Abrir una empresa a medias la completa para quien la creó
   Then entro en ella como propietario, con el inglés como idioma de la empresa
 ```
 
+#### Una persona tiene un límite de empresas en propiedad; al llegar, Crear empresa enseña el aviso en lugar del formulario
+
+- Cuentan las empresas de las que es propietaria, menos las que se están eliminando. Estar en la de otra persona no cuenta. Al llegar no se crea ninguna: 409 `companies.owned_limit`. La cifra y sus excepciones: [limits.md](limits.md).
+
+Último ticket: #827
+
+```gherkin
+@id:companies-827-4
+Example: Con el límite de empresas lleno no puedo crear otra, y sigo entrando en todas
+  Given mi límite es de 2 empresas en propiedad y ya tengo 2
+  When abro Crear empresa
+  Then leo "Has llegado al límite: ya tienes 2 empresas en propiedad." en lugar del formulario, con "Volver a mis empresas", y entro en todas las mías
+```
+
 ### Entrar y elegir empresa
 
 #### Solo sus miembros entran en una empresa, y para el resto es como si no existiera

@@ -35,12 +35,12 @@ describe('how many people can still be invited', () => {
     const api = invitationsApi({ token: owner.token, company }, { limit: 3, wait: WINDOW_SECONDS })
     const limit = async () => (await api.readLimit()).json()
     const amounts = { perRequest: 50, perCompany: 3, windowSeconds: WINDOW_SECONDS }
-    expect(await limit()).toEqual({ ...amounts, remaining: 3 })
+    expect(await limit()).toMatchObject({ ...amounts, remaining: 3, people: { used: 1 } })
 
     const created = await api.create([itemFor(company.id), itemFor(company.id, { name: 'luis' })])
     const [first] = (await created.json<{ items: Invitation[] }>()).items
     expect((await api.cancel(first?.id ?? '')).status).toBe(204)
-    expect(await limit()).toEqual({ ...amounts, remaining: 1 })
+    expect(await limit()).toMatchObject({ ...amounts, remaining: 1, people: { used: 2 } })
 
     // The limit may be lowered below what is already invited.
     const lowered = invitationsApi(
@@ -51,7 +51,7 @@ describe('how many people can still be invited', () => {
 
     for (const { id } of await invitationRows(company))
       await setInvitation(company, { id, created_at: ago(2 * DAY) })
-    expect(await limit()).toEqual({ ...amounts, remaining: 3 })
+    expect(await limit()).toMatchObject({ ...amounts, remaining: 3 })
   })
 
   it('@id:companies-411-38 only whoever may invite somewhere is told', async () => {

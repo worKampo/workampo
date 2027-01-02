@@ -56,7 +56,11 @@
     "invitation_other_email": "Aquesta invitació és per a un altre email.",
     "view_name_taken": "Ja hi ha una vista amb aquest nom.",
     "too_many_views": "Has arribat al màxim de vistes desades d’aquesta taula.",
-    "view_not_found": "Aquesta vista ja no existeix."
+    "view_not_found": "Aquesta vista ja no existeix.",
+    "people_limit": "La teva empresa ha arribat al límit de persones.",
+    "places_limit": "La teva empresa ha arribat al límit de llocs.",
+    "owned_limit": "Has arribat al límit d'empreses en propietat.",
+    "receiver_at_limit": "Aquesta persona ja té totes les empreses en propietat que pot tenir. Tria'n una altra."
   },
   "company_picker": {
     "title": "Tria una empresa",

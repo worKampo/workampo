@@ -16,8 +16,6 @@ const common = {
   RATE_LIMIT_COMPANY_CREATES_PER_USER: threshold,
   RATE_LIMIT_COMPANY_CREATES_PER_IP: threshold,
   RATE_LIMIT_CHANGES_PER_COMPANY: threshold,
-  // How many views a person can save in each table.
-  SAVED_VIEWS_PER_TABLE: threshold,
   TENANT_ROUTING: z.enum(['path', 'subdomain']),
   PUBLIC_BASE_URL: z.url(),
   TENANT_HOST_SUFFIX: optionalText,

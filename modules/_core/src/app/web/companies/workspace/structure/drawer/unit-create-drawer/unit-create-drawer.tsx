@@ -3,11 +3,15 @@ import { Field, Form, Input, SuggestInput, UnitPicker } from '@workampo/ui/forms
 import { useRef } from 'react'
 import { Controller } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
+import { useUnitLimit } from '#app/use-cases/companies/units/read-unit-limit/read-unit-limit.hook'
 import type { UnitList } from '#app/use-cases/companies/units/units.types'
 import {
   RouteDrawer,
   useRouteDrawer,
 } from '../../../../../_shared/drawer/route-drawer/route-drawer'
+import { RecordSkeleton } from '../../../../../_shared/record/_shared/record-skeleton'
+import { LimitNotice } from '../../../../_shared/limit-notice/limit-notice'
+import { useLimitGate } from '../../../../_shared/limit-notice/limit-notice.gate.hook'
 import { placeButton, placeName, placeOptions } from '../../../_shared/unit-tree/unit-tree'
 import { useKindField } from '../../_shared/use-kind-field/use-kind-field'
 import { KIND_INPUT_MAX, NAME_INPUT_MAX } from './unit-create-drawer.input-limits'
@@ -17,6 +21,7 @@ const FORM_ID = 'create-unit'
 
 // «Nueva unidad»: the drawer's param says where it opens (the unit it goes inside, the company's own for the
 // page's «Nueva»); the person can change that place with the picker, which offers only where they manage.
+// When the company has as many places as it may, the notice goes instead of the form (#827).
 export function UnitCreateDrawer({
   slug,
   units,
@@ -75,6 +80,23 @@ function CreateForm({
     onCreated,
   })
   const { suggestionsIn } = useKindField(units)
+  const limit = useUnitLimit(slug)
+  const step = useLimitGate(limit, limit.data)
+
+  // The same drawer as the form's, so it does not open twice.
+  if (step !== 'form')
+    return (
+      <RouteDrawer param="new" title={t('create.title')}>
+        {step === 'full' ? (
+          <LimitNotice
+            title={t('create.full_title', { count: limit.data?.used ?? 0 })}
+            text={t('create.full_text')}
+          />
+        ) : (
+          <RecordSkeleton label={t('create.loading')} />
+        )}
+      </RouteDrawer>
+    )
 
   return (
     <RouteDrawer

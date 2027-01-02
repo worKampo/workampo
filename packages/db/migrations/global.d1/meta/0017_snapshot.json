@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "926d4288-d5ab-4bf2-8c43-21ede3168deb",
+  "id": "9cad9ef5-51c1-41f6-bdd6-7712d20a22ba",
   "prevId": "a20095e2-4996-4a82-aa48-eea04d3dbcfc",
   "tables": {
     "core_audit_event_support": {
@@ -317,14 +317,28 @@
         }
       }
     },
-    "core_staff": {
-      "name": "core_staff",
+    "core_platform_setting": {
+      "name": "core_platform_setting",
       "columns": {
         "id": {
           "name": "id",
           "type": "text",
           "primaryKey": true,
           "notNull": true,
+          "autoincrement": false
+        },
+        "key": {
+          "name": "key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
           "autoincrement": false
         },
         "user_id": {
@@ -334,18 +348,11 @@
           "notNull": false,
           "autoincrement": false
         },
-        "pending_email": {
-          "name": "pending_email",
+        "value": {
+          "name": "value",
           "type": "text",
           "primaryKey": false,
           "notNull": false,
-          "autoincrement": false
-        },
-        "role": {
-          "name": "role",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
           "autoincrement": false
         },
         "created_at": {
@@ -361,36 +368,69 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false
+        },
+        "updated_by": {
+          "name": "updated_by",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
         }
       },
       "indexes": {
-        "uq_core_staff__user_id": {
-          "name": "uq_core_staff__user_id",
+        "uq_core_platform_setting__key": {
+          "name": "uq_core_platform_setting__key",
           "columns": [
-            "user_id"
-          ],
-          "isUnique": true
-        },
-        "uq_core_staff__pending_email": {
-          "name": "uq_core_staff__pending_email",
-          "columns": [
-            "pending_email"
-          ],
-          "isUnique": true
-        },
-        "uq_core_staff__role": {
-          "name": "uq_core_staff__role",
-          "columns": [
-            "role"
+            "key"
           ],
           "isUnique": true,
-          "where": "\"core_staff\".\"role\" = 'owner'"
+          "where": "\"core_platform_setting\".\"tenant_id\" IS NULL AND \"core_platform_setting\".\"user_id\" IS NULL"
+        },
+        "uq_core_platform_setting__tenant_id_key": {
+          "name": "uq_core_platform_setting__tenant_id_key",
+          "columns": [
+            "tenant_id",
+            "key"
+          ],
+          "isUnique": true,
+          "where": "\"core_platform_setting\".\"user_id\" IS NULL"
+        },
+        "uq_core_platform_setting__user_id_key": {
+          "name": "uq_core_platform_setting__user_id_key",
+          "columns": [
+            "user_id",
+            "key"
+          ],
+          "isUnique": true,
+          "where": "\"core_platform_setting\".\"tenant_id\" IS NULL"
+        },
+        "uq_core_platform_setting__tenant_id_user_id_key": {
+          "name": "uq_core_platform_setting__tenant_id_user_id_key",
+          "columns": [
+            "tenant_id",
+            "user_id",
+            "key"
+          ],
+          "isUnique": true
         }
       },
       "foreignKeys": {
-        "core_staff_user_id_core_user_id_fk": {
-          "name": "core_staff_user_id_core_user_id_fk",
-          "tableFrom": "core_staff",
+        "core_platform_setting_tenant_id_core_company_id_fk": {
+          "name": "core_platform_setting_tenant_id_core_company_id_fk",
+          "tableFrom": "core_platform_setting",
+          "tableTo": "core_company",
+          "columnsFrom": [
+            "tenant_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "core_platform_setting_user_id_core_user_id_fk": {
+          "name": "core_platform_setting_user_id_core_user_id_fk",
+          "tableFrom": "core_platform_setting",
           "tableTo": "core_user",
           "columnsFrom": [
             "user_id"
@@ -398,22 +438,13 @@
           "columnsTo": [
             "id"
           ],
-          "onDelete": "no action",
+          "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
-      "checkConstraints": {
-        "core_staff_role": {
-          "name": "core_staff_role",
-          "value": "\"core_staff\".\"role\" IN ('owner', 'admin', 'support')"
-        },
-        "core_staff_user_id": {
-          "name": "core_staff_user_id",
-          "value": "(\"core_staff\".\"user_id\" IS NULL) <> (\"core_staff\".\"pending_email\" IS NULL)"
-        }
-      }
+      "checkConstraints": {}
     },
     "core_company": {
       "name": "core_company",

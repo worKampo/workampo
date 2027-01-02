@@ -76,8 +76,9 @@ export async function viewRepo(env: { DB_GLOBAL: D1Database }, shardId: string) 
       return { view: viewOf(view), bodyHash }
     },
 
-    // A new view, only while the person has fewer than `cap` in the table: the insert counts them itself, so two at the
-    // same time do not pass it. Undefined when it wrote nothing: the cap, the name, the key or a person who left.
+    // A new view, only while the person has fewer than `cap` in the table (null, no limit): the insert counts them
+    // itself, so two at the same time do not pass it. Undefined when it wrote nothing: the cap, the name, the key or a
+    // person who left.
     create: async (
       owner: ViewOwner,
       {
@@ -91,7 +92,7 @@ export async function viewRepo(env: { DB_GLOBAL: D1Database }, shardId: string) 
         table: ViewTable
         name: string
         state: ViewState
-        cap: number
+        cap: number | null
         at: string
         request: { idempotencyKey: string; bodyHash: string }
       },
@@ -108,7 +109,10 @@ export async function viewRepo(env: { DB_GLOBAL: D1Database }, shardId: string) 
         createdAt: at,
         updatedAt: at,
       })
-      const fits = sql`(SELECT count(*) FROM ${views} WHERE ${ofOwner(owner)} AND ${eq(views.tableKey, table)}) < ${cap}`
+      const fits =
+        cap === null
+          ? sql`1`
+          : sql`(SELECT count(*) FROM ${views} WHERE ${ofOwner(owner)} AND ${eq(views.tableKey, table)}) < ${cap}`
       const written = await db
         .insert(views)
         .select(sql`${row} WHERE ${fits} AND ${isMember(owner)}`)

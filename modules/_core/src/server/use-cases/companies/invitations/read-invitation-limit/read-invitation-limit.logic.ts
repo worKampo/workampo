@@ -4,26 +4,30 @@ import { coreModule } from '#module'
 import type { ChangeLimit } from '../../../_shared/rate-limit/company-change/company-change'
 import { windowStart } from '../../../_shared/rate-limit/window/window'
 import { invitationCreationRepo } from '../../_repo/invitations/invitation-creation.d1.repo'
+import { peopleUsage } from '../../_shared/company-usage'
 import { CompaniesError } from '../../errors'
 import type { CompanyVariables } from '../../require-member.middleware'
 import { MAX_ITEMS } from '../create-invitations/create-invitations.max-items'
 
-// How many people can be invited: at once, by the company in a period, and those left of it now. Only for whoever may
+// How many people can be invited: at once, by the company in a period, and those left of it now; and the people the
+// company has, of those it may have. Only for whoever may
 // invite somewhere, so the form warns before sending; the creation decides on its own.
 export async function readInvitationLimit(
   env: GlobalDbEnv,
   {
-    company: { tenantId, shardId },
+    company,
     permissions,
     limit: { perCompany, windowSeconds },
   }: CompanyVariables & { limit: ChangeLimit },
 ) {
   if (branchesOf(permissions, coreModule.actions['core.members.invite']).length === 0)
     throw new CompaniesError('companies.forbidden')
+  const { tenantId, shardId } = company
+  const now = new Date()
   const { countSince } = await invitationCreationRepo(env, shardId)
   const invited = await countSince({
     tenantId,
-    since: windowStart(new Date(), windowSeconds).toISOString(),
+    since: windowStart(now, windowSeconds).toISOString(),
   })
 
   return {
@@ -31,5 +35,6 @@ export async function readInvitationLimit(
     perCompany,
     windowSeconds,
     remaining: Math.max(0, perCompany - invited),
+    people: await peopleUsage(env, { company, at: now }),
   }
 }

@@ -99,7 +99,11 @@
     "unfold": "Unfold {{name}}",
     "company_note": "The whole company",
     "company_place": "{{name}} (the whole company)",
-    "suggestions": "Types you already use"
+    "suggestions": "Types you already use",
+    "loading": "Loading the form…",
+    "full_title_one": "You have reached the limit: your company has {{count, number}} place.",
+    "full_title_other": "You have reached the limit: your company has {{count, number}} places.",
+    "full_text": "Deactivated ones count too. You can change the ones you already have."
   },
   "move": {
     "title": "Move {{name}}",

@@ -13,6 +13,12 @@ export async function listUnits(client: ApiClient, { slug }: Where) {
   return await response.json()
 }
 
+export async function readUnitLimit(client: ApiClient, { slug }: Where) {
+  const response = await send(() => client.api.t[':slug'].units.limit.$get({ param: { slug } }))
+
+  return await response.json()
+}
+
 // The create form sends a key per attempt, so a retry of the same attempt cannot create twice.
 export async function createUnit(
   client: ApiClient,

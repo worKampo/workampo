@@ -88,7 +88,7 @@ export function useRenewal({
     if (refused.length === 0)
       toast({ tone: 'success', text: t('renewal.done', { count: renewed.length }) })
     else {
-      const about = (['recent', 'gone', 'failed'] as const).flatMap((why) => {
+      const about = (['recent', 'full', 'gone', 'failed'] as const).flatMap((why) => {
         const [first, ...others] = refused.filter((refusal) => refusal.why === why)
         const email = invited.find(({ id }) => id === first?.id)?.email
 
@@ -108,6 +108,7 @@ export function useRenewal({
 
   function refusalText(why: RenewalRefusal | undefined) {
     if (why === 'recent') return t('companies:errors.invitation_renewed_recently')
+    if (why === 'full') return t('companies:errors.people_limit')
 
     return why === 'gone' ? t('invitation.gone') : t('renewal.failed')
   }

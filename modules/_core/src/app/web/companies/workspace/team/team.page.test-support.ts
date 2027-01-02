@@ -92,7 +92,13 @@ const COUNTS = {
   state: { active: 5, suspended: 0, invited: 1 },
 }
 
-const LIMIT = { perRequest: 50, perCompany: 40, windowSeconds: 3600, remaining: 40 }
+const LIMIT = {
+  perRequest: 50,
+  perCompany: 40,
+  windowSeconds: 3600,
+  remaining: 40,
+  people: { used: 5, max: null as number | null },
+}
 
 const ROLE_ACTIONS = [
   {
@@ -113,7 +119,8 @@ export function teamApi({
   list,
   units,
   views,
-  limit = LIMIT,
+  limit = {},
+  limitAnswer,
   invitations,
   roleActions = () => Response.json({ items: ROLE_ACTIONS }),
 }: {
@@ -127,6 +134,7 @@ export function teamApi({
   units?: () => Response | undefined
   views?: Parameters<typeof withViewsApi>[1]
   limit?: Row
+  limitAnswer?: () => Response
   // What a request about invitations answers; `path` is what comes after `/invitations`.
   invitations?: (path: string, request: Request) => Response | Promise<Response>
   // What each role can do (#732).
@@ -143,7 +151,7 @@ export function teamApi({
     const [, person] = /^\/api\/t\/northwind\/people\/(.+)$/.exec(pathname) ?? []
     if (person) return people[person]?.() ?? notMember()
     const [, invited] = /^\/api\/t\/northwind\/invitations(.*)$/.exec(pathname) ?? []
-    if (invited === '/limit') return Response.json(limit)
+    if (invited === '/limit') return limitAnswer?.() ?? Response.json({ ...LIMIT, ...limit })
     if (invited !== undefined) return invitations?.(invited, request) ?? notMember()
     if (pathname === '/api/t/northwind/')
       return Response.json({ ...NORTHWIND, role, seesPeople: true })

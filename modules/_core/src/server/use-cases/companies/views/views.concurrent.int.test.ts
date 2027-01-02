@@ -25,7 +25,9 @@ const parsed = (over: Partial<ViewState> = {}) => viewStateSchema.parse(stateOf(
 async function northwindCaller() {
   const { api, owner, company } = await northwindViews()
 
-  return { api, caller: { ...(await asCaller(company, owner.userId)), limit: ampleLimit } }
+  const { userId } = owner
+
+  return { api, caller: { ...(await asCaller(company, userId)), userId, limit: ampleLimit } }
 }
 
 describe('two requests on the views at once', () => {
@@ -42,7 +44,7 @@ describe('two requests on the views at once', () => {
       twins.push(await (await api.create(input, idempotencyKey)).json<View>())
     })
 
-    const view = await createView(racing, { ...caller, cap: 20, idempotencyKey, input })
+    const view = await createView(racing, { ...caller, idempotencyKey, input })
 
     expect(view).toEqual(twins[0])
     expect((await listed(api)).items).toEqual([view])

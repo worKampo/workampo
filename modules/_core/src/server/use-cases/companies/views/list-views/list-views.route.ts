@@ -20,7 +20,7 @@ export const listViewsRoute = new Hono<
       await listViews(c.env, {
         company: c.var.company,
         table: c.req.valid('query').table,
-        cap: c.var.env.SAVED_VIEWS_PER_TABLE,
+        userId: c.var.session.userId,
       }),
     ),
 )

@@ -141,6 +141,22 @@ Example: Cerrar una unidad nueva con algo escrito pregunta antes
   Then se me pregunta antes de descartar lo escrito
 ```
 
+#### Una empresa tiene un límite de lugares; al llegar, «Nueva unidad» enseña el aviso en lugar del formulario
+
+- Cuentan todas las unidades, también las desactivadas; la empresa no. La cifra y sus excepciones: [limits.md](limits.md).
+- Al llegar no se crea ninguna: 409 `companies.places_limit`. Las que hay se pueden cambiar, mover y desactivar.
+
+Último ticket: #827
+
+```gherkin
+@id:companies-827-5
+Example: Una empresa con una cifra propia puede seguir cuando otra ya no
+  Given el límite general es de 3 lugares, "Northwind Logistics" tiene una excepción de 5 y ya tiene 3
+  When creo el cuarto
+  Then se crea
+  And en otra empresa con 3 lugares, "Nueva unidad" dice "Has llegado al límite: tu empresa tiene 3 lugares." y no deja crear
+```
+
 #### En la ficha de una unidad que ya existe, el nombre y el tipo se guardan campo a campo
 
 Último ticket: #73

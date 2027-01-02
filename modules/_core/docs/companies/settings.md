@@ -224,9 +224,10 @@ Example: El nombre y el idioma
 - Si no hay ninguno, el diálogo lo dice y ofrece «Ir a Equipo».
 - Si la empresa ya es de otra persona, al abrir el diálogo o al transferir, se cierra, un aviso lo dice y el botón desaparece.
 - Si se pierde la conexión al transferir, un aviso dice que no se sabe si la propiedad ha cambiado y pide recargar la página antes de repetirlo.
+- Quien ya tiene todas las empresas en propiedad que puede tener ([limits.md](limits.md)) sale en la lista, pero no se puede elegir, y debajo de su nombre dice por qué.
 - Quien puede recibirla se comprueba otra vez al hacerlo. Si ya no puede, no cambia nada: el diálogo lo dice y la lista se actualiza.
 
-Último ticket: #360
+Último ticket: #827
 
 ```gherkin
 @id:companies-360-2
@@ -254,6 +255,13 @@ Example: Deja de ser administrador mientras decido
   And mientras tanto "Luis" deja de ser administrador de toda la empresa
   When pulso "Transferir a Luis"
   Then no cambia nada, el diálogo dice que ya no puede recibirla y la lista se actualiza
+
+@id:companies-827-6
+Example: Quien está en su límite de empresas no puede recibirla
+  Given "Luis" es administrador de toda la empresa y ya tiene todas las empresas en propiedad que puede tener
+  When abro "Transferir la propiedad…"
+  Then "Luis" sale en la lista sin poder elegirlo, y leo "No puede recibirla: ya tiene todas las empresas en propiedad que puede tener."
+  And una petición que le pasa la propiedad se rechaza sin cambiar nada
 ```
 
 #### Al pasarla, los dos cambian de rol a la vez: la empresa nunca queda sin propietario ni con dos

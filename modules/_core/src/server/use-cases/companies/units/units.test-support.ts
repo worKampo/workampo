@@ -167,6 +167,7 @@ export function unitsApi(token: string, slug: string) {
 
   return {
     list: () => call({}),
+    readLimit: () => call({ path: '/limit' }),
     // A fresh Idempotency-Key unless the caller passes one; `null` sends none.
     create: (body: unknown, key: string | null = crypto.randomUUID()) =>
       call({ method: 'POST', body, ...(key !== null && { key }) }),
