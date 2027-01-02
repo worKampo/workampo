@@ -1,4 +1,4 @@
-import { roomIn } from '#domain/_shared/platform-setting/platform-setting'
+import { roomIn, type Usage } from '#domain/_shared/platform-setting/platform-setting'
 import type { readInvitationLimit } from '../../_api/invitations.api'
 
 export type InvitationLimit = Awaited<ReturnType<typeof readInvitationLimit>>
@@ -21,7 +21,7 @@ const periodOf = (seconds: number): Period =>
 // takes would not be enough.
 export function invitationExcess(
   count: number,
-  limit: InvitationLimit | undefined,
+  limit: (Omit<InvitationLimit, 'people'> & { people: Usage }) | undefined,
 ): InvitationExcess | null {
   if (!limit) return null
   const { perCompany, perRequest, remaining, windowSeconds, people } = limit

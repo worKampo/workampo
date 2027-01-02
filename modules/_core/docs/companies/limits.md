@@ -36,6 +36,40 @@ Example: La cifra de una persona en una empresa vale antes que la de la empresa
   Then "Sara" guarda las que quiera en "Northwind Logistics", y 20 en "Granja Sur"
 ```
 
+### Quien llega a un límite puede pedir más
+
+- Lo pide quien puede añadir, donde iba a hacerlo: cuánto necesita en total, que tiene que ser más que su límite, y para qué, que es opcional.
+- Más personas y más lugares los pide la empresa; más empresas en propiedad, la persona. Las vistas guardadas no se piden: se borra una.
+- Hay una petición a la vez por límite. Mientras espera, quien llega al aviso lee quién la hizo y cuándo, y no puede enviar otra.
+- Si worKampo lo amplía, se vuelve a poder añadir, sin más aviso. Si lo deja como está, quien llega al aviso lee el motivo y puede volver a pedir. Ese motivo deja de salir si el límite cambia después.
+- En la API se pide con `POST /api/t/:slug/requests`, o `POST /api/requests` para lo de la persona. Una segunda responde 409 `companies.already_requested`.
+- Cómo responde el equipo: [desde el backoffice](limits-backoffice.md).
+- Al eliminar la empresa o la persona se eliminan sus peticiones.
+
+Último ticket: #829
+
+```gherkin
+@id:companies-829-1
+Example: Pedir más lugares
+  Given "Sol Bakery" está en su límite de 3 lugares
+  When "Nora" pide 10 para abrir dos fincas
+  Then lee que su petición está enviada
+  And el equipo ve en el backoffice quién pide, cuánto y para qué
+
+@id:companies-829-2
+Example: No se pide dos veces
+  Given la petición de "Nora" sigue sin respuesta
+  When "Lucía" intenta añadir otro lugar en "Sol Bakery"
+  Then lee que "Nora" ya pidió más
+  And no puede enviar otra petición
+
+@id:companies-829-5
+Example: Una persona pide más empresas
+  Given "Marta" está en su límite de empresas en propiedad
+  When pide más desde Crear empresa
+  Then la petición sale en su ficha de Usuarios, y no en la de ninguna empresa
+```
+
 ## Terms
 
 - [company](../../../../docs/glossary.md#company)

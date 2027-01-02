@@ -57,7 +57,9 @@
     "places_limit": "Creating a unit is refused because the company has as many as it may, those turned off included.",
     "owned_limit": "Creating a company is refused because the person already owns as many as they may.",
     "receiver_at_limit": "Transferring the ownership of the company is refused because the chosen person already owns as many companies as they may.",
-    "exception_exists": "In the backoffice, an exception of a limit is not created because that company or person already has one (somebody else created it meanwhile)."
+    "exception_exists": "In the backoffice, an exception of a limit is not created because that company or person already has one (somebody else created it meanwhile).",
+    "already_requested": "Asking for a higher limit is refused because somebody of the company (or the same person, in another tab) asked for it a moment ago.",
+    "request_answered": "In the backoffice, answering a request for a higher limit is refused because somebody else of the team answered it meanwhile."
   },
   "company_picker": {
     "_screen": "The company picker (/companies): the person's companies, only to choose one.",

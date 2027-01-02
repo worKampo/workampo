@@ -21,6 +21,10 @@ describe('the limit of the companies I own', () => {
 
     const response = await read({ Cookie: `__Host-session=${token}` })
 
-    expect(await response.json()).toEqual({ used: 0, max: coreLimits['core.max-owned'].start })
+    expect(await response.json()).toEqual({
+      used: 0,
+      max: coreLimits['core.max-owned'].start,
+      request: null,
+    })
   })
 })

@@ -1,0 +1,85 @@
+import { globalDb } from '@workampo/server/db/d1-global-db'
+import { rethrowUniqueViolation } from '@workampo/server/db/unique-violation-error'
+import { and, desc, eq, type SQL } from 'drizzle-orm'
+import { users } from '#server/db/schema/global.d1'
+import { requests } from '#server/db/schema/global-requests.d1'
+
+// Whom a request is for: a company or a person.
+export type RequestOwner = { tenantId: string; userId: null } | { tenantId: null; userId: string }
+
+const ROW = {
+  id: requests.id,
+  key: requests.subject,
+  tenantId: requests.tenantId,
+  userId: requests.userId,
+  requestedBy: requests.requestedBy,
+  // None once their account is gone.
+  requesterName: users.name,
+  asked: requests.asked,
+  had: requests.had,
+  purpose: requests.purpose,
+  status: requests.status,
+  answer: requests.answer,
+  createdAt: requests.createdAt,
+}
+
+export const ofOwner = ({ tenantId, userId }: RequestOwner): SQL =>
+  tenantId === null ? eq(requests.userId, userId) : eq(requests.tenantId, tenantId)
+
+// The requests for a higher limit.
+export function limitRequestRepo(env: { DB_GLOBAL: D1Database }) {
+  const db = globalDb(env)
+  const read = async (where: SQL | undefined) => {
+    const row = await db
+      .select(ROW)
+      .from(requests)
+      .leftJoin(users, eq(users.id, requests.requestedBy))
+      .where(and(eq(requests.kind, 'limit'), where))
+      .orderBy(desc(requests.createdAt), desc(requests.id))
+      .limit(1)
+      .get()
+
+    return row && { ...row, asked: Number(row.asked), had: Number(row.had) }
+  }
+
+  return {
+    byId: (id: string) => read(eq(requests.id, id)),
+
+    // The last one they made about that limit.
+    latest: ({ key, owner }: { key: string; owner: RequestOwner }) =>
+      read(and(ofOwner(owner), eq(requests.subject, key))),
+
+    // Throws UniqueViolationError when one is already waiting, or with the same id.
+    add: async (request: {
+      id: string
+      key: string
+      owner: RequestOwner
+      requestedBy: string
+      asked: number
+      had: number
+      purpose: string | null
+      at: string
+    }) => {
+      const { id, key, owner, requestedBy, asked, had, purpose, at } = request
+      await db
+        .insert(requests)
+        .values({
+          id,
+          kind: 'limit',
+          subject: key,
+          ...owner,
+          requestedBy,
+          asked: String(asked),
+          had: String(had),
+          purpose,
+          status: 'waiting',
+          createdAt: at,
+        })
+        .catch(rethrowUniqueViolation)
+    },
+  }
+}
+
+export type LimitRequestRow = NonNullable<
+  Awaited<ReturnType<ReturnType<typeof limitRequestRepo>['byId']>>
+>
