@@ -24,7 +24,7 @@ Cuánto puede tener cada empresa y cada persona, y qué pasa al llegar.
 - Si se añaden varios a la vez y no caben todos, no entra ninguno.
 - Recibir una empresa cuenta como crearla: quien está en su límite de empresas en propiedad no puede recibir otra ([settings.md](settings.md)).
 - Bajar un límite no borra nada: quien tiene más lo conserva todo y no puede añadir.
-- Dos personas que añaden a la vez pueden pasarse en uno: no importa.
+- Dos personas que añaden a la vez pueden pasarse en uno: no importa. Al invitar no pasa, porque van varias juntas ([invitations.md](invitations.md)).
 - Al eliminar una empresa se eliminan sus cifras propias.
 
 Último ticket: #827

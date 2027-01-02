@@ -21,7 +21,7 @@ const EXPIRES = '2026-12-29T10:00:00.000Z'
 
 const REQUEST = {
   expiresAt: EXPIRES,
-  limit: { perCompany: 1000, since: AT },
+  limit: { perCompany: 1000, since: AT, maxPeople: null },
   request: { idempotencyKey: 'a-key-of-its-own', bodyHash: 'hash' },
   at: AT,
 }

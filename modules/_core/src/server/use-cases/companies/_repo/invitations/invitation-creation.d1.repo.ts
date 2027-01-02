@@ -11,6 +11,7 @@ import {
   writeWithHistory,
 } from '../../../_shared/_repo/audit-event.d1.repo'
 import { shardClient } from '../../../_shared/_repo/shard.d1.repo'
+import { peopleFit } from '../company-usage.d1.repo'
 
 // One bound value whatever how many: D1 takes at most 100 per query.
 const listOf = (values: readonly string[]) =>
@@ -24,8 +25,8 @@ export type NewInvitation = {
   unit: { id: string; path: string }
 }
 
-// How many people the company may invite since `since`, when its window began.
-export type InvitationLimit = { perCompany: number; since: string }
+// How many people the company may invite since `since`, when its window began, and how many it may have (null, no limit).
+export type InvitationLimit = { perCompany: number; since: string; maxPeople: number | null }
 
 export async function invitationCreationRepo(env: { DB_GLOBAL: D1Database }, shardId: string) {
   const db = await shardClient(env, shardId)
@@ -88,7 +89,7 @@ export async function invitationCreationRepo(env: { DB_GLOBAL: D1Database }, sha
 
     // All the invitations of a request with their accesses and their entries in the history, or none: the insert
     // checks itself that the key and the codes are new, that every unit is on and where it was read, that nobody
-    // invited is in the company nor has an open invitation, and the limit, so nothing slips in between. False when it
+    // invited is in the company nor has an open invitation, and both limits, so nothing slips in between. False when it
     // wrote nothing.
     create: async ({
       tenantId,
@@ -116,13 +117,15 @@ export async function invitationCreationRepo(env: { DB_GLOBAL: D1Database }, sha
           path,
         })),
       )
+      const fit = peopleFit({ tenantId, at }, { adding: people.length, max: limit.maxPeople })
       const free = sql`NOT EXISTS (SELECT 1 FROM core_invitation k WHERE k.tenant_id = ${tenantId} AND k.idempotency_key = ${request.idempotencyKey})
         AND NOT EXISTS (SELECT 1 FROM core_invitation c WHERE c.tenant_id = ${tenantId} AND c.alt_key IN ${codes})
         AND NOT EXISTS (SELECT 1 FROM json_each(${places}) p LEFT JOIN core_unit u ON u.id = json_extract(p.value, '$.id')
           AND u.tenant_id = ${tenantId} AND u.is_active = 1 AND u.path = json_extract(p.value, '$.path') WHERE u.id IS NULL)
         AND NOT EXISTS (SELECT 1 FROM core_member m WHERE m.tenant_id = ${tenantId} AND lower(m.email) IN ${emails})
         AND NOT EXISTS (SELECT 1 FROM core_invitation o WHERE o.tenant_id = ${tenantId} AND o.status = 'pending' AND o.email IN ${emails})
-        AND (SELECT count(*) FROM core_invitation r WHERE r.tenant_id = ${tenantId} AND r.created_at >= ${limit.since}) + ${people.length} <= ${limit.perCompany}`
+        AND (SELECT count(*) FROM core_invitation r WHERE r.tenant_id = ${tenantId} AND r.created_at >= ${limit.since}) + ${people.length} <= ${limit.perCompany}
+        AND ${fit}`
       const given = sql`json_each(${JSON.stringify(
         people.map(({ unit, ...person }) => ({ ...person, unitId: unit.id })),
       )}) g`

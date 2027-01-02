@@ -15,9 +15,15 @@ const invited = ({ tenantId, at }: PeopleAsked) =>
     gt(invitations.expiresAt, at),
   )
 
-// Whether one more fits under `max`, for a write that checks it itself: several at once do not pass it.
-export const onePersonFits = (asked: PeopleAsked, max: number): SQL =>
-  sql`((SELECT count(*) FROM ${members} WHERE ${inside(asked)}) + (SELECT count(*) FROM ${invitations} WHERE ${invited(asked)})) < ${max}`
+// Whether `adding` more fit under `max` (null, no limit), for a write that checks it itself: several at once do not
+// pass it.
+export const peopleFit = (
+  asked: PeopleAsked,
+  { adding, max }: { adding: number; max: number | null },
+): SQL =>
+  max === null
+    ? sql`1`
+    : sql`((SELECT count(*) FROM ${members} WHERE ${inside(asked)}) + (SELECT count(*) FROM ${invitations} WHERE ${invited(asked)})) + ${adding} <= ${max}`
 
 // How much a company has of what its limits count, in its shard.
 export async function companyUsageRepo(env: { DB_GLOBAL: D1Database }, shardId: string) {

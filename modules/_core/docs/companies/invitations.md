@@ -196,7 +196,7 @@ Example: Los límites se dicen solo al pasarlos
 
 - Cuentan las personas de la empresa, menos las que están saliendo, y las invitaciones pendientes que no han caducado. El máximo y quién puede tener otro: [límites](limits.md).
 - Al llegar, «Invitar miembros» muestra el aviso en lugar del formulario. Antes no se nombra el límite, salvo que lo escrito no quepa: entonces dice cuántas personas caben. Si se pasan varios límites, se dice el que deja menos.
-- Si no caben todas, no se invita a ninguna: 409 `companies.people_limit`.
+- Si no caben todas, no se invita a ninguna: 409 `companies.people_limit`. Vale también si dos personas invitan a la vez: entra solo la petición que cabe entera.
 - Renovar una caducada vuelve a ocupar un sitio: sin sitio, se rechaza igual. Si se renuevan varias a la vez, cada una va por su cuenta: se renuevan las que caben, y de las demás se dice que no caben. Aceptar una invitación pendiente siempre se puede.
 
 Último ticket: #827

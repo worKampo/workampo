@@ -77,6 +77,21 @@ describe('the people a company may have', () => {
     expect(await usageOf(api)).toEqual({ used: 1, max: 2 })
   })
 
+  it('several requests at once: only those that fit whole, and the others say how many do', async () => {
+    const { company, api } = await northwind({ max: 6 })
+    const entries = (await entriesOf(company.id)).length
+    const group = (name: string) =>
+      Array.from({ length: 3 }, (_, n) => itemFor(company.id, { name: `${name}${n}` }))
+
+    const answers = await Promise.all(['a', 'b', 'c'].map((name) => api.create(group(name))))
+
+    expect(answers.map(({ status }) => status).sort()).toEqual([201, 409, 409])
+    for (const refused of answers.filter(({ status }) => status === 409))
+      expect(await refused.json()).toMatchObject({ code: FULL.code, left: '2' })
+    expect(await usageOf(api)).toEqual({ used: 4, max: 6 })
+    expect(await entriesOf(company.id)).toHaveLength(entries + 3)
+  })
+
   it('who is leaving no longer counts', async () => {
     const { company, people, api } = await northwind({ max: 2, others: 1 })
     await setMember(company, { memberId: people[0]?.memberId ?? '', status: 'leaving' })

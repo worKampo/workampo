@@ -8,7 +8,7 @@ import {
   writeWithHistory,
 } from '../../../_shared/_repo/audit-event.d1.repo'
 import { shardClient } from '../../../_shared/_repo/shard.d1.repo'
-import { onePersonFits } from '../company-usage.d1.repo'
+import { peopleFit } from '../company-usage.d1.repo'
 import { accessesStill, type ReadAccesses } from './accesses-still.d1.repo'
 
 export type StoredInvitations = Awaited<
@@ -175,9 +175,10 @@ export async function invitationRepo(env: { DB_GLOBAL: D1Database }, shardId: st
         set: { token, expiresAt, renewedAt: change.at },
         where: and(
           or(isNull(invitations.renewedAt), lte(invitations.renewedAt, renewedBefore)),
-          maxPeople === null
-            ? undefined
-            : or(gt(invitations.expiresAt, change.at), onePersonFits(change, maxPeople)),
+          or(
+            gt(invitations.expiresAt, change.at),
+            peopleFit(change, { adding: 1, max: maxPeople }),
+          ),
         ),
         event: coreAuditEvents['core.members.invitation_renewed'],
         changes: [],

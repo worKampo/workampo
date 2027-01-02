@@ -126,7 +126,7 @@ export async function createInvitations(
       tenantId,
       items: people,
       expiresAt: invitationExpiry(at),
-      limit: { perCompany: limit.perCompany, since },
+      limit: { perCompany: limit.perCompany, since, maxPeople: usage.max },
       request: { idempotencyKey, bodyHash },
       by,
       at: at.toISOString(),
