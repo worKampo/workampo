@@ -1,5 +1,6 @@
 import { sha256Hex } from '@workampo/server/crypto/sha256-hex'
 import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
+import { fits } from '#domain/_shared/platform-setting/platform-setting'
 import type { MemberPermissions } from '#domain/companies/permissions/can/can'
 import { kindFits, kindOf } from '#domain/companies/units/unit-kind/unit-kind'
 import {
@@ -14,6 +15,7 @@ import {
 } from '../../../_shared/rate-limit/company-change/company-change'
 import { unitCreationRepo } from '../../_repo/units/unit-creation.d1.repo'
 import { unitTreeRepo } from '../../_repo/units/unit-tree.d1.repo'
+import { placesUsage } from '../../company-usage'
 import { CompaniesError } from '../../errors'
 import { rowIn } from '../units.unit-rows.logic'
 import {
@@ -32,7 +34,8 @@ const ATTEMPTS = 2
 export type CreateUnitInput = { parentId: string; name: string; kind: string }
 
 // A new active unit inside `parentId`, with its code. Only whoever manages inside the parent, never
-// inside an inactive unit, never with a sibling's name nor a core type that cannot go there (ADR-0072). Idempotent by (company, key) for the person who
+// inside an inactive unit, never with a sibling's name nor a core type that cannot go there (ADR-0072), nor over the places the
+// company may have (#827). Idempotent by (company, key) for the person who
 // sent it (ADR-0056): a retry with the same body gets the unit the key created, even one renamed or moved
 // since; another body, or the same key from someone else, is a conflict and never their unit.
 export async function createUnit(
@@ -79,6 +82,7 @@ export async function createUnit(
   // one created, not with the name or the parent it now finds taken.
   const refuse = async (
     code:
+      | 'companies.places_limit'
       | 'companies.unit_inactive_parent'
       | 'companies.unit_kind_misplaced'
       | 'companies.unit_name_taken',
@@ -106,7 +110,10 @@ export async function createUnit(
     if (!kindFits(kind, { isRoot: parent.parentId === null, kind: parent.kind }))
       return refuse('companies.unit_kind_misplaced')
     if (isNameTaken(name, { siblings: named(siblings) })) return refuse('companies.unit_name_taken')
-    if (attempt === 0) await countChange(env, { tenantId, area: 'units', limit })
+    if (attempt === 0) {
+      if (!fits(await placesUsage(env, company))) return refuse('companies.places_limit')
+      await countChange(env, { tenantId, area: 'units', limit })
+    }
 
     const created = await (await unitCreationRepo(env, shardId)).create({
       tenantId,

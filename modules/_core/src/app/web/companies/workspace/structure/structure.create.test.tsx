@@ -20,9 +20,12 @@ warmAppBeforeAll()
 afterEach(cleanup)
 
 // The page, with what was sent to create; `created` answers it.
-function open(created: (body: unknown) => Response = () => Response.json({ id: 'new' })) {
+function open(
+  created: (body: unknown) => Response = () => Response.json({ id: 'new' }),
+  limit?: () => Response,
+) {
   const sent: unknown[] = []
-  const answer = structureApi()
+  const answer = structureApi(limit && { limit })
   renderApp({
     path: '/c/northwind/structure',
     answer: async (request) => {
@@ -44,6 +47,12 @@ async function chooseInMenu(name: string, item: string) {
 const choosePlace = async (name: RegExp) =>
   userEvent.click(await screen.findByRole('menuitemradio', { name }))
 const drawerOf = () => screen.findByRole('dialog', { name: 'Nueva unidad' })
+const shownForm = async () => {
+  const drawer = await drawerOf()
+  await within(drawer).findByRole('textbox', { name: 'Nombre' })
+
+  return drawer
+}
 const nameIn = (drawer: HTMLElement) =>
   within(drawer).getByRole<HTMLInputElement>('textbox', { name: 'Nombre' })
 
@@ -57,7 +66,7 @@ describe('creating a unit', () => {
         : Response.json({ id: 'new' }),
     )
     await chooseInMenu('Sede Norte', 'Añadir unidad dentro')
-    const drawer = await drawerOf()
+    const drawer = await shownForm()
     await userEvent.type(nameIn(drawer), 'almacén norte')
     await userEvent.type(within(drawer).getByRole('combobox', { name: 'Tipo' }), 'Área')
     const create = within(drawer).getByRole('button', { name: 'Crear unidad' })
@@ -82,7 +91,7 @@ describe('creating a unit', () => {
   it('@id:companies-73-5 closing with a name written asks first: it can be kept, or discarded without creating', async () => {
     const sent = open()
     await userEvent.click(await screen.findByRole('button', { name: 'Nueva unidad' }))
-    const drawer = await drawerOf()
+    const drawer = await shownForm()
     await userEvent.type(nameIn(drawer), 'Almacén Este')
     const close = () => userEvent.click(within(drawer).getByRole('button', { name: 'Cerrar' }))
     const question = () => screen.findByRole('alertdialog', { name: '¿Descartar los cambios?' })
@@ -100,13 +109,54 @@ describe('creating a unit', () => {
   })
 })
 
+describe('the places the company may have', () => {
+  const openNew = async () =>
+    userEvent.click(await screen.findByRole('button', { name: 'Nueva unidad' }))
+  const answering = (used: number, max: number | null) => () => Response.json({ used, max })
+
+  it('@id:companies-827-4 at the limit the notice goes instead of the form', async () => {
+    open(undefined, answering(200, 200))
+    await openNew()
+    const drawer = within(await drawerOf())
+
+    expect(
+      await drawer.findByText('Has llegado al límite: tu empresa tiene 200 lugares.'),
+    ).toBeTruthy()
+    expect(drawer.queryByRole('textbox')).toBeNull()
+    expect(drawer.queryByRole('button', { name: 'Crear unidad' })).toBeNull()
+  })
+
+  it('@id:companies-827-4 before the limit nothing is said of it', async () => {
+    open(undefined, answering(199, 200))
+    await openNew()
+    const drawer = within(await shownForm())
+
+    expect(drawer.queryByText(/Has llegado al límite/)).toBeNull()
+  })
+
+  it('without the limit the form opens, and what was written stays when the API refuses', async () => {
+    open(
+      () => problem({ status: 409, code: 'companies.places_limit' }),
+      () => problem({ status: 403, code: 'companies.forbidden' }),
+    )
+    await openNew()
+    const drawer = await shownForm()
+    await userEvent.type(nameIn(drawer), 'Sede Este')
+    await userEvent.type(within(drawer).getByRole('combobox', { name: 'Tipo' }), 'Sede')
+    await userEvent.click(within(drawer).getByRole('button', { name: 'Crear unidad' }))
+
+    expect(await screen.findByText('Tu empresa ha llegado al límite de lugares.')).toBeTruthy()
+    expect(nameIn(drawer).value).toBe('Sede Este')
+  })
+})
+
 describe('the company as a place', () => {
   const COMPANY = 'Northwind Logistics (toda la empresa)'
 
   it('@id:companies-589-2 is picked as «toda la empresa» in «Dentro de»', async () => {
     open()
     await chooseInMenu('Sede Norte', 'Añadir unidad dentro')
-    const place = within(await drawerOf()).getByLabelText('Dentro de')
+    const place = within(await shownForm()).getByLabelText('Dentro de')
     expect(place.textContent).not.toContain(COMPANY)
 
     await userEvent.click(place)

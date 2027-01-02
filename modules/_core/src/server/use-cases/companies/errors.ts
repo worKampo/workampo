@@ -41,6 +41,7 @@ const COMPANIES_ERROR_STATUS: Record<CompaniesErrorCode, number> = {
   'companies.too_many_views': 409,
   'companies.view_not_found': 404,
   'companies.people_limit': 409,
+  'companies.places_limit': 409,
 }
 
 // The one error class of the companies domain: the code tells the cases apart.

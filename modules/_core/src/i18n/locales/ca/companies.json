@@ -57,7 +57,8 @@
     "view_name_taken": "Ja hi ha una vista amb aquest nom.",
     "too_many_views": "Has arribat al màxim de vistes desades d’aquesta taula.",
     "view_not_found": "Aquesta vista ja no existeix.",
-    "people_limit": "La teva empresa ha arribat al límit de persones."
+    "people_limit": "La teva empresa ha arribat al límit de persones.",
+    "places_limit": "La teva empresa ha arribat al límit de llocs."
   },
   "company_picker": {
     "title": "Tria una empresa",

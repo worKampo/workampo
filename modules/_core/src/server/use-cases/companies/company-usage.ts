@@ -18,3 +18,16 @@ export async function peopleUsage(
 
   return { used, max }
 }
+
+// The places in its structure, and how many it may have.
+export async function placesUsage(
+  env: GlobalDbEnv,
+  { tenantId, shardId }: Company,
+): Promise<Usage> {
+  const [used, max] = await Promise.all([
+    companyUsageRepo(env, shardId).then((repo) => repo.places(tenantId)),
+    readLimit(env, { setting: coreLimits['core.max-places'], tenantId }),
+  ])
+
+  return { used, max }
+}

@@ -1,5 +1,5 @@
-import { and, count, eq, gt, ne } from 'drizzle-orm'
-import { members } from '#server/db/schema/shard.d1'
+import { and, count, eq, gt, isNotNull, ne } from 'drizzle-orm'
+import { members, units } from '#server/db/schema/shard.d1'
 import { invitations } from '#server/db/schema/shard-invitations.d1'
 import { shardClient } from '../../_shared/_repo/shard.d1.repo'
 
@@ -28,6 +28,15 @@ export async function companyUsageRepo(env: { DB_GLOBAL: D1Database }, shardId: 
       ])
 
       return (inside?.people ?? 0) + (invited?.people ?? 0)
+    },
+    // Its units, those turned off too, but never the company itself.
+    places: async (tenantId: string) => {
+      const [row] = await db
+        .select({ places: count() })
+        .from(units)
+        .where(and(eq(units.tenantId, tenantId), isNotNull(units.parentId)))
+
+      return row?.places ?? 0
     },
   }
 }
