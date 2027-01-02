@@ -6,6 +6,7 @@ import { companyLimitsRoute } from '../../company-limits/company-limits.route'
 import { createExceptionRoute } from '../../create-exception/create-exception.route'
 import { declineRequestRoute } from '../../decline-request/decline-request.route'
 import { listSettingsRoute } from '../../list-settings/list-settings.route'
+import { pendingRequestsRoute } from '../../pending-requests/pending-requests.route'
 import { personHistoryRoute } from '../../person-history/person-history.route'
 import { personLimitsRoute } from '../../person-limits/person-limits.route'
 import { removeExceptionRoute } from '../../remove-exception/remove-exception.route'
@@ -19,6 +20,7 @@ export const platformSettingsRouter = new Hono<BoEnv>()
   .route('/', changeSettingRoute)
   .route('/', removeExceptionRoute)
   .route('/', declineRequestRoute)
+  .route('/', pendingRequestsRoute)
   .route('/', companyLimitsRoute)
   .route('/', personLimitsRoute)
   .route('/', personHistoryRoute)

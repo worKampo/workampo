@@ -16,7 +16,11 @@
     "support": "Suport"
   },
   "home": {
-    "role": "{{role}} de l'equip de {{appName}}"
+    "role": "{{role}} de l'equip de {{appName}}",
+    "left_one": "Tens {{count}} cosa per fer",
+    "left_other": "Tens {{count}} coses per fer",
+    "nothing_left": "No hi ha res pendent",
+    "to_do": "Per fer"
   },
   "account": {
     "role": "Rol",
@@ -286,6 +290,18 @@
     "figure": "En demanen més",
     "companies": "Empreses que en demanen més",
     "people": "Comptes que en demanen més",
-    "filter": "Límits"
+    "filter": "Límits",
+    "count_one": "{{count}} en demana més",
+    "count_other": "{{count}} en demanen més",
+    "companies_ask_one": "{{count}} empresa en demana més",
+    "companies_ask_other": "{{count}} empreses en demanen més",
+    "people_ask_one": "{{count}} compte en demana més",
+    "people_ask_other": "{{count}} comptes en demanen més",
+    "and_more": "{{name}} i {{count}} més",
+    "wants": {
+      "people": "{{name}} · {{asked}} persones en lloc de {{had}}",
+      "places": "{{name}} · {{asked}} llocs en lloc de {{had}}",
+      "companies": "{{name}} · {{asked}} empreses en lloc de {{had}}"
+    }
   }
 }

@@ -16,7 +16,11 @@
     "support": "Support"
   },
   "home": {
-    "role": "{{role}} in the {{appName}} team"
+    "role": "{{role}} in the {{appName}} team",
+    "left_one": "You have {{count}} thing to do",
+    "left_other": "You have {{count}} things to do",
+    "nothing_left": "Nothing left to do",
+    "to_do": "To do"
   },
   "account": {
     "role": "Role",
@@ -286,6 +290,18 @@
     "figure": "Ask for more",
     "companies": "Companies asking for more",
     "people": "Accounts asking for more",
-    "filter": "Limits"
+    "filter": "Limits",
+    "count_one": "{{count}} asks for more",
+    "count_other": "{{count}} ask for more",
+    "companies_ask_one": "{{count}} company asks for more",
+    "companies_ask_other": "{{count}} companies ask for more",
+    "people_ask_one": "{{count}} account asks for more",
+    "people_ask_other": "{{count}} accounts ask for more",
+    "and_more": "{{name}} and {{count}} more",
+    "wants": {
+      "people": "{{name}} · {{asked}} people instead of {{had}}",
+      "places": "{{name}} · {{asked}} places instead of {{had}}",
+      "companies": "{{name}} · {{asked}} companies instead of {{had}}"
+    }
   }
 }

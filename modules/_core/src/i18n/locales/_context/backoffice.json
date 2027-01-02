@@ -21,7 +21,10 @@
   },
   "home": {
     "_screen": "The home of the backoffice. Only the team of {{appName}} sees it, never a customer.",
-    "role": "Under the greeting. {{role}} is the person's role in the team that makes {{appName}}."
+    "role": "Under the greeting. {{role}} is the person's role in the team that makes {{appName}}.",
+    "left_one": "Under the role: how many things wait for the team. A button that leads to them, below.",
+    "nothing_left": "In its place when nothing waits for the team.",
+    "to_do": "Names the list of what waits for the team, for a screen reader."
   },
   "account": {
     "_screen": "My account in the backoffice: the name, the email and the role in the team of whoever is inside, and their language. Only the team of {{appName}} sees it, never a customer.",
@@ -90,6 +93,11 @@
     "figure": "Short name of the view, under its figure: how many ask for a higher limit.",
     "companies": "Name of that view in the list of companies.",
     "people": "Name of that view in the list of accounts.",
-    "filter": "Name of the filter whose only option is «Asks for more»."
+    "filter": "Name of the filter whose only option is «Asks for more».",
+    "count_one": "Read after the name of a page of the menu, in place of its number: how many companies or accounts ask for a higher limit.",
+    "companies_ask_one": "Line in the home of the backoffice: how many companies ask for a higher limit. Leads to them.",
+    "people_ask_one": "The same with accounts.",
+    "and_more": "Under that line when several ask: {{name}} has waited longest; {{count}} is how many others.",
+    "wants": "Under that line when only one asks: {{name}} is a company or a person, {{asked}} the limit they ask for, in total, and {{had}} the one they have. people, places (sites, departments…) and companies are what the limit counts."
   }
 }

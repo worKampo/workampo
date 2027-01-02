@@ -16,7 +16,11 @@
     "support": "Soporte"
   },
   "home": {
-    "role": "{{role}} del equipo de {{appName}}"
+    "role": "{{role}} del equipo de {{appName}}",
+    "left_one": "Tienes {{count}} cosa para hacer",
+    "left_other": "Tienes {{count}} cosas para hacer",
+    "nothing_left": "No hay nada pendiente",
+    "to_do": "Para hacer"
   },
   "account": {
     "role": "Rol",
@@ -286,6 +290,18 @@
     "figure": "Piden más",
     "companies": "Empresas que piden más",
     "people": "Cuentas que piden más",
-    "filter": "Límites"
+    "filter": "Límites",
+    "count_one": "{{count}} pide más",
+    "count_other": "{{count}} piden más",
+    "companies_ask_one": "{{count}} empresa pide más",
+    "companies_ask_other": "{{count}} empresas piden más",
+    "people_ask_one": "{{count}} cuenta pide más",
+    "people_ask_other": "{{count}} cuentas piden más",
+    "and_more": "{{name}} y {{count}} más",
+    "wants": {
+      "people": "{{name}} · {{asked}} personas en vez de {{had}}",
+      "places": "{{name}} · {{asked}} lugares en vez de {{had}}",
+      "companies": "{{name}} · {{asked}} empresas en vez de {{had}}"
+    }
   }
 }
