@@ -10,12 +10,15 @@ import { AskDialog } from './_shared/ask-dialog'
 import { useSeenSetting } from './_shared/seen-setting.hook'
 
 // «Cambiar el límite…», for everyone or of an exception: the figure and why. Refused, it stays open to try again.
+// `figure`: the one it opens with, when they asked for it.
 export function ChangeDialog({
   setting,
+  figure,
   onClose,
   onDone,
 }: {
   setting: SettingRow
+  figure?: number | undefined
   onClose: () => void
   onDone: (value: number | null) => void
 }) {
@@ -23,7 +26,7 @@ export function ChangeDialog({
   const { nameOf, whoOf, inline } = useSettingNames()
   const { seen, general, refused } = useSeenSetting(setting)
   const change = useChangeSetting()
-  const [draft, setDraft] = useState(() => draftOf(setting.value))
+  const [draft, setDraft] = useState(() => draftOf(figure ?? setting.value))
   const { id, key } = setting
   const name = nameOf(key)
   const isGeneral = setting.for === 'all'

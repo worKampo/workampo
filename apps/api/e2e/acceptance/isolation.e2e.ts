@@ -217,7 +217,8 @@ test('@id:companies-74-21 an admin only of Sede Norte gets nobody of Sede Sur, A
     'POST /api/t/:slug/people/:id/remove',
   ]
   // Ticket #768: leaving is each member's own, whatever their branch, and names nobody; leave-company.int.test.ts asks it.
-  const askedApart = [...notFoundWrites, 'POST /api/t/:slug/leave']
+  // Ticket #829: whoever may add in any branch may ask for more; ask-for-company.int.test.ts asks it, and who is named.
+  const askedApart = [...notFoundWrites, 'POST /api/t/:slug/leave', 'POST /api/t/:slug/requests']
   const writes = allWrites.filter(
     (route) => !isViewWrite(route) && !askedApart.includes(`${route.method} ${route.path}`),
   )

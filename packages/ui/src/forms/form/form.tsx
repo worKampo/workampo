@@ -1,4 +1,5 @@
 import { type ComponentProps, type FormEvent, type ReactNode, useEffect, useRef } from 'react'
+import { cx } from '../../_shared/cx'
 import { EditSurface, useEditSurface } from '../editing/edit-surface/edit-surface'
 
 const FIELDS =
@@ -81,7 +82,12 @@ export function Form({
   return element
 }
 
-// The form's buttons, right-aligned in reading order (secondary, then primary); they wrap on a narrow screen.
-export function FormActions({ children }: { children: ReactNode }) {
-  return <div className="flex flex-wrap justify-end gap-2">{children}</div>
+// The form's buttons, right-aligned in reading order (secondary, then primary); they wrap on a narrow screen. In a short
+// form inside a banner they go at the start, primary first (ticket 829).
+export function FormActions({ start = false, children }: { start?: boolean; children: ReactNode }) {
+  return (
+    <div className={cx('flex flex-wrap gap-2', start ? 'justify-start' : 'justify-end')}>
+      {children}
+    </div>
+  )
 }

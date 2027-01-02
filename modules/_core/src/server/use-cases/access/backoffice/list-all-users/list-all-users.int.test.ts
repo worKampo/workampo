@@ -1,3 +1,4 @@
+import { env } from 'cloudflare:workers'
 import { expectProblem, newEmail } from '@workampo/server/testing/api-requests'
 import { describe, expect, it } from 'vitest'
 import type { StaffRole } from '#domain/access/staff'
@@ -13,6 +14,7 @@ type Listed = {
     email: string
     company: { name: string; roleKey: string | null } | null
     companies: number
+    asksMore: boolean
   }[]
   total: number
   counts: Record<string, Record<string, number>>
@@ -121,6 +123,29 @@ describe('asking for some', () => {
       expect(
         await asked(`f.company=${company}&f.companies=some&f.language=ca,es&sort=${sort}`),
       ).toEqual([`Ana ${word}`])
+  })
+
+  it('@id:companies-829-5 who asks for more for themselves, not who is in a company that does', async () => {
+    const word = newWord()
+    const company = await addCompany('Sol Bakery')
+    const { id } = await addUser({ name: `Sara ${word}` })
+    await addUser({ name: `Nora ${word}`, companies: [{ company }] })
+    for (const [tenantId, userId] of [
+      [company, null],
+      [null, id],
+    ])
+      await env.DB_GLOBAL.prepare(
+        "INSERT INTO core_request (id, kind, subject, tenant_id, user_id, requested_by, asked, had, status, created_at) VALUES (?, 'limit', 'core.max-owned', ?, ?, 'u1', '10', '3', 'waiting', '2026-10-28T10:00:00.000Z')",
+      )
+        .bind(crypto.randomUUID(), tenantId, userId)
+        .run()
+
+    const every = await read(`?q=${word}`)
+    const some = await read(`?q=${word}&f.asks=more`)
+
+    expect(every.items.map(({ asksMore }) => asksMore)).toEqual([false, true])
+    expect(names(some)).toEqual([`Sara ${word}`])
+    expect(every.counts.asks?.more).toBeGreaterThanOrEqual(1)
   })
 
   it('takes more companies than D1 binds values', async () => {

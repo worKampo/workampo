@@ -3,8 +3,8 @@ import { useTranslation } from 'react-i18next'
 import type { UserRow } from '#app/use-cases/access/backoffice/list-all-users/list-all-users.hook'
 import { Row } from '../../../../../../web/_shared/layout/_shared/row'
 import { Stack } from '../../../../../../web/_shared/layout/_shared/stack'
-import { ActiveBadge } from './active-badge'
 import { UserCell } from './user-cell'
+import { UserState } from './user-state'
 
 // An account on a phone: whose it is and, under it, how it is and its company, or how many.
 export function UserCard({
@@ -25,7 +25,7 @@ export function UserCard({
       <UserCell row={row} query="" href={href} onOpen={onOpen} />
       <Text as="div" size="xs" tone="muted">
         <Row wrap>
-          <ActiveBadge />
+          <UserState row={row} />
           {company ? (
             <bdi>{only ?? t('users.companies_count', { count: companies })}</bdi>
           ) : (

@@ -17,5 +17,7 @@ export const allUsersList = defineList({
     company: {},
     companies: { options: USER_COMPANIES },
     language: { options: USER_LANGUAGES },
+    // A request for a higher limit waits for an answer.
+    asks: { options: ['more'] },
   },
 })

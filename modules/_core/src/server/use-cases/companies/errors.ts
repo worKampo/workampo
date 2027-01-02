@@ -45,6 +45,8 @@ const COMPANIES_ERROR_STATUS: Record<CompaniesErrorCode, number> = {
   'companies.owned_limit': 409,
   'companies.receiver_at_limit': 409,
   'companies.exception_exists': 409,
+  'companies.already_requested': 409,
+  'companies.request_answered': 409,
 }
 
 // The one error class of the companies domain: the code tells the cases apart.

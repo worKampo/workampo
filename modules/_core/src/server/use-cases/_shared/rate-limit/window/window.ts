@@ -13,6 +13,7 @@ export type CompanyChangeArea =
   | 'invitation_cancels'
   | 'invitation_accepts'
   | 'settings'
+  | 'requests'
 export type RateLimitPurpose =
   'code_request' | 'code_attempt' | 'company_create' | `${CompanyChangeArea}_change`
 export type RateLimitSubjectKind = 'email' | 'ip' | 'user' | 'company'

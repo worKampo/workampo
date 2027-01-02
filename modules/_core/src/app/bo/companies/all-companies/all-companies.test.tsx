@@ -22,6 +22,7 @@ const northwind = {
   slug: 'northwind',
   state: 'active',
   people: 8,
+  asksMore: false,
   createdAt: '2026-10-28T10:00:00.000Z',
   owner: { id: 'u0', name: 'Lucía Ortega', email: 'lucia@example.com' },
 }
@@ -31,6 +32,7 @@ const orphan = {
   altKey: 'OR2',
   name: 'Sol Bakery',
   slug: 'sol',
+  asksMore: true,
   owner: null,
 }
 
@@ -46,6 +48,7 @@ const counts = {
   state: { active: 2, deleting: 0 },
   created: { week: 1 },
   people: { alone: 0, team: 2 },
+  asks: { more: 1 },
 }
 
 // The backoffice's API with two companies; `asked` is every search the list made.
@@ -71,7 +74,7 @@ function companiesApi({ fails = false }: { fails?: boolean } = {}) {
 }
 
 describe('Clientes › Empresas', () => {
-  it('@id:companies-336-1 shows each company with its owner and state, and the three figures', async () => {
+  it('@id:companies-336-1 shows each company with its owner and state, and the figures', async () => {
     const { answer } = companiesApi()
     renderBackoffice({ path: '/companies', answer })
 
@@ -81,7 +84,9 @@ describe('Clientes › Empresas', () => {
     expect(screen.getByText('lucia@example.com')).toBeTruthy()
     expect(screen.getByText('Sin propietario')).toBeTruthy()
 
-    expect(screen.getByRole('button', { name: 'Nuevas 1 · Activas 2 · Todas 2' })).toBeTruthy()
+    expect(
+      screen.getByRole('button', { name: 'Piden más 1 · Nuevas 1 · Activas 2 · Todas 2' }),
+    ).toBeTruthy()
   })
 
   it('@id:companies-336-2 the address of a view and a search is what the list asks for', async () => {
@@ -92,6 +97,19 @@ describe('Clientes › Empresas', () => {
 
     expect(asked[0]?.get('q')).toBe('north')
     expect(asked[0]?.get('f.created')).toBe('week')
+  })
+
+  it('who asks for more says so in its row, and has its own view', async () => {
+    const { asked, answer } = companiesApi()
+    renderBackoffice({ path: '/companies?view=asking', answer })
+
+    const row = (await screen.findByRole('link', { name: 'Sol Bakery' })).closest('tr')
+    const other = screen.getByRole('link', { name: 'Northwind Logistics' }).closest('tr')
+    if (!row || !other) throw new Error('No row')
+
+    expect(asked[0]?.get('f.asks')).toBe('more')
+    expect(within(row).getByText('Pide más')).toBeTruthy()
+    expect(within(other).queryByText('Pide más')).toBeNull()
   })
 
   it('choosing a company does not open its record, and offers to print it', async () => {
@@ -139,6 +157,8 @@ describe('Clientes › Empresas', () => {
 
     await userEvent.click(people)
     expect(router.state.location.pathname).toBe('/users')
+    // Left loading, the router's timer fires once jsdom is gone.
+    await waitFor(() => expect(router.state.status).toBe('idle'))
   })
 
   it('the address of a company that does not exist says so, over the list', async () => {

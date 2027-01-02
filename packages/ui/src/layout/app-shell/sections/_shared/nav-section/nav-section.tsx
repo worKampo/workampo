@@ -8,11 +8,12 @@ import {
   useRef,
   useState,
 } from 'react'
-import { cx } from '../../../../_shared/cx'
-import { PlaceContext } from '../../app-shell.place-context'
-import { AppShellIcons } from '../../app-shell-icons'
-import { NavItem } from '../../items/_shared/nav-item'
-import { useSectionPeek } from './use-section-peek'
+import { cx } from '../../../../../_shared/cx'
+import { PlaceContext } from '../../../app-shell.place-context'
+import type { NavCountValue } from '../../../items/_shared/nav-count'
+import { NavItem } from '../../../items/_shared/nav-item'
+import { SectionEnd } from '../section-end'
+import { useSectionPeek } from '../use-section-peek'
 
 // Matches `--motion-section`: how long the options stay mounted while they fold.
 const FOLD_MS = 150
@@ -23,17 +24,20 @@ export type SectionOption = {
   current?: boolean
   /** The option the section itself opens; without one, its first. */
   landing?: boolean
+  count?: NavCountValue | undefined
   onClick?: (event: MouseEvent<HTMLAnchorElement>) => void
 }
 
 // A section of the menu: a button that opens and closes its options and never navigates. `open` is what the
 // person decided; `undefined` means open only when it holds the current page. A mouse peek opens it without
-// saying so. On the rail it is a link to its landing option. With no option, nothing is drawn.
+// saying so. On the rail it is a link to its landing option. With no option, nothing is drawn. `count`: what waits in
+// all its options, shown while they are not.
 export function NavSection({
   id,
   icon,
   label,
   options,
+  count,
   open,
   onOpenChange,
 }: {
@@ -41,6 +45,7 @@ export function NavSection({
   icon: ReactNode
   label: string
   options: SectionOption[]
+  count?: NavCountValue | undefined
   open?: boolean | undefined
   onOpenChange?: (open: boolean) => void
 }) {
@@ -122,6 +127,7 @@ export function NavSection({
         icon={icon}
         label={label}
         current={holdsCurrent}
+        count={count}
       />
     )
 
@@ -160,14 +166,7 @@ export function NavSection({
           {icon}
         </span>
         <span className="truncate">{label}</span>
-        <span
-          className={cx(
-            'ms-auto flex shrink-0 motion-safe:transition-transform motion-safe:duration-(--motion-section)',
-            expanded && 'rotate-180',
-          )}
-        >
-          {AppShellIcons.chevron}
-        </span>
+        <SectionEnd expanded={expanded} count={count} />
       </button>
       {mounted && (
         <div
@@ -186,6 +185,7 @@ export function NavSection({
                 onClick={option.onClick}
                 label={option.label}
                 current={option.current ?? false}
+                count={option.count}
               />
             ))}
           </div>

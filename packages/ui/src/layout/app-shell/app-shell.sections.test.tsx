@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { PlaceContext } from './app-shell.place-context'
-import { NavSection } from './sections/_shared/nav-section'
+import { NavSection } from './sections/_shared/nav-section/nav-section'
 import {
   COMPANY_PAGES,
   clickWithMouse,

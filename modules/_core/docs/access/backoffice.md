@@ -82,16 +82,19 @@ Example: Dejar el equipo con la sesión abierta
   Then vuelvo a la pantalla de entrar
 ```
 
-### El Inicio saluda y dice mi papel, y el menú enseña solo lo que ya existe
+### El Inicio saluda, dice mi papel y lo que hay pendiente, y el menú enseña solo lo que ya existe
 
 - El menú es el de la app: se recoge y se abre igual, y el navegador recuerda cómo lo dejé. Hoy tiene Inicio; «Clientes», con [Empresas](../companies/backoffice.md) y [Usuarios](users.md); y «Plataforma», con [Configuración](../companies/limits-backoffice.md).
 - «Recientes» funciona como [el de la app](../companies/menu.md#recientes): se pliega, y el navegador recuerda si está abierto. Ni Inicio ni Mi cuenta cuentan.
 - Donde la app pone la empresa, pone «BO» junto al nombre, para no confundirlos. También lo dice la pantalla de carga.
 - Los tres papeles ven lo mismo.
+- Lo pendiente son las empresas y las cuentas que [piden más](../companies/limits-backoffice.md#a-quien-pide-más-se-le-amplía-o-se-le-responde-por-qué-no). En Inicio hay una línea para las empresas y otra para las cuentas, con cuántas son y la que lleva más tiempo esperando. Cada una lleva a su lista, solo con esas. Sin ninguna, dice «No hay nada pendiente».
+- En el menú, Empresas y Usuarios llevan ese número, y «Clientes» la suma cuando está plegado. Cada empresa o cuenta cuenta una vez, aunque pida varias cosas.
+- El número se pone al día solo y se quita al responder, no al mirarlo. No es una notificación: lo ven todos hasta que alguien responde.
 - El menú de usuario lleva a «Mi cuenta», cambia el idioma y el tema, y cierra la sesión.
 - La ayuda y los textos legales son los de la app y se abren en su dirección.
 
-Último ticket: #342
+Último ticket: #829
 
 ### «Mi cuenta» enseña mi nombre, mi email y mi idioma, los mismos que en la app, y mi papel en el equipo
 

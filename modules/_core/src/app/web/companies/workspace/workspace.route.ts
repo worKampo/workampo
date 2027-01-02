@@ -39,7 +39,7 @@ const structureRoute = createRoute({
     // The list's search, filters and view are in the address: each change of them asks for nothing.
     if (cause === 'stay') return
     await Promise.all([
-      loadTexts('structure', 'lists', 'history'),
+      loadTexts('structure', 'lists', 'history', 'asking'),
       import('./structure/saved-views/saved-views.loader').then(({ loadStructure }) =>
         loadStructure(context, params.slug),
       ),
@@ -92,7 +92,7 @@ const teamRoute = createRoute({
   loader: async ({ context, params, location, cause }) => {
     if (cause === 'stay') return
     await Promise.all([
-      loadTexts('team', 'lists', 'history', 'roles'),
+      loadTexts('team', 'lists', 'history', 'roles', 'asking'),
       import('./team/team.loader').then(({ loadTeam }) =>
         loadTeam(context, { slug: params.slug, search: location.search }),
       ),

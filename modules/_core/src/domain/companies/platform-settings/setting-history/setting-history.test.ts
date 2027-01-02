@@ -13,6 +13,7 @@ describe('what the history keeps of a setting', () => {
     { step: { kind: 'created', after: null }, before: null, after: 'none' },
     { step: { kind: 'changed', before: 50, after: null }, before: '50', after: 'none' },
     { step: { kind: 'removed', before: null }, before: 'none', after: null },
+    { step: { kind: 'kept', asked: 300, max: 200 }, before: '300', after: '200' },
   ])('$step.kind: no limit is not the same as nothing', ({ step, before, after }) => {
     const changes = stepChanges('core.max-people', step)
 

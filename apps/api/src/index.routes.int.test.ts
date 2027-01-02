@@ -78,6 +78,7 @@ const CREATE_BODIES: Record<string, unknown> = {
     defaultLanguage: 'es',
     userName: 'Ana',
   },
+  'POST /api/requests': { key: 'core.max-owned', asked: 10 },
   'POST /api/t/:slug/units': { parentId: crypto.randomUUID(), name: 'Almacén Este', kind: 'Área' },
   'POST /api/t/:slug/views': {
     table: 'core.units',
@@ -91,6 +92,7 @@ const CREATE_BODIES: Record<string, unknown> = {
     unitId: crypto.randomUUID(),
     roleKey: 'member',
   },
+  'POST /api/t/:slug/requests': { key: 'core.max-places', asked: 300 },
   'POST /api/t/:slug/people/:personId/accesses': {
     unitId: crypto.randomUUID(),
     roleKey: 'member',

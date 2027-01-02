@@ -5,9 +5,10 @@ import type {
   CompanyRow,
 } from '#app/use-cases/companies/backoffice/list-all-companies/list-all-companies.hook'
 import { COMPANY_SIZES, COMPANY_STATES } from '#domain/companies/all-companies-list'
+import { AsksMoreBadge } from '../../../../../_shared/limits/asks-more-badge'
 import { StateBadge } from '../../_shared/state-badge'
 
-// State, when it was created and whether somebody else is in it.
+// State, when it was created, whether somebody else is in it and whether it asks for a higher limit.
 export const companiesFilters = (t: TFunction<'backoffice'>): ListFilterGroup<CompanyRow>[] => [
   {
     id: 'state',
@@ -27,6 +28,11 @@ export const companiesFilters = (t: TFunction<'backoffice'>): ListFilterGroup<Co
     id: 'people',
     label: t('companies.list.people'),
     options: COMPANY_SIZES.map((size) => ({ value: size, label: t(`companies.filters.${size}`) })),
+  },
+  {
+    id: 'asks',
+    label: t('asking.filter'),
+    options: [{ value: 'more', label: t('asking.badge'), badge: <AsksMoreBadge /> }],
   },
 ]
 

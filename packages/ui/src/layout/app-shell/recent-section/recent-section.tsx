@@ -1,7 +1,7 @@
 import { type ReactNode, useContext } from 'react'
 import { cx } from '../../../_shared/cx'
 import { PlaceContext } from '../app-shell.place-context'
-import { NavSection, type SectionOption } from '../sections/_shared/nav-section'
+import { NavSection, type SectionOption } from '../sections/_shared/nav-section/nav-section'
 
 // «Recientes», above the account in the foot: the last pages the person opened. It has the form and the fold of
 // a section of the menu (`NavSection`): a row with its icon, its name and the arrow, and the pages indented below,

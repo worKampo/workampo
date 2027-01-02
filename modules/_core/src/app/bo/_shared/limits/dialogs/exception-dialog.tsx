@@ -12,14 +12,17 @@ import { AskDialog } from './_shared/ask-dialog'
 
 // «Cambiar el límite de X» from the record of who still has the general one: it is their exception that is created, and
 // the general one stays. One Idempotency-Key per attempt: a retry of the same one cannot create two.
+// `figure`: the one it opens with, when they asked for it.
 export function ExceptionDialog({
   limit,
   owner,
+  figure,
   onClose,
   onDone,
 }: {
   limit: LimitUse
   owner: Pick<SettingRow, 'company' | 'person'>
+  figure?: number | undefined
   onClose: () => void
   onDone: (value: number | null) => void
 }) {
@@ -29,7 +32,7 @@ export function ExceptionDialog({
   const toast = useToast()
   const create = useCreateException()
   const attempt = useRef<{ signature: string; key: string } | null>(null)
-  const [draft, setDraft] = useState(() => draftOf(limit.value))
+  const [draft, setDraft] = useState(() => draftOf(figure ?? limit.value))
   const { id, key, general } = limit
   const sent = changeIn(key, draft)
 

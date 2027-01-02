@@ -2,6 +2,7 @@ import type { Language } from '@workampo/i18n'
 import caAccess from './locales/ca/access.json' with { type: 'json' }
 import caAccount from './locales/ca/account.json' with { type: 'json' }
 import caApi from './locales/ca/api.json' with { type: 'json' }
+import caAsking from './locales/ca/asking.json' with { type: 'json' }
 import caBackoffice from './locales/ca/backoffice.json' with { type: 'json' }
 import caCommon from './locales/ca/common.json' with { type: 'json' }
 import caCompanies from './locales/ca/companies.json' with { type: 'json' }
@@ -18,6 +19,7 @@ import caTeam from './locales/ca/team.json' with { type: 'json' }
 import enAccess from './locales/en/access.json' with { type: 'json' }
 import enAccount from './locales/en/account.json' with { type: 'json' }
 import enApi from './locales/en/api.json' with { type: 'json' }
+import enAsking from './locales/en/asking.json' with { type: 'json' }
 import enBackoffice from './locales/en/backoffice.json' with { type: 'json' }
 import enCommon from './locales/en/common.json' with { type: 'json' }
 import enCompanies from './locales/en/companies.json' with { type: 'json' }
@@ -34,6 +36,7 @@ import enTeam from './locales/en/team.json' with { type: 'json' }
 import esAccess from './locales/es/access.json' with { type: 'json' }
 import esAccount from './locales/es/account.json' with { type: 'json' }
 import esApi from './locales/es/api.json' with { type: 'json' }
+import esAsking from './locales/es/asking.json' with { type: 'json' }
 import esBackoffice from './locales/es/backoffice.json' with { type: 'json' }
 import esCommon from './locales/es/common.json' with { type: 'json' }
 import esCompanies from './locales/es/companies.json' with { type: 'json' }
@@ -55,6 +58,7 @@ export const resources = {
     access: enAccess,
     account: enAccount,
     api: enApi,
+    asking: enAsking,
     backoffice: enBackoffice,
     common: enCommon,
     companies: enCompanies,
@@ -73,6 +77,7 @@ export const resources = {
     access: esAccess,
     account: esAccount,
     api: esApi,
+    asking: esAsking,
     backoffice: esBackoffice,
     common: esCommon,
     companies: esCompanies,
@@ -91,6 +96,7 @@ export const resources = {
     access: caAccess,
     account: caAccount,
     api: caApi,
+    asking: caAsking,
     backoffice: caBackoffice,
     common: caCommon,
     companies: caCompanies,

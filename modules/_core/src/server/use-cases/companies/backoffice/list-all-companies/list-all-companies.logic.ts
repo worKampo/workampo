@@ -7,10 +7,9 @@ const DAY_MS = 24 * 60 * 60 * 1000
 
 export async function listAllCompanies(env: GlobalDbEnv, query: ListQuery) {
   const newSince = new Date(Date.now() - NEW_COMPANY_DAYS * DAY_MS).toISOString()
-  const { rows, total, byState, bySize, newCompanies } = await allCompaniesRepo(env).page({
-    query,
-    newSince,
-  })
+  const { rows, total, byState, bySize, newCompanies, askingMore } = await allCompaniesRepo(
+    env,
+  ).page({ query, newSince })
 
   return {
     items: rows.map(({ ownerId, ownerName, ownerEmail, ...company }) => ({
@@ -25,6 +24,7 @@ export async function listAllCompanies(env: GlobalDbEnv, query: ListQuery) {
       state: byState,
       people: bySize,
       created: [{ value: 'week', count: newCompanies }],
+      asks: [{ value: 'more', count: askingMore }],
     }),
   }
 }

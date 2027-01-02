@@ -11,8 +11,10 @@ const ITEMS = [
   { id: 'otros', label: 'Otros' },
 ]
 
-it('a tab with something to look at says what after its name', () => {
-  const notice = { tone: 'warning' as const, text: 'cerca del límite' }
+it.each([
+  { tone: 'warning' as const, text: 'cerca del límite', sign: true },
+  { tone: 'info' as const, text: 'pide más', sign: false },
+])('a tab with something to look at says what after its name: $text', ({ sign, ...notice }) => {
   render(
     <Tabs
       items={[
@@ -26,8 +28,8 @@ it('a tab with something to look at says what after its name', () => {
   )
 
   expect(screen.getByRole('tab', { name: 'General' })).toBeTruthy()
-  const tab = screen.getByRole('tab', { name: /^Límites\s*, cerca del límite$/ })
-  expect(tab.querySelector('svg')).toBeTruthy()
+  const tab = screen.getByRole('tab', { name: new RegExp(`^Límites\\s*, ${notice.text}$`) })
+  expect(tab.querySelector('svg') !== null).toBe(sign)
 })
 
 function Harness({ onChange = () => {} }: { onChange?: (id: string) => void }) {

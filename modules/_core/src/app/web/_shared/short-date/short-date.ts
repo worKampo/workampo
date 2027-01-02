@@ -56,6 +56,13 @@ export function timeAgo(
   return inside ? ago : capital(ago, language)
 }
 
+// The day something happened, inside a phrase: «hoy», «ayer», «hace 3 días».
+export const daysAgo = (date: Date, { language, now }: { language: string; now: Date }) =>
+  new Intl.RelativeTimeFormat(language, { numeric: 'auto' }).format(
+    Math.min(0, dayOf(date) - dayOf(now)),
+    'day',
+  )
+
 // A moment close to today inside a phrase, in words and with its date: «mañana, 9 dic», with the year when it is another
 // one, and with the time when less than a day is left: «hoy, 9 dic, 18:00».
 export function nearDay(date: Date, { language, now }: { language: string; now: Date }) {

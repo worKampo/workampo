@@ -103,7 +103,7 @@
     "loading": "Cargando el formulario…",
     "full_title_one": "Has llegado al límite: tu empresa tiene {{count, number}} lugar.",
     "full_title_other": "Has llegado al límite: tu empresa tiene {{count, number}} lugares.",
-    "full_text": "Cuentan también los desactivados. Puedes cambiar los que ya tienes."
+    "full_text": "Puedes cambiar los que ya tienes. Para añadir otro, pídenos más."
   },
   "move": {
     "title": "Mover {{name}}",

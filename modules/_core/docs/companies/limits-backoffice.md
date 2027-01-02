@@ -113,6 +113,34 @@ Example: La empresa no ve el cambio
   Then no hay ninguna entrada de ese cambio
 ```
 
+### A quien pide más se le amplía o se le responde por qué no
+
+- Una empresa pide más personas o más lugares, y una persona más empresas en propiedad: [cómo se pide](limits.md#quien-llega-a-un-límite-puede-pedir-más).
+- Guardar una cifra para esa empresa o esa persona resuelve su petición, aunque sea menos de lo que pedía, y también si se hace desde Configuración.
+- Cambiar el general resuelve las de quienes no tienen una excepción y consiguen así todo lo que pedían. Las demás siguen esperando.
+- Quitar una excepción no responde a nadie.
+- Dejarlo como está pide un motivo, y ese sí lo lee quien lo pidió. Puede volver a pedir.
+- Las dos respuestas quedan en el historial de su ficha, con quién del equipo y el motivo.
+- Responden los tres papeles. Si otra persona del equipo ya respondió, la API contesta 409 `companies.request_answered`.
+
+Último ticket: #829
+
+```gherkin
+@id:companies-829-3
+Example: Ampliar
+  Given "Sol Bakery" está en su límite de 3 lugares y pide 10
+  When el equipo lo amplía a 8
+  Then deja de estar entre las que piden más
+  And "Sol Bakery" puede añadir lugares hasta 8
+
+@id:companies-829-4
+Example: Dejar como está
+  Given "Sol Bakery" pide 10 lugares
+  When el equipo la deja como está con un motivo
+  Then deja de estar entre las que piden más
+  And quien intenta añadir un lugar lee el motivo y puede volver a pedir
+```
+
 ## Terms
 
 - [company](../../../../docs/glossary.md#company)
@@ -120,5 +148,5 @@ Example: La empresa no ve el cambio
 
 ## Out of scope
 
-- Pedir más desde la app: no existe todavía.
+- Avisar de la respuesta a quien pidió más: la lee al volver a la pantalla donde la pidió.
 - Los planes y sus límites: [`billing`](../billing.md).

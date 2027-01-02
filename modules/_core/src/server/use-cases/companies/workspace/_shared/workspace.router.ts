@@ -9,6 +9,7 @@ import { listPeopleRoute } from '../../history/list-people/list-people.route'
 import { readEntryRoute } from '../../history/read-entry/read-entry.route'
 import { undoChangeRoute } from '../../history/undo-change/undo-change.route'
 import { invitationsRouter } from '../../invitations/_shared/invitations.router'
+import { askForCompanyRoute } from '../../limit-requests/ask-for-company/ask-for-company.route'
 import { changeAccessRoute } from '../../members/change-access/change-access.route'
 import { giveAccessRoute } from '../../members/give-access/give-access.route'
 import { listMembersRoute } from '../../members/list-members/list-members.route'
@@ -41,6 +42,7 @@ export const workspaceRouter = new Hono<AppEnv>()
   .route('/', readEntryRoute)
   .route('/', undoChangeRoute)
   .route('/', invitationsRouter)
+  .route('/', askForCompanyRoute)
   .route('/', listMembersRoute)
   .route('/', personSummaryRoute)
   .route('/', giveAccessRoute)

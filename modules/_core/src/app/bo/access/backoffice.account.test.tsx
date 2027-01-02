@@ -35,6 +35,8 @@ function open({
   const { router } = renderBackoffice({
     path,
     answer: async (request) => {
+      if (new URL(request.url).pathname === '/api/requests')
+        return new Response(null, { status: 404 })
       if (request.method === 'PATCH') {
         const body = await request.json<object>()
         sent.push(body)

@@ -37,6 +37,11 @@ export function useSettingNames() {
           return t('platform_settings.history.created', { value: inline(step.after) })
         if (step.kind === 'removed')
           return t('platform_settings.history.removed', { value: inline(step.before) })
+        if (step.kind === 'kept')
+          return t('platform_settings.history.kept', {
+            asked: inline(step.asked),
+            max: inline(step.max),
+          })
 
         return t('platform_settings.history.changed', {
           before: inline(step.before),

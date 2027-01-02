@@ -1,0 +1,30 @@
+{
+  "limit_notice": {
+    "ask": "Pedir más",
+    "asked_by": "{{name}} ya pidió más {{when}}.",
+    "asked_by_me": "Ya pediste más {{when}}.",
+    "asked_by_someone": "Alguien ya pidió más {{when}}.",
+    "asked_text": "Cuando lo ampliemos, podrás seguir desde aquí. Mientras tanto, todo lo que tienes funciona igual.",
+    "kept": {
+      "people_one": "Por ahora el límite sigue en {{count, number}} persona.",
+      "people_other": "Por ahora el límite sigue en {{count, number}} personas.",
+      "places_one": "Por ahora el límite sigue en {{count, number}} lugar.",
+      "places_other": "Por ahora el límite sigue en {{count, number}} lugares.",
+      "companies_one": "Por ahora el límite sigue en {{count, number}} empresa en propiedad.",
+      "companies_other": "Por ahora el límite sigue en {{count, number}} empresas en propiedad."
+    },
+    "answer": "Respuesta a tu petición: «{{answer}}»",
+    "total": {
+      "people": "¿Cuántas personas necesitas en total?",
+      "places": "¿Cuántos lugares necesitas en total?",
+      "companies": "¿Cuántas empresas necesitas en total?"
+    },
+    "more_than": "Más de {{max}}.",
+    "at_most": "Un número, como mucho {{max}}.",
+    "purpose": "¿Para qué? (opcional)",
+    "send": "Enviar petición",
+    "cancel": "Cancelar",
+    "sent": "Petición enviada",
+    "changed": "No se ha enviado: el límite ha cambiado. Revisa la cifra."
+  }
+}

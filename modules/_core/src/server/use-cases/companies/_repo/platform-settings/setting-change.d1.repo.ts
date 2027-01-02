@@ -1,28 +1,19 @@
-import { newId } from '@workampo/server/crypto/uuid'
 import { globalDb } from '@workampo/server/db/d1-global-db'
 import { rethrowUniqueViolation } from '@workampo/server/db/unique-violation-error'
-import { and, eq, isNull, type SQL, sql } from 'drizzle-orm'
-import {
-  SETTING_ACTIONS,
-  type SettingStep,
-  stepChanges,
-} from '#domain/companies/platform-settings/setting-history/setting-history'
-import { staffAuditEvents, supportAuditEvents } from '#server/db/schema/global-audit.d1'
+import { and, eq, isNull, sql } from 'drizzle-orm'
 import { platformSettings } from '#server/db/schema/global-settings.d1'
-import { type AuditActor, rowExists, selectRow } from '../../../_shared/_repo/audit-event.d1.repo'
+import { rowExists } from '../../../_shared/_repo/audit-event.d1.repo'
 import { isVersion, nextVersion } from '../../../_shared/_repo/row-version.d1.repo'
+import { forgetAnswers, grantRequests } from './request-answer.d1.repo'
+import { type SettingTarget, type SettingWrite, settingEntry } from './setting-entry.d1.repo'
 
 // A general setting nobody has changed has no row, and is read at the version a row is born with.
 export const UNCHANGED_VERSION = 1
 
-// For whom a setting is: neither, everyone; one of them, that company or person; both, that person in that company.
-export type SettingTarget = { key: string; tenantId: string | null; userId: string | null }
-
 // A setting as it was read: it is only written while it is still so.
 export type SettingRow = SettingTarget & { id: string; value: string | null; version: number }
 
-type Write = { step: SettingStep; reason: string; by: AuditActor; at: string }
-type ValueWrite = Write & { value: number | null }
+type ValueWrite = SettingWrite & { value: number | null }
 
 const ROW = {
   id: platformSettings.id,
@@ -35,7 +26,8 @@ const ROW = {
 
 const stored = (figure: number | null) => (figure === null ? null : String(figure))
 
-// Writes a setting with its entry of the history in one `batch()`, both or neither.
+// Writes a setting with its entry of the history in one `batch()`, both or neither. A figure also answers who was waiting
+// for more, and any change forgets why it was left as it was before.
 export function settingChangeRepo(env: { DB_GLOBAL: D1Database }) {
   const db = globalDb(env)
 
@@ -78,7 +70,9 @@ export function settingChangeRepo(env: { DB_GLOBAL: D1Database }) {
       const isGeneral = target.tenantId === null && target.userId === null
       await db
         .batch([
-          entry(db, { target, write, when: sql`1` }),
+          settingEntry(db, { target, write, when: sql`1` }),
+          grantRequests(db, { target, write, when: sql`1` }),
+          forgetAnswers(db, { target, when: sql`1` }),
           db.insert(platformSettings).values({
             ...target,
             id,
@@ -95,8 +89,11 @@ export function settingChangeRepo(env: { DB_GLOBAL: D1Database }) {
     // False when it is no longer as it was read: then nothing is written.
     change: async (row: SettingRow, write: ValueWrite): Promise<boolean> => {
       const { at, by, value } = write
-      const [, changed] = await db.batch([
-        entry(db, { target: row, write, when: rowExists(platformSettings, asRead(row)) }),
+      const when = rowExists(platformSettings, asRead(row))
+      const [, , , changed] = await db.batch([
+        settingEntry(db, { target: row, write, when }),
+        grantRequests(db, { target: row, write, when }),
+        forgetAnswers(db, { target: row, when }),
         db
           .update(platformSettings)
           .set({
@@ -112,9 +109,11 @@ export function settingChangeRepo(env: { DB_GLOBAL: D1Database }) {
     },
 
     // The same.
-    remove: async (row: SettingRow, write: Write): Promise<boolean> => {
-      const [, removed] = await db.batch([
-        entry(db, { target: row, write, when: rowExists(platformSettings, asRead(row)) }),
+    remove: async (row: SettingRow, write: SettingWrite): Promise<boolean> => {
+      const when = rowExists(platformSettings, asRead(row))
+      const [, , removed] = await db.batch([
+        settingEntry(db, { target: row, write, when }),
+        forgetAnswers(db, { target: row, when }),
         db.delete(platformSettings).where(asRead(row)),
       ])
 
@@ -125,38 +124,3 @@ export function settingChangeRepo(env: { DB_GLOBAL: D1Database }) {
 
 const asRead = ({ id, version }: SettingRow) =>
   and(eq(platformSettings.id, id), isVersion(platformSettings.version, version))
-
-type Entry = { target: SettingTarget; write: Write; when: SQL }
-
-// What is done in a company goes with the rest support does there; what is about a person or everyone, apart.
-function entry(db: ReturnType<typeof globalDb>, { target, write, when }: Entry) {
-  const { key, tenantId, userId } = target
-  const { step, reason, by, at } = write
-  const common = {
-    id: newId(),
-    actorId: by.userId,
-    action: SETTING_ACTIONS[step.kind],
-    changes: JSON.stringify(stepChanges(key, step)),
-    reason,
-    requestId: by.requestId,
-    createdAt: at,
-  }
-  if (tenantId === null) {
-    const row = selectRow(staffAuditEvents, {
-      ...common,
-      targetType: userId === null ? 'setting' : 'user',
-      targetId: userId ?? key,
-    })
-
-    return db.insert(staffAuditEvents).select(sql`${row} WHERE ${when}`)
-  }
-  const row = selectRow(supportAuditEvents, {
-    ...common,
-    tenantId,
-    targetType: userId === null ? 'company' : 'member',
-    targetId: userId ?? tenantId,
-    consequences: '[]',
-  })
-
-  return db.insert(supportAuditEvents).select(sql`${row} WHERE ${when}`)
-}

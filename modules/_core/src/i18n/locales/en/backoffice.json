@@ -16,7 +16,11 @@
     "support": "Support"
   },
   "home": {
-    "role": "{{role}} in the {{appName}} team"
+    "role": "{{role}} in the {{appName}} team",
+    "left_one": "You have {{count}} thing to do",
+    "left_other": "You have {{count}} things to do",
+    "nothing_left": "Nothing left to do",
+    "to_do": "To do"
   },
   "account": {
     "role": "Role",
@@ -117,7 +121,8 @@
       "noun_plural": "accounts",
       "noun_none": "No account matches",
       "empty_text": "Try another name or email, or remove the filters.",
-      "all": "All accounts"
+      "all": "All accounts",
+      "all_figure": "All"
     },
     "record": {
       "title": "Account",
@@ -198,7 +203,8 @@
       "loading": "Loading the history",
       "load_error": "The history could not be loaded.",
       "more_one": "See {{count}} more",
-      "more_other": "See {{count}} more"
+      "more_other": "See {{count}} more",
+      "kept": "Asked for {{asked}} and it was left at {{max}}."
     },
     "limits": {
       "title": "Limits",
@@ -213,7 +219,8 @@
       "near": "Near the limit",
       "full": "Full",
       "near_notice": "something is near its limit",
-      "full_notice": "something is full"
+      "full_notice": "something is full",
+      "asked_notice": "asks for more"
     },
     "form": {
       "limit": "Limit",
@@ -260,6 +267,41 @@
       "saving": "Creating…",
       "discard": "The exception you have written will not be created.",
       "done": "Exception created for {{who}}"
+    },
+    "request": {
+      "label": "Request about {{name}}",
+      "asks": "Asks for {{asked}}",
+      "purpose": "\"{{purpose}}\"",
+      "raise": "Raise…",
+      "keep": "Leave as it is…"
+    },
+    "keep": {
+      "title": "Leave the limit as it is",
+      "text": "{{who}} asked for {{asked}}. They stay at {{max}} and can ask again.",
+      "reason_company": "The company reads it as the answer to its request.",
+      "reason_person": "The person reads it as the answer to their request.",
+      "placeholder": "Why not for now",
+      "confirm": "Answer",
+      "done": "Answer sent: {{who}} stays at {{max}}"
+    }
+  },
+  "asking": {
+    "badge": "Asks for more",
+    "figure": "Ask for more",
+    "companies": "Companies asking for more",
+    "people": "Accounts asking for more",
+    "filter": "Limits",
+    "count_one": "{{count}} asks for more",
+    "count_other": "{{count}} ask for more",
+    "companies_ask_one": "{{count}} company asks for more",
+    "companies_ask_other": "{{count}} companies ask for more",
+    "people_ask_one": "{{count}} account asks for more",
+    "people_ask_other": "{{count}} accounts ask for more",
+    "and_more": "{{name}} and {{count}} more",
+    "wants": {
+      "people": "{{name}} · {{asked}} people instead of {{had}}",
+      "places": "{{name}} · {{asked}} places instead of {{had}}",
+      "companies": "{{name}} · {{asked}} companies instead of {{had}}"
     }
   }
 }

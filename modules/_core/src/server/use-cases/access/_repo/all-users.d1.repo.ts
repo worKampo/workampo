@@ -8,6 +8,8 @@ import { companies, users } from '#server/db/schema/global.d1'
 import { memberships } from '#server/db/schema/global-memberships.d1'
 
 const language = sql<string>`coalesce(${users.language}, ${sql.raw(`'${NONE}'`)})`
+// Asks for a higher limit of their own, and nobody has answered yet.
+const asksMore = sql`EXISTS (SELECT 1 FROM core_request r WHERE r.user_id = core_user.id AND r.kind = 'limit' AND r.status = 'waiting')`
 
 // Every account with its companies, for worKampo's team only: nothing here is tied to one company, so no route of the
 // app may use it. Only DB_GLOBAL is read (ADR-0095): the role is its copy. Who is leaving a company is no longer in it.
@@ -79,6 +81,7 @@ export function allUsersRepo(env: { DB_GLOBAL: D1Database }) {
         company: companyIds = [],
         companies: having = [],
         language: languages = [],
+        asks = [],
       } = query.filters
       // As one value: D1 binds at most 100, and the address may bring more.
       const inCompanies = sql`${users.id} IN (SELECT m.user_id FROM core_user_membership m WHERE m.status <> 'leaving' AND m.tenant_id IN (SELECT value FROM json_each(${JSON.stringify(companyIds)})))`
@@ -87,10 +90,11 @@ export function allUsersRepo(env: { DB_GLOBAL: D1Database }) {
         companyIds.length > 0 ? inCompanies : undefined,
         having.length > 0 ? inArray(some, having) : undefined,
         languages.length > 0 ? inArray(language, languages) : undefined,
+        asks.length > 0 ? asksMore : undefined,
         // Apart, not one text: D1 limits how deep an expression goes, and only the names have accents.
         or(listSearch(foldedColumn(users.name), q), listSearch(users.email, q)),
       )
-      const [rows, [counted], bySome, byLanguage, inCompany] = await db.batch([
+      const [rows, [counted], bySome, byLanguage, inCompany, [asking]] = await db.batch([
         db
           .with(held)
           .select({
@@ -102,6 +106,7 @@ export function allUsersRepo(env: { DB_GLOBAL: D1Database }) {
             companyName: held.name,
             companyRole: held.roleKey,
             companies: held.total,
+            asksMore: asksMore.mapWith(Boolean).as('asks_more'),
           })
           .from(users)
           .leftJoin(held, first)
@@ -137,9 +142,17 @@ export function allUsersRepo(env: { DB_GLOBAL: D1Database }) {
           .where(ne(memberships.status, 'leaving'))
           .groupBy(companies.id)
           .orderBy(foldedColumn(companies.name), companies.id),
+        db.select({ count: count() }).from(users).where(asksMore),
       ])
 
-      return { rows, total: counted?.total ?? 0, bySome, byLanguage, inCompany }
+      return {
+        rows,
+        total: counted?.total ?? 0,
+        bySome,
+        byLanguage,
+        inCompany,
+        askingMore: asking?.count ?? 0,
+      }
     },
   }
 }

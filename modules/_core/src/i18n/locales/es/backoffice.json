@@ -16,7 +16,11 @@
     "support": "Soporte"
   },
   "home": {
-    "role": "{{role}} del equipo de {{appName}}"
+    "role": "{{role}} del equipo de {{appName}}",
+    "left_one": "Tienes {{count}} cosa para hacer",
+    "left_other": "Tienes {{count}} cosas para hacer",
+    "nothing_left": "No hay nada pendiente",
+    "to_do": "Para hacer"
   },
   "account": {
     "role": "Rol",
@@ -117,7 +121,8 @@
       "noun_plural": "cuentas",
       "noun_none": "Ninguna cuenta coincide",
       "empty_text": "Prueba con otro nombre o email, o quita los filtros.",
-      "all": "Todas las cuentas"
+      "all": "Todas las cuentas",
+      "all_figure": "Todas"
     },
     "record": {
       "title": "Cuenta",
@@ -198,7 +203,8 @@
       "loading": "Cargando el historial",
       "load_error": "No se ha podido cargar el historial.",
       "more_one": "Ver {{count}} más",
-      "more_other": "Ver {{count}} más"
+      "more_other": "Ver {{count}} más",
+      "kept": "Pidió {{asked}} y se dejó en {{max}}."
     },
     "limits": {
       "title": "Límites",
@@ -213,7 +219,8 @@
       "near": "Cerca del límite",
       "full": "Lleno",
       "near_notice": "algo está cerca del límite",
-      "full_notice": "algo está lleno"
+      "full_notice": "algo está lleno",
+      "asked_notice": "pide más"
     },
     "form": {
       "limit": "Límite",
@@ -260,6 +267,41 @@
       "saving": "Creando…",
       "discard": "La excepción que has escrito no se creará.",
       "done": "Excepción creada para {{who}}"
+    },
+    "request": {
+      "label": "Petición de {{name}}",
+      "asks": "Pide {{asked}}",
+      "purpose": "«{{purpose}}»",
+      "raise": "Ampliar…",
+      "keep": "Dejar como está…"
+    },
+    "keep": {
+      "title": "Dejar el límite como está",
+      "text": "{{who}} pidió {{asked}}. Sigue en {{max}} y puede volver a pedirlo.",
+      "reason_company": "Lo lee la empresa como respuesta a su petición.",
+      "reason_person": "Lo lee la persona como respuesta a su petición.",
+      "placeholder": "Por qué por ahora no",
+      "confirm": "Responder",
+      "done": "Respuesta enviada: {{who}} sigue en {{max}}"
+    }
+  },
+  "asking": {
+    "badge": "Pide más",
+    "figure": "Piden más",
+    "companies": "Empresas que piden más",
+    "people": "Cuentas que piden más",
+    "filter": "Límites",
+    "count_one": "{{count}} pide más",
+    "count_other": "{{count}} piden más",
+    "companies_ask_one": "{{count}} empresa pide más",
+    "companies_ask_other": "{{count}} empresas piden más",
+    "people_ask_one": "{{count}} cuenta pide más",
+    "people_ask_other": "{{count}} cuentas piden más",
+    "and_more": "{{name}} y {{count}} más",
+    "wants": {
+      "people": "{{name}} · {{asked}} personas en vez de {{had}}",
+      "places": "{{name}} · {{asked}} lugares en vez de {{had}}",
+      "companies": "{{name}} · {{asked}} empresas en vez de {{had}}"
     }
   }
 }

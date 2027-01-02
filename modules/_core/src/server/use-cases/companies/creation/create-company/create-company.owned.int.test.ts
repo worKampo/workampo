@@ -46,7 +46,7 @@ async function usageOf(token: string) {
 describe('the companies a person may own', () => {
   it('@id:companies-827-4 at the limit no other is created, and they still enter theirs', async () => {
     const { token, userId, slugs } = await owner({ owned: 2, max: 2 })
-    expect(await usageOf(token)).toEqual({ used: 2, max: 2 })
+    expect(await usageOf(token)).toMatchObject({ used: 2, max: 2 })
     const slug = newSlug()
 
     await expectProblem(await post(token, { body: { ...valid, slug } }), FULL)
@@ -61,9 +61,9 @@ describe('the companies a person may own', () => {
     const admin = await addMember(company, { roles: [{ role: 'admin' }] })
     await changeLimitTo(1, { key, userId: admin.userId })
 
-    expect(await usageOf(admin.token)).toEqual({ used: 0, max: 1 })
+    expect(await usageOf(admin.token)).toMatchObject({ used: 0, max: 1 })
     expect((await post(admin.token, { body: { ...valid, slug: newSlug() } })).status).toBe(201)
-    expect(await usageOf(admin.token)).toEqual({ used: 1, max: 1 })
+    expect(await usageOf(admin.token)).toMatchObject({ used: 1, max: 1 })
   })
 
   it('a company being deleted no longer counts', async () => {
@@ -72,7 +72,7 @@ describe('the companies a person may own', () => {
       .bind(slugs[0])
       .run()
 
-    expect(await usageOf(token)).toEqual({ used: 0, max: 1 })
+    expect(await usageOf(token)).toMatchObject({ used: 0, max: 1 })
     expect((await post(token, { body: { ...valid, slug: newSlug() } })).status).toBe(201)
   })
 
@@ -80,7 +80,7 @@ describe('the companies a person may own', () => {
     const { token } = await owner({ owned: 1, max: null })
 
     expect((await post(token, { body: { ...valid, slug: newSlug() } })).status).toBe(201)
-    expect(await usageOf(token)).toEqual({ used: 2, max: null })
+    expect(await usageOf(token)).toMatchObject({ used: 2, max: null })
   })
 
   it('@id:companies-90-11 the same request again gives its company though it was the last one', async () => {
@@ -91,6 +91,6 @@ describe('the companies a person may own', () => {
     const later = await post(token, request)
 
     expect([...answers, later].map(({ status }) => status)).toEqual([201, 201, 201])
-    expect(await usageOf(token)).toEqual({ used: 1, max: 1 })
+    expect(await usageOf(token)).toMatchObject({ used: 1, max: 1 })
   })
 })

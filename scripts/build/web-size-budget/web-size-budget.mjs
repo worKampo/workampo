@@ -58,6 +58,7 @@ import { gzipSync } from 'node:zlib'
 // Ticket 827 raised both for the codes of the four limits' refusals and the names of the new pieces in the entry, and the shell also for their texts in `companies`, in the three languages; the limits' figures stay out of the web, and the notice and its texts load only with the screen that shows it (/login 207,810 and the shell 171,655; budgets 207,800 and 171,400 before).
 // Ticket 335 raised both for what the backoffice shares with the app: the names of its texts' files in the list of every text, the account menu with no page of its own, the sign-in form that starts again and the loading screen with a name (/login 207,974 and the shell 171,817; budgets 207,900 and 171,700 before).
 // Ticket 828 raised both for the code of the refusal of a second exception of a limit and the names of the files with the limits' names in the list of every text, and the shell also for that refusal's text in `companies`, in the three languages; the page is only in the backoffice (/login 208,023 and the shell 171,932; budgets 208,000 and 171,900 before).
+// Ticket 829 raised both for the codes of the two refusals of asking for more and the names of the files with the notice's texts in the list of every text, and the shell also for those refusals' texts in `companies`, in the three languages; the notice, its form and its texts (`asking` namespace) load only with the screens that add something (/login 208,186 and the shell 172,190; budgets 208,100 and 172,000 before).
 // A screen as the web's build manifest names it: relative to apps/web.
 const fromWeb = (path) => posix.relative('apps/web', path)
 
@@ -66,7 +67,7 @@ export const BUDGETS = [
     name: '/login',
     screen: fromWeb('modules/_core/src/app/web/access/sign-in/login/login.page.tsx'),
     namespaces: ['common', 'access'],
-    maxBytes: 208_100,
+    maxBytes: 208_300,
   },
   {
     name: 'signed-in shell',
@@ -75,7 +76,7 @@ export const BUDGETS = [
       'modules/_core/src/app/web/companies/selection/company-picker/company-picker.page.tsx',
     ),
     namespaces: ['common', 'access', 'companies'],
-    maxBytes: 172_000,
+    maxBytes: 172_300,
   },
 ]
 

@@ -6,6 +6,7 @@ export const SETTING_ACTIONS = {
   created: 'core.settings.exception_created',
   changed: 'core.settings.changed',
   removed: 'core.settings.exception_removed',
+  kept: 'core.settings.request_declined',
 } as const
 
 type Kind = keyof typeof SETTING_ACTIONS
@@ -13,24 +14,30 @@ type Kind = keyof typeof SETTING_ACTIONS
 // A figure, or null for no limit.
 type Figure = number | null
 
-// What was done. An exception created had no figure before, and one removed is left with none.
+// What was done. An exception created had no figure before, and one removed is left with none. Kept: they asked for more
+// and it was left as it is.
 export type SettingStep =
   | { kind: 'created'; after: Figure }
   | { kind: 'changed'; before: Figure; after: Figure }
   | { kind: 'removed'; before: Figure }
+  | { kind: 'kept'; asked: number; max: Figure }
 
 // The history says null when there is nothing, so no limit is a word.
 const NO_LIMIT = 'none'
 
 const textOf = (figure: Figure) => (figure === null ? NO_LIMIT : String(figure))
 
+// From what they asked for to what it is left at.
+const figuresOf = (step: SettingStep) =>
+  step.kind === 'kept'
+    ? { before: textOf(step.asked), after: textOf(step.max) }
+    : {
+        before: 'before' in step ? textOf(step.before) : null,
+        after: 'after' in step ? textOf(step.after) : null,
+      }
+
 export const stepChanges = (key: string, step: SettingStep): AuditChange[] => [
-  {
-    field: key,
-    type: 'text',
-    before: 'before' in step ? textOf(step.before) : null,
-    after: 'after' in step ? textOf(step.after) : null,
-  },
+  { field: key, type: 'text', ...figuresOf(step) },
 ]
 
 const figureOf = (text: string | null | undefined): Figure =>
@@ -49,6 +56,7 @@ export function stepOf({ action, changes }: Written): SettingStep {
   if (kind === 'created') return { kind, after }
   if (kind === 'changed') return { kind, before, after }
   if (kind === 'removed') return { kind, before }
+  if (kind === 'kept') return { kind, asked: before ?? 0, max: after }
 
   throw new Error(`The action "${action}" is not one of a setting`)
 }

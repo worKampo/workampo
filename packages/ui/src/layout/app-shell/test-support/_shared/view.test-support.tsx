@@ -2,7 +2,7 @@ import { AppShell } from '../../app-shell'
 import { CompanySwitcher } from '../../company-switcher/company-switcher'
 import { HomeLink } from '../../items/_shared/home-link'
 import { NavItem } from '../../items/_shared/nav-item'
-import { NavSection } from '../../sections/_shared/nav-section'
+import { NavSection } from '../../sections/_shared/nav-section/nav-section'
 import { About } from './about.test-support'
 import {
   COMPANY_PAGES,

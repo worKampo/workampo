@@ -19,7 +19,7 @@
     "loading": "Loading the form…",
     "full_title_one": "You have reached the limit: you already own {{count, number}} company.",
     "full_title_other": "You have reached the limit: you already own {{count, number}} companies.",
-    "full_text": "You can still enter them, and other people's.",
+    "full_text": "You can still enter other people's. To create another, ask us for more.",
     "back_to_companies": "Back to my companies",
     "back_to_account": "Back to My account"
   }

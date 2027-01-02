@@ -7,6 +7,9 @@ export const settingsListsQueryKey = [...settingsQueryKey, 'list'] as const
 
 export const settingsListQueryKey = (query: ListQuery) => [...settingsListsQueryKey, query] as const
 
+// Who waits for an answer: it goes with the settings, since saving a figure answers.
+export const pendingRequestsQueryKey = [...settingsQueryKey, 'requests'] as const
+
 export const settingRecordQueryKey = (id: string) => [...settingsQueryKey, 'record', id] as const
 
 // Whose record it is: a company's or a person's. What it says of their limits goes with the settings, so changing one

@@ -61,7 +61,9 @@
     "places_limit": "Your company has reached its limit of places.",
     "owned_limit": "You have reached the limit of companies you can own.",
     "receiver_at_limit": "This person already owns as many companies as they can. Choose someone else.",
-    "exception_exists": "There is already an exception of this setting for it."
+    "exception_exists": "There is already an exception of this setting for it.",
+    "already_requested": "There is already a request waiting for an answer.",
+    "request_answered": "Somebody has already answered this request."
   },
   "company_picker": {
     "title": "Choose a company",

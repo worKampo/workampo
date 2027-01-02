@@ -22,13 +22,27 @@ beforeAll(async () => {
   await initI18n(['es-ES'])
 })
 
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  // What the menu remembers open.
+  localStorage.clear()
+})
 
 const problem = ({ status, code }: { status: number; code: string }) =>
   Response.json({ type: 'about:blank', status, code }, { status })
 
+const NOBODY = { count: 0, first: null }
+
 // The backoffice's API: only ana@example.com is of the team, and the session exists once the code is right.
-function teamApi({ role = 'admin', signedIn = false }: { role?: StaffRole; signedIn?: boolean }) {
+function teamApi({
+  role = 'admin',
+  signedIn = false,
+  pending = { companies: NOBODY, people: NOBODY },
+}: {
+  role?: StaffRole
+  signedIn?: boolean
+  pending?: { companies: object; people: object }
+}) {
   const state = { signedIn }
   const answer = async (request: Request) => {
     const { pathname } = new URL(request.url)
@@ -36,6 +50,8 @@ function teamApi({ role = 'admin', signedIn = false }: { role?: StaffRole; signe
       return state.signedIn
         ? Response.json({ id: 'u1', email: 'ana@example.com', name: 'Ana Admin', role })
         : problem({ status: 401, code: 'access.unauthenticated' })
+    if (pathname === '/api/requests') return Response.json(pending)
+    if (pathname === '/api/companies') return Response.json({ items: [], total: 0, counts: {} })
     if (pathname === '/api/sign-in-codes') {
       const { email } = await request.json<{ email: string }>()
       return email === 'ana@example.com'
@@ -106,6 +122,48 @@ describe('the backoffice', () => {
     await userEvent.click(screen.getByRole('button', { name: /Ana Admin/ }))
     const items = await screen.findAllByRole('menuitem')
     expect(items.map((item) => item.textContent)).toEqual(['Mi cuenta', 'Cerrar sesión'])
+  })
+
+  it('@id:companies-829-1 who asks for more is in the menu and in Inicio, which lead to only those', async () => {
+    const first = { name: 'Sol Bakery', key: 'core.max-places', asked: 300, had: 200 }
+    const pending = { companies: { count: 1, first }, people: NOBODY }
+    const { router } = renderBackoffice({
+      path: '/home',
+      answer: teamApi({ signedIn: true, pending }).answer,
+    })
+
+    const line = await screen.findByRole('link', { name: '1 empresa pide más' })
+    expect(screen.getByText('Sol Bakery · 300 lugares en vez de 200')).toBeTruthy()
+    await userEvent.click(screen.getByRole('button', { name: 'Clientes, 1 pide más' }))
+    expect(screen.getByRole('link', { name: 'Empresas, 1 pide más' })).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'Usuarios' })).toBeTruthy()
+    await userEvent.click(screen.getByRole('button', { name: 'Tienes 1 cosa para hacer' }))
+    expect(document.activeElement).toBe(line)
+    await userEvent.click(line)
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/companies'))
+    expect(router.state.location.search).toEqual({ view: 'asking' })
+    // Left loading, the router's timer fires once jsdom is gone.
+    await waitFor(() => expect(router.state.status).toBe('idle'))
+  })
+
+  it('@id:companies-829-5 several who ask: the first of them and how many more, people apart', async () => {
+    const first = { name: 'Marta Gil', key: 'core.max-owned', asked: 5, had: 3 }
+    const pending = { companies: NOBODY, people: { count: 3, first } }
+    renderBackoffice({ path: '/home', answer: teamApi({ signedIn: true, pending }).answer })
+
+    const line = await screen.findByRole('link', { name: '3 cuentas piden más' })
+
+    expect(line.getAttribute('href')).toBe('/users?view=asking')
+    expect(screen.getByText('Marta Gil y 2 más')).toBeTruthy()
+    expect(screen.queryByRole('link', { name: /empresa/ })).toBeNull()
+  })
+
+  it('with nobody waiting Inicio says so, and the menu has no number', async () => {
+    renderBackoffice({ path: '/home', answer: teamApi({ signedIn: true }).answer })
+
+    expect(await screen.findByText('No hay nada pendiente')).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Clientes' })).toBeTruthy()
   })
 
   it('Ctrl and a click on Empresas is left to the browser, which opens another tab', async () => {

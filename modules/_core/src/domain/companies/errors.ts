@@ -40,4 +40,6 @@ export const COMPANIES_ERROR_CODES = [
   'companies.owned_limit',
   'companies.receiver_at_limit',
   'companies.exception_exists',
+  'companies.already_requested',
+  'companies.request_answered',
 ] as const

@@ -25,7 +25,7 @@ export {
 } from './app-shell/memory/_shared/use-shell-memory'
 export { usePageWidth } from './app-shell/page-width/page-width'
 export { RecentSection } from './app-shell/recent-section/recent-section'
-export { NavSection } from './app-shell/sections/_shared/nav-section'
+export { NavSection } from './app-shell/sections/_shared/nav-section/nav-section'
 export { BarScreen } from './bar-screen/bar-screen'
 export { CardScreen } from './card-screen/card-screen'
 export { CardScreenClose } from './card-screen/card-screen.close'

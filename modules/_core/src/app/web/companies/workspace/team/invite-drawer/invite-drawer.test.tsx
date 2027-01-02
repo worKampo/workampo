@@ -5,7 +5,8 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { initI18n } from '../../../../_shared/i18n/i18n'
 import { problem, renderApp } from '../../../../_shared/testing/_shared/render-app'
 import { warmAppBeforeAll } from '../../../../_shared/testing/_shared/warm-app'
-import { ANA, invitationOf, offline, teamApi } from '../team.page.test-support'
+import { invitationOf, offline, teamApi } from '../team.page.test-support'
+import { openForm } from './invite-drawer.test-support'
 
 // Ticket #411: the form «Invitar miembros» and what it gives.
 
@@ -23,38 +24,6 @@ afterEach(() => {
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
 })
-
-type Options = NonNullable<Parameters<typeof teamApi>[0]>
-type Sent = { key: string | null; items: { email: string; roleKey: string; unitId: string }[] }
-
-async function openForm({
-  answer,
-  search = '',
-  ...options
-}: Options & {
-  answer?: (sent: Sent) => Response
-  search?: string
-} = {}) {
-  const sent: Sent[] = []
-  const rendered = renderApp({
-    path: `/c/northwind/team?panel=invite${search}`,
-    answer: teamApi({
-      items: [ANA],
-      invitations: async (_, request) => {
-        const { items } = (await request.json()) as Pick<Sent, 'items'>
-        const last = { key: request.headers.get('idempotency-key'), items }
-        sent.push(last)
-        const created = items.map(({ email }) => invitationOf(email.split('@')[0] ?? ''))
-        return answer?.(last) ?? Response.json({ items: created }, { status: 201 })
-      },
-      ...options,
-    }),
-  })
-  const drawer = within(await screen.findByRole('dialog', { name: 'Invitar miembros' }))
-  const field = await drawer.findByRole('textbox', { name: 'Direcciones de email' })
-
-  return { ...rendered, drawer, field, sent }
-}
 
 const refusal = (errors: { pointer: string; code: string }[]) =>
   Response.json(
@@ -253,63 +222,6 @@ describe('Invitar miembros', () => {
       expect((create as HTMLButtonElement).disabled).toBe(true)
     },
   )
-
-  it('@id:companies-827-3 more people than fit are said before sending, with how many do', async () => {
-    const { drawer, field } = await openForm({ limit: { people: { used: 24, max: 25 } } })
-
-    await userEvent.type(field, 'eva@example.com,tom@example.com,')
-
-    expect(await drawer.findByText('Solo cabe 1 persona más en tu empresa: sobra 1.')).toBeTruthy()
-    const create = drawer.getByRole('button', { name: 'Crear 2 invitaciones' })
-    expect((create as HTMLButtonElement).disabled).toBe(true)
-  })
-
-  it('@id:companies-827-3 filled by others meanwhile, it says so and keeps the addresses', async () => {
-    const limit = { people: { used: 24, max: 25 } }
-    const { drawer, field } = await openForm({
-      limit,
-      answer: () => {
-        limit.people.used = 25
-        return problem({ status: 409, code: 'companies.people_limit' })
-      },
-    })
-    await userEvent.type(field, 'eva@example.com,')
-    await userEvent.click(drawer.getByRole('button', { name: 'Crear 1 invitación' }))
-
-    expect(await drawer.findByText('Ya no cabe nadie más en tu empresa: sobra 1.')).toBeTruthy()
-    expect(drawer.getByRole('button', { name: 'Quitar eva@example.com' })).toBeTruthy()
-  })
-
-  it('@id:companies-827-1 at the limit, the notice goes instead of the form', async () => {
-    renderApp({
-      path: '/c/northwind/team?panel=invite',
-      answer: teamApi({ limit: { people: { used: 3, max: 3 } } }),
-    })
-    const drawer = within(await screen.findByRole('dialog', { name: 'Invitar miembros' }))
-
-    expect(
-      await drawer.findByText('Has llegado al límite: tu empresa tiene 3 personas.'),
-    ).toBeTruthy()
-    expect(drawer.getByText(/quita a una persona o cancela una invitación/)).toBeTruthy()
-    expect(drawer.queryByRole('textbox')).toBeNull()
-    expect(drawer.queryByRole('button', { name: /^Crear/ })).toBeNull()
-  })
-
-  it('inviting the last one who fits shows its result, not the notice', async () => {
-    const limit = { people: { used: 24, max: 25 } }
-    const { drawer, field } = await openForm({
-      limit,
-      answer: () => {
-        limit.people.used = 25
-        return Response.json({ items: [invitationOf('eva')] }, { status: 201 })
-      },
-    })
-    await userEvent.type(field, 'eva@example.com')
-    await userEvent.click(drawer.getByRole('button', { name: 'Crear 1 invitación' }))
-
-    expect(await drawer.findByText('1 invitación creada.')).toBeTruthy()
-    expect(drawer.queryByText(/Has llegado al límite/)).toBeNull()
-  })
 
   it('without an answer about the limit, the form is there all the same', async () => {
     const { field } = await openForm({ limitAnswer: () => problem({ status: 500, code: 'x' }) })

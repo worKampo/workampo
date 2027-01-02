@@ -10,21 +10,21 @@ import { Stack } from '../../../../web/_shared/layout/_shared/stack'
 import { RecordIcons } from '../../../../web/_shared/record/_shared/record-icons'
 import { RecordName } from '../../../../web/_shared/record/_shared/record-name'
 import { useSettingNames } from '../_shared/setting-names.hook'
-import { changeButtonId } from './limits-tab.changes.hook'
+import { changeButtonId, type useLimitChanges } from './limits-tab.changes.hook'
+import { LimitRequest } from './limits-tab.request'
 
-// A limit in a record: what is used of it, whether the figure is the general one or an exception, and its changes.
+// A limit in a record: what is used of it, whether the figure is the general one or an exception, what
+// they ask for and its changes.
 export function Limit({
   limit,
-  onChange,
-  onRemove,
+  onAsk,
 }: {
   limit: LimitUse
-  onChange: () => void
-  onRemove: () => void
+  onAsk: ReturnType<typeof useLimitChanges>['ask']
 }) {
   const { t } = useTranslation('backoffice')
   const { nameOf, doesOf, figure, inline } = useSettingNames()
-  const { key, used, value, general, level } = limit
+  const { key, used, value, general, level, request } = limit
   const isException = limit.for !== 'all'
   const name = nameOf(key)
   const change = t('platform_settings.change.ask')
@@ -60,6 +60,14 @@ export function Limit({
           </Badge>
         </Row>
         {used !== null && value !== null && <UsageBar used={used} max={value} level={level} />}
+        {request && (
+          <LimitRequest
+            name={name}
+            request={request}
+            onRaise={() => onAsk('raise', limit)}
+            onKeep={() => onAsk('keep', limit)}
+          />
+        )}
         <Text size="xs" tone="muted">
           {doesOf(key)}{' '}
           {isException && t('platform_settings.form.general_is', { value: inline(general) })}
@@ -73,7 +81,7 @@ export function Limit({
             size="icon"
             aria-haspopup="dialog"
             aria-label={`${change} ${name}`}
-            onClick={onChange}
+            onClick={() => onAsk('change', limit)}
           >
             <MenuIcon name="edit" />
           </Button>
@@ -85,7 +93,7 @@ export function Limit({
               size="icon"
               aria-haspopup="dialog"
               aria-label={`${remove} ${name}`}
-              onClick={onRemove}
+              onClick={() => onAsk('remove', limit)}
             >
               {RecordIcons.back}
             </Button>

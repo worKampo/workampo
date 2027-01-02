@@ -1,6 +1,6 @@
 // @vitest-environment-options {"jsdom":{"url":"https://bo.test/"}}
 
-import { cleanup, configure, screen, within } from '@testing-library/react'
+import { cleanup, configure, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { stubClipboard } from '../../../web/_shared/copy/copy.test-support'
@@ -23,6 +23,7 @@ const lucia = {
   email: 'lucia@example.com',
   company: { name: 'Bosque Verde', roleKey: 'admin' },
   companies: 2,
+  asksMore: true,
 }
 const pablo = {
   id: 'u2',
@@ -31,6 +32,7 @@ const pablo = {
   email: 'pablo@example.com',
   company: null,
   companies: 0,
+  asksMore: false,
 }
 const account = { language: 'ca', createdAt: '2026-10-28T10:00:00.000Z' }
 const records: Record<string, object> = {
@@ -59,7 +61,7 @@ function usersApi({ fails = false }: { fails?: boolean } = {}) {
         : Response.json({
             items: [lucia, pablo],
             total: 2,
-            counts: {},
+            counts: { companies: { some: 1, none: 1 }, asks: { more: 1 } },
             companies: [{ id: 'c1', name: 'Northwind' }],
           })
     }
@@ -98,6 +100,20 @@ describe('Clientes › Usuarios', () => {
     expect(screen.getByRole('button', { name: /Northwind/ })).toBeTruthy()
   })
 
+  it('@id:companies-829-5 who asks for more says so in their row, and has their own view', async () => {
+    const { asked, answer } = usersApi()
+    renderBackoffice({ path: '/users?view=asking', answer })
+
+    const row = (await screen.findByRole('link', { name: 'Lucía Ortega' })).closest('tr')
+    const other = screen.getByRole('link', { name: 'Pablo Ruiz' }).closest('tr')
+    if (!row || !other) throw new Error('No row')
+
+    expect(asked[0]?.get('f.asks')).toBe('more')
+    expect(within(row).getByText('Pide más')).toBeTruthy()
+    expect(within(other).queryByText('Pide más')).toBeNull()
+    expect(screen.getByRole('button', { name: 'Piden más 1 · Todas 2' })).toBeTruthy()
+  })
+
   it('choosing an account does not open its record, and offers to print it', async () => {
     const { answer } = usersApi()
     const { router } = renderBackoffice({ path: '/users', answer })
@@ -129,6 +145,8 @@ describe('Clientes › Usuarios', () => {
 
     expect(router.state.location.pathname).toBe('/companies')
     expect(router.state.location.search).toEqual({ company: 'NW1' })
+    // Left loading, the router's timer fires once jsdom is gone.
+    await waitFor(() => expect(router.state.status).toBe('idle'))
   })
 
   it('the record of who is in no company says so', async () => {

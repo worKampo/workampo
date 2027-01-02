@@ -16,7 +16,11 @@
     "support": "Suport"
   },
   "home": {
-    "role": "{{role}} de l'equip de {{appName}}"
+    "role": "{{role}} de l'equip de {{appName}}",
+    "left_one": "Tens {{count}} cosa per fer",
+    "left_other": "Tens {{count}} coses per fer",
+    "nothing_left": "No hi ha res pendent",
+    "to_do": "Per fer"
   },
   "account": {
     "role": "Rol",
@@ -117,7 +121,8 @@
       "noun_plural": "comptes",
       "noun_none": "Cap compte no coincideix",
       "empty_text": "Prova amb un altre nom o email, o treu els filtres.",
-      "all": "Tots els comptes"
+      "all": "Tots els comptes",
+      "all_figure": "Tots"
     },
     "record": {
       "title": "Compte",
@@ -198,7 +203,8 @@
       "loading": "S'està carregant l'historial",
       "load_error": "No s'ha pogut carregar l'historial.",
       "more_one": "Mostra'n {{count}} més",
-      "more_other": "Mostra'n {{count}} més"
+      "more_other": "Mostra'n {{count}} més",
+      "kept": "Va demanar {{asked}} i es va deixar en {{max}}."
     },
     "limits": {
       "title": "Límits",
@@ -213,7 +219,8 @@
       "near": "A prop del límit",
       "full": "Ple",
       "near_notice": "alguna cosa és a prop del límit",
-      "full_notice": "alguna cosa és plena"
+      "full_notice": "alguna cosa és plena",
+      "asked_notice": "en demana més"
     },
     "form": {
       "limit": "Límit",
@@ -260,6 +267,41 @@
       "saving": "S'està creant…",
       "discard": "L'excepció que has escrit no es crearà.",
       "done": "Excepció creada per a {{who}}"
+    },
+    "request": {
+      "label": "Petició de {{name}}",
+      "asks": "En demana {{asked}}",
+      "purpose": "«{{purpose}}»",
+      "raise": "Amplia…",
+      "keep": "Deixa-ho com està…"
+    },
+    "keep": {
+      "title": "Deixa el límit com està",
+      "text": "{{who}} en va demanar {{asked}}. Continua en {{max}} i ho pot tornar a demanar.",
+      "reason_company": "Ho llegeix l’empresa com a resposta a la seva petició.",
+      "reason_person": "Ho llegeix la persona com a resposta a la seva petició.",
+      "placeholder": "Per què de moment no",
+      "confirm": "Respon",
+      "done": "Resposta enviada: {{who}} continua en {{max}}"
+    }
+  },
+  "asking": {
+    "badge": "En demana més",
+    "figure": "En demanen més",
+    "companies": "Empreses que en demanen més",
+    "people": "Comptes que en demanen més",
+    "filter": "Límits",
+    "count_one": "{{count}} en demana més",
+    "count_other": "{{count}} en demanen més",
+    "companies_ask_one": "{{count}} empresa en demana més",
+    "companies_ask_other": "{{count}} empreses en demanen més",
+    "people_ask_one": "{{count}} compte en demana més",
+    "people_ask_other": "{{count}} comptes en demanen més",
+    "and_more": "{{name}} i {{count}} més",
+    "wants": {
+      "people": "{{name}} · {{asked}} persones en lloc de {{had}}",
+      "places": "{{name}} · {{asked}} llocs en lloc de {{had}}",
+      "companies": "{{name}} · {{asked}} empreses en lloc de {{had}}"
     }
   }
 }

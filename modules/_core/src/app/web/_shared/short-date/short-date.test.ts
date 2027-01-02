@@ -1,5 +1,13 @@
 import { expect, it } from 'vitest'
-import { exactDateTime, longDay, mediumDate, nearDay, shortDateTime, timeAgo } from './short-date'
+import {
+  daysAgo,
+  exactDateTime,
+  longDay,
+  mediumDate,
+  nearDay,
+  shortDateTime,
+  timeAgo,
+} from './short-date'
 
 // Ticket #462. Local dates: the texts are in the time zone of whoever looks.
 const NOW = new Date(2026, 11, 13, 12, 0, 0)
@@ -68,6 +76,16 @@ it('#412 a day close to today says its year when it is another one', () => {
   const now = new Date(2026, 11, 31, 12, 0)
 
   expect(nearDay(new Date(2027, 0, 1, 12, 0), { language: 'es', now })).toBe('mañana, 1 ene 2027')
+})
+
+it('#829 the day something happened, inside a phrase', () => {
+  const day = (date: Date, language = 'es') => daysAgo(date, { language, now: NOW })
+
+  expect(day(new Date(2026, 11, 13, 0, 5))).toBe('hoy')
+  expect(day(new Date(2026, 11, 12, 23, 59))).toBe('ayer')
+  expect(day(new Date(2026, 11, 10, 12, 0), 'en')).toBe('3 days ago')
+  // A clock a little behind the server's.
+  expect(day(new Date(2026, 11, 14, 0, 1))).toBe('hoy')
 })
 
 it('#411 inside a phrase, in lower case and «ahora» in its first minute', () => {

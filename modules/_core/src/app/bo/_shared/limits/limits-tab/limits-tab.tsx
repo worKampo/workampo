@@ -12,6 +12,7 @@ import { RecordSection } from '../../../../web/_shared/record/record-section/rec
 import { useRetry } from '../../../../web/_shared/retry.hook'
 import { ChangeDialog } from '../dialogs/change-dialog'
 import { ExceptionDialog } from '../dialogs/exception-dialog'
+import { KeepDialog } from '../dialogs/keep-dialog'
 import { RemoveDialog } from '../dialogs/remove-dialog'
 import { useLimitChanges } from './limits-tab.changes.hook'
 import { Limit } from './limits-tab.limit'
@@ -32,6 +33,8 @@ export function LimitsTab({
   const changes = useLimitChanges(owner)
   const { asked } = changes
   const { data } = limits
+  const isChange = asked?.act === 'change' || asked?.act === 'raise'
+  const figure = asked?.act === 'raise' ? asked.limit.request?.asked : undefined
 
   return (
     <Stack ref={content} gap="lg" tabIndex={-1}>
@@ -63,29 +66,35 @@ export function LimitsTab({
         >
           <CardList>
             {data.map((limit) => (
-              <Limit
-                key={limit.key}
-                limit={limit}
-                onChange={() => changes.ask('change', limit)}
-                onRemove={() => changes.ask('remove', limit)}
-              />
+              <Limit key={limit.key} limit={limit} onAsk={changes.ask} />
             ))}
           </CardList>
         </RecordSection>
       )}
-      {asked?.act === 'change' && asked.limit.for === 'all' && (
+      {isChange && asked.limit.for === 'all' && (
         <ExceptionDialog
           limit={asked.limit}
           owner={owner}
+          figure={figure}
           onClose={changes.close}
           onDone={(value) => changes.changed(asked.limit, value)}
         />
       )}
-      {asked?.act === 'change' && asked.limit.for !== 'all' && (
+      {isChange && asked.limit.for !== 'all' && (
         <ChangeDialog
           setting={asked.limit}
+          figure={figure}
           onClose={changes.close}
           onDone={(value) => changes.changed(asked.limit, value)}
+        />
+      )}
+      {asked?.act === 'keep' && asked.limit.request && (
+        <KeepDialog
+          limit={asked.limit}
+          request={asked.limit.request}
+          owner={owner}
+          onClose={changes.close}
+          onDone={() => changes.kept(asked.limit)}
         />
       )}
       {asked?.act === 'remove' && (

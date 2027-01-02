@@ -12,6 +12,7 @@ type Listed = {
     name: string
     state: string
     people: number
+    asksMore: boolean
     owner: { name: string | null; email: string } | null
   }[]
   total: number
@@ -46,6 +47,14 @@ async function addCompany({ name, daysAgo, status = 'active', people = 1, email 
 
   return { id, slug }
 }
+
+// A request of that company for more places.
+const addRequest = (companyId: string, status: 'waiting' | 'granted') =>
+  env.DB_GLOBAL.prepare(
+    "INSERT INTO core_request (id, kind, subject, tenant_id, requested_by, asked, had, status, created_at) VALUES (?, 'limit', 'core.max-places', ?, 'u1', '10', '3', ?, ?)",
+  )
+    .bind(crypto.randomUUID(), companyId, status, new Date().toISOString())
+    .run()
 
 async function read(query = '') {
   const { cookie } = await staffInside('support')
@@ -97,6 +106,7 @@ describe('every company', () => {
       state: { active: 3, deleting: 1 },
       created: { week: 1 },
       people: { alone: 3, team: 1 },
+      asks: { more: 0 },
     })
   })
 
@@ -145,6 +155,23 @@ describe('asking for some', () => {
           ),
         ),
       ).toEqual(['Con equipo'])
+  })
+
+  it('@id:companies-829-3 those that ask for more: who has an answer is no longer one', async () => {
+    const asking = await addCompany({ name: 'Sol Bakery', daysAgo: 30 })
+    const answered = await addCompany({ name: 'Northwind', daysAgo: 1 })
+    await addRequest(asking.id, 'waiting')
+    await addRequest(answered.id, 'granted')
+
+    const every = await read()
+    const some = await read('?f.asks=more')
+
+    expect(every.items.map(({ name, asksMore }) => [name, asksMore])).toEqual([
+      ['Northwind', false],
+      ['Sol Bakery', true],
+    ])
+    expect(names(some)).toEqual(['Sol Bakery'])
+    expect(every.counts.asks).toEqual({ more: 1 })
   })
 
   it('sorts by people and gives one page', async () => {

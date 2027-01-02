@@ -49,7 +49,7 @@ describe('the people a company may have', () => {
   it('@id:companies-827-1 those inside and the open invitations count, and at the limit nobody is invited', async () => {
     const { company, api } = await northwind({ max: 3, others: 1 })
     await invited(api, company)
-    expect(await usageOf(api)).toEqual({ used: 3, max: 3 })
+    expect(await usageOf(api)).toMatchObject({ used: 3, max: 3 })
     const entries = (await entriesOf(company.id)).length
 
     await expectProblem(await api.create(some(company, 1)), FULL)
@@ -74,7 +74,7 @@ describe('the people a company may have', () => {
 
     expect(response.status).toBe(409)
     expect(await response.json()).toMatchObject({ code: FULL.code, left: '1' })
-    expect(await usageOf(api)).toEqual({ used: 1, max: 2 })
+    expect(await usageOf(api)).toMatchObject({ used: 1, max: 2 })
   })
 
   it('several requests at once: only those that fit whole, and the others say how many do', async () => {
@@ -88,7 +88,7 @@ describe('the people a company may have', () => {
     expect(answers.map(({ status }) => status).sort()).toEqual([201, 409, 409])
     for (const refused of answers.filter(({ status }) => status === 409))
       expect(await refused.json()).toMatchObject({ code: FULL.code, left: '2' })
-    expect(await usageOf(api)).toEqual({ used: 4, max: 6 })
+    expect(await usageOf(api)).toMatchObject({ used: 4, max: 6 })
     expect(await entriesOf(company.id)).toHaveLength(entries + 3)
   })
 
@@ -128,7 +128,7 @@ describe('the people a company may have', () => {
     expect(answers.map(({ status }) => status).sort()).toEqual([200, 200, 409, 409])
     for (const refused of answers.filter(({ status }) => status === 409))
       await expectProblem(refused, FULL)
-    expect(await usageOf(api)).toEqual({ used: 3, max: 3 })
+    expect(await usageOf(api)).toMatchObject({ used: 3, max: 3 })
     expect(await entriesOf(company.id)).toHaveLength(entries + 2)
   })
 
@@ -137,14 +137,14 @@ describe('the people a company may have', () => {
 
     await expectProblem(await api.create(some(company, 1)), FULL)
 
-    expect(await usageOf(api)).toEqual({ used: 3, max: 1 })
+    expect(await usageOf(api)).toMatchObject({ used: 3, max: 1 })
   })
 
   it('with no limit, everyone fits', async () => {
     const { company, api } = await northwind({ max: null })
 
     expect((await api.create(some(company, 30))).status).toBe(201)
-    expect(await usageOf(api)).toEqual({ used: 31, max: null })
+    expect(await usageOf(api)).toMatchObject({ used: 31, max: null })
   })
 
   it('@id:companies-411-33 the same request again gives its invitations though they filled the company', async () => {
@@ -159,6 +159,6 @@ describe('the people a company may have', () => {
     const later = await api.create(items, requestKey)
 
     expect([...answers, later].map(({ status }) => status)).toEqual([201, 201, 201])
-    expect(await usageOf(api)).toEqual({ used: 2, max: 2 })
+    expect(await usageOf(api)).toMatchObject({ used: 2, max: 2 })
   })
 })

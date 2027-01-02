@@ -19,7 +19,17 @@ export type SettingRecord = Setting & {
   general: number | null
   history: { by: string | null; reason: string | null; step: object }[]
 }
-export type LimitUse = Setting & { general: number | null; used: number | null; level: string }
+export type LimitUse = Setting & {
+  general: number | null
+  used: number | null
+  level: string
+  request: { id: string; asked: number; purpose: string | null; by: string | null } | null
+}
+type Asking = {
+  count: number
+  first: { name: string; key: string; asked: number; had: number } | null
+}
+export type Pending = { companies: Asking; people: Asking }
 export type RecordEntry = { id: string; setting: { key: string; step: object } | null }
 export type Listed = {
   items: Setting[]
@@ -76,6 +86,9 @@ export async function settingsAs(role: StaffRole) {
         cookie,
         body: { reason: 'Ya no hace falta', ...input },
       }),
+    decline: (id: string, reason: unknown = 'No cabe en tu plan') =>
+      bo(`/requests/${id}/decline`, { method: 'POST', cookie, body: { reason } }),
+    pending: async () => body<Pending>(await bo('/requests', { cookie })),
     created: async (input: object) => body<SettingRecord>(await create(input), 201),
     changed: async (
       id: string,

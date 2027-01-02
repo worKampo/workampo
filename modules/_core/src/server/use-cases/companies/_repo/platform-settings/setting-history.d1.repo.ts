@@ -4,7 +4,7 @@ import { auditChanges } from '#domain/_shared/audit-entry/audit-entry'
 import { SETTING_ACTIONS } from '#domain/companies/platform-settings/setting-history/setting-history'
 import { users } from '#server/db/schema/global.d1'
 import { staffAuditEvents, supportAuditEvents } from '#server/db/schema/global-audit.d1'
-import type { SettingTarget } from './setting-change.d1.repo'
+import type { SettingTarget } from './setting-entry.d1.repo'
 
 const actions = Object.values(SETTING_ACTIONS)
 const ofKey = (changes: SQL, key: string) => sql`json_extract(${changes}, '$[0].field') = ${key}`

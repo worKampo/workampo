@@ -17,13 +17,14 @@ Antes de leer las reglas:
 
 - De cada una se ve su nombre con su dirección (`/c/…`), su propietario con su email, su estado y cuándo se creó. La columna «Personas» empieza oculta. El nombre del propietario abre [su cuenta](../access/users.md).
 - Las más nuevas van primero. Se puede ordenar por cualquier columna.
-- Hay tres vistas, cada una con su cifra: «Nuevas», creadas en los últimos 7 días; «Activas»; y «Todas», donde se abre. Las cifras cuentan todas las empresas, también con una búsqueda o un filtro puesto.
+- Hay cuatro vistas, cada una con su cifra: «Piden más», las que esperan respuesta a su petición de un límite mayor; «Nuevas», creadas en los últimos 7 días; «Activas»; y «Todas», donde se abre. Las cifras cuentan todas las empresas, también con una búsqueda o un filtro puesto.
 - Una empresa que su propietario está eliminando también sale, con el estado «Eliminándose». No cuenta en «Activas», y su filtro solo se ofrece cuando hay alguna.
+- La que pide más lo dice en su fila, junto a su estado: «Pide más». Se quita al responderle, no al mirarla.
 - «Personas» cuenta a quienes ya están dentro, no a quienes tienen una invitación.
 - Marcar empresas no abre su ficha: deja imprimir las marcadas.
 - Aquí no se guardan vistas propias.
 
-Último ticket: #342
+Último ticket: #829
 
 ```gherkin
 @id:companies-336-1
@@ -31,14 +32,14 @@ Example: Ver las empresas
   Given soy de Soporte
   When abro Clientes › Empresas
   Then veo cada empresa con su propietario, su estado y cuándo se creó
-  And las cifras de Nuevas, Activas y Todas
+  And las cifras de Piden más, Nuevas, Activas y Todas
 ```
 
 ### Se busca por nombre, dirección o email del propietario
 
-La búsqueda se suma a la vista y a los filtros: estado, creada en los últimos 7 días, y solo el propietario o con equipo.
+La búsqueda se suma a la vista y a los filtros: estado, creada en los últimos 7 días, solo el propietario o con equipo, y si pide más.
 
-Último ticket: #336
+Último ticket: #829
 
 ```gherkin
 @id:companies-336-2
@@ -71,7 +72,7 @@ Example: Las personas de una empresa
 
 - Es la última pestaña. De cada límite se ve lo que usa la empresa, la cifra que le vale y si es la general o una excepción. Las invitaciones pendientes cuentan como personas, igual que al invitar.
 - Las vistas guardadas se cuentan por persona y tabla, así que de ellas solo se ve la cifra.
-- Desde el 80 % la pestaña lleva un aviso, y otro cuando algo está lleno. En la lista de empresas no sale ninguno.
+- Desde el 80 % la pestaña lleva un aviso, y otro cuando algo está lleno; en la lista de empresas no sale ninguno de los dos. Si la empresa pide más, lleva un punto, y dentro está [su petición](limits-backoffice.md#a-quien-pide-más-se-le-amplía-o-se-le-responde-por-qué-no).
 - Crear una excepción, cambiarla o quitarla es lo mismo aquí que en [Configuración](limits-backoffice.md): los mismos diálogos, con su motivo, para los tres papeles. El límite general no se cambia desde una ficha.
 - «Ver en Configuración» abre esa lista solo con las excepciones de la empresa.
 
