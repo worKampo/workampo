@@ -58,7 +58,8 @@
     "too_many_views": "You have reached the maximum number of saved views for this table.",
     "view_not_found": "This view no longer exists.",
     "people_limit": "Your company has reached its limit of people.",
-    "places_limit": "Your company has reached its limit of places."
+    "places_limit": "Your company has reached its limit of places.",
+    "owned_limit": "You have reached the limit of companies you can own."
   },
   "company_picker": {
     "title": "Choose a company",

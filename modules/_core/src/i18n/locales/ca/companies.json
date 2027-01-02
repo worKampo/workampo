@@ -58,7 +58,8 @@
     "too_many_views": "Has arribat al màxim de vistes desades d’aquesta taula.",
     "view_not_found": "Aquesta vista ja no existeix.",
     "people_limit": "La teva empresa ha arribat al límit de persones.",
-    "places_limit": "La teva empresa ha arribat al límit de llocs."
+    "places_limit": "La teva empresa ha arribat al límit de llocs.",
+    "owned_limit": "Has arribat al límit d'empreses en propietat."
   },
   "company_picker": {
     "title": "Tria una empresa",

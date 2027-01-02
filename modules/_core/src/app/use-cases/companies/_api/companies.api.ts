@@ -34,6 +34,12 @@ export async function getCompanyAddress(client: ApiClient) {
   return await response.json()
 }
 
+export async function readOwnedLimit(client: ApiClient) {
+  const response = await send(() => client.api.companies.limit.$get())
+
+  return await response.json()
+}
+
 // hc drops the route's trailing slash under its typed `index` key; the empty key keeps it.
 const companyRoute = (client: ApiClient) =>
   (client.api.t[':slug'] as unknown as Record<'', SlugRoute['index']>)['']

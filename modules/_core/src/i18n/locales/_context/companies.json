@@ -54,7 +54,8 @@
     "too_many_views": "The person has as many saved views (a set of filters with a name) as allowed in one table.",
     "view_not_found": "A saved view deleted meanwhile, on another device for instance.",
     "people_limit": "Inviting someone, or renewing an expired invitation, is refused because the company has as many people as it may, open invitations included.",
-    "places_limit": "Creating a unit is refused because the company has as many as it may, those turned off included."
+    "places_limit": "Creating a unit is refused because the company has as many as it may, those turned off included.",
+    "owned_limit": "Creating a company is refused because the person already owns as many as they may."
   },
   "company_picker": {
     "_screen": "The company picker (/companies): the person's companies, only to choose one.",
