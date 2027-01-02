@@ -1,8 +1,8 @@
 import { env, exports } from 'cloudflare:workers'
 import { expectProblem, newEmail } from '@workampo/server/testing/api-requests'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type { StaffRole } from '#domain/access/staff'
-import { countUsers, sessionToken, signIn } from '../access.test-support'
+import { countUsers, me, sessionToken, signIn } from '../access.test-support'
 import { askCode, bo, enter, expectStaff, staffCookie, staffInside } from './staff.test-support'
 
 // Ticket #335: worKampo's team enters the backoffice with its own session, read with its role on every request.
@@ -148,16 +148,69 @@ describe('the team, read on every request', () => {
   })
 })
 
-describe('the language', () => {
-  it('is the one of the account, and nothing else can be changed from here', async () => {
-    const { cookie } = await staffInside('support')
-    const patch = (body: unknown) => bo('/me', { method: 'PATCH', body, cookie })
+describe('the account', () => {
+  it.each(ROLES)(
+    '@id:access-843-1 a name and a language the %s saves here are theirs in the app too',
+    async (role) => {
+      const { email, cookie } = await staffInside(role)
+      const patch = (body: unknown) => bo('/me', { method: 'PATCH', body, cookie })
 
-    expect(await (await patch({ language: 'ca' })).json()).toMatchObject({
-      language: 'ca',
-      role: 'support',
+      const named = await (await patch({ name: ' Ana Ruiz ' })).json()
+      const translated = await (await patch({ language: 'ca' })).json()
+
+      expect(named).toMatchObject({ name: 'Ana Ruiz', role })
+      expect(translated).toMatchObject({ name: 'Ana Ruiz', language: 'ca', role })
+      const inApp = await me(sessionToken(await signIn({ email })))
+      expect(await inApp.json()).toMatchObject({ name: 'Ana Ruiz', language: 'ca' })
+    },
+  )
+
+  it('@id:access-843-1 a new name is sent to the companies they are in', async () => {
+    const { email, cookie } = await staffInside('admin')
+    const created = await exports.default.fetch('https://app.test/api/companies', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Cookie: `__Host-session=${sessionToken(await signIn({ email }))}`,
+        'Idempotency-Key': crypto.randomUUID(),
+      },
+      body: JSON.stringify({
+        name: 'Northwind Logistics',
+        slug: `northwind-${crypto.randomUUID().slice(0, 8)}`,
+        defaultLanguage: 'es',
+        userName: 'Ana',
+      }),
     })
-    for (const body of [{ role: 'owner' }, { language: 'fr' }, {}])
-      expect((await patch(body)).status).toBe(400)
+    expect(created.status).toBe(201)
+    const sendBatch = vi.fn(async () => {})
+
+    await bo('/me', {
+      method: 'PATCH',
+      body: { name: 'Ana Ruiz' },
+      cookie,
+      bindings: { COPIES: { sendBatch } },
+    })
+
+    expect(sendBatch).toHaveBeenCalledExactlyOnceWith([
+      { body: expect.objectContaining({ kind: 'person', name: 'Ana Ruiz', email }) },
+    ])
+  })
+
+  it('@id:access-843-2 the role and the email are refused, also beside a good name', async () => {
+    const { email, cookie } = await staffInside('support')
+    const refused = [
+      { role: 'owner' },
+      { name: 'Ana', role: 'owner' },
+      { name: 'Ana', email: newEmail() },
+      { name: ' ' },
+      { language: 'fr' },
+      {},
+    ]
+
+    for (const body of refused)
+      expect((await bo('/me', { method: 'PATCH', body, cookie })).status).toBe(400)
+
+    const account = await (await bo('/me', { cookie })).json()
+    expect(account).toMatchObject({ email, role: 'support', name: null })
   })
 })
