@@ -81,7 +81,7 @@ describe('the backoffice', () => {
     expect(document.querySelector('input[type="password"]')).toBeNull()
   })
 
-  it('the menu has only what exists: Inicio, and no «Mi cuenta»', async () => {
+  it('the menu has only what exists: Inicio, and «Mi cuenta» first in that of the person', async () => {
     renderBackoffice({ path: '/home', answer: teamApi({ signedIn: true }).answer })
 
     const menu = await screen.findByRole('navigation', { name: 'Principal' })
@@ -92,8 +92,8 @@ describe('the backoffice', () => {
     ).toEqual(['Inicio'])
 
     await userEvent.click(screen.getByRole('button', { name: /Ana Admin/ }))
-    expect(await screen.findByRole('menuitem', { name: 'Cerrar sesión' })).toBeTruthy()
-    expect(screen.queryByRole('menuitem', { name: 'Mi cuenta' })).toBeNull()
+    const items = await screen.findAllByRole('menuitem')
+    expect(items.map((item) => item.textContent)).toEqual(['Mi cuenta', 'Cerrar sesión'])
   })
 
   it('signing out goes back to the entry', async () => {

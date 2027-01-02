@@ -17,5 +17,11 @@
   },
   "home": {
     "role": "{{role}} de l'equip de {{appName}}"
+  },
+  "account": {
+    "role": "Rol",
+    "role_owner": "Només n'hi ha un i no es canvia des d'aquí",
+    "role_fixed": "No es canvia des d'aquí",
+    "language_help": "El del backoffice i dels correus que reps"
   }
 }

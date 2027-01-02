@@ -10,23 +10,23 @@ import { Row } from '../../../_shared/layout/_shared/row'
 import { Stack } from '../../../_shared/layout/_shared/stack'
 
 // The same choice as the row of the user menu: both mark the language the app is in.
-export function AccountLanguage() {
-  const { t, i18n } = useTranslation(['account', 'common'])
+export function AccountLanguage({ help }: { help: string }) {
+  const { t, i18n } = useTranslation('common')
   const { pending, choose } = useLanguageChoice()
-  const help = useId()
+  const helpId = useId()
 
   return (
     <CardRow>
       <Stack gap="xs">
-        <Text>{t('common:language.label')}</Text>
-        <Text id={help} size="xs" tone="muted">
-          {t('preferences.language_help')}
+        <Text>{t('language.label')}</Text>
+        <Text id={helpId} size="xs" tone="muted">
+          {help}
         </Text>
       </Stack>
       <Row fixed>
         <Segmented
-          label={t('common:language.label')}
-          aria-describedby={help}
+          label={t('language.label')}
+          aria-describedby={helpId}
           options={LANGUAGE_OPTIONS}
           value={i18n.language}
           {...(pending && { busy: pending })}

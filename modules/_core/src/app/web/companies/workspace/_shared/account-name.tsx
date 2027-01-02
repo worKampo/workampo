@@ -5,7 +5,7 @@ import { nameSchema } from '#domain/_shared/name-schema/name-schema'
 import { parsePersonText } from '#domain/_shared/person-text/person-text'
 import { CardRow } from '../../../_shared/layout/_shared/card-row'
 import { Stack } from '../../../_shared/layout/_shared/stack'
-import { SavedField } from '../_shared/saved-field/saved-field'
+import { SavedField } from './saved-field/saved-field'
 
 const NAME_MAX = 80
 

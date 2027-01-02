@@ -56,7 +56,7 @@ export function BackofficeShell() {
         }
         tools={<AboutMenu />}
         nav={null}
-        user={<AccountMenu hasPage={false} signOut={signOut} {...(role && { roleIn: role })} />}
+        user={<AccountMenu signOut={signOut} {...(role && { roleIn: role })} />}
         topbar={<TopbarBackoffice label={name} />}
       >
         <Outlet />

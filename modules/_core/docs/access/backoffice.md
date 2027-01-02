@@ -87,10 +87,40 @@ Example: Dejar el equipo con la sesión abierta
 - El menú es el de la app: se recoge y se abre igual, y el navegador recuerda cómo lo dejé. Hoy solo tiene Inicio.
 - Donde la app pone la empresa, pone «BO» junto al nombre, para no confundirlos. También lo dice la pantalla de carga.
 - Los tres papeles ven lo mismo.
-- El menú de usuario cambia el idioma y el tema, y cierra la sesión.
+- El menú de usuario lleva a «Mi cuenta», cambia el idioma y el tema, y cierra la sesión.
 - La ayuda y los textos legales son los de la app y se abren en su dirección.
 
-Último ticket: #335
+Último ticket: #843
+
+### «Mi cuenta» enseña mi nombre, mi email, mi papel y mi idioma, y son los mismos que en la app
+
+- Se abre desde el menú de usuario, en `/account`. Los tres papeles la ven igual, y ninguna página del menú queda marcada.
+- El nombre y el idioma se cambian con las mismas reglas que [en la app](account.md), y lo que cambio en un sitio se ve en el otro. El nombre llega también a mi ficha en cada empresa donde estoy.
+- El email y el papel («Rol» en pantalla) solo se leen; la API rechaza cualquier otro dato.
+- No tiene mis empresas ni «Eliminar mi cuenta».
+
+Último ticket: #843
+
+```gherkin
+@id:access-843-1
+Example: Cambiar el nombre
+  Given soy "Ana", Administradora del equipo
+  When cambio mi nombre en Mi cuenta
+  Then se guarda solo y el saludo de Inicio usa el nuevo
+  And en la app también me llamo así
+
+@id:access-843-2
+Example: El papel no se cambia aquí
+  Given soy "Ana", Administradora del equipo
+  When abro Mi cuenta
+  Then veo mi email y mi papel, y no puedo cambiarlos
+
+@id:access-843-3
+Example: Cambiar el idioma
+  Given tengo el backoffice en español
+  When elijo "Català" en Mi cuenta
+  Then el backoffice pasa a catalán, y mi próxima visita también
+```
 
 ## Terms
 
