@@ -5,7 +5,7 @@ import { CardRow } from '../../../../../web/_shared/layout/_shared/card-row'
 import { RecordSection } from '../../../../../web/_shared/record/record-section/record-section'
 import { RecordPerson } from './record.person'
 
-// «Resumen»: whose the company is.
+// «Ficha»: whose the company is.
 export function RecordOwner({ owner }: { owner: CompanyRecord['owner'] }) {
   const { t } = useTranslation('backoffice')
 

@@ -65,7 +65,7 @@
       "loading": "Loading the company",
       "load_error": "The company could not be loaded.",
       "tabs": "Sections of the company",
-      "summary": "Summary",
+      "general": "Details",
       "people": "People",
       "people_count": "People ({{count}})",
       "language": "Language",

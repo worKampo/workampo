@@ -65,7 +65,7 @@
       "loading": "Cargando la empresa",
       "load_error": "No se ha podido cargar la empresa.",
       "tabs": "Secciones de la empresa",
-      "summary": "Resumen",
+      "general": "Ficha",
       "people": "Personas",
       "people_count": "Personas ({{count}})",
       "language": "Idioma",

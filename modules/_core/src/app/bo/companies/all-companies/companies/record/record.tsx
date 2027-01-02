@@ -15,8 +15,8 @@ import { RecordFacts } from './record.facts'
 import { RecordOwner } from './record.owner'
 import { RecordPeople } from './record.people'
 
-// The record of a company, only to look at: how it is, since when and in which language; and, in tabs, whose it is and
-// who is in it. `row` is what the list knows of it, which shows at once.
+// The record of a company, only to look at: in one tab how it is, since when, in which language and whose it is; in the
+// other, who is in it. `row` is what the list knows of it, which shows at once.
 export function CompanyRecord({ id, row }: { id: string; row: CompanyRow | undefined }) {
   const { t } = useTranslation('backoffice')
   const record = useCompanyRecord(id)
@@ -24,7 +24,7 @@ export function CompanyRecord({ id, row }: { id: string; row: CompanyRow | undef
   const retry = useRetry(record, () =>
     content.current?.querySelector('[role="tab"][aria-selected="true"]'),
   )
-  const [tab, setTab] = useRecordTab(['summary', 'people'])
+  const [tab, setTab] = useRecordTab(['general', 'people'])
   const { data } = record
   const known = record.isMissing ? undefined : (data ?? row)
 
@@ -49,27 +49,31 @@ export function CompanyRecord({ id, row }: { id: string; row: CompanyRow | undef
               {...retry.notice}
             />
           )}
-          {!data && !retry.failure && <RecordSkeleton label={t('companies.record.loading')} />}
-          {data && (
-            <>
-              <RecordFacts company={data} />
-              <Tabs
-                items={[
-                  { id: 'summary', label: t('companies.record.summary') },
-                  { id: 'people', label: t('companies.record.people') },
-                ]}
-                value={tab}
-                onChange={setTab}
-                label={t('companies.record.tabs')}
-                idPrefix="company"
-              >
-                {tab === 'people' ? (
-                  <RecordPeople people={data.people} />
-                ) : (
+          {(data || !retry.failure) && (
+            <Tabs
+              items={[
+                { id: 'general', label: t('companies.record.general') },
+                {
+                  id: 'people',
+                  label: data
+                    ? t('companies.record.people_count', { count: data.people.length })
+                    : t('companies.record.people'),
+                },
+              ]}
+              value={tab}
+              onChange={setTab}
+              label={t('companies.record.tabs')}
+              idPrefix="company"
+            >
+              {!data && <RecordSkeleton label={t('companies.record.loading')} />}
+              {data && tab === 'general' && (
+                <Stack gap="lg">
+                  <RecordFacts company={data} />
                   <RecordOwner owner={data.owner} />
-                )}
-              </Tabs>
-            </>
+                </Stack>
+              )}
+              {data && tab === 'people' && <RecordPeople people={data.people} />}
+            </Tabs>
           )}
         </Stack>
       )}

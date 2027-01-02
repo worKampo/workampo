@@ -116,8 +116,7 @@ describe('Clientes › Empresas', () => {
     expect(within(record).getByText('Lucía Ortega')).toBeTruthy()
     expect(router.state.location.search).toEqual({ company: 'NW1' })
 
-    await userEvent.click(within(record).getByRole('tab', { name: 'Personas' }))
-    expect(await within(record).findByText('Personas (8)')).toBeTruthy()
+    await userEvent.click(within(record).getByRole('tab', { name: 'Personas (8)' }))
     expect(within(record).getAllByText(/^Persona \d$/)).toHaveLength(5)
     await userEvent.click(within(record).getByRole('button', { name: 'Ver 3 más' }))
     expect(within(record).getAllByText(/^Persona \d$/)).toHaveLength(8)

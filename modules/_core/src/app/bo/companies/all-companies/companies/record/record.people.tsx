@@ -7,7 +7,7 @@ import type { CompanyRecord } from '#app/use-cases/companies/backoffice/company-
 import { Badge } from '../../../../../web/_shared/layout/_shared/badge'
 import { Ends } from '../../../../../web/_shared/layout/_shared/ends'
 import { Row } from '../../../../../web/_shared/layout/_shared/row'
-import { RecordSection } from '../../../../../web/_shared/record/record-section/record-section'
+import { Stack } from '../../../../../web/_shared/layout/_shared/stack'
 import { RoleBadge } from '../../../../../web/_shared/roles/role-badge/role-badge'
 import { useListLabels } from '../../../../../web/_shared/use-list-labels'
 import { RecordPerson } from './record.person'
@@ -53,7 +53,7 @@ export function RecordPeople({ people }: { people: Person[] }) {
   const [state, setState] = useState(() => defaultListState(config))
 
   return (
-    <RecordSection title={t('companies.record.people_count', { count: people.length })}>
+    <Stack gap="sm">
       <DataList
         config={config}
         state={state}
@@ -64,7 +64,7 @@ export function RecordPeople({ people }: { people: Person[] }) {
       <Text size="xs" tone="muted">
         {t('companies.record.people_help')}
       </Text>
-    </RecordSection>
+    </Stack>
   )
 }
 
@@ -77,7 +77,13 @@ function PersonCard({ person }: { person: Person }) {
       <RecordPerson person={person} />
       <Row wrap>
         {isSuspended && <Badge dot>{t('companies.record.suspended')}</Badge>}
-        {roleKey ? <RoleBadge value={roleKey} /> : t('companies.record.no_access')}
+        {roleKey ? (
+          <RoleBadge value={roleKey} />
+        ) : (
+          <Text size="xs" tone="muted">
+            {t('companies.record.no_access')}
+          </Text>
+        )}
       </Row>
     </Ends>
   )

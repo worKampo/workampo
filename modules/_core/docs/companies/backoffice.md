@@ -51,9 +51,8 @@ Example: Buscar entre las nuevas
 ### La ficha de una empresa solo se lee
 
 - Se abre en un panel con su propia dirección, que se puede copiar y enviar a otra persona del equipo. Lleva el código de la empresa, así que sigue valiendo si la empresa cambia de dirección.
-- Arriba están su estado, cuándo se creó y su idioma.
-- «Resumen» dice quién es su propietario, con su email.
-- «Personas» las cuenta, las busca por nombre o email y enseña las 5 primeras; «Ver N más» trae el resto ahí mismo. De cada una se ve el rol de su acceso más alto, o «Sin acceso» si no tiene ninguno, y si está desactivada.
+- «Ficha» tiene su estado, cuándo se creó, su idioma y quién es su propietario, con su email.
+- «Personas (8)» lleva su número, las busca por nombre o email y enseña las 5 primeras; «Ver N más» trae el resto ahí mismo. De cada una se ve el rol de su acceso más alto, o «Sin acceso» si no tiene ninguno, y si está desactivada.
 - Los accesos los cambia la propia empresa, desde [Equipo](members.md).
 - Si la empresa no existe, el panel lo dice.
 

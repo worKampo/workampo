@@ -10,7 +10,7 @@ import { StateBadge } from '../_shared/state-badge'
 const languageName = (language: string): string =>
   LANGUAGE_NAMES[language as keyof typeof LANGUAGE_NAMES] ?? language
 
-// What is common to the whole record, over its tabs.
+// «Ficha»: how the company is, since when and in which language.
 export function RecordFacts({
   company: { state, createdAt, language },
 }: {
