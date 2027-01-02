@@ -54,7 +54,7 @@ Example: Buscar entre las nuevas
 - «Ficha» tiene su estado, cuándo se creó, su idioma y quién es su propietario, con su email.
 - «Personas (8)» lleva su número, las busca por nombre o email y enseña las 5 primeras; «Ver N más» trae el resto ahí mismo. De cada una se ve el rol de su acceso más alto, o «Sin acceso» si no tiene ninguno, y si está desactivada.
 - Los accesos los cambia la propia empresa, desde [Equipo](members.md).
-- Si la empresa no existe, el panel lo dice.
+- Si la empresa no existe, el panel lo dice. Si lo que falla es la lista, la ficha de la dirección se abre igual.
 
 Último ticket: #336
 

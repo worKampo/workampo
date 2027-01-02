@@ -142,4 +142,14 @@ describe('Clientes › Empresas', () => {
     expect(await screen.findByText('No se ha podido cargar la lista de empresas.')).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Reintentar' })).toBeTruthy()
   })
+
+  it('the record of the address opens also when the list does not load', async () => {
+    const { answer } = companiesApi({ fails: true })
+    renderBackoffice({ path: '/companies?company=NW1', answer })
+
+    const record = await screen.findByRole('dialog', { name: /Northwind Logistics/ })
+
+    expect(await within(record).findByText('Lucía Ortega')).toBeTruthy()
+    expect(screen.getByText('No se ha podido cargar la lista de empresas.')).toBeTruthy()
+  })
 })

@@ -64,11 +64,20 @@ export function CompaniesPage() {
       onRetry={() => void companies.refetch()}
     />
   )
-  if (!companies.data && companies.isError) return <Page title={title}>{loadError}</Page>
-
   const open = companies.data?.items.find(({ id, altKey }) =>
     [id, altKey].includes(record.value ?? ''),
   )
+  const drawer = record.value !== undefined && (
+    <CompanyRecord key={record.value} id={record.value} row={open} />
+  )
+  // The record is another request: a company opened by its address shows also when the list fails.
+  if (!companies.data && companies.isError)
+    return (
+      <Page title={title}>
+        {loadError}
+        {drawer}
+      </Page>
+    )
 
   return (
     <Page
@@ -96,9 +105,7 @@ export function CompaniesPage() {
         onRowOpen={onOpen}
         openId={open?.id}
       />
-      {record.value !== undefined && (
-        <CompanyRecord key={record.value} id={record.value} row={open} />
-      )}
+      {drawer}
     </Page>
   )
 }
