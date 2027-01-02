@@ -25,7 +25,8 @@
     "language_help": "El del backoffice i dels correus que reps"
   },
   "menu": {
-    "clients": "Clients"
+    "clients": "Clients",
+    "platform": "Plataforma"
   },
   "companies": {
     "title": "Empreses",
@@ -128,6 +129,113 @@
       "own_help": "El nom i l'idioma només els canvia la persona, des d'El meu compte. El correu no es pot canviar.",
       "no_companies": "No és a cap empresa.",
       "suspended": "Desactivat"
+    }
+  },
+  "platform_settings": {
+    "title": "Configuració",
+    "subtitle": "El que canviem sense desplegar res. Una excepció mana sobre el general.",
+    "load_error": "No s'ha pogut carregar la configuració.",
+    "load_error_detail": "No s'ha canviat res.",
+    "everyone": "Tothom",
+    "person_in": "{{person}} a {{company}}",
+    "in_company": "A {{company}}",
+    "no_limit": "Sense límit",
+    "no_limit_inline": "sense límit",
+    "general_limit": "Límit general",
+    "untouched": "Com al començament",
+    "audiences": {
+      "all": "Tothom",
+      "company": "Una empresa",
+      "person": "Una persona",
+      "member": "Una persona en una empresa"
+    },
+    "list": {
+      "setting": "Ajust",
+      "for": "Per a qui",
+      "value": "Valor",
+      "changed": "Últim canvi",
+      "actions": "Accions",
+      "actions_of": "Accions de {{name}}",
+      "search": "Cerca a la configuració",
+      "search_placeholder": "Cerca per ajust, empresa o persona",
+      "noun_singular": "ajust",
+      "noun_plural": "ajustos",
+      "noun_none": "Cap ajust no coincideix",
+      "empty_text": "Prova amb un altre nom o treu els filtres.",
+      "all": "Tota la configuració",
+      "general": "Només generals",
+      "exceptions": "Només excepcions"
+    },
+    "record": {
+      "title": "Ajust",
+      "loading": "S'està carregant l'ajust",
+      "load_error": "No s'ha pogut carregar l'ajust.",
+      "for_everyone": "General, per a tothom",
+      "general": "El general",
+      "start": "Al començament",
+      "rules": {
+        "all": "Val per a tothom que no té una excepció.",
+        "company": "Mana sobre el general.",
+        "person": "Mana sobre el general.",
+        "member": "Només val per a aquesta persona en aquesta empresa."
+      },
+      "only_admins": "El general només el canvia un administrador.",
+      "risky": "Accions de risc"
+    },
+    "history": {
+      "title": "Historial",
+      "created": "Va crear l'excepció: {{value}}.",
+      "changed": "Va passar de {{before}} a {{after}}.",
+      "removed": "Va treure l'excepció: {{value}}.",
+      "reason": "Motiu:",
+      "none": "Ningú no ho ha canviat: és la xifra inicial.",
+      "more_one": "Mostra'n {{count}} més",
+      "more_other": "Mostra'n {{count}} més"
+    },
+    "form": {
+      "limit": "Límit",
+      "a_figure": "Una xifra",
+      "start_is": "L'inicial és {{value}}.",
+      "general_is": "El general és {{value}}.",
+      "out_of_range": "Escriu un número del {{min}} al {{max}}.",
+      "reason": "Motiu",
+      "reason_placeholder": "Per què, per a l'historial",
+      "reason_help": "Queda a l'historial del backoffice. El client no ho veu.",
+      "cancel": "Cancel·la"
+    },
+    "change": {
+      "ask": "Canvia…",
+      "title": "Canviar el límit de {{who}}",
+      "title_general": "Canviar el límit general",
+      "text": "{{name}}. Val al moment. Si es baixa, no s'esborra res, però no podrà afegir.",
+      "text_general": "{{name}}. Val al moment per a tothom que no té una excepció. Si algú ja en té més, no s'esborra res, però no podrà afegir.",
+      "save": "Desa",
+      "done": "{{who}}: {{value}}"
+    },
+    "remove": {
+      "ask": "Treu l'excepció…",
+      "title": "Treure l'excepció de {{who}}",
+      "text": "{{name}}: passa de {{from}} al general, {{to}}. Si ja en té més, no s'esborra res, però no podrà afegir.",
+      "text_short": "{{name}}: passa de {{from}} al general. Si ja en té més, no s'esborra res, però no podrà afegir.",
+      "confirm": "Treu",
+      "done": "{{who}} torna al límit general"
+    },
+    "create": {
+      "open": "Nova excepció",
+      "for_company": "Totes les persones d'una empresa",
+      "company": "Empresa",
+      "pick_company": "Tria una empresa",
+      "person": "Persona",
+      "pick_person": "Tria una persona",
+      "company_first": "Tria abans l'empresa",
+      "pick_from_list": "Tria una de la llista.",
+      "figure_help": "Més o menys que el general, segons calgui.",
+      "exists": "{{who}} ja té una excepció: {{value}}.",
+      "see": "Mostra-la",
+      "save": "Crea l'excepció",
+      "saving": "S'està creant…",
+      "discard": "L'excepció que has escrit no es crearà.",
+      "done": "Excepció creada per a {{who}}"
     }
   }
 }

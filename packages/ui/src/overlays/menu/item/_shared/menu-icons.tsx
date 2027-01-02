@@ -25,6 +25,9 @@ export const MenuIcons = {
   cancel: <path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9 9l6 6M15 9l-6 6" />,
   renew: <path d="M21 12a9 9 0 1 1-3-6.7M21 4v5h-5" />,
   plus: <path d="M12 5v14M5 12h14" />,
+  // A pencil changes something; a bin takes it away.
+  edit: <path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4" />,
+  remove: <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" />,
   move: <path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20" />,
   check: <path d="m5 12 5 5 9-10" />,
   book: (

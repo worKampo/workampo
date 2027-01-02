@@ -32,7 +32,8 @@
   },
   "menu": {
     "_screen": "The side menu of the backoffice. Only the team of {{appName}} sees it, never a customer.",
-    "clients": "Section of the menu that holds the pages about the customers of {{appName}}: their companies and, later, their accounts."
+    "clients": "Section of the menu that holds the pages about the customers of {{appName}}: their companies and, later, their accounts.",
+    "platform": "Section of the menu that holds the pages about {{appName}} itself: what its team sets for everyone."
   },
   "companies": {
     "_screen": "Companies in the backoffice: the list of every company that uses {{appName}} and the record of each, only to read. Only the team of {{appName}} sees it, never a customer.",
@@ -58,5 +59,26 @@
     "filters": "The filters. company: one company; any_company: nothing chosen (feminine); search_company: its search box; other_company: a chosen one nobody is in. some and none: options of «Companies», whether the account is in any.",
     "list": "The table. person, companies and state head its columns. search and search_placeholder: its search box. noun_*: what is counted («4 accounts») and the title when nothing matches, with empty_text under it. all: name of its only view.",
     "record": "The record of an account, in a drawer. title: while its name is not known. registered: label over the date the account was created. language: the one of the account; no_language: it has not chosen one. own_help: under those; My account is the page of the app where a person changes their name and language; the email cannot be changed, not even there. no_companies: instead of its companies. suspended: the person is turned off in that company. copy_email: button beside the email; email_copied: toast after it."
+  },
+  "platform_settings": {
+    "_screen": "Settings in the backoffice: the limits the team of {{appName}} changes without a deploy (how many people a company may have…). Each has a general figure, for everyone, and exceptions for a company, a person, or a person in one company. Only the team of {{appName}} sees it, never a customer.",
+    "title": "Title of the page and its entry in the menu.",
+    "subtitle": "Under the title. «Exception»: a figure of its own for one company or person; «general»: the one of everyone else.",
+    "load_error": "Bold start of the notice when the list does not load; load_error_detail follows it.",
+    "load_error_detail": "After load_error, here and in the record: nothing was lost.",
+    "everyone": "For whom a general setting is.",
+    "person_in": "A person only in one company: «Ana in Northwind».",
+    "in_company": "Under the name of a person: the company the exception is in.",
+    "no_limit": "Instead of a figure, alone in its place. no_limit_inline: the same inside a phrase.",
+    "general_limit": "Start of the toast after changing the general figure: «General limit: 80».",
+    "untouched": "Instead of the last change, when nobody has changed it since the start.",
+    "audiences": "Options of the filter «For whom» and of the new exception.",
+    "list": "The table. setting, for, value and changed head its columns and name its filters. actions: header of the menus, for a screen reader; actions_of: each one, {{name}} is the setting and for whom. search and search_placeholder: its search box. noun_*: what is counted («4 settings») and the title when nothing matches, with empty_text under it. all, general and exceptions: names of its views.",
+    "record": "The record of a setting, in a drawer. title: while its name is not known. for_everyone: under the name of a general one. general and start: labels over the figure it is compared with, the general one or the first one. rules: who it applies to, after what it counts. only_admins: to Support, instead of the button. risky: names the group of the button that removes, for a screen reader.",
+    "history": "The changes of a setting, latest first. created, changed and removed: what was done, by the person named below; the values are figures or «no limit». reason: before why it was done. more_*: shows the older ones.",
+    "form": "The fields of every change. limit: names the two options, a_figure and «No limit». start_is and general_is: under the figure. out_of_range: the error of the figure. reason: why it changes, always asked; the customer never sees it.",
+    "change": "The dialog that changes a limit. ask: opens it. {{who}}: a company or a person; {{name}}: the setting. done: toast, «Northwind: 80».",
+    "remove": "The dialog that removes an exception, which goes back to the general figure. ask: opens it; {{from}} and {{to}}: figures or «no limit»; text_short: while the general one is not known.",
+    "create": "The drawer of a new exception. open: its button and its title. for_company: an option of «For whom», every person of a company. pick_* and company_first: inside the empty fields. pick_from_list: error of a name that was written and not chosen. exists: that exception is already there; see: opens it."
   }
 }

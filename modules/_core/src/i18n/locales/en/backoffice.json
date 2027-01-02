@@ -25,7 +25,8 @@
     "language_help": "For the backoffice and the emails you receive"
   },
   "menu": {
-    "clients": "Customers"
+    "clients": "Customers",
+    "platform": "Platform"
   },
   "companies": {
     "title": "Companies",
@@ -128,6 +129,113 @@
       "own_help": "Only the person changes their name and language, in My account. The email cannot be changed.",
       "no_companies": "Not in any company.",
       "suspended": "Deactivated"
+    }
+  },
+  "platform_settings": {
+    "title": "Settings",
+    "subtitle": "What we change without deploying anything. An exception overrides the general one.",
+    "load_error": "The settings could not be loaded.",
+    "load_error_detail": "Nothing has been changed.",
+    "everyone": "Everyone",
+    "person_in": "{{person}} in {{company}}",
+    "in_company": "In {{company}}",
+    "no_limit": "No limit",
+    "no_limit_inline": "no limit",
+    "general_limit": "General limit",
+    "untouched": "As at the start",
+    "audiences": {
+      "all": "Everyone",
+      "company": "A company",
+      "person": "A person",
+      "member": "A person in a company"
+    },
+    "list": {
+      "setting": "Setting",
+      "for": "For whom",
+      "value": "Value",
+      "changed": "Last change",
+      "actions": "Actions",
+      "actions_of": "Actions for {{name}}",
+      "search": "Search the settings",
+      "search_placeholder": "Search by setting, company or person",
+      "noun_singular": "setting",
+      "noun_plural": "settings",
+      "noun_none": "No setting matches",
+      "empty_text": "Try another name or remove the filters.",
+      "all": "All the settings",
+      "general": "Only general",
+      "exceptions": "Only exceptions"
+    },
+    "record": {
+      "title": "Setting",
+      "loading": "Loading the setting",
+      "load_error": "The setting could not be loaded.",
+      "for_everyone": "General, for everyone",
+      "general": "The general one",
+      "start": "At the start",
+      "rules": {
+        "all": "It applies to everyone without an exception.",
+        "company": "It overrides the general one.",
+        "person": "It overrides the general one.",
+        "member": "It only applies to this person in this company."
+      },
+      "only_admins": "Only an administrator changes the general one.",
+      "risky": "Risky actions"
+    },
+    "history": {
+      "title": "History",
+      "created": "Created the exception: {{value}}.",
+      "changed": "Went from {{before}} to {{after}}.",
+      "removed": "Removed the exception: {{value}}.",
+      "reason": "Reason:",
+      "none": "Nobody has changed it: it is the first figure.",
+      "more_one": "See {{count}} more",
+      "more_other": "See {{count}} more"
+    },
+    "form": {
+      "limit": "Limit",
+      "a_figure": "A figure",
+      "start_is": "The first one is {{value}}.",
+      "general_is": "The general one is {{value}}.",
+      "out_of_range": "Write a number from {{min}} to {{max}}.",
+      "reason": "Reason",
+      "reason_placeholder": "Why, for the history",
+      "reason_help": "It stays in the history of the backoffice. The customer does not see it.",
+      "cancel": "Cancel"
+    },
+    "change": {
+      "ask": "Change…",
+      "title": "Change the limit of {{who}}",
+      "title_general": "Change the general limit",
+      "text": "{{name}}. It applies at once. If it goes down, nothing is deleted, but no more can be added.",
+      "text_general": "{{name}}. It applies at once to everyone without an exception. If someone already has more, nothing is deleted, but they cannot add any.",
+      "save": "Save",
+      "done": "{{who}}: {{value}}"
+    },
+    "remove": {
+      "ask": "Remove the exception…",
+      "title": "Remove the exception of {{who}}",
+      "text": "{{name}}: it goes from {{from}} to the general one, {{to}}. If there are already more, nothing is deleted, but no more can be added.",
+      "text_short": "{{name}}: it goes from {{from}} to the general one. If there are already more, nothing is deleted, but no more can be added.",
+      "confirm": "Remove",
+      "done": "{{who}} is back to the general limit"
+    },
+    "create": {
+      "open": "New exception",
+      "for_company": "Everyone in a company",
+      "company": "Company",
+      "pick_company": "Choose a company",
+      "person": "Person",
+      "pick_person": "Choose a person",
+      "company_first": "Choose the company first",
+      "pick_from_list": "Choose one from the list.",
+      "figure_help": "More or less than the general one, as needed.",
+      "exists": "{{who}} already has an exception: {{value}}.",
+      "see": "See it",
+      "save": "Create exception",
+      "saving": "Creating…",
+      "discard": "The exception you have written will not be created.",
+      "done": "Exception created for {{who}}"
     }
   }
 }
