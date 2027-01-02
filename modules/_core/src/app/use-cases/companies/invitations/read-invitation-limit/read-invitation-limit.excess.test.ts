@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { invitationExcess } from './read-invitation-limit.excess'
 
-const LIMIT = { perRequest: 5, perCompany: 20, windowSeconds: 7200, remaining: 10 }
+const LIMIT = {
+  perRequest: 5,
+  perCompany: 20,
+  windowSeconds: 7200,
+  remaining: 10,
+  people: { used: 4, max: null },
+}
 
 describe('the limit that some people pass', () => {
   it('is none while they fit, or while the limit is not known', () => {
@@ -20,6 +26,31 @@ describe('the limit that some people pass', () => {
       left: 10,
       over: 2,
       period: { unit: 'hours', count: 2 },
+    })
+  })
+
+  it.each([
+    { used: 24, left: 1 },
+    { used: 25, left: 0 },
+    { used: 30, left: 0 },
+  ])(
+    '@id:companies-827-3 is the one of people when they do not fit: $used of 25',
+    ({ used, left }) => {
+      expect(invitationExcess(2, { ...LIMIT, people: { used, max: 25 } })).toEqual({
+        kind: 'people',
+        left,
+        over: 2 - left,
+      })
+    },
+  )
+
+  it('of several passed, is the one that leaves fewest', () => {
+    const people = { used: 22, max: 25 }
+
+    expect(invitationExcess(12, { ...LIMIT, people })).toMatchObject({ kind: 'people', left: 3 })
+    expect(invitationExcess(12, { ...LIMIT, people, remaining: 2 })).toMatchObject({
+      kind: 'company',
+      left: 2,
     })
   })
 

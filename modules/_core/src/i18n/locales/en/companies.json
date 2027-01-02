@@ -56,7 +56,8 @@
     "invitation_other_email": "This invitation is for another email.",
     "view_name_taken": "There is already a view with that name.",
     "too_many_views": "You have reached the maximum number of saved views for this table.",
-    "view_not_found": "This view no longer exists."
+    "view_not_found": "This view no longer exists.",
+    "people_limit": "Your company has reached its limit of people."
   },
   "company_picker": {
     "title": "Choose a company",

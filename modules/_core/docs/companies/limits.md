@@ -12,11 +12,14 @@ Cuánto puede tener cada empresa y cada persona, y qué pasa al llegar.
 
 - Los límites y su primera cifra:
 
-| Qué se cuenta                                   | Cifra | Quién puede tener otra                           |
-| ----------------------------------------------- | ----- | ------------------------------------------------ |
-| Las vistas que una persona guarda en cada tabla | 20    | Una empresa, o una persona dentro de una empresa |
+| Qué se cuenta                                                | Cifra | Quién puede tener otra                           |
+| ------------------------------------------------------------ | ----- | ------------------------------------------------ |
+| Las personas de una empresa, con sus invitaciones pendientes | 25    | Una empresa                                      |
+| Las vistas que una persona guarda en cada tabla              | 20    | Una empresa, o una persona dentro de una empresa |
 
 - Solo worKampo los cambia: la cifra general o la de alguien. Vale la más cercana: la de la persona en esa empresa, después la de la empresa o la de la persona, y después la general. «Sin límite» también es un valor.
+- El aviso sale solo al llegar, donde se iba a añadir y en lugar del formulario. Dice cuántos hay y qué se puede hacer.
+- Si se añaden varios a la vez y no caben todos, no entra ninguno.
 - Bajar un límite no borra nada: quien tiene más lo conserva todo y no puede añadir.
 - Dos personas que añaden a la vez pueden pasarse en uno: no importa.
 - Al eliminar una empresa se eliminan sus cifras propias.

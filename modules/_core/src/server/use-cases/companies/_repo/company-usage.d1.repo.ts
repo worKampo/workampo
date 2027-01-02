@@ -1,0 +1,33 @@
+import { and, count, eq, gt, ne } from 'drizzle-orm'
+import { members } from '#server/db/schema/shard.d1'
+import { invitations } from '#server/db/schema/shard-invitations.d1'
+import { shardClient } from '../../_shared/_repo/shard.d1.repo'
+
+// How much a company has of what its limits count, in its shard.
+export async function companyUsageRepo(env: { DB_GLOBAL: D1Database }, shardId: string) {
+  const db = await shardClient(env, shardId)
+
+  return {
+    // Its people, but those leaving, and its open invitations that have not expired.
+    people: async ({ tenantId, at }: { tenantId: string; at: string }) => {
+      const [[inside], [invited]] = await db.batch([
+        db
+          .select({ people: count() })
+          .from(members)
+          .where(and(eq(members.tenantId, tenantId), ne(members.status, 'leaving'))),
+        db
+          .select({ people: count() })
+          .from(invitations)
+          .where(
+            and(
+              eq(invitations.tenantId, tenantId),
+              eq(invitations.status, 'pending'),
+              gt(invitations.expiresAt, at),
+            ),
+          ),
+      ])
+
+      return (inside?.people ?? 0) + (invited?.people ?? 0)
+    },
+  }
+}

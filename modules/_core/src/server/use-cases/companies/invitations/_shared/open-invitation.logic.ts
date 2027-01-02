@@ -64,13 +64,13 @@ export async function changeInvitation(
     id: string
     area: 'invitations' | 'invitation_cancels'
     limit: ChangeLimit
-    check?: (row: InvitationToChange['row']) => void
+    check?: (row: InvitationToChange['row']) => void | Promise<void>
     write: (invitation: InvitationToChange) => Promise<boolean>
   },
 ) {
   for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
     const invitation = await invitationToChange(env, { reader, id })
-    check?.(invitation.row)
+    await check?.(invitation.row)
     if (attempt === 0) await countChange(env, { tenantId: reader.company.tenantId, area, limit })
     if (await write(invitation)) return
   }

@@ -1,7 +1,9 @@
 import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
+import { fits } from '#domain/_shared/platform-setting/platform-setting'
 import { invitationExpiry } from '#domain/companies/invitations/invitation-expiry/invitation-expiry'
 import type { AuditActor } from '../../../_shared/_repo/audit-event.d1.repo'
 import type { ChangeLimit } from '../../../_shared/rate-limit/company-change/company-change'
+import { peopleUsage } from '../../company-usage'
 import { CompaniesError } from '../../errors'
 import { newInvitationToken } from '../_shared/invitation-link.logic'
 import type { InvitationReader } from '../_shared/invitation-view.logic'
@@ -31,9 +33,15 @@ export async function renewInvitation(
     id,
     area: 'invitations',
     limit,
-    check: ({ renewedAt }) => {
+    check: async ({ renewedAt, expiresAt }) => {
       if (renewedAt !== null && renewedAt > renewedBefore)
         throw new CompaniesError('companies.invitation_renewed_recently')
+      // Expired it takes no place; renewed it takes one again (#827).
+      if (
+        expiresAt <= now.toISOString() &&
+        !fits(await peopleUsage(env, { company: reader.company, at: now }))
+      )
+        throw new CompaniesError('companies.people_limit', { fields: { left: '0' } })
     },
     write: ({ repo, accesses, above }) =>
       repo.renew(

@@ -52,7 +52,8 @@
     "invitation_last_access": "Removing an access of a pending invitation, or undoing one given, is refused because it is the only one it has left; cancelling the invitation is another action.",
     "invitation_other_email": "Accepting an invitation is refused because the session is of another email.",
     "too_many_views": "The person has as many saved views (a set of filters with a name) as allowed in one table.",
-    "view_not_found": "A saved view deleted meanwhile, on another device for instance."
+    "view_not_found": "A saved view deleted meanwhile, on another device for instance.",
+    "people_limit": "Inviting someone, or renewing an expired invitation, is refused because the company has as many people as it may, open invitations included."
   },
   "company_picker": {
     "_screen": "The company picker (/companies): the person's companies, only to choose one.",

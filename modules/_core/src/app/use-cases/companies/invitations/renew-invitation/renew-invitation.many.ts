@@ -3,11 +3,12 @@ import { ApiError } from '../../../_shared/api-error/api-error'
 // So many at once, so a long selection neither takes forever nor floods the API.
 const AT_ONCE = 4
 
-export type RenewalRefusal = 'recent' | 'gone' | 'failed'
+export type RenewalRefusal = 'recent' | 'full' | 'gone' | 'failed'
 
 function refusalOf(error: unknown): RenewalRefusal {
   if (!(error instanceof ApiError)) return 'failed'
   if (error.code === 'companies.invitation_renewed_recently') return 'recent'
+  if (error.code === 'companies.people_limit') return 'full'
 
   return error.status === 404 ? 'gone' : 'failed'
 }
