@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import type { LimitUse } from '#app/use-cases/companies/backoffice/platform-settings/company-limits/company-limits.hook'
 import type { SettingRow } from '#app/use-cases/companies/backoffice/platform-settings/list-settings/list-settings.hook'
-import type { LimitUse } from '#app/use-cases/companies/backoffice/platform-settings/read-limits/read-limits.hook'
 import { useToast } from '../../../../web/_shared/toast/toast'
 import { useSettingNames } from '../_shared/setting-names.hook'
 

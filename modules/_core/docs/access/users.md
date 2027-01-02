@@ -8,7 +8,7 @@ Lo usan el Propietario, los Administradores y Soporte del [backoffice](backoffic
 
 Antes de leer las reglas:
 
-- Aquí solo se mira: no se cambia nada de ninguna cuenta.
+- Lo único que se cambia de una cuenta son sus límites. Lo demás solo se mira.
 - La página es Clientes › Usuarios, en `/users` del backoffice, y funciona como [la de Empresas](../companies/backoffice.md).
 
 ## Rules
@@ -30,10 +30,10 @@ Example: Buscar una cuenta
   Then veo las que coinciden, con sus empresas y su estado
 ```
 
-### La ficha de una cuenta solo se lee
+### En la ficha no se cambian los datos de una cuenta
 
 - Se abre en un panel con su propia dirección, que se puede enviar a otra persona del equipo.
-- Tiene su nombre, su email, que se copia con su icono, cuándo se registró y su idioma. El nombre y el idioma solo los cambia la persona, desde [Mi cuenta](account.md); el email no se puede cambiar.
+- Arriba van su nombre y su email, que se copia con su icono. La primera pestaña, «Empresas (2)», tiene cuándo se registró y su idioma. El nombre y el idioma solo los cambia la persona, desde [Mi cuenta](account.md); el email no se puede cambiar.
 - Debajo van todas sus empresas por nombre, con su rol en cada una. La fila entera abre la ficha de la empresa.
 - Una empresa donde la persona está desactivada también sale, señalada.
 - Si la cuenta no existe, el panel lo dice. Si lo que falla es la lista, la ficha de la dirección se abre igual.
@@ -46,6 +46,23 @@ Example: Los datos de la persona no se editan
   Given la ficha de "Ana"
   Then veo su nombre, su email, su idioma y sus empresas
   And no hay nada con lo que cambiarlos
+```
+
+### «Límites» e «Historial» son los de la persona, no los de sus empresas
+
+- «Límites», la última pestaña, dice cuántas empresas tiene en propiedad y cuántas puede tener. Avisa y se cambia como [en la ficha de una empresa](../companies/backoffice.md).
+- «Historial» tiene los cambios de esos límites, con quién del equipo fue y el motivo.
+- Un límite que la persona tiene solo dentro de una empresa sale en el historial de esa empresa, y se cambia en [Configuración](../companies/limits-backoffice.md).
+
+Último ticket: #851
+
+```gherkin
+@id:companies-851-3
+Example: Quitar la excepción de una persona
+  Given "Pablo" tiene 4 empresas en propiedad, una excepción de 10, y el general es 3
+  When quito la excepción desde su ficha con un motivo
+  Then vuelve a valerle el general
+  And conserva sus 4 empresas
 ```
 
 ### De una empresa se llega a sus personas
@@ -92,4 +109,4 @@ Example: Una sesión de la app no vale
 
 ## Out of scope
 
-- Sus intentos de entrada y sus sesiones, bloquear la cuenta, su historial y sus límites: no existe todavía.
+- Ver sus intentos de entrada y sus sesiones, y bloquear la cuenta: no existe todavía.

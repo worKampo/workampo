@@ -1,8 +1,8 @@
 import { CardList } from '@workampo/ui/content'
 import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
+import type { useCompanyLimits } from '#app/use-cases/companies/backoffice/platform-settings/company-limits/company-limits.hook'
 import type { SettingRow } from '#app/use-cases/companies/backoffice/platform-settings/list-settings/list-settings.hook'
-import type { useLimits } from '#app/use-cases/companies/backoffice/platform-settings/read-limits/read-limits.hook'
 import { Stack } from '../../../../web/_shared/layout/_shared/stack'
 import { LoadError } from '../../../../web/_shared/load-error'
 import { RecordSkeleton } from '../../../../web/_shared/record/_shared/record-skeleton'
@@ -21,7 +21,7 @@ export function LimitsTab({
   limits,
 }: {
   owner: Pick<SettingRow, 'company' | 'person'>
-  limits: ReturnType<typeof useLimits>
+  limits: ReturnType<typeof useCompanyLimits>
 }) {
   const { t } = useTranslation('backoffice')
   const content = useRef<HTMLDivElement>(null)

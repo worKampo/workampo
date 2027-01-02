@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import type { LimitUse } from '#app/use-cases/companies/backoffice/platform-settings/read-limits/read-limits.hook'
+import type { LimitUse } from '#app/use-cases/companies/backoffice/platform-settings/company-limits/company-limits.hook'
 
 // What the tab «Límites» says without opening it: that something is full or, if not, near its limit.
 export function useLimitsNotice(limits: LimitUse[] | undefined) {

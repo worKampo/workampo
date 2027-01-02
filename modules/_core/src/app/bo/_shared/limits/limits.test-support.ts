@@ -1,5 +1,5 @@
+import type { LimitUse } from '#app/use-cases/companies/backoffice/platform-settings/company-limits/company-limits.hook'
 import type { SettingRow } from '#app/use-cases/companies/backoffice/platform-settings/list-settings/list-settings.hook'
-import type { LimitUse } from '#app/use-cases/companies/backoffice/platform-settings/read-limits/read-limits.hook'
 
 type Sent = { path: string; body: unknown; key: string | null }
 

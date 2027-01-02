@@ -5,7 +5,7 @@ import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { UserRow } from '#app/use-cases/access/backoffice/list-all-users/list-all-users.hook'
 import { useUserRecord } from '#app/use-cases/access/backoffice/user-record/user-record.hook'
-import { useLimits } from '#app/use-cases/companies/backoffice/platform-settings/read-limits/read-limits.hook'
+import { usePersonLimits } from '#app/use-cases/companies/backoffice/platform-settings/person-limits/person-limits.hook'
 import { useCopy } from '../../../../../web/_shared/copy/copy.hook'
 import { RouteDrawer } from '../../../../../web/_shared/drawer/route-drawer/route-drawer'
 import { Stack } from '../../../../../web/_shared/layout/_shared/stack'
@@ -34,7 +34,7 @@ export function UserRecord({ id, row }: { id: string; row: UserRow | undefined }
   const [tab, setTab] = useRecordTab(['companies', 'history', 'limits'])
   const { data } = record
   const known = record.isMissing ? undefined : (data ?? row)
-  const limits = useLimits({ kind: 'person', id: known?.id })
+  const limits = usePersonLimits(known?.id)
   const notice = useLimitsNotice(limits.data)
   const name = known && (known.name || known.email)
   // The email goes under the name or, without one, is the title: its copy goes with it.

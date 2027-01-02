@@ -4,7 +4,7 @@ import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useCompanyRecord } from '#app/use-cases/companies/backoffice/company-record/company-record.hook'
 import type { CompanyRow } from '#app/use-cases/companies/backoffice/list-all-companies/list-all-companies.hook'
-import { useLimits } from '#app/use-cases/companies/backoffice/platform-settings/read-limits/read-limits.hook'
+import { useCompanyLimits } from '#app/use-cases/companies/backoffice/platform-settings/company-limits/company-limits.hook'
 import { RouteDrawer } from '../../../../../web/_shared/drawer/route-drawer/route-drawer'
 import { Stack } from '../../../../../web/_shared/layout/_shared/stack'
 import { LoadError } from '../../../../../web/_shared/load-error'
@@ -32,7 +32,7 @@ export function CompanyRecord({ id, row }: { id: string; row: CompanyRow | undef
   const [tab, setTab] = useRecordTab(['general', 'people', 'history', 'limits'])
   const { data } = record
   const known = record.isMissing ? undefined : (data ?? row)
-  const limits = useLimits({ kind: 'company', id: known?.id })
+  const limits = useCompanyLimits(known?.id)
   const notice = useLimitsNotice(limits.data)
 
   return (

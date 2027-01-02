@@ -1,7 +1,7 @@
 import { Button } from '@workampo/ui/actions'
 import { Text, UsageBar } from '@workampo/ui/content'
 import { useTranslation } from 'react-i18next'
-import type { LimitUse } from '#app/use-cases/companies/backoffice/platform-settings/read-limits/read-limits.hook'
+import type { LimitUse } from '#app/use-cases/companies/backoffice/platform-settings/company-limits/company-limits.hook'
 import { Badge } from '../../../../web/_shared/layout/_shared/badge'
 import { CardRow } from '../../../../web/_shared/layout/_shared/card-row'
 import { Row } from '../../../../web/_shared/layout/_shared/row'

@@ -10,6 +10,7 @@ Antes de leer las reglas:
 
 - Un **límite general** vale para todos. Una **excepción** es la cifra propia de una empresa, de una persona, o de una persona en una empresa, y manda sobre el general.
 - Qué límites hay, para quién puede ser cada excepción y qué pasa al llegar está en [límites](limits.md).
+- Las excepciones de una [empresa](backoffice.md) o de una [persona](../access/users.md) se cambian también desde su ficha, con los mismos diálogos.
 - La página es Plataforma › Configuración, en `/settings` del backoffice, y funciona como las demás tablas de la app.
 
 ## Rules
@@ -119,5 +120,5 @@ Example: La empresa no ve el cambio
 
 ## Out of scope
 
-- Pedir más desde la app, y ver lo que usa cada empresa o persona en su ficha: no existe todavía.
+- Pedir más desde la app: no existe todavía.
 - Los planes y sus límites: [`billing`](../billing.md).
