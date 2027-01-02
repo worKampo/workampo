@@ -78,6 +78,14 @@ export function settingsListRepo(
     // An exception by its id, and a general one by its key, which is there though nobody changed it.
     find: (id: string) => db.select(COLUMNS).from(all).where(sql`n.id = ${id}`).get(),
 
+    // The general ones and the exceptions of this very company or person: not those of a person in a company.
+    reaching: ({ tenantId, userId }: { tenantId: string | null; userId: string | null }) =>
+      db
+        .select(COLUMNS)
+        .from(all)
+        .where(sql`n.audience = 'all' OR (n.tenant_id IS ${tenantId} AND n.user_id IS ${userId})`)
+        .orderBy(sql`n.place`),
+
     // `names`: what each setting is called, which the database does not have, to find it by them too.
     page: async (
       query: ListQuery,

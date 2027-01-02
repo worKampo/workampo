@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { defineLimits, fits, limitFrom, roomIn, type SettingChange } from './platform-setting'
+import {
+  defineLimits,
+  fits,
+  levelOf,
+  limitFrom,
+  roomIn,
+  type SettingChange,
+} from './platform-setting'
 
 const limits = defineLimits('ganado', {
   'ganado.max-lots': { start: 20, min: 1, max: 100, exceptions: ['company', 'member'] },
@@ -32,6 +39,21 @@ describe('limitFrom', () => {
 
   it('a value that is no figure is an error, never another limit', () => {
     expect(() => limitFrom(setting, [general('many')])).toThrow('ganado.max-lots')
+  })
+})
+
+describe('levelOf', () => {
+  it.each([
+    { used: 7, max: 10, level: 'ok' },
+    { used: 8, max: 10, level: 'near' },
+    { used: 2, max: 3, level: 'ok' },
+    { used: 10, max: 10, level: 'full' },
+    { used: 1, max: 1, level: 'full' },
+    // Lowered under what there already was.
+    { used: 9, max: 3, level: 'full' },
+    { used: 900, max: null, level: 'ok' },
+  ])('@id:companies-851-2 $used of $max is $level', ({ used, max, level }) => {
+    expect(levelOf({ used, max })).toBe(level)
   })
 })
 
