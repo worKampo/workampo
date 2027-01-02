@@ -1,0 +1,20 @@
+{
+  "core": {
+    "max-people": {
+      "name": "Personas por empresa",
+      "does": "Cuentan las del equipo y las invitaciones pendientes."
+    },
+    "max-places": {
+      "name": "Lugares por empresa",
+      "does": "Cuentan todos los de la estructura, también los desactivados."
+    },
+    "max-owned": {
+      "name": "Empresas en propiedad",
+      "does": "Las que puede tener una misma persona. Estar en otras como miembro no cuenta."
+    },
+    "max-views": {
+      "name": "Vistas guardadas",
+      "does": "Las que puede guardar cada persona en cada tabla."
+    }
+  }
+}

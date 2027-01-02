@@ -60,7 +60,8 @@
     "people_limit": "Tu empresa ha llegado al límite de personas.",
     "places_limit": "Tu empresa ha llegado al límite de lugares.",
     "owned_limit": "Has llegado al límite de empresas en propiedad.",
-    "receiver_at_limit": "Esta persona ya tiene todas las empresas en propiedad que puede tener. Elige a otra."
+    "receiver_at_limit": "Esta persona ya tiene todas las empresas en propiedad que puede tener. Elige a otra.",
+    "exception_exists": "Ya tiene una excepción de este ajuste."
   },
   "company_picker": {
     "title": "Elige una empresa",

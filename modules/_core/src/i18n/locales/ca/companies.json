@@ -60,7 +60,8 @@
     "people_limit": "La teva empresa ha arribat al límit de persones.",
     "places_limit": "La teva empresa ha arribat al límit de llocs.",
     "owned_limit": "Has arribat al límit d'empreses en propietat.",
-    "receiver_at_limit": "Aquesta persona ja té totes les empreses en propietat que pot tenir. Tria'n una altra."
+    "receiver_at_limit": "Aquesta persona ja té totes les empreses en propietat que pot tenir. Tria'n una altra.",
+    "exception_exists": "Ja té una excepció d’aquest ajust."
   },
   "company_picker": {
     "title": "Tria una empresa",

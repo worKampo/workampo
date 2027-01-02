@@ -1,7 +1,7 @@
 import { newId } from '@workampo/server/crypto/uuid'
 import { globalDb } from '@workampo/server/db/d1-global-db'
 import { rethrowUniqueViolation } from '@workampo/server/db/unique-violation-error'
-import { and, eq, type SQL, sql } from 'drizzle-orm'
+import { and, eq, isNull, type SQL, sql } from 'drizzle-orm'
 import {
   SETTING_ACTIONS,
   type SettingStep,
@@ -20,6 +20,15 @@ export type SettingRow = SettingTarget & { id: string; value: string | null; upd
 type Write = { step: SettingStep; reason: string; by: AuditActor; at: string }
 type ValueWrite = Write & { value: number | null }
 
+const ROW = {
+  id: platformSettings.id,
+  key: platformSettings.key,
+  tenantId: platformSettings.tenantId,
+  userId: platformSettings.userId,
+  value: platformSettings.value,
+  updatedAt: platformSettings.updatedAt,
+}
+
 const stored = (figure: number | null) => (figure === null ? null : String(figure))
 
 // Writes a setting with its entry of the history in one `batch()`, both or neither.
@@ -27,6 +36,37 @@ export function settingChangeRepo(env: { DB_GLOBAL: D1Database }) {
   const db = globalDb(env)
 
   return {
+    // Whether there is such a company, such a person, or that person in that company. Who is leaving no longer is.
+    targetExists: async ({ tenantId, userId }: Omit<SettingTarget, 'key'>) => {
+      const company = sql`EXISTS (SELECT 1 FROM core_company WHERE id = ${tenantId})`
+      const person = sql`EXISTS (SELECT 1 FROM core_user WHERE id = ${userId})`
+      const member = sql`EXISTS (SELECT 1 FROM core_user_membership WHERE tenant_id = ${tenantId} AND user_id = ${userId} AND status <> 'leaving')`
+      const one = userId === null ? company : person
+      const found = await db.get<{ found: number }>(
+        sql`SELECT ${tenantId !== null && userId !== null ? member : one} AS found`,
+      )
+
+      return found?.found === 1
+    },
+
+    // As it is stored, by its id.
+    stored: (id: string): Promise<SettingRow | undefined> =>
+      db.select(ROW).from(platformSettings).where(eq(platformSettings.id, id)).get(),
+
+    // The one for everyone, if somebody changed it.
+    storedGeneral: (key: string): Promise<SettingRow | undefined> =>
+      db
+        .select(ROW)
+        .from(platformSettings)
+        .where(
+          and(
+            eq(platformSettings.key, key),
+            isNull(platformSettings.tenantId),
+            isNull(platformSettings.userId),
+          ),
+        )
+        .get(),
+
     // Throws UniqueViolationError when there is already one for the same, or with the same id.
     add: async ({ id, ...target }: SettingTarget & { id: string }, write: ValueWrite) => {
       const { at, by, value } = write

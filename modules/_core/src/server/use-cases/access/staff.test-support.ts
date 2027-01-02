@@ -17,12 +17,13 @@ type BoRequest = {
   body?: unknown
   cookie?: string | undefined
   ip?: string
+  headers?: Record<string, string>
   bindings?: Partial<Record<keyof BoBindings, unknown>>
 }
 
 export async function bo(
   path: string,
-  { method = 'GET', body, cookie, ip = newIp(), bindings }: BoRequest = {},
+  { method = 'GET', body, cookie, ip = newIp(), headers, bindings }: BoRequest = {},
 ) {
   const ctx = createExecutionContext()
   const response = await app.request(
@@ -34,6 +35,7 @@ export async function bo(
         'CF-Connecting-IP': ip,
         ...(body !== undefined && { 'Content-Type': 'application/json' }),
         ...(cookie && { Cookie: cookie }),
+        ...headers,
       },
       ...(body !== undefined && { body: JSON.stringify(body) }),
     },

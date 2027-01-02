@@ -1,0 +1,9 @@
+{
+  "core": {
+    "_screen": "The limits the team of {{appName}} can change, in Settings of the backoffice. Each has name, as it is listed and searched, and does, one or two sentences under it that say what counts.",
+    "max-people": "How many people a company can have.",
+    "max-places": "How many places (sites, departments…) the structure of a company can have.",
+    "max-owned": "How many companies one person can be the owner of.",
+    "max-views": "How many views of a table (its filters and columns, with a name) one person can save."
+  }
+}

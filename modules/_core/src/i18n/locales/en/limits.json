@@ -1,0 +1,20 @@
+{
+  "core": {
+    "max-people": {
+      "name": "People per company",
+      "does": "The team and the pending invitations count."
+    },
+    "max-places": {
+      "name": "Places per company",
+      "does": "Every place in the structure counts, also the inactive ones."
+    },
+    "max-owned": {
+      "name": "Companies owned",
+      "does": "The ones one person can have. Being in others as a member does not count."
+    },
+    "max-views": {
+      "name": "Saved views",
+      "does": "The ones each person can save in each table."
+    }
+  }
+}
