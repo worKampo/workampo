@@ -5,7 +5,7 @@ import type { ChangeLimit } from '../../../_shared/rate-limit/company-change/com
 import { windowStart } from '../../../_shared/rate-limit/window/window'
 import { invitationCreationRepo } from '../../_repo/invitations/invitation-creation.d1.repo'
 import { peopleUsage } from '../../_shared/company-usage'
-import { withRequest } from '../../_shared/limit-request'
+import { withCompanyRequest } from '../../_shared/limit-request'
 import { CompaniesError } from '../../errors'
 import type { CompanyVariables } from '../../require-member.middleware'
 import { MAX_ITEMS } from '../create-invitations/create-invitations.max-items'
@@ -37,10 +37,11 @@ export async function readInvitationLimit(
     perCompany,
     windowSeconds,
     remaining: Math.max(0, perCompany - invited),
-    people: await withRequest(env, {
+    people: await withCompanyRequest(env, {
       usage: await peopleUsage(env, { company, at: now }),
       key: coreLimits['core.max-people'].key,
-      owner: { tenantId, userId: null },
+      company,
+      permissions,
       userId,
     }),
   }

@@ -2,7 +2,7 @@ import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
 import { branchesOf } from '#domain/companies/permissions/can/can'
 import { coreLimits, coreModule } from '#module'
 import { placesUsage } from '../../_shared/company-usage'
-import { withRequest } from '../../_shared/limit-request'
+import { withCompanyRequest } from '../../_shared/limit-request'
 import { CompaniesError } from '../../errors'
 import type { CompanyVariables } from '../../require-member.middleware'
 
@@ -15,10 +15,11 @@ export async function readUnitLimit(
   if (branchesOf(permissions, coreModule.actions['core.units.manage']).length === 0)
     throw new CompaniesError('companies.forbidden')
 
-  return withRequest(env, {
+  return withCompanyRequest(env, {
     usage: await placesUsage(env, company),
     key: coreLimits['core.max-places'].key,
-    owner: { tenantId: company.tenantId, userId: null },
+    company,
+    permissions,
     userId,
   })
 }

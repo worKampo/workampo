@@ -1,7 +1,8 @@
+import { env } from 'cloudflare:workers'
 import { expectProblem } from '@workampo/server/testing/api-requests'
 import { describe, expect, it } from 'vitest'
 import { changeLimitTo } from '../../../_shared/read-limit/read-limit.test-support'
-import { addMember } from '../../units/units.test-support'
+import { addMember, seedNorthwind } from '../../units/units.test-support'
 import { PEOPLE, PLACES, requestsOf, solBakery } from '../_shared/limit-requests.test-support'
 
 // Ticket #829: a company asks for more people or places.
@@ -40,6 +41,34 @@ describe('a company asks for more', () => {
     await changeLimitTo(5, { key: PEOPLE, tenantId: company.id })
     await other.asked({ key: PEOPLE, asked: 10 })
     expect((await other.people()).request).toMatchObject({ status: 'waiting', by: { isMe: true } })
+  })
+
+  it('who asked is named to whoever sees them or is below them, never to another branch', async () => {
+    const { owner, company } = await solBakery()
+    const { sedeNorte, almacenNorte, sedeSur } = await seedNorthwind(company)
+    const adminOf = (unitId: string) => addMember(company, { roles: [{ role: 'admin', unitId }] })
+    const byFor = async ({ token }: { token: string }) => {
+      const api = requestsOf({ token }, company.slug)
+      const limits = [await api.places(), await api.people()]
+
+      return limits.map(({ request }) => (request as { by: object } | null)?.by)
+    }
+    const named = { name: 'Carla', isMe: false }
+    const carla = await adminOf(sedeNorte.id)
+    await env.DB_GLOBAL.prepare("UPDATE core_user SET name = 'Carla' WHERE id = ?")
+      .bind(carla.userId)
+      .run()
+    for (const key of [PLACES, PEOPLE])
+      await requestsOf(carla, company.slug).asked({ key, asked: 300 })
+    const sur = await adminOf(sedeSur.id)
+
+    expect(await byFor(owner)).toEqual([named, named])
+    expect(await byFor(await adminOf(almacenNorte.id))).toEqual([named, named])
+    const unnamed = { name: null, isMe: false }
+    expect(await byFor(sur)).toEqual([unnamed, unnamed])
+    const refused = await requestsOf(sur, company.slug).ask({ ...TEN, asked: 300 })
+    expect(refused.status).toBe(409)
+    expect(await refused.text()).not.toContain('Carla')
   })
 
   it('the two sent at once leave one, and another company is not touched', async () => {
