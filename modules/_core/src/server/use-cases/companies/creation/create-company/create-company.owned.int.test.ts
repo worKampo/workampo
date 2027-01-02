@@ -44,7 +44,7 @@ async function usageOf(token: string) {
 }
 
 describe('the companies a person may own', () => {
-  it('@id:companies-827-5 at the limit no other is created, and they still enter theirs', async () => {
+  it('@id:companies-827-4 at the limit no other is created, and they still enter theirs', async () => {
     const { token, userId, slugs } = await owner({ owned: 2, max: 2 })
     expect(await usageOf(token)).toEqual({ used: 2, max: 2 })
     const slug = newSlug()

@@ -2,7 +2,7 @@
 // the module that owns it; the database keeps only what somebody changed.
 
 // Who can have a figure of their own: a company, a person, or a person in one company.
-export type SettingScope = 'company' | 'person' | 'member'
+type SettingScope = 'company' | 'person' | 'member'
 
 type SettingKey<M extends string = string> = `${M}.${string}`
 

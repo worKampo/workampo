@@ -25,7 +25,7 @@ const open = (api: Parameters<typeof companiesApi>[0]) =>
 const LIMIT = 'Has llegado al límite: ya tienes 2 empresas en propiedad.'
 
 describe('creating a company at the limit of those a person may own', () => {
-  it('@id:companies-827-5 the notice goes instead of the form, with the way back', async () => {
+  it('@id:companies-827-4 the notice goes instead of the form, with the way back', async () => {
     const { router } = open({ limit: () => Response.json({ used: 2, max: 2 }) })
 
     expect(await screen.findByText(LIMIT)).toBeTruthy()
@@ -37,7 +37,7 @@ describe('creating a company at the limit of those a person may own', () => {
     expect(router.state.location.pathname).toBe('/companies')
   })
 
-  it('@id:companies-827-5 before the limit nothing is said of it', async () => {
+  it('@id:companies-827-4 before the limit nothing is said of it', async () => {
     open({ limit: () => Response.json({ used: 1, max: 2 }) })
 
     await nameField()

@@ -149,7 +149,7 @@ Example: Cerrar una unidad nueva con algo escrito pregunta antes
 Último ticket: #827
 
 ```gherkin
-@id:companies-827-4
+@id:companies-827-5
 Example: Una empresa con una cifra propia puede seguir cuando otra ya no
   Given el límite general es de 3 lugares, "Northwind Logistics" tiene una excepción de 5 y ya tiene 3
   When creo el cuarto

@@ -37,7 +37,7 @@ const placeIn = (company: { id: string }) => ({
 const usageOf = async (api: ReturnType<typeof unitsApi>) => (await api.readLimit()).json()
 
 describe('the places a company may have', () => {
-  it('@id:companies-827-4 at the limit none is created, those turned off counted and the company not', async () => {
+  it('@id:companies-827-5 at the limit none is created, those turned off counted and the company not', async () => {
     const { owner, company, api } = await northwind(3)
     expect(await usageOf(api)).toEqual({ used: 3, max: 3 })
 
@@ -46,7 +46,7 @@ describe('the places a company may have', () => {
     expect((await page(owner.token, company.slug)).counts.all).toBe(3)
   })
 
-  it('@id:companies-827-4 a company with a limit of its own goes on, and another one does not', async () => {
+  it('@id:companies-827-5 a company with a limit of its own goes on, and another one does not', async () => {
     const roomy = await northwind(5)
     const other = await northwind(3)
 

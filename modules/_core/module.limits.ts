@@ -4,7 +4,8 @@ const MIN = 1
 const MAX = 10_000
 
 // The core's limits (ADR-0109), with the first figures the person approved (#827).
-export const coreLimits = defineLimits('core', {
+// Pure: the web only hears from the API whether one is reached, so its bundle drops them.
+export const coreLimits = /* @__PURE__ */ defineLimits('core', {
   // The members of a company and its open invitations that have not expired.
   'core.max-people': { start: 25, min: MIN, max: MAX, exceptions: ['company'] },
   // Every unit of the structure, off too, but the company itself.
