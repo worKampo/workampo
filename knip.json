@@ -15,7 +15,7 @@
       "ignoreDependencies": ["@workampo/db"]
     },
     "apps/bo": {
-      "ignoreDependencies": ["tailwindcss"]
+      "ignoreDependencies": ["tailwindcss", "@workampo/web"]
     },
     "apps/api": {
       "ignoreDependencies": ["@workampo/db", "@workampo/web"]

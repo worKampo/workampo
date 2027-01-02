@@ -11,6 +11,7 @@ export const APP_FILES = [
 ]
 
 // The static files the backoffice shares with the app, from the app's own folder: one copy of each.
+// apps/bo names @workampo/web in its package.json for them: that is how turbo knows to publish it when they change.
 export function appFiles() {
   return {
     name: 'app-files',

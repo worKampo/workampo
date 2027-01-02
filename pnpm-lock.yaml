@@ -129,6 +129,9 @@ importers:
       '@vitejs/plugin-react':
         specifier: 6.4.0
         version: 6.4.0(vite@8.4.6(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
+      '@workampo/web':
+        specifier: workspace:*
+        version: link:../web
       tailwindcss:
         specifier: 4.3.5
         version: 4.3.5
