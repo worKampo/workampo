@@ -15,6 +15,7 @@ const ACCESS_ERROR_STATUS: Record<AccessErrorCode, number> = {
   'access.unauthenticated': 401,
   'access.invalid_request': 400,
   'access.not_staff': 403,
+  'access.not_found': 404,
 }
 
 // The one error class of the access domain: the code tells the cases apart.

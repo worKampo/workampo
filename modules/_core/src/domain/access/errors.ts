@@ -10,6 +10,7 @@ export const ACCESS_ERROR_CODES = [
   'access.unauthenticated',
   'access.invalid_request',
   'access.not_staff',
+  'access.not_found',
 ] as const
 
 export type AccessErrorCode = (typeof ACCESS_ERROR_CODES)[number]
