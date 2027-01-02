@@ -198,7 +198,8 @@
       "loading": "S'està carregant l'historial",
       "load_error": "No s'ha pogut carregar l'historial.",
       "more_one": "Mostra'n {{count}} més",
-      "more_other": "Mostra'n {{count}} més"
+      "more_other": "Mostra'n {{count}} més",
+      "kept": "Va demanar {{asked}} i es va deixar en {{max}}."
     },
     "limits": {
       "title": "Límits",

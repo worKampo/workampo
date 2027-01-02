@@ -30,7 +30,15 @@ export function limitsApi({
     const value = own === undefined ? general : own
     const share = value === null ? 0 : used / value
     const level = share >= 0.8 ? 'near' : 'ok'
-    const common = { key: limitKey, value, version: 1, lastChange: null, general, used }
+    const common = {
+      key: limitKey,
+      value,
+      version: 1,
+      lastChange: null,
+      general,
+      used,
+      request: null,
+    }
 
     return own === undefined
       ? { ...common, id: limitKey, for: 'all', company: null, person: null, level }

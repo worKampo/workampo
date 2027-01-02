@@ -4,6 +4,7 @@ import type { BoEnv } from '../../../../../env'
 import { changeSettingRoute } from '../../change-setting/change-setting.route'
 import { companyLimitsRoute } from '../../company-limits/company-limits.route'
 import { createExceptionRoute } from '../../create-exception/create-exception.route'
+import { declineRequestRoute } from '../../decline-request/decline-request.route'
 import { listSettingsRoute } from '../../list-settings/list-settings.route'
 import { personHistoryRoute } from '../../person-history/person-history.route'
 import { personLimitsRoute } from '../../person-limits/person-limits.route'
@@ -17,6 +18,7 @@ export const platformSettingsRouter = new Hono<BoEnv>()
   .route('/', createExceptionRoute)
   .route('/', changeSettingRoute)
   .route('/', removeExceptionRoute)
+  .route('/', declineRequestRoute)
   .route('/', companyLimitsRoute)
   .route('/', personLimitsRoute)
   .route('/', personHistoryRoute)

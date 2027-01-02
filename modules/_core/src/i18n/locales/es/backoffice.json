@@ -198,7 +198,8 @@
       "loading": "Cargando el historial",
       "load_error": "No se ha podido cargar el historial.",
       "more_one": "Ver {{count}} más",
-      "more_other": "Ver {{count}} más"
+      "more_other": "Ver {{count}} más",
+      "kept": "Pidió {{asked}} y se dejó en {{max}}."
     },
     "limits": {
       "title": "Límites",

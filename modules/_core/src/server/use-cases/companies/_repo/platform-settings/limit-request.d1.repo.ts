@@ -1,6 +1,6 @@
 import { globalDb } from '@workampo/server/db/d1-global-db'
 import { rethrowUniqueViolation } from '@workampo/server/db/unique-violation-error'
-import { and, desc, eq, type SQL } from 'drizzle-orm'
+import { and, desc, eq, type SQL, sql } from 'drizzle-orm'
 import { users } from '#server/db/schema/global.d1'
 import { requests } from '#server/db/schema/global-requests.d1'
 
@@ -23,7 +23,7 @@ const ROW = {
   createdAt: requests.createdAt,
 }
 
-export const ofOwner = ({ tenantId, userId }: RequestOwner): SQL =>
+const ofOwner = ({ tenantId, userId }: RequestOwner): SQL =>
   tenantId === null ? eq(requests.userId, userId) : eq(requests.tenantId, tenantId)
 
 // The requests for a higher limit.
@@ -48,6 +48,24 @@ export function limitRequestRepo(env: { DB_GLOBAL: D1Database }) {
     // The last one they made about that limit.
     latest: ({ key, owner }: { key: string; owner: RequestOwner }) =>
       read(and(ofOwner(owner), eq(requests.subject, key))),
+
+    // Theirs without an answer, for the team: who asked by their name or, without one, their email.
+    waiting: async (owner: RequestOwner) => {
+      const rows = await db
+        .select({
+          id: requests.id,
+          key: requests.subject,
+          asked: requests.asked,
+          purpose: requests.purpose,
+          at: requests.createdAt,
+          by: sql<string | null>`coalesce(nullif(${users.name}, ''), ${users.email})`.as('by_name'),
+        })
+        .from(requests)
+        .leftJoin(users, eq(users.id, requests.requestedBy))
+        .where(and(eq(requests.kind, 'limit'), eq(requests.status, 'waiting'), ofOwner(owner)))
+
+      return rows.map((row) => ({ ...row, asked: Number(row.asked) }))
+    },
 
     // Throws UniqueViolationError when one is already waiting, or with the same id.
     add: async (request: {

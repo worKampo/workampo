@@ -198,7 +198,8 @@
       "loading": "Loading the history",
       "load_error": "The history could not be loaded.",
       "more_one": "See {{count}} more",
-      "more_other": "See {{count}} more"
+      "more_other": "See {{count}} more",
+      "kept": "Asked for {{asked}} and it was left at {{max}}."
     },
     "limits": {
       "title": "Limits",
