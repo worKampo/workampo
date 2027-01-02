@@ -78,7 +78,56 @@
       "search_placeholder": "Buscar por nombre o email",
       "suspended": "Desactivado",
       "no_access": "Sin acceso",
-      "people_help": "Solo lectura. Los accesos los cambia la propia empresa desde Equipo."
+      "people_help": "Solo lectura. Los accesos los cambia la propia empresa desde Equipo.",
+      "see_in_users_one": "Ver en Usuarios",
+      "see_in_users_other": "Ver las {{count}} en Usuarios"
+    }
+  },
+  "users": {
+    "title": "Usuarios",
+    "load_error": "No se ha podido cargar la lista de cuentas.",
+    "load_error_detail": "No se ha cambiado ningún dato.",
+    "no_companies": "Ninguna",
+    "no_access": "Sin acceso",
+    "more_companies_one": "{{count}} empresa más",
+    "more_companies_other": "{{count}} empresas más",
+    "companies_count_one": "{{count}} empresa",
+    "companies_count_other": "{{count}} empresas",
+    "states": {
+      "active": "Activa"
+    },
+    "filters": {
+      "company": "Empresa",
+      "any_company": "Todas",
+      "search_company": "Buscar empresa",
+      "other_company": "Otra empresa",
+      "some": "En alguna",
+      "none": "En ninguna"
+    },
+    "list": {
+      "person": "Persona",
+      "companies": "Empresas",
+      "state": "Estado",
+      "search": "Buscar cuentas",
+      "search_placeholder": "Buscar por nombre o email",
+      "noun_singular": "cuenta",
+      "noun_plural": "cuentas",
+      "noun_none": "Ninguna cuenta coincide",
+      "empty_text": "Prueba con otro nombre o email, o quita los filtros.",
+      "all": "Todas las cuentas"
+    },
+    "record": {
+      "title": "Cuenta",
+      "loading": "Cargando la cuenta",
+      "load_error": "No se ha podido cargar la cuenta.",
+      "copy_email": "Copiar email",
+      "email_copied": "Email copiado",
+      "registered": "Se registró",
+      "language": "Idioma",
+      "no_language": "Sin elegir",
+      "own_help": "El nombre, el email y el idioma son de la persona: solo los cambia ella, desde Mi cuenta.",
+      "no_companies": "No está en ninguna empresa.",
+      "suspended": "Desactivado"
     }
   }
 }

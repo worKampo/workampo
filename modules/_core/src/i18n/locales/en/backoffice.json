@@ -78,7 +78,56 @@
       "search_placeholder": "Search by name or email",
       "suspended": "Deactivated",
       "no_access": "No access",
-      "people_help": "Read only. The company itself changes the accesses, in Team."
+      "people_help": "Read only. The company itself changes the accesses, in Team.",
+      "see_in_users_one": "See in Users",
+      "see_in_users_other": "See all {{count}} in Users"
+    }
+  },
+  "users": {
+    "title": "Users",
+    "load_error": "The list of accounts could not be loaded.",
+    "load_error_detail": "No data has been changed.",
+    "no_companies": "None",
+    "no_access": "No access",
+    "more_companies_one": "{{count}} more company",
+    "more_companies_other": "{{count}} more companies",
+    "companies_count_one": "{{count}} company",
+    "companies_count_other": "{{count}} companies",
+    "states": {
+      "active": "Active"
+    },
+    "filters": {
+      "company": "Company",
+      "any_company": "All",
+      "search_company": "Search companies",
+      "other_company": "Another company",
+      "some": "In some",
+      "none": "In none"
+    },
+    "list": {
+      "person": "Person",
+      "companies": "Companies",
+      "state": "Status",
+      "search": "Search accounts",
+      "search_placeholder": "Search by name or email",
+      "noun_singular": "account",
+      "noun_plural": "accounts",
+      "noun_none": "No account matches",
+      "empty_text": "Try another name or email, or remove the filters.",
+      "all": "All accounts"
+    },
+    "record": {
+      "title": "Account",
+      "loading": "Loading the account",
+      "load_error": "The account could not be loaded.",
+      "copy_email": "Copy email",
+      "email_copied": "Email copied",
+      "registered": "Registered",
+      "language": "Language",
+      "no_language": "Not chosen",
+      "own_help": "The name, the email and the language belong to the person: only they change them, in My account.",
+      "no_companies": "Not in any company.",
+      "suspended": "Deactivated"
     }
   }
 }

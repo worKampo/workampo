@@ -13,9 +13,12 @@ export async function listAllCompanies(env: GlobalDbEnv, query: ListQuery) {
   })
 
   return {
-    items: rows.map(({ ownerName, ownerEmail, ...company }) => ({
+    items: rows.map(({ ownerId, ownerName, ownerEmail, ...company }) => ({
       ...company,
-      owner: ownerEmail === null ? null : { name: ownerName, email: ownerEmail },
+      owner:
+        ownerId === null || ownerEmail === null
+          ? null
+          : { id: ownerId, name: ownerName, email: ownerEmail },
     })),
     total,
     counts: listCounts(allCompaniesList, {

@@ -1,5 +1,6 @@
 import { rootRoute } from '../web/_shared/router/_shared/root-route'
 import { withPageLoading } from '../web/_shared/router/page-loading/page-loading.routes'
+import { usersRoute } from './access/all-users/all-users.route'
 import { signInRoutes } from './access/sign-in/sign-in.route'
 import { startRoute, workspacePages, workspaceRoute } from './access/workspace/workspace.route'
 import { companiesRoute } from './companies/all-companies/all-companies.route'
@@ -9,5 +10,11 @@ import { companiesRoute } from './companies/all-companies/all-companies.route'
 export const boRouteTree = rootRoute.addChildren([
   ...signInRoutes,
   startRoute,
-  workspaceRoute.addChildren(withPageLoading([...workspacePages, companiesRoute(workspaceRoute)])),
+  workspaceRoute.addChildren(
+    withPageLoading([
+      ...workspacePages,
+      companiesRoute(workspaceRoute),
+      usersRoute(workspaceRoute),
+    ]),
+  ),
 ])

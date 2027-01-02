@@ -23,7 +23,7 @@ const northwind = {
   state: 'active',
   people: 8,
   createdAt: '2026-10-28T10:00:00.000Z',
-  owner: { name: 'Lucía Ortega', email: 'lucia@example.com' },
+  owner: { id: 'u0', name: 'Lucía Ortega', email: 'lucia@example.com' },
 }
 const orphan = {
   ...northwind,
@@ -124,6 +124,21 @@ describe('Clientes › Empresas', () => {
 
     await userEvent.type(within(record).getByRole('searchbox'), 'p7@')
     await waitFor(() => expect(within(record).getAllByText(/^Persona \d$/)).toHaveLength(1))
+  })
+
+  it('@id:access-342-5 its owner and its people lead to Usuarios, with only those of the company', async () => {
+    const { answer } = companiesApi()
+    const { router } = renderBackoffice({ path: '/companies?company=NW1&pane=people', answer })
+    const record = await screen.findByRole('dialog', { name: /Northwind Logistics/ })
+
+    const people = await within(record).findByRole('link', { name: 'Ver las 8 en Usuarios' })
+    const owner = screen.getByRole('link', { name: 'Lucía Ortega', hidden: true })
+
+    expect(people.getAttribute('href')).toBe('/users?f.company=c1')
+    expect(owner.getAttribute('href')).toBe('/users?f.company=c1&user=u0')
+
+    await userEvent.click(people)
+    expect(router.state.location.pathname).toBe('/users')
   })
 
   it('the address of a company that does not exist says so, over the list', async () => {

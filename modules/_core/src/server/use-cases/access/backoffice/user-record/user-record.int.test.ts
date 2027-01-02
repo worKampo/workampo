@@ -59,7 +59,7 @@ describe('the record of an account', () => {
     for (const unknown of [encodeURIComponent(email), crypto.randomUUID()])
       await expectProblem(await bo(`/users/${unknown}`, { cookie }), {
         status: 404,
-        code: 'access.not_found',
+        code: 'api.not_found',
       })
   })
 })

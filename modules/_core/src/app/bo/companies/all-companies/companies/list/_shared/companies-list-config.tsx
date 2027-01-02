@@ -68,7 +68,7 @@ export function useCompaniesListConfig({
           label: t('companies.list.owner'),
           width: 260,
           sort: 'text',
-          cell: (row, query) => <OwnerCell owner={row.owner} query={query} />,
+          cell: (row, query) => <OwnerCell row={row} query={query} />,
         },
         {
           id: 'state',

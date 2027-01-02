@@ -43,6 +43,20 @@
     "states": "State of a company, feminine in Spanish and Catalan. active: in use; deleting: its owner has asked to delete it and it is on its way.",
     "filters": "Options of the filters. week: created in the last 7 days; alone: nobody but the owner is in it; team: someone else is too.",
     "list": "The table. company, owner, state, people and created head its columns and name its filters. search and search_placeholder: its search box. noun_*: what is counted («4 companies») and the title when nothing matches, with empty_text under it. new, active and all: names of its views; *_figure: the same, short, under each figure.",
-    "record": "The record of a company, in a drawer. title: while its name is not known. general (Ficha, as in the app) and people: its tabs, which tabs names for a screen reader. people_count: the tab of the people once known; {{count}} is how many. language: the one of the company; no_language: it has not chosen one. person_*: the people counted, and what is said when none matches. suspended: that person is turned off. no_access: they have no role. people_help: under the list; Equipo / Team is the page of the app where a company manages its people."
+    "record": "The record of a company, in a drawer. title: while its name is not known. general (Ficha, as in the app) and people: its tabs, which tabs names for a screen reader. people_count: the tab of the people once known; {{count}} is how many. language: the one of the company; no_language: it has not chosen one. person_*: the people counted, and what is said when none matches. suspended: that person is turned off. no_access: they have no role. people_help: under the list; Equipo / Team is the page of the app where a company manages its people. see_in_users_*: link under the people, to the page Users with only those of this company; {{count}} is how many, feminine in Spanish and Catalan (people)."
+  },
+  "users": {
+    "_screen": "Users in the backoffice: the list of every account of {{appName}} and the record of each, only to read. Only the team of {{appName}} sees it, never a customer.",
+    "title": "Title of the page, its entry in the menu and the heading of the printed sheet.",
+    "load_error": "Bold start of the notice when the list does not load; load_error_detail follows it.",
+    "load_error_detail": "After load_error, here and in the record: nothing was lost.",
+    "no_companies": "In the column of the companies, of an account that is in none (feminine in Spanish).",
+    "no_access": "Under a company: the person has no role there.",
+    "more_companies_one": "Tooltip of «+1», beside the first company of an account.",
+    "companies_count_one": "On a phone, how many companies an account is in.",
+    "states": "State of an account, feminine in Spanish and masculine in Catalan. active: in use.",
+    "filters": "The filters. company: one company; any_company: nothing chosen (feminine); search_company: its search box; other_company: a chosen one nobody is in. some and none: options of «Companies», whether the account is in any.",
+    "list": "The table. person, companies and state head its columns. search and search_placeholder: its search box. noun_*: what is counted («4 accounts») and the title when nothing matches, with empty_text under it. all: name of its only view.",
+    "record": "The record of an account, in a drawer. title: while its name is not known. registered: label over the date the account was created. language: the one of the account; no_language: it has not chosen one. own_help: under those; My account is the page of the app where a person changes them. no_companies: instead of its companies. suspended: the person is turned off in that company. copy_email: button beside the email; email_copied: toast after it."
   }
 }
