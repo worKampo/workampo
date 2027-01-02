@@ -3,6 +3,7 @@ import { AccessError } from '../../errors'
 import type { IdentityProvider } from '../../identity/identity-provider/identity-provider'
 import { completeSignIn, type SignInEnv } from '../complete-sign-in/complete-sign-in.logic'
 import { isSameState } from '../google-start/google-start.logic'
+import { recordEntry } from '../record-attempt/record-attempt.logic'
 
 type GoogleAnswer = {
   code?: string | undefined
@@ -36,5 +37,8 @@ export async function completeGoogleSignIn(
       throw new AccessError('access.google_failed', { cause })
     })
 
-  return completeSignIn(env, { identity, previousSessionToken })
+  const signedIn = await completeSignIn(env, { identity, previousSessionToken })
+  await recordEntry(env, { userId: signedIn.user.id, method: 'google', origin, now: new Date() })
+
+  return signedIn
 }

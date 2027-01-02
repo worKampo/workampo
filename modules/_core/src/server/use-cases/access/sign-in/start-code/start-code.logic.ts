@@ -4,6 +4,7 @@ import type { RequestOrigin } from '@workampo/server/http/request-origin'
 import { hitRateLimit } from '../../../_shared/rate-limit/rate-limit'
 import { AccessError } from '../../errors'
 import type { IdentityProvider } from '../../identity/identity-provider/identity-provider'
+import { recordCodeRequest } from '../record-attempt/record-attempt.logic'
 
 export type CodeRequest = { email: string; locale: Language } & RequestOrigin
 export type Limits = { perEmail: number; perIp: number; windowSeconds: number }
@@ -17,9 +18,11 @@ export async function startCodeSignIn(
     request,
   }: { provider: IdentityProvider; limits: Limits; request: CodeRequest },
 ) {
+  const now = new Date()
   await countCodeRequest(env, { limits, request })
 
   await provider.startCodeSignIn(request)
+  await recordCodeRequest(env, { email: request.email, origin: request, now })
 }
 
 // Counts the request, and refuses it past the limit of its email or of its IP.

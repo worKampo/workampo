@@ -190,6 +190,33 @@ Example: Una sesión de más de 30 días ya no vale
   Then vuelvo a /login
 ```
 
+### De cada intento de entrada queda cómo fue, para el soporte
+
+- Un intento es cada código que se envía y cada entrada con Google de una cuenta que existe. También la primera entrada, la que crea la cuenta. Entrar en el backoffice no cuenta.
+- Se guarda cómo se entra, cuándo, el navegador, el sistema y la ciudad aproximada que da Cloudflare. La IP no. Lo que no se sabe no se pone.
+- Empieza pendiente. «Entró» si el código vale o Google da paso; «Fallido» si el último código escrito no abre la cuenta, hasta que se escriba el bueno; «Caducado» si pasan los 10 minutos del código sin usarlo.
+- Lo que se escribe vale para el último código enviado.
+- Un email sin cuenta no deja rastro, y la respuesta es la misma.
+- Si no se puede guardar, se entra igual.
+- Los ve el equipo de worKampo en [la ficha de la cuenta](users.md).
+
+Último ticket: #849
+
+```gherkin
+@id:access-849-2
+Example: Un código mal escrito
+  Given Ana pidió un código y escribió otro
+  Then su intento es "Fallido"
+  When escribe el bueno
+  Then el mismo intento pasa a "Entró"
+
+@id:access-849-3
+Example: Un email desconocido no deja rastro
+  Given un email sin cuenta
+  When alguien lo escribe en la entrada de la app
+  Then no se guarda ningún intento
+```
+
 ### Una pestaña que se quedó con otra cuenta lo nota al volver a ella
 
 - Al volver a una pestaña o a una ventana de la app se comprueba quién ha entrado. Vale también con dos ventanas a la vista: cuenta pulsar en ella.

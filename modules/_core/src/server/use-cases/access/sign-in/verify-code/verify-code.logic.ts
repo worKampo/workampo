@@ -5,6 +5,7 @@ import { AccessError } from '../../errors'
 import type { IdentityProvider } from '../../identity/identity-provider/identity-provider'
 import { InvalidCodeError } from '../../identity/identity-provider/identity-provider'
 import { completeSignIn, type SignInEnv } from '../complete-sign-in/complete-sign-in.logic'
+import { recordEntry, recordFailedCode } from '../record-attempt/record-attempt.logic'
 
 export type CodeAttempt = {
   provider: IdentityProvider
@@ -14,14 +15,27 @@ export type CodeAttempt = {
   origin: RequestOrigin
 }
 
-// The code arm of sign-in, symmetric with Google's: limit, verify with the provider, sign in.
+// The code arm of sign-in, symmetric with Google's: limit, verify with the provider, sign in. How it ended is kept.
 export async function completeCodeSignIn(
   env: SignInEnv,
   { previousSessionToken, ...attempt }: CodeAttempt & { previousSessionToken: string | undefined },
 ) {
-  const identity = await verifyCode(env, attempt)
+  const now = new Date()
+  const { email, origin } = attempt
 
-  return completeSignIn(env, { identity, previousSessionToken })
+  try {
+    const identity = await verifyCode(env, attempt)
+    const signedIn = await completeSignIn(env, { identity, previousSessionToken })
+    await recordEntry(env, { userId: signedIn.user.id, method: 'code', origin, now })
+
+    return signedIn
+  } catch (error) {
+    // Past the limit the code was not even looked at, and a provider that is down says nothing of it.
+    if (error instanceof AccessError && error.code !== 'access.too_many_attempts')
+      await recordFailedCode(env, { email, now })
+
+    throw error
+  }
 }
 
 // Who the code says the person is, past the limit of attempts.
