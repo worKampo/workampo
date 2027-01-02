@@ -82,6 +82,14 @@ export async function changeSetting(
   return await response.json()
 }
 
+// The answer to who asked for a higher limit when it is left as it is.
+export async function declineRequest(client: ApiClient, args: { id: string; reason: string }) {
+  const { requests } = backofficeClient(client).api
+  await send(() =>
+    requests[':id'].decline.$post({ param: { id: args.id }, json: { reason: args.reason } }),
+  )
+}
+
 export async function removeException(
   client: ApiClient,
   args: { id: string; input: { reason: string; version: number } },

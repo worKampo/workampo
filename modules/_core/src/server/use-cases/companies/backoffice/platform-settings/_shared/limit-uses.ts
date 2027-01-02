@@ -10,8 +10,8 @@ import { settingsListRepo } from '../../../_repo/platform-settings/settings-list
 import { DECLARED, settingView } from './setting-view'
 
 // The limits a company or a person may have of their own. Each is the setting in force, their exception or else the
-// general one, with the general figure and how much there is: null for what nobody counts as a whole; and what they ask for, while
-// nobody answers.
+// general one, with the general figure and how much there is: null for what nobody counts as a whole; and what they ask
+// for, while nobody answers.
 export async function limitUses(
   env: GlobalDbEnv,
   { owner, used }: { owner: RequestOwner; used: Partial<Record<PlatformSettingKey, number>> },

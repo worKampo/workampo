@@ -40,13 +40,15 @@ const historyEntry = ({ path, body }: { path: string; body: unknown }, index: nu
   units: [],
   undoes: null,
   staff: { by: 'Ana', reason: (body as { reason: string }).reason },
-  setting: {
-    key: 'core.max-people',
-    step: path.endsWith('/remove')
-      ? { kind: 'removed', before: 20 }
-      : { kind: 'changed', before: 10, after: 20 },
-  },
+  setting: { key: 'core.max-people', step: stepOf(path) },
 })
+function stepOf(path: string) {
+  if (path.endsWith('/decline')) return { kind: 'kept', asked: 10, max: 3 }
+
+  return path.endsWith('/remove')
+    ? { kind: 'removed', before: 20 }
+    : { kind: 'changed', before: 10, after: 20 }
+}
 
 type Limits = Omit<Parameters<typeof limitsApi>[0], 'path' | 'limitKey' | 'owner'>
 
@@ -184,5 +186,80 @@ describe('Empresas › Límites', () => {
 
     await waitFor(() => expect(save.getAttribute('aria-busy')).toBeNull())
     expect(reason.isConnected && reason.value).toBe('Otra sede')
+  })
+})
+
+describe('Empresas › Límites, when they ask for more', () => {
+  const request = {
+    id: 'r1',
+    key: 'core.max-people',
+    asked: 10,
+    purpose: 'Abrimos sede',
+    at: new Date().toISOString(),
+    by: 'Nora Puig',
+  }
+
+  it('@id:companies-829-3 «Ampliar» opens with what they asked, and another figure answers too', async () => {
+    const { record, sent } = await openRecord({ general: 3, used: 3, request }, '')
+    await userEvent.click(await within(record).findByRole('tab', { name: 'Límites, pide más' }))
+    const box = within(
+      await within(record).findByRole('group', { name: 'Petición de Personas por empresa' }),
+    )
+    expect(box.getByText(/^Pide 10/).textContent).toMatch(/^Pide 10 · Nora Puig, Hoy, \d/)
+    expect(box.getByText('«Abrimos sede»')).toBeTruthy()
+
+    await userEvent.click(box.getByRole('button', { name: 'Ampliar…' }))
+    const dialog = within(await screen.findByRole('alertdialog', { name: /de Northwind/ }))
+    const figure = dialog.getByRole<HTMLInputElement>('textbox', { name: 'Personas por empresa' })
+    expect(figure.value).toBe('10')
+    await userEvent.clear(figure)
+    await userEvent.type(figure, '8')
+    await userEvent.type(dialog.getByRole('textbox', { name: 'Motivo' }), 'De momento')
+    await userEvent.click(dialog.getByRole('button', { name: 'Guardar' }))
+
+    expect(await within(record).findByText('3 de 8')).toBeTruthy()
+    expect(within(record).queryByRole('group', { name: /^Petición/ })).toBeNull()
+    expect(within(record).getByRole('tab', { name: 'Límites' })).toBeTruthy()
+    expect(sent.map(({ body }) => (body as { value: number }).value)).toEqual([8])
+  })
+
+  it('@id:companies-829-4 «Dejar como está» asks for a reason they read, and the history keeps it', async () => {
+    const { record, sent } = await openRecord({ general: 3, used: 3, request })
+    await userEvent.click(await within(record).findByRole('button', { name: 'Dejar como está…' }))
+    const dialog = within(
+      await screen.findByRole('alertdialog', { name: 'Dejar el límite como está' }),
+    )
+    expect(
+      dialog.getByText('Northwind pidió 10. Sigue en 3 y puede volver a pedirlo.'),
+    ).toBeTruthy()
+    expect(dialog.getByText('Lo lee la empresa como respuesta a su petición.')).toBeTruthy()
+    const answer = dialog.getByRole<HTMLButtonElement>('button', { name: 'Responder' })
+    expect(answer.disabled).toBe(true)
+    await userEvent.type(dialog.getByRole('textbox', { name: 'Motivo' }), 'En enero')
+    await userEvent.click(answer)
+
+    expect(await screen.findByText('Respuesta enviada: Northwind sigue en 3')).toBeTruthy()
+    await waitFor(() =>
+      expect(within(record).queryByRole('group', { name: /^Petición/ })).toBeNull(),
+    )
+    expect(sent).toEqual([
+      { path: '/api/requests/r1/decline', body: { reason: 'En enero' }, key: null },
+    ])
+
+    await userEvent.click(within(record).getByRole('tab', { name: /^Historial/ }))
+    const entry = await within(record).findByRole('listitem')
+    expect(entry.textContent).toContain('Pidió 10 y se dejó en 3.')
+    expect(entry.textContent).toContain('Motivo: En enero')
+  })
+
+  it('somebody else answered first: it says so and nothing waits any more', async () => {
+    const refuse = { status: 409, code: 'companies.request_answered' }
+    const { record } = await openRecord({ general: 3, used: 3, request, refuse })
+    await userEvent.click(await within(record).findByRole('button', { name: 'Dejar como está…' }))
+    const dialog = within(await screen.findByRole('alertdialog'))
+    await userEvent.type(dialog.getByRole('textbox', { name: 'Motivo' }), 'En enero')
+    await userEvent.click(dialog.getByRole('button', { name: 'Responder' }))
+
+    expect(await screen.findByText('Alguien ya respondió a esta petición.')).toBeTruthy()
   })
 })

@@ -214,7 +214,8 @@
       "near": "Near the limit",
       "full": "Full",
       "near_notice": "something is near its limit",
-      "full_notice": "something is full"
+      "full_notice": "something is full",
+      "asked_notice": "asks for more"
     },
     "form": {
       "limit": "Limit",
@@ -261,6 +262,22 @@
       "saving": "Creating…",
       "discard": "The exception you have written will not be created.",
       "done": "Exception created for {{who}}"
+    },
+    "request": {
+      "label": "Request about {{name}}",
+      "asks": "Asks for {{asked}}",
+      "purpose": "\"{{purpose}}\"",
+      "raise": "Raise…",
+      "keep": "Leave as it is…"
+    },
+    "keep": {
+      "title": "Leave the limit as it is",
+      "text": "{{who}} asked for {{asked}}. They stay at {{max}} and can ask again.",
+      "reason_company": "The company reads it as the answer to its request.",
+      "reason_person": "The person reads it as the answer to their request.",
+      "placeholder": "Why not for now",
+      "confirm": "Answer",
+      "done": "Answer sent: {{who}} stays at {{max}}"
     }
   }
 }

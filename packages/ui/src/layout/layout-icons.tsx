@@ -23,6 +23,8 @@ export const LayoutIcons = {
       <path d="M12 10v4.5M12 17.2v.1" />
     </svg>
   ),
+  // Something waits for an answer there.
+  dot: <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />,
   info: (
     <svg aria-hidden="true" {...svg}>
       <circle cx="12" cy="12" r="8.5" />

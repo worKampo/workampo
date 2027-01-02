@@ -4,7 +4,8 @@ import type { SettingRow } from '#app/use-cases/companies/backoffice/platform-se
 type Sent = { path: string; body: unknown; key: string | null }
 
 // The limits of whoever has the record open, as the backoffice's API answers them: one with the general figure until an
-// exception is created, changed or removed. `sent` is what was written; `refuse` answers a write instead.
+// exception is created, changed or removed. With `request` they ask for more, until it is answered. `sent`
+// is what was written; `refuse` answers a write instead.
 export function limitsApi({
   path,
   limitKey,
@@ -12,6 +13,7 @@ export function limitsApi({
   general,
   used,
   exception,
+  request = null,
   refuse,
 }: {
   // Of the record: `/api/companies/c1`.
@@ -21,9 +23,11 @@ export function limitsApi({
   general: number
   used: number
   exception?: number
+  request?: LimitUse['request']
   refuse?: { status: number; code: string }
 }) {
   let own: number | null | undefined = exception
+  let waiting = request
   const sent: Sent[] = []
 
   function limit(): LimitUse {
@@ -37,7 +41,7 @@ export function limitsApi({
       lastChange: null,
       general,
       used,
-      request: null,
+      request: waiting,
     }
 
     return own === undefined
@@ -55,6 +59,8 @@ export function limitsApi({
     const body = (await request.json()) as { value?: number | null }
     sent.push({ path: pathname, body, key: request.headers.get('idempotency-key') })
     if (refuse) return Response.json(refuse, { status: refuse.status })
+    if (!pathname.endsWith('/remove')) waiting = null
+    if (pathname.endsWith('/decline')) return new Response(null, { status: 204 })
     own = pathname.endsWith('/remove') ? undefined : body.value
     if (own === undefined) return new Response(null, { status: 204 })
 
@@ -67,7 +73,8 @@ export function limitsApi({
     if (pathname === `${path}/limits`) return Response.json({ items: [limit()] })
     if (pathname === '/api/settings/x1' && request.method === 'GET')
       return Response.json({ ...limit(), history: [] })
-    if (pathname.startsWith('/api/settings')) return write(request, pathname)
+    if (pathname.startsWith('/api/settings') || pathname.startsWith('/api/requests'))
+      return write(request, pathname)
 
     return undefined
   }

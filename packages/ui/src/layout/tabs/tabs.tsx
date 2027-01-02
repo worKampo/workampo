@@ -2,9 +2,10 @@ import { type KeyboardEvent, type ReactNode, useId, useRef } from 'react'
 import { cx } from '../../_shared/cx'
 import { LayoutIcons } from '../layout-icons'
 
-const NOTICES = { warning: 'text-warn-text', danger: 'text-neg' }
+const NOTICES = { info: 'text-info', warning: 'text-warn-text', danger: 'text-neg' }
 
 // `notice`: a sign that something inside needs a look, and what it is, which assistive tech reads after the label.
+// `info` is a dot: nothing is wrong, something waits for an answer.
 type TabItem = {
   id: string
   label: string
@@ -82,9 +83,13 @@ export function Tabs({
               {item.label}
               {item.notice && (
                 <span
-                  className={cx('ms-1.5 inline-flex align-text-bottom', NOTICES[item.notice.tone])}
+                  className={cx(
+                    'ms-1.5 inline-flex',
+                    item.notice.tone === 'info' ? 'align-middle' : 'align-text-bottom',
+                    NOTICES[item.notice.tone],
+                  )}
                 >
-                  {LayoutIcons.notice}
+                  {item.notice.tone === 'info' ? LayoutIcons.dot : LayoutIcons.notice}
                   <span className="sr-only">, {item.notice.text}</span>
                 </span>
               )}

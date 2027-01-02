@@ -214,7 +214,8 @@
       "near": "A prop del límit",
       "full": "Ple",
       "near_notice": "alguna cosa és a prop del límit",
-      "full_notice": "alguna cosa és plena"
+      "full_notice": "alguna cosa és plena",
+      "asked_notice": "en demana més"
     },
     "form": {
       "limit": "Límit",
@@ -261,6 +262,22 @@
       "saving": "S'està creant…",
       "discard": "L'excepció que has escrit no es crearà.",
       "done": "Excepció creada per a {{who}}"
+    },
+    "request": {
+      "label": "Petició de {{name}}",
+      "asks": "En demana {{asked}}",
+      "purpose": "«{{purpose}}»",
+      "raise": "Amplia…",
+      "keep": "Deixa-ho com està…"
+    },
+    "keep": {
+      "title": "Deixa el límit com està",
+      "text": "{{who}} en va demanar {{asked}}. Continua en {{max}} i ho pot tornar a demanar.",
+      "reason_company": "Ho llegeix l’empresa com a resposta a la seva petició.",
+      "reason_person": "Ho llegeix la persona com a resposta a la seva petició.",
+      "placeholder": "Per què de moment no",
+      "confirm": "Respon",
+      "done": "Resposta enviada: {{who}} continua en {{max}}"
     }
   }
 }

@@ -214,7 +214,8 @@
       "near": "Cerca del límite",
       "full": "Lleno",
       "near_notice": "algo está cerca del límite",
-      "full_notice": "algo está lleno"
+      "full_notice": "algo está lleno",
+      "asked_notice": "pide más"
     },
     "form": {
       "limit": "Límite",
@@ -261,6 +262,22 @@
       "saving": "Creando…",
       "discard": "La excepción que has escrito no se creará.",
       "done": "Excepción creada para {{who}}"
+    },
+    "request": {
+      "label": "Petición de {{name}}",
+      "asks": "Pide {{asked}}",
+      "purpose": "«{{purpose}}»",
+      "raise": "Ampliar…",
+      "keep": "Dejar como está…"
+    },
+    "keep": {
+      "title": "Dejar el límite como está",
+      "text": "{{who}} pidió {{asked}}. Sigue en {{max}} y puede volver a pedirlo.",
+      "reason_company": "Lo lee la empresa como respuesta a su petición.",
+      "reason_person": "Lo lee la persona como respuesta a su petición.",
+      "placeholder": "Por qué por ahora no",
+      "confirm": "Responder",
+      "done": "Respuesta enviada: {{who}} sigue en {{max}}"
     }
   }
 }
