@@ -134,6 +134,20 @@
       "when": 1798883029734,
       "tag": "0018_add_platform_setting_user_index",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "6",
+      "when": 1798884558595,
+      "tag": "0019_create_staff",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "6",
+      "when": 1798884560421,
+      "tag": "0020_create_staff_session",
+      "breakpoints": true
     }
   ]
 }

@@ -2,6 +2,8 @@ import { globalDb } from '@workampo/server/db/d1-global-db'
 import { rethrowUniqueViolation } from '@workampo/server/db/unique-violation-error'
 import { identityRepo } from './identity.d1.repo'
 import { sessionRepo } from './session.d1.repo'
+import { staffRepo } from './staff/staff.d1.repo'
+import { staffSessionRepo } from './staff/staff-session.d1.repo'
 import { userRepo } from './user.d1.repo'
 
 type Env = { DB_GLOBAL: D1Database }
@@ -13,13 +15,14 @@ export type SignInWrites = {
     identity: { provider: 'workos'; subject: string }
   }
   emailChange?: { id: string; email: string; at: string }
+  /** Whose session of the backoffice it is; without it, the session is of the app. */
+  staffId?: string
   session: { id: string; userId: string; tokenHash: string; createdAt: string; expiresAt: string }
   revokeTokenHash?: string | undefined
 }
 
 export async function commitSignIn(env: Env, writes: SignInWrites) {
   const users = userRepo(env)
-  const at = writes.session.createdAt
   // The user goes first: the identity and the session reference it.
   const userWrites = writes.newUser
     ? [
@@ -46,20 +49,40 @@ export async function commitSignIn(env: Env, writes: SignInWrites) {
         }),
       ]
     : []
-  const sessions = sessionRepo(env)
-  const revoke = writes.revokeTokenHash
-    ? [sessions.revokeByTokenHash(writes.revokeTokenHash, at)]
-    : []
 
   const [first, ...rest] = [
     ...userWrites,
     ...emailWrites,
-    sessions.create({ ...writes.session, revokedAt: null }),
-    ...revoke,
+    ...(writes.staffId === undefined
+      ? appSession(env, writes)
+      : staffSession(env, { ...writes, staffId: writes.staffId })),
   ]
   if (!first) throw new Error('a sign-in always writes its session')
 
   await globalDb(env)
     .batch([first, ...rest])
     .catch(rethrowUniqueViolation)
+}
+
+function appSession(env: Env, { session, revokeTokenHash }: SignInWrites) {
+  const sessions = sessionRepo(env)
+
+  return [
+    sessions.create({ ...session, revokedAt: null }),
+    ...(revokeTokenHash ? [sessions.revokeByTokenHash(revokeTokenHash, session.createdAt)] : []),
+  ]
+}
+
+function staffSession(
+  env: Env,
+  { staffId, session, revokeTokenHash }: SignInWrites & { staffId: string },
+) {
+  const sessions = staffSessionRepo(env)
+  const { userId, ...fields } = session
+
+  return [
+    staffRepo(env).join({ id: staffId, userId, updatedAt: session.createdAt }),
+    sessions.create({ ...fields, staffId, revokedAt: null }),
+    ...(revokeTokenHash ? [sessions.revokeByTokenHash(revokeTokenHash, session.createdAt)] : []),
+  ]
 }

@@ -2,7 +2,7 @@ import { isForbidden } from '#app/use-cases/companies/_shared/forbidden'
 import { membersQueryOptions } from '#app/use-cases/companies/members/list-members/list-members.hook'
 import { unitsQueryOptions } from '#app/use-cases/companies/units/list-units/list-units.hook'
 import { viewsQueryOptions } from '#app/use-cases/companies/views/list-views/list-views.hook'
-import type { RouterContext } from '../../../_shared/router/_shared/root-route'
+import type { RouterContext } from '../../../_shared/router/_shared/router-context'
 import { listViewsOf, openingSearch } from '../_shared/saved-views/saved-views.hook'
 import { teamQueryFromSearch } from './team.search'
 

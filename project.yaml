@@ -54,6 +54,8 @@ environments:
   stg:
     url: https://app-stg.workampo.workers.dev
     worker: app-stg
+    # Its own Worker (ADR-0060); production has none yet (#497).
+    backoffice: { url: https://bo-stg.workampo.workers.dev, worker: bo-stg }
     githubEnvironment: stg
     queues: [copies-stg, copies-dlq-stg]
   prod:

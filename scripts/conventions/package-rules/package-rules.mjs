@@ -14,8 +14,16 @@ export function exportPatternErrors({ path, text }) {
 }
 
 // A module's public surface is one gate per layer (ADR-0097), never one entry per file; a new app layer
-// (app/bo, app/mobile) adds its gate here and in the GATES constant of .dependency-cruiser.cjs.
-const MODULE_GATES = ['domain', 'i18n', 'server', 'server/testing', 'app/use-cases', 'app/web']
+// (app/mobile) adds its gate here and in the GATES constant of .dependency-cruiser.cjs.
+const MODULE_GATES = [
+  'domain',
+  'i18n',
+  'server',
+  'server/testing',
+  'app/use-cases',
+  'app/web',
+  'app/bo',
+]
 const GATE_FILE = new RegExp(`^modules/[^/]+/src/(?:${MODULE_GATES.join('|')})\\.ts$`)
 
 // Each export key is a layer gate, and its file is the key's path under src/, so a reader finds it.
@@ -70,7 +78,7 @@ export function selfImportErrors({ files, read }) {
 
 export function reexportErrors({ path, text }) {
   if (
-    !/^(?:(?:apps|packages)\/[^/]+\/src|modules\/[^/]+\/src\/(?:server\/use-cases|app\/use-cases|domain|app\/web))\/.+\.tsx?$/.test(
+    !/^(?:(?:apps|packages)\/[^/]+\/src|modules\/[^/]+\/src\/(?:server\/use-cases|app\/use-cases|domain|app\/(?:web|bo)))\/.+\.tsx?$/.test(
       path,
     ) ||
     REEXPORTERS.some((r) => r.test(path))

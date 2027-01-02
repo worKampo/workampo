@@ -6,6 +6,15 @@ import { fileURLToPath } from 'node:url'
 import { parse } from 'yaml'
 
 export const WORKERS = [{ package: '@workampo/api', dir: 'apps/api' }]
+// Published and undone on its own (ADR-0060), by backoffice/backoffice.mjs, after the app's, which migrates the
+// databases both use. It builds itself: its Worker and its pages are the same package.
+export const BACKOFFICE = {
+  package: '@workampo/bo',
+  dir: 'apps/bo',
+  build: '@workampo/bo',
+  bundle: 'dist/worker',
+  migrates: false,
+}
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url))
 const HEALTH_TIMEOUT_MS = 10 * 1000
@@ -15,7 +24,7 @@ export function affectedWorkers(affectedPackages, workers) {
   return workers.filter((worker) => affectedPackages.includes(worker.package))
 }
 
-export async function selectWorkers(io, { env, sha }) {
+export async function selectWorkers(io, { env, sha, workers = WORKERS }) {
   const deployed = await io.deployedSha(env)
   // /health is untrusted input: a ref like master~3 would pass cat-file and reach the turbo range.
   if (
@@ -24,19 +33,19 @@ export async function selectWorkers(io, { env, sha }) {
     !isKnownCommit(deployed, io)
   ) {
     io.log(`No deployed SHA known in ${env}: deploying every Worker.`)
-    return { workers: WORKERS, from: '' }
+    return { workers, from: '' }
   }
   io.log(`${env} serves ${deployed}; target is ${sha}.`)
-  return { workers: workersChanged(io, { from: deployed, to: sha }), from: deployed }
+  return { workers: workersChanged(io, { from: deployed, to: sha, workers }), from: deployed }
 }
 
-function workersChanged(io, { from, to }) {
+function workersChanged(io, { from, to, workers }) {
   const listing = JSON.parse(
     io.run('turbo', ['ls', '--filter', `...[${from}...${to}]`, '--output', 'json']),
   )
   return affectedWorkers(
     listing.packages.items.map((item) => item.name),
-    WORKERS,
+    workers,
   )
 }
 
@@ -51,7 +60,7 @@ export function staleReason(sha, io) {
       'The clone is shallow: checking for a newer deploy needs the full history (fetch-depth: 0).',
     )
   if (!isAncestor(io, { sha, tip })) return `${sha} is not on origin/master (at ${tip})`
-  const workers = workersChanged(io, { from: sha, to: tip })
+  const workers = workersChanged(io, { from: sha, to: tip, workers: [...WORKERS, BACKOFFICE] })
   if (!workers.length) {
     io.log(`origin/master is at ${tip}; the commits after ${sha} affect no Worker.`)
     return null
@@ -86,8 +95,15 @@ export function isKnownCommit(sha, io) {
   }
 }
 
-export async function deployedSha(env) {
-  const { url } = parse(readFileSync(join(ROOT, 'project.yaml'), 'utf8')).environments[env]
+const environmentOf = (env) =>
+  parse(readFileSync(join(ROOT, 'project.yaml'), 'utf8')).environments[env]
+
+/** The address of an environment's backoffice, or undefined while it has none. */
+export const backofficeUrl = (env) => environmentOf(env).backoffice?.url
+
+export const deployedSha = (env) => servedSha(environmentOf(env).url)
+
+export async function servedSha(url) {
   try {
     const response = await fetch(`${url.replace(/\/+$/, '')}/health`, {
       signal: AbortSignal.timeout(HEALTH_TIMEOUT_MS),

@@ -10,6 +10,8 @@ const url = z.url()
 const environment = z.object({
   url,
   worker: z.string().optional(),
+  // The backoffice of the environment, when it has one: a Worker of its own (ADR-0060).
+  backoffice: z.object({ url, worker: z.string() }).strict().optional(),
   githubEnvironment: z.string().optional(),
   // The environment's Cloudflare Queues, each with its dead-letter queue (ADR-0096).
   queues: z.array(z.string().regex(/^[a-z][a-z0-9-]*$/)).optional(),

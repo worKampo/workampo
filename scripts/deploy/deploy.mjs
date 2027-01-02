@@ -7,8 +7,17 @@ import { pathToFileURL } from 'node:url'
 import { assertNoFakeProvider } from '../build/no-fake-provider/no-fake-provider.mjs'
 import { buildVersion } from '../build/spa-version/spa-version.mjs'
 import { migrationFiles, seedFiles } from '../db/_shared/d1.mjs'
+import { smoke } from '../smoke/smoke.mjs'
+import { deployBackoffice } from './backoffice/backoffice.mjs'
 import { run } from './deploy.run.mjs'
-import { deployedSha, selectWorkers, staleReason, WORKERS } from './deploy.stale.mjs'
+import {
+  backofficeUrl,
+  deployedSha,
+  selectWorkers,
+  servedSha,
+  staleReason,
+  WORKERS,
+} from './deploy.stale.mjs'
 import { deployMessage, deployWorker, removeMaps } from './deploy.worker.mjs'
 import { previousSha } from './previous-sha/previous-sha.mjs'
 
@@ -67,9 +76,12 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     console.error(error.message)
     process.exit(1)
   }
-  const result = await deploy(args, {
+  const io = {
     run,
     deployedSha,
+    servedSha,
+    backofficeUrl,
+    smoke,
     removeMaps,
     assertNoFakeProvider,
     readFile: (path) => readFileSync(path, 'utf8'),
@@ -77,9 +89,13 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     seedFiles,
     env: process.env,
     log: console.log,
-  })
+  }
+  const result = await deploy(args, io)
   if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, githubOutput(result))
   // Every later step gets it; `from` stays as it is, since the workflow compares it with the SHA.
   if (process.env.GITHUB_ENV && result.previous)
     appendFileSync(process.env.GITHUB_ENV, `DEPLOY_PREVIOUS_SHA=${result.previous}\n`)
+  // After the outputs, which are only about the app: one that fails here leaves them written and ends the step in red.
+  // Only a stale run has no `current`: the newer commit's own run publishes both.
+  if (result.current !== undefined) await deployBackoffice(args, io)
 }

@@ -1,6 +1,6 @@
 import { firstStepsQueryOptions } from '#app/use-cases/companies/first-steps/read-first-steps/read-first-steps.hook'
 import { companyContextQueryOptions } from '#app/use-cases/companies/workspace/read-context/read-context.hook'
-import type { RouterContext } from '../../../_shared/router/_shared/root-route'
+import type { RouterContext } from '../../../_shared/router/_shared/router-context'
 import { seesFirstSteps } from './first-steps/first-steps.hook'
 
 // The first steps are there on the first paint, as they are now: one just done elsewhere is not shown to do. They never

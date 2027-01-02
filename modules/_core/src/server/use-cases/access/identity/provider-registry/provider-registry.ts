@@ -1,7 +1,7 @@
 import type { Hono } from 'hono'
 import { chooseProvider } from '#domain/_shared/choose-provider/choose-provider'
 import type { IdentityProviderKey } from '#domain/_shared/identity'
-import type { AppEnv, ParsedEnv } from '../../../env'
+import type { AppEnv } from '../../../env'
 import { mountFakeConsentPage } from '../fake-consent/fake-consent'
 import { fakeProvider } from '../fake-provider/fake-provider'
 import type { IdentityProvider } from '../identity-provider/identity-provider'
@@ -10,14 +10,16 @@ import { workosProvider } from '../workos-provider/workos-provider'
 // Set by wrangler.jsonc: true only in the local bundle, so stg and prod drop the fake.
 declare const __ALLOW_FAKE_IDENTITY__: boolean
 
-type ProviderEnv = Exclude<ParsedEnv, { IDENTITY_PROVIDER: 'fake' }>
+type ProviderEnv = { IDENTITY_PROVIDER: 'workos'; WORKOS_API_KEY: string; WORKOS_CLIENT_ID: string }
 
 const ADAPTERS: Record<IdentityProviderKey, (env: ProviderEnv) => IdentityProvider> = {
   workos: (env) => workosProvider({ apiKey: env.WORKOS_API_KEY, clientId: env.WORKOS_CLIENT_ID }),
 }
 
 // The fake stands in for every provider, and only where the local vars name it.
-export function identityProvider(env: ParsedEnv): IdentityProvider {
+export function identityProvider(
+  env: { IDENTITY_PROVIDER: 'fake' } | ProviderEnv,
+): IdentityProvider {
   if (env.IDENTITY_PROVIDER === 'fake') {
     if (__ALLOW_FAKE_IDENTITY__) return fakeProvider
 

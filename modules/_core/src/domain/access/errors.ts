@@ -9,6 +9,7 @@ export const ACCESS_ERROR_CODES = [
   'access.google_failed',
   'access.unauthenticated',
   'access.invalid_request',
+  'access.not_staff',
 ] as const
 
 export type AccessErrorCode = (typeof ACCESS_ERROR_CODES)[number]

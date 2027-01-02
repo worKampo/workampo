@@ -14,6 +14,7 @@ const ACCESS_ERROR_STATUS: Record<AccessErrorCode, number> = {
   'access.google_failed': 502,
   'access.unauthenticated': 401,
   'access.invalid_request': 400,
+  'access.not_staff': 403,
 }
 
 // The one error class of the access domain: the code tells the cases apart.

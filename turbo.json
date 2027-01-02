@@ -40,6 +40,10 @@
       "dependsOn": ["transit", "@workampo/api#typecheck"],
       "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/modules/*/e2e/**"]
     },
+    "@workampo/bo#typecheck": {
+      "dependsOn": ["transit", "@workampo/api#typecheck"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/modules/*/e2e/**"]
+    },
     "lint": {},
     "test": {
       "dependsOn": ["^build"]
@@ -63,6 +67,10 @@
       "dependsOn": ["^build"],
       "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/packages/db/migrations/**"]
     },
+    "@workampo/bo#test": {
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/apps/web/public/_headers"]
+    },
     "build": {
       "dependsOn": ["^build"],
       "outputs": ["dist/**"],
@@ -82,6 +90,10 @@
     },
     "@workampo/api#e2e": {
       "dependsOn": ["^build", "@workampo/web#e2e"],
+      "cache": false
+    },
+    "@workampo/bo#e2e": {
+      "dependsOn": ["build", "^build", "@workampo/api#e2e"],
       "cache": false
     }
   }

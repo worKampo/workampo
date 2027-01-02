@@ -1,0 +1,26 @@
+{
+  "shell": {
+    "_screen": "The backoffice: the app that the team of {{appName}} uses to help the companies. Only the team sees it, never a customer.",
+    "name": "The name of this app, in the title of the browser tab and read after the logo. Not translated."
+  },
+  "login": {
+    "_screen": "The screen that asks for the email to enter the backoffice. Only the team of {{appName}} sees it, never a customer.",
+    "title": "Title of the screen that asks for the email. {{appName}} is the name of the product.",
+    "subtitle": "Under the title. The work email is the one the person was invited with."
+  },
+  "not_staff": {
+    "_screen": "What someone who is not of the team sees after writing their email.",
+    "title": "Title of the screen for an email that is not of the team.",
+    "body": "It never says whether that email has an account in the app."
+  },
+  "roles": {
+    "_screen": "The three roles in the team, in the menu and the home of the backoffice. Only the team of {{appName}} sees it, never a customer.",
+    "owner": "Role in the team: the one person in charge of the backoffice.",
+    "admin": "Role in the team: everything but managing the other administrators.",
+    "support": "Role in the team: helps companies and accounts. A role, not a department."
+  },
+  "home": {
+    "_screen": "The home of the backoffice. Only the team of {{appName}} sees it, never a customer.",
+    "role": "Under the greeting. {{role}} is the person's role in the team that makes {{appName}}."
+  }
+}

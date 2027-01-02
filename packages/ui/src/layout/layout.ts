@@ -2,6 +2,8 @@ export type { TitleTools } from './_shared/title-tools-context'
 export { AppShell } from './app-shell/app-shell'
 export { AccountBarSlot } from './app-shell/app-shell.account-bar-slot'
 export type { AppShellLabels } from './app-shell/app-shell.types'
+export { BackofficeHeader } from './app-shell/backoffice-header/backoffice-header'
+export { TopbarBackoffice } from './app-shell/backoffice-header/backoffice-header.topbar'
 export { CompanySwitcher } from './app-shell/company-switcher/company-switcher'
 export type {
   CompanySwitcherLabels,

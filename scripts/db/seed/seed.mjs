@@ -28,7 +28,7 @@ export function seed({ persistTo } = {}, io) {
   assertLocal(io)
   const plan = Object.entries(LOCAL_DATABASES).map(([kind, db]) => ({
     db,
-    files: io.seedFiles(kind),
+    files: io.seedFiles(kind, { isLocal: true }),
   }))
   if (plan.every(({ files }) => files.length === 0)) {
     io.log('No seed files in packages/db/seed/: nothing to seed.')

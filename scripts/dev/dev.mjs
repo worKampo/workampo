@@ -1,4 +1,4 @@
-// `pnpm dev`: the landing, the help and the app with its API, on this folder's own port and data.
+// `pnpm dev`: the landing, the help, the app with its API and the backoffice, on this folder's own ports and data.
 //   --fresh  deletes this folder's local data and starts from the seed
 //   --live   the app refreshes when its code changes
 //   --agent  the agent's own server, in the background; `pnpm go` stops it (or `--agent --stop`)
@@ -21,9 +21,18 @@ import { mainFolder } from '../workspace/workspace.mjs'
 // Another name for each: a browser shares the cookies between the ports of one name, and signing
 // in on one would close the other's session. 8788 and 8789 are the e2e suites'.
 export const SERVERS = {
-  main: { host: 'localhost', port: 8787, vite: 5173, inspector: 9229, data: 'dev' },
-  ticket: { host: 'wip.localhost', port: 8786, vite: 5172, inspector: 9228, data: 'dev' },
-  agent: { host: 'agent.localhost', port: 8790, vite: 5176, inspector: 9232, data: 'agent' },
+  main: {
+    ...{ host: 'localhost', port: 8787, vite: 5173, inspector: 9229, data: 'dev' },
+    ...{ bo: 8797, boInspector: 9239 },
+  },
+  ticket: {
+    ...{ host: 'wip.localhost', port: 8786, vite: 5172, inspector: 9228, data: 'dev' },
+    ...{ bo: 8796, boInspector: 9238 },
+  },
+  agent: {
+    ...{ host: 'agent.localhost', port: 8790, vite: 5176, inspector: 9232, data: 'agent' },
+    ...{ bo: 8800, boInspector: 9242 },
+  },
 }
 const FLAGS = ['--fresh', '--live', '--agent', '--stop']
 const AGENT_PID = join('.wrangler', 'agent-server.pid')
@@ -58,9 +67,10 @@ async function waitFor(port) {
 
 /** What each server leaves when it is closed: 200 MB in some weeks. Another one may be using it. */
 async function emptyTmp(dir) {
-  const ports = [8786, 8787, 8788, 8789, 8790]
+  const ports = [8788, 8789, 8798, ...Object.values(SERVERS).flatMap((s) => [s.port, s.bo])]
   if ((await Promise.all(ports.map(isListening))).some(Boolean)) return
-  rmSync(join(dir, 'apps', 'api', '.wrangler', 'tmp'), { recursive: true, force: true })
+  for (const app of ['api', 'bo'])
+    rmSync(join(dir, 'apps', app, '.wrangler', 'tmp'), { recursive: true, force: true })
 }
 
 /** Stops the agent's server and no other, wherever it was left. */
@@ -73,7 +83,8 @@ export function stopAgentServer(dir) {
     return spawnSync('kill', ['--', ...pids.map((pid) => `-${pid}`)])
   // Windows gives an old number to a new program: it is ours only while its port is taken.
   const { stdout } = spawnSync('netstat', ['-ano', '-p', 'tcp'], { encoding: 'utf8' })
-  if (new RegExp(`:${SERVERS.agent.port}\\s.*LISTENING`).test(stdout))
+  const { port, bo } = SERVERS.agent
+  if (new RegExp(`:(?:${port}|${bo})\\s.*LISTENING`).test(stdout))
     for (const pid of pids) spawnSync('taskkill', ['/PID', pid, '/T', '/F'])
 }
 
@@ -111,7 +122,7 @@ async function main() {
   if (flags.agent) stopAgentServer(dir)
   const folder = join(mainFolder({ run: git }))
   const server = serverOf({ dir, main: folder, isAgent: flags.agent })
-  for (const port of [server.port, ...(flags.live ? [server.vite] : [])])
+  for (const port of [server.port, server.bo, ...(flags.live ? [server.vite] : [])])
     if (await isListening(port))
       throw new Error(`El puerto ${port} está ocupado: cierra lo que lo usa y repite la orden.`)
 
@@ -130,29 +141,38 @@ async function main() {
     })
   pnpm('install --frozen-lockfile --prefer-offline --config.confirm-modules-purge=false')
   // Cached: with the same code there is nothing to build.
-  pnpm('turbo run build --filter=@workampo/web --cache-dir=.turbo/cache --output-logs=errors-only')
+  const built = '--filter=@workampo/web --filter=@workampo/bo'
+  pnpm(`turbo run build ${built} --cache-dir=.turbo/cache --output-logs=errors-only`)
   prepareData({ dir, persist, isFresh: flags.fresh, env })
 
   mkdirSync(join(dir, '.wrangler'), { recursive: true })
   const log = flags.agent ? openSync(join(dir, '.wrangler', 'agent-server.log'), 'w') : 'inherit'
   const options = { env, stdio: ['ignore', log, log], detached: flags.agent, windowsHide: true }
-  const args = ['dev', '--local', '--ip', '127.0.0.1', '--port', server.port]
-  args.push('--persist-to', persist, '--inspector-port', server.inspector)
-  // The links the API makes carry this server's address.
-  args.push('--var', `PUBLIC_BASE_URL:${page}`)
-  const api = spawn('node', [WRANGLER, ...args], { ...options, cwd: join(dir, 'apps', 'api') })
-  if (flags.agent) writeFileSync(join(dir, AGENT_PID), `${api.pid} `)
-  await waitFor(server.port)
+  if (flags.agent) writeFileSync(join(dir, AGENT_PID), '')
+  const start = async ({ app, port, args, extraEnv }) => {
+    const child = spawn('node', args, {
+      ...{ ...options, cwd: join(dir, 'apps', app) },
+      env: { ...env, ...extraEnv },
+    })
+    if (flags.agent) appendFileSync(join(dir, AGENT_PID), `${child.pid} `)
+    await waitFor(port)
+  }
+  const worker = ({ app, port, inspector, address }) => {
+    const args = [WRANGLER, 'dev', '--local', '--ip', '127.0.0.1', '--port', port]
+    args.push('--persist-to', persist, '--inspector-port', inspector, '--var', address)
+    return start({ app, port, args })
+  }
+  // The links each one makes carry the app's address here.
+  const { port, inspector, bo, boInspector } = server
+  await worker({ app: 'api', port, inspector, address: `PUBLIC_BASE_URL:${page}` })
+  await worker({ app: 'bo', port: bo, inspector: boInspector, address: `APP_BASE_URL:${page}` })
   if (flags.live) {
     const vite = ['--host', '127.0.0.1', '--strictPort', '--port', server.vite]
-    const web = spawn('node', [join('node_modules', 'vite', 'bin', 'vite.js'), ...vite], {
-      ...{ ...options, cwd: join(dir, 'apps', 'web') },
-      env: { ...env, WORKAMPO_API_PORT: String(server.port) },
-    })
-    if (flags.agent) appendFileSync(join(dir, AGENT_PID), String(web.pid))
-    await waitFor(server.vite)
+    const args = [join('node_modules', 'vite', 'bin', 'vite.js'), ...vite]
+    const extraEnv = { WORKAMPO_API_PORT: String(server.port) }
+    await start({ app: 'web', port: server.vite, args, extraEnv })
   }
-  console.log(`\n${page}\n`)
+  console.log(`\n${page}\nBackoffice: http://${server.host}:${server.bo}\n`)
   if (flags.agent) process.exit(0)
 }
 

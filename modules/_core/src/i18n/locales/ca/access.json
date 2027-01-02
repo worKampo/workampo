@@ -27,6 +27,7 @@
     "invalid_state": "No s'ha pogut completar l'entrada. Torna-ho a provar.",
     "google_failed": "No s'ha pogut entrar amb Google. Torna-ho a provar.",
     "unauthenticated": "La teva sessió ha acabat. Torna a entrar.",
-    "invalid_request": "No s'ha pogut desar el canvi. Torna-ho a provar."
+    "invalid_request": "No s'ha pogut desar el canvi. Torna-ho a provar.",
+    "not_staff": "Aquesta adreça no té accés al backoffice."
   }
 }

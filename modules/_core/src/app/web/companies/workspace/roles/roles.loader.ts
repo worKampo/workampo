@@ -1,5 +1,5 @@
 import { rolesQueryOptions } from '#app/use-cases/companies/roles/list-roles/list-roles.hook'
-import type { RouterContext } from '../../../_shared/router/_shared/root-route'
+import type { RouterContext } from '../../../_shared/router/_shared/router-context'
 
 // The first load, before the page draws. A failure is left to the page, which says that only this view failed.
 export async function loadRoles(

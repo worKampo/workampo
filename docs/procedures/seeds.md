@@ -25,6 +25,16 @@ pnpm db:seed --persist-to <dir>   # Playwright keeps its own local state
 - It refuses before any Wrangler call if `ENVIRONMENT` or `CLOUDFLARE_ENV` is set to anything but `local`, or if those databases do not resolve to a `local-` `database_id` in `apps/api/wrangler.jsonc`. A test in `scripts/db/seed/seed.test.mjs` checks it.
 - With no seed files it says there is nothing to seed and exits 0.
 
+## The Owner of the backoffice
+
+Each environment has one, and only one. Locally the seed brings a person of each role (`0003-staff.local.sql`): `bo.owner@example.com`, `bo.admin@example.com` and `bo.support@example.com`. In staging the person creates it, once, after the first deploy of the backoffice and after every `reset-stg`, which deletes it:
+
+```sh
+node scripts/db/staff-owner/staff-owner.mjs stg <email>
+```
+
+It needs `CLOUDFLARE_API_TOKEN` (a one-day token with `D1: Edit`) and `CLOUDFLARE_ACCOUNT_ID` in the environment. If there is an Owner already, it changes nothing and says who it is. An email with no account yet waits for its first sign-in.
+
 ## Staging: `reset-stg` workflow
 
 Actions → `reset-stg` → Run workflow. No inputs: staging is its only target, and the workflow offers no way to choose production. The databases it wipes are those of `env.stg` in `apps/api/wrangler.jsonc`, so before the first drop the script refuses if any of their `database_id`s is also a top-level or `env.prod` one.
@@ -33,4 +43,4 @@ Actions → `reset-stg` → Run workflow. No inputs: staging is its only target,
 2. For each staging database: drops every table (including `d1_migrations`), re-applies the migrations (schema and reference data), then applies the seed files.
 3. With no tables it drops nothing but still applies the migrations (a lone `d1_migrations` is dropped too: its records would skip the tables it lost), so rerunning the workflow after a failure between the drop and the migrations rebuilds the schema.
 
-It deletes everything in staging, the person's own-use data included. `scripts/db/reset-stg/reset-stg.mjs` refuses to run outside GitHub Actions or with any argument.
+It deletes everything in staging, the person's own-use data and the [Owner of the backoffice](#the-owner-of-the-backoffice) included. `scripts/db/reset-stg/reset-stg.mjs` refuses to run outside GitHub Actions or with any argument.

@@ -8,6 +8,8 @@ Where worKampo runs and how it is watched. Profile with accounts and secrets: [p
 | ------------------ | ------------------------------ | -------------------------------------- | ---------------------------------- |
 | Worker             | `app-local` (top-level config) | `app-stg`                              | `app`                              |
 | URL                | `http://localhost:8787`        | `https://app-stg.workampo.workers.dev` | `https://app.workampo.workers.dev` |
+| Backoffice Worker  | `bo-local` (top-level config)  | `bo-stg`                               | none yet (#497)                    |
+| Backoffice URL     | `http://localhost:8797`        | `https://bo-stg.workampo.workers.dev`  | none yet (#497)                    |
 | D1 `DB_GLOBAL`     | `global-local`, local only     | `global-stg`                           | `global-prod`                      |
 | D1 `DB_SHARD_1`    | `shard-1-local`, local only    | `shard-1-stg`                          | `shard-1-prod`                     |
 | KV `LANDINGS`      | local only                     | `landings-stg`                         | `landings-prod`                    |
@@ -15,6 +17,7 @@ Where worKampo runs and how it is watched. Profile with accounts and secrets: [p
 
 - The stg and prod databases, namespaces and queues are created with `--jurisdiction eu` by `scripts/cloudflare/provision/provision.mjs`. The IDs of the databases and namespaces go in `apps/api/wrangler.jsonc` (not secrets); a queue goes there by name. Databases and namespaces provisioned on 2026-11-17; the queues `copies-<env>` and `copies-dlq-<env>` exist in stg and prod, in the EU, since 2026-12-19.
 - Both environments share one Cloudflare account. The top-level config is local only, so a deploy without `--env` cannot reach a real Worker ([ADR-0092](adr/0092-ticket-cycle-branches-and-flow-by-size.md)).
+- The backoffice (`apps/bo`) is a Worker of its own on the same databases, with its own cookie and stricter headers ([ADR-0048](adr/0048-separate-backoffice-worker-and-account-limits.md), [ADR-0060](adr/0060-deploy-affected-workers-only.md)). Its secrets in stg are those of `app-stg` with the same values: `WORKOS_API_KEY`, `RATE_LIMIT_WINDOW_SECONDS`, `RATE_LIMIT_CODE_REQUESTS_PER_EMAIL`, `RATE_LIMIT_CODE_REQUESTS_PER_IP` and `RATE_LIMIT_CODE_ATTEMPTS_PER_EMAIL`. Its Owner: [seeds](procedures/seeds.md#the-owner-of-the-backoffice).
 - `GET /__debug/error` throws, to prove Sentry. It exists only when `ENABLE_DEBUG_ERROR` is `"true"` (stg); in prod it is 404.
 
 ## Pipelines
@@ -53,7 +56,7 @@ From [ADR-0048](adr/0048-separate-backoffice-worker-and-account-limits.md).
 
 | Limit                      | Free              | Scope                | Use today                                                                                                                          |
 | -------------------------- | ----------------- | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| Workers                    | 100               | Account              | 2 (`app`, `app-stg`)                                                                                                               |
+| Workers                    | 100               | Account              | 3 (`app`, `app-stg`, `bo-stg`)                                                                                                     |
 | Requests                   | 100,000 a day     | Account, all Workers | Shared by environments, smoke and monitor (about 600 a day). Static Assets requests do not count; `run_worker_first` matches do    |
 | D1 databases               | 10                | Account              | 4                                                                                                                                  |
 | D1 database size           | 500 MB            | Each database        | empty                                                                                                                              |

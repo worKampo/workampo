@@ -5,8 +5,8 @@ import {
   type RouterHistory,
 } from '@tanstack/react-router'
 import { reloadOnNavigation } from '../../new-version/reload-on-navigation/reload-on-navigation'
-import type { RouterContext } from './root-route'
 import { RouteError } from './route-error'
+import type { RouterContext } from './router-context'
 
 export function createAppRouter<TRouteTree extends AnyRoute>({
   routeTree,

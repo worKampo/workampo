@@ -21,12 +21,15 @@ import { isNetwork } from '../ticket/ticket.errors.mjs'
 
 // Outside .work: what the browser tests leave, and the data and the log of the agent's server.
 const TEMPORARY = [
-  ...['api', 'web'].flatMap((app) => [`apps/${app}/playwright-report`, `apps/${app}/test-results`]),
+  ...['api', 'web', 'bo'].flatMap((app) => [
+    `apps/${app}/playwright-report`,
+    `apps/${app}/test-results`,
+  ]),
   ...['apps/api/.wrangler/agent', '.wrangler/agent-server.log'],
 ]
 // Any other data left there since the ticket began is a copy of its own.
 const DATA = 'apps/api/.wrangler'
-const KEPT_DATA = ['dev', 'e2e', 'e2e-web', 'vitest', 'tmp']
+const KEPT_DATA = ['dev', 'e2e', 'e2e-web', 'e2e-bo', 'vitest', 'tmp']
 const namesIn = (folder) => (existsSync(folder) ? readdirSync(folder) : [])
 
 const authEnv = () => ({

@@ -1,6 +1,7 @@
 import { useRouter, useRouterState } from '@tanstack/react-router'
 import { lazy, Suspense, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
+import type { RouterContext } from '../../router/_shared/router-context'
 
 // Lazy to keep them out of the entry bundle; main.tsx preloads them, so they are in memory before a
 // later deploy removes the old files. If they still fail, the chunk error reaches the root and E4 reloads.
@@ -21,7 +22,7 @@ export function preloadNewVersionNotices() {
 // After the screen, so it is the last stop in the tab order; never on the 404 or 500 (E5, E6).
 export function NewVersionPrompts() {
   const { t } = useTranslation('common')
-  const { versionWatch, browser } = useRouter().options.context
+  const { versionWatch, browser }: RouterContext = useRouter().options.context
   const { noticeDue, held, outdated } = useSyncExternalStore(
     versionWatch.subscribe,
     versionWatch.getSnapshot,

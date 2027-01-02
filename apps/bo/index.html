@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <title>Backoffice · %APP_NAME%</title>
+    <!-- Files of apps/web/public, which the build puts beside this one. -->
+    <link vite-ignore rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link vite-ignore rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link vite-ignore rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+    <link vite-ignore rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <script vite-ignore src="/theme.js"></script>
+  </head>
+  <body class="bg-background font-sans text-text antialiased">
+    <div id="root">
+      <div class="app-loader app-loader-delayed" role="status" aria-label="Backoffice · %APP_NAME%">
+        <svg viewBox="0 0 1024 1024" width="96" height="96" aria-hidden="true">
+          <defs>
+            <mask id="app-loader-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
+              <rect width="1024" height="1024" fill="white" />
+              <path d="M355 0 H442 V390 L535 265 H627 L508 428 L640 618 L535 606 L442 478 V630 H355 Z" fill="black" />
+              <circle cx="512" cy="1290" r="663" fill="none" stroke="black" stroke-width="42" />
+            </mask>
+            <clipPath id="app-loader-clip">
+              <circle cx="512" cy="512" r="340" />
+            </clipPath>
+          </defs>
+          <g mask="url(#app-loader-mask)">
+            <g clip-path="url(#app-loader-clip)">
+              <rect width="1024" height="1024" fill="#4AACDF" />
+              <circle cx="512" cy="1290" r="642" fill="#42843C" />
+            </g>
+          </g>
+          <circle cx="720" cy="512" r="72" fill="#F2760A" />
+        </svg>
+        <!-- BackofficeName of packages/ui, large. -->
+        <span class="inline-flex min-w-0 items-center gap-2.5 text-2xl text-text-1" aria-hidden="true">
+          <span
+            ><span class="font-normal">%APP_NAME_LIGHT%</span
+            ><span class="font-semibold">%APP_NAME_BOLD%</span></span
+          >
+          <span class="shrink-0 rounded-full bg-warn-bg px-2 text-body font-semibold text-warn-text">BO</span>
+        </span>
+        <span class="app-loader-bar" aria-hidden="true"></span>
+      </div>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

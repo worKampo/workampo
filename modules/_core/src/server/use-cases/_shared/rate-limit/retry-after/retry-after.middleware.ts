@@ -1,9 +1,11 @@
 import { createMiddleware } from 'hono/factory'
-import type { AppEnv } from '../../../env'
 import { windowEnd, windowStart } from '../window/window'
 
+// All it needs, so the app's API and the backoffice's both mount it.
+type WindowEnv = { Variables: { env: { RATE_LIMIT_WINDOW_SECONDS: number } } }
+
 // Runs after the route, so the 429 of any domain tells the client when its window ends.
-export const retryAfter = createMiddleware<AppEnv>(async (c, next) => {
+export const retryAfter = createMiddleware<WindowEnv>(async (c, next) => {
   await next()
 
   if (c.res.status !== 429) return

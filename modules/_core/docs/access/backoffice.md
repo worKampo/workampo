@@ -1,0 +1,102 @@
+# Entrar en el backoffice
+
+## Purpose
+
+El backoffice es la aplicación con la que el equipo de worKampo atiende a las empresas y a sus cuentas. Tiene su propia dirección, aparte de la app.
+
+Lo usa solo el equipo de worKampo, nunca un cliente.
+
+Antes de leer las reglas:
+
+- El **equipo** es la lista de personas que pueden entrar, cada una con un papel: Propietario, Administrador o Soporte.
+- La cuenta es la misma que en la app, pero la sesión no: entrar en una no entra en la otra.
+- No hace falta estar en ninguna empresa.
+
+Aquí está cómo se entra y lo que se ve al entrar. Cómo se entra en la app está en [entrar y salir](sign-in.md).
+
+## Rules
+
+### Solo entra el equipo de worKampo, con su email y un código
+
+- El código llega por email y funciona igual que [en la app](sign-in.md), con los mismos límites. No se puede entrar con Google.
+- A un email que no es del equipo no se le envía código y ve «Sin acceso al backoffice». El texto es el mismo tenga o no cuenta en la app: no dice nada de ella.
+- La pantalla de entrar tiene el idioma arriba a la derecha, como la de la app, en español, inglés y catalán.
+
+Último ticket: #335
+
+```gherkin
+@id:access-335-1
+Example: Alguien del equipo entra
+  Given soy "Ana", Administradora del equipo
+  When escribo mi email y el código que recibo
+  Then llego a Inicio y veo "Hola, Ana", mi papel y el menú
+
+@id:access-335-2
+Example: Alguien que no es del equipo
+  Given soy "Eva", con cuenta en la app y fuera del equipo
+  When pido un código en el backoffice
+  Then no me llega ninguno
+  And veo "Sin acceso al backoffice" y puedo probar con otro email
+```
+
+### La sesión del backoffice y la de la app son distintas
+
+Último ticket: #335
+
+```gherkin
+@id:access-335-3
+Example: Una sesión no vale en el otro sitio
+  Given tengo sesión en la app y soy del equipo
+  When abro el backoffice
+  Then me pide entrar
+  And con sesión solo en el backoffice, la app también me pide entrar
+```
+
+### Cada entorno tiene un Propietario, y solo uno, que se crea a mano una vez
+
+- Lo crea un script, con su email. Si ya hay uno, no cambia nada y lo dice.
+- Si esa persona ya tiene cuenta, entra con ella. Si no, su primera entrada la crea.
+
+Último ticket: #335
+
+```gherkin
+@id:access-335-4
+Example: Crear al Propietario
+  Given un entorno sin Propietario
+  When ejecuto el script con el email de "Ana"
+  Then "Ana" entra en el backoffice como Propietaria
+  And al ejecutarlo otra vez, con cualquier email, no cambia nada y dice que ya hay uno
+```
+
+### Quien deja el equipo se queda fuera en su siguiente paso
+
+El papel se mira cada vez, no solo al entrar.
+
+Último ticket: #335
+
+```gherkin
+@id:access-335-5
+Example: Dejar el equipo con la sesión abierta
+  Given estoy dentro del backoffice
+  When me quitan del equipo y hago cualquier cosa
+  Then vuelvo a la pantalla de entrar
+```
+
+### El Inicio saluda y dice mi papel, y el menú enseña solo lo que ya existe
+
+- El menú es el de la app: se recoge y se abre igual, y el navegador recuerda cómo lo dejé. Hoy solo tiene Inicio.
+- Donde la app pone la empresa, pone «BO» junto al nombre, para no confundirlos. También lo dice la pantalla de carga.
+- Los tres papeles ven lo mismo.
+- El menú de usuario cambia el idioma y el tema, y cierra la sesión.
+- La ayuda y los textos legales son los de la app y se abren en su dirección.
+
+Último ticket: #335
+
+## Terms
+
+- [staff](../../../../docs/glossary.md#staff)
+- [user](../../../../docs/glossary.md#user)
+
+## Out of scope
+
+- Entrar en la empresa de un cliente desde el backoffice: no existe todavía.

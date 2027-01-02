@@ -1,6 +1,7 @@
 import { useRouter } from '@tanstack/react-router'
 import { APP_NAME } from '@workampo/i18n'
 import { useTranslation } from 'react-i18next'
+import type { RouterContext } from './router/_shared/router-context'
 
 const NAMES = /<(terms|privacy)>(.*?)<\/\1>/
 
@@ -9,7 +10,7 @@ const NAMES = /<(terms|privacy)>(.*?)<\/\1>/
 // Split by hand: <Trans> would add 5 kB to the first load of every screen (web-size-budget).
 export function useLegalText(accepting = false) {
   const { t } = useTranslation('common')
-  const { legalPublished } = useRouter().options.context
+  const { legalPublished }: RouterContext = useRouter().options.context
   const parts = t(accepting ? 'legal.accepting' : 'legal.signed_in', {
     year: new Date().getFullYear(),
     appName: APP_NAME,

@@ -15,7 +15,7 @@ const PLAYWRIGHT = createRequire(import.meta.url).resolve('@playwright/test/cli'
 const plan = (check, { tasks = [], migrations = [] } = {}) =>
   planParts(check, { affected: () => tasks, migrations: () => migrations })
 const ids = (...args) => plan(...args).map((part) => part.id)
-const E2E = ['@workampo/web#e2e', '@workampo/api#e2e']
+const E2E = ['@workampo/web#e2e', '@workampo/api#e2e', '@workampo/bo#e2e']
 
 test('a PR of the app gets every part once', () => {
   for (const [check, tasks] of [

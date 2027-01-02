@@ -4,7 +4,7 @@ import { meQueryOptions, replaceSession } from '#app/use-cases/access/me.hook'
 import { companyLeftQueryKey } from '#app/use-cases/companies/_api/query-keys'
 import { companyContextQueryOptions } from '#app/use-cases/companies/workspace/read-context/read-context.hook'
 import { openedLanguage } from '#app/use-cases/companies/workspace/read-context/read-context.opened-language'
-import type { RouterContext } from '../../../_shared/router/_shared/root-route'
+import type { RouterContext } from '../../../_shared/router/_shared/router-context'
 import { syncLanguage } from '../../../access/language'
 
 // Loaded here rather than on mount: the router fetches once, while the page's query would retry a 404.

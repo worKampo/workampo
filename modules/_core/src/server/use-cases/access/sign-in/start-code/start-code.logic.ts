@@ -5,8 +5,8 @@ import { hitRateLimit } from '../../../_shared/rate-limit/rate-limit'
 import { AccessError } from '../../errors'
 import type { IdentityProvider } from '../../identity/identity-provider/identity-provider'
 
-type CodeRequest = { email: string; locale: Language } & RequestOrigin
-type Limits = { perEmail: number; perIp: number; windowSeconds: number }
+export type CodeRequest = { email: string; locale: Language } & RequestOrigin
+export type Limits = { perEmail: number; perIp: number; windowSeconds: number }
 
 // Answers the same whether the account exists or not, so it cannot be used to find accounts.
 export async function startCodeSignIn(
@@ -16,6 +16,16 @@ export async function startCodeSignIn(
     limits,
     request,
   }: { provider: IdentityProvider; limits: Limits; request: CodeRequest },
+) {
+  await countCodeRequest(env, { limits, request })
+
+  await provider.startCodeSignIn(request)
+}
+
+// Counts the request, and refuses it past the limit of its email or of its IP.
+export async function countCodeRequest(
+  env: GlobalDbEnv,
+  { limits, request }: { limits: Limits; request: Pick<CodeRequest, 'email' | 'ipAddress'> },
 ) {
   const now = new Date()
   const window = { purpose: 'code_request' as const, windowSeconds: limits.windowSeconds, now }
@@ -36,6 +46,4 @@ export async function startCodeSignIn(
   ])
 
   if (overLimit.some(Boolean)) throw new AccessError('access.too_many_code_requests')
-
-  await provider.startCodeSignIn(request)
 }

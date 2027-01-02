@@ -14,6 +14,9 @@
     "modules/_core": {
       "ignoreDependencies": ["@workampo/db"]
     },
+    "apps/bo": {
+      "ignoreDependencies": ["tailwindcss", "@workampo/web"]
+    },
     "apps/api": {
       "ignoreDependencies": ["@workampo/db", "@workampo/web"]
     }

@@ -3,7 +3,8 @@ import { act, cleanup, configure, fireEvent, screen, waitFor } from '@testing-li
 import { useState } from 'react'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { initI18n } from '../../i18n/i18n'
-import { type RouterContext, rootRoute } from '../../router/_shared/root-route'
+import { rootRoute } from '../../router/_shared/root-route'
+import type { RouterContext } from '../../router/_shared/router-context'
 import {
   manualTimers,
   memoryStorage,

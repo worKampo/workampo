@@ -1,0 +1,21 @@
+{
+  "shell": {
+    "name": "Backoffice"
+  },
+  "login": {
+    "title": "Backoffice de {{appName}}",
+    "subtitle": "Només per a l'equip de {{appName}}. Escriu el teu email de feina i t'enviarem un codi."
+  },
+  "not_staff": {
+    "title": "Sense accés al backoffice",
+    "body": "Aquest email no té accés al backoffice. Si formes part de l'equip de {{appName}}, demana a un administrador del backoffice que et convidi."
+  },
+  "roles": {
+    "owner": "Propietari",
+    "admin": "Administrador",
+    "support": "Suport"
+  },
+  "home": {
+    "role": "{{role}} de l'equip de {{appName}}"
+  }
+}

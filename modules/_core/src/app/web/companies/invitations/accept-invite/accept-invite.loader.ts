@@ -1,7 +1,7 @@
 import { redirect } from '@tanstack/react-router'
 import { openLinkQueryOptions } from '#app/use-cases/companies/invitations/open-link/open-link.hook'
 import { takeInvitation } from '../../../_shared/invitation-way-back'
-import type { RouterContext } from '../../../_shared/router/_shared/root-route'
+import type { RouterContext } from '../../../_shared/router/_shared/router-context'
 
 // What the link says for whoever opens it. A failure goes to the error page, which offers to try again.
 export function loadInvitation(

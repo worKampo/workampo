@@ -55,8 +55,9 @@ export function sqlLiteral(value) {
   return `'${String(value).replaceAll("'", "''")}'`
 }
 
-// The seed files of one kind, in name order so every run applies the same sequence.
-export function seedFiles(kind, dir = SEED_DIR) {
+// The seed files of one kind, in name order so every run applies the same sequence. A `.local.sql` is only for
+// a developer's machine: whoever does not say it is local never gets it.
+export function seedFiles(kind, { isLocal = false, dir = SEED_DIR } = {}) {
   const folder = join(dir, kind)
   let names
   try {
@@ -65,7 +66,7 @@ export function seedFiles(kind, dir = SEED_DIR) {
     return []
   }
   return names
-    .filter((name) => name.endsWith('.sql'))
+    .filter((name) => name.endsWith('.sql') && (isLocal || !name.endsWith('.local.sql')))
     .sort()
     .map((name) => join(folder, name))
 }
