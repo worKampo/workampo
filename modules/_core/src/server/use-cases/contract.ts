@@ -1,9 +1,10 @@
 import { Hono } from 'hono'
 import { retryAfter } from './_shared/rate-limit/retry-after/retry-after.middleware'
 import { accessRouter } from './access/access.router'
-import { allUsersRouter } from './access/backoffice/_shared/all-users/all-users.router'
+import { allUsersRouter } from './access/backoffice/_shared/all-users.router'
 import { staffRouter } from './access/staff.router'
 import { allCompaniesRouter } from './companies/backoffice/_shared/all-companies.router'
+import { platformSettingsRouter } from './companies/backoffice/platform-settings/_shared/platform-settings/platform-settings.router'
 import { companiesRouter } from './companies/companies.router'
 import type { AppEnv, BoEnv } from './env'
 
@@ -24,5 +25,6 @@ export const boApi = new Hono<BoEnv>()
   .route('/', staffRouter)
   .route('/', allCompaniesRouter)
   .route('/', allUsersRouter)
+  .route('/', platformSettingsRouter)
 
 export type BoAppType = typeof boApi

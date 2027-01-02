@@ -8,6 +8,7 @@ import caCompanies from './locales/ca/companies.json' with { type: 'json' }
 import caCreation from './locales/ca/creation.json' with { type: 'json' }
 import caHistory from './locales/ca/history.json' with { type: 'json' }
 import caInvite from './locales/ca/invite.json' with { type: 'json' }
+import caLimits from './locales/ca/limits.json' with { type: 'json' }
 import caLists from './locales/ca/lists.json' with { type: 'json' }
 import caRoles from './locales/ca/roles.json' with { type: 'json' }
 import caSettings from './locales/ca/settings.json' with { type: 'json' }
@@ -23,6 +24,7 @@ import enCompanies from './locales/en/companies.json' with { type: 'json' }
 import enCreation from './locales/en/creation.json' with { type: 'json' }
 import enHistory from './locales/en/history.json' with { type: 'json' }
 import enInvite from './locales/en/invite.json' with { type: 'json' }
+import enLimits from './locales/en/limits.json' with { type: 'json' }
 import enLists from './locales/en/lists.json' with { type: 'json' }
 import enRoles from './locales/en/roles.json' with { type: 'json' }
 import enSettings from './locales/en/settings.json' with { type: 'json' }
@@ -38,6 +40,7 @@ import esCompanies from './locales/es/companies.json' with { type: 'json' }
 import esCreation from './locales/es/creation.json' with { type: 'json' }
 import esHistory from './locales/es/history.json' with { type: 'json' }
 import esInvite from './locales/es/invite.json' with { type: 'json' }
+import esLimits from './locales/es/limits.json' with { type: 'json' }
 import esLists from './locales/es/lists.json' with { type: 'json' }
 import esRoles from './locales/es/roles.json' with { type: 'json' }
 import esSettings from './locales/es/settings.json' with { type: 'json' }
@@ -58,6 +61,7 @@ export const resources = {
     creation: enCreation,
     history: enHistory,
     invite: enInvite,
+    limits: enLimits,
     lists: enLists,
     roles: enRoles,
     settings: enSettings,
@@ -75,6 +79,7 @@ export const resources = {
     creation: esCreation,
     history: esHistory,
     invite: esInvite,
+    limits: esLimits,
     lists: esLists,
     roles: esRoles,
     settings: esSettings,
@@ -92,6 +97,7 @@ export const resources = {
     creation: caCreation,
     history: caHistory,
     invite: caInvite,
+    limits: caLimits,
     lists: caLists,
     roles: caRoles,
     settings: caSettings,

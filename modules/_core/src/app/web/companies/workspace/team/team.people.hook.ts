@@ -3,8 +3,8 @@ import { useEffect, useRef, useState } from 'react'
 import type { UnitRow } from '#app/use-cases/companies/units/units.types'
 import { useRouteDrawer } from '../../../_shared/drawer/route-drawer/route-drawer'
 import { pageTitle } from '../../../_shared/page-title-focus/page-title-focus'
+import { nameBesideRow } from '../../../_shared/row-focus'
 import { useToast } from '../../../_shared/toast/toast'
-import { nameBesideRow } from './_shared/row-focus'
 import { type KeptRows, startRowChange } from './kept-rows/kept-rows.row-change'
 
 // What a record is opened for, when it is not to read it.

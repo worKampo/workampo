@@ -21,7 +21,7 @@ export class EditConflict extends Error {
   }
 }
 
-const isStaleVersion = (error: unknown) =>
+export const isStaleVersion = (error: unknown) =>
   error instanceof ApiError && error.code.endsWith('.stale_version')
 
 // The one way to send a change of a row several people edit: with the version the app holds of it. When the API says

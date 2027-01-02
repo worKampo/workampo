@@ -60,7 +60,8 @@
     "people_limit": "Your company has reached its limit of people.",
     "places_limit": "Your company has reached its limit of places.",
     "owned_limit": "You have reached the limit of companies you can own.",
-    "receiver_at_limit": "This person already owns as many companies as they can. Choose someone else."
+    "receiver_at_limit": "This person already owns as many companies as they can. Choose someone else.",
+    "exception_exists": "There is already an exception of this setting for it."
   },
   "company_picker": {
     "title": "Choose a company",

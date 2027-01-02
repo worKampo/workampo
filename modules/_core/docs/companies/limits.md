@@ -19,7 +19,7 @@ Cuánto puede tener cada empresa y cada persona, y qué pasa al llegar.
 | Las empresas de las que una persona es propietaria, menos las que se están eliminando; estar en la de otra persona no cuenta | 3     | Una persona                                      |
 | Las vistas que una persona guarda en cada tabla                                                                              | 20    | Una empresa, o una persona dentro de una empresa |
 
-- Solo worKampo los cambia: la cifra general o la de alguien. Vale la más cercana: la de la persona en esa empresa, después la de la empresa o la de la persona, y después la general. «Sin límite» también es un valor.
+- Solo worKampo los cambia, [desde el backoffice](limits-backoffice.md): la cifra general o la de alguien. Vale la más cercana: la de la persona en esa empresa, después la de la empresa o la de la persona, y después la general. «Sin límite» también es un valor.
 - El aviso sale solo al llegar, donde se iba a añadir y en lugar del formulario. Dice cuántos hay y qué se puede hacer.
 - Si se añaden varios a la vez y no caben todos, no entra ninguno.
 - Recibir una empresa cuenta como crearla: quien está en su límite de empresas en propiedad no puede recibir otra ([settings.md](settings.md)).

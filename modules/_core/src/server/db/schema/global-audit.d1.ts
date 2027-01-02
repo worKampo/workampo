@@ -32,3 +32,31 @@ export const supportAuditEvents = sqliteTable(
     check('core_audit_event_support_action', sql`${table.action} LIKE '%.%.%'`),
   ],
 )
+
+// What worKampo's team does that is about no company (ADR-0050): what it changes of a person, or for everyone. What it
+// does in a company goes in the table above.
+export const staffAuditEvents = sqliteTable(
+  'core_audit_event_staff',
+  {
+    id: text().primaryKey(),
+    // The user id of the staff member.
+    actorId: text().notNull(),
+    action: text().notNull(),
+    // No CHECK: what else the team does adds its own, and changing one rebuilds the table.
+    targetType: text({ enum: ['user', 'setting'] }).notNull(),
+    // The user id of a person, or the key of a setting for everyone.
+    targetId: text().notNull(),
+    changes: text().notNull().default('[]'),
+    reason: text(),
+    requestId: text().notNull(),
+    createdAt: text().notNull(),
+  },
+  (table) => [
+    index('idx_core_audit_event_staff__target_id_created_at').on(
+      table.targetId,
+      table.createdAt,
+      table.id,
+    ),
+    check('core_audit_event_staff_action', sql`${table.action} LIKE '%.%.%'`),
+  ],
+)

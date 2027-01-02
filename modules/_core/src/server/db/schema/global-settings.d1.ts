@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm'
-import { index, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core'
+import { index, integer, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core'
 import { companies, users } from './global.d1'
 
 // What worKampo's staff changed of the platform's settings (ADR-0109): each is declared in the code of its module, and
@@ -18,6 +18,8 @@ export const platformSettings = sqliteTable(
     createdAt: text().notNull(),
     updatedAt: text().notNull(),
     updatedBy: text().notNull(),
+    // One more with each change of the row: a change made on an older one is refused.
+    version: integer().notNull().default(1),
   },
   // One row for each of them. SQLite takes two nulls as different, so each kind has its own index.
   (table) => [

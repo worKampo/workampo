@@ -2,7 +2,7 @@
 // the module that owns it; the database keeps only what somebody changed.
 
 // Who can have a figure of their own: a company, a person, or a person in one company.
-type SettingScope = 'company' | 'person' | 'member'
+export type SettingScope = 'company' | 'person' | 'member'
 
 type SettingKey<M extends string = string> = `${M}.${string}`
 
@@ -35,6 +35,10 @@ export type SettingChange = {
   userId: string | null
   value: string | null
 }
+
+// Whether a limit may be changed to it: no limit, or a whole figure within its range.
+export const isLimitValue = ({ min, max }: LimitSetting, value: number | null): boolean =>
+  value === null || (Number.isInteger(value) && value >= min && value <= max)
 
 const closeness = ({ tenantId, userId }: SettingChange) =>
   Number(tenantId !== null) + Number(userId !== null)

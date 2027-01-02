@@ -34,6 +34,7 @@ export { Segmented } from './segmented/segmented'
 export { Select } from './select/select'
 export { SuggestInput, type Suggestion } from './suggest/suggest-input/suggest-input'
 export { TagsInput, type TagsInputLabels } from './tags-input/tags-input'
+export { Textarea } from './textarea/textarea'
 export {
   UnitPicker,
   type UnitPickerLabels,

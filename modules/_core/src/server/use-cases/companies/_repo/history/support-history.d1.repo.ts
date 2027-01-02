@@ -2,6 +2,7 @@ import { globalDb } from '@workampo/server/db/d1-global-db'
 import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
 import { and, sql } from 'drizzle-orm'
 import type { SupportFilters } from '#domain/companies/history/history-sources/history-sources'
+import { SETTING_ACTIONS } from '#domain/companies/platform-settings/setting-history/setting-history'
 import { users } from '#server/db/schema/global.d1'
 import {
   entryColumns,
@@ -14,6 +15,8 @@ import {
 } from './history-page.d1.repo'
 
 const DATE = sql.raw('INDEXED BY idx_core_audit_event_support__tenant_id_created_at')
+// The company is not told that its limits were changed (#828).
+const SHOWN = sql`e.action NOT IN ${Object.values(SETTING_ACTIONS)}`
 
 // What the history reads in DB_GLOBAL: support's entries and the people who are no longer in the shard.
 export function supportHistoryRepo(env: GlobalDbEnv) {
@@ -35,6 +38,7 @@ export function supportHistoryRepo(env: GlobalDbEnv) {
         .where(
           and(
             sql`e.tenant_id = ${tenantId}`,
+            SHOWN,
             within(position, { ...filters, ...page }),
             actions.length > 0 ? oneOf(sql`e.action`, actions) : undefined,
             targetIds.length > 0 ? oneOf(sql`e.target_id`, targetIds) : undefined,
@@ -57,7 +61,7 @@ export function supportHistoryRepo(env: GlobalDbEnv) {
             ON e.tenant_id = o.tenant_id AND e.created_at BETWEEN ${day('-1 day')} AND ${day('+1 day')}
               AND e.request_id = o.request_id`,
         )
-        .where(sql`o.id = ${id} AND o.tenant_id = ${tenantId}`)
+        .where(sql`o.id = ${id} AND o.tenant_id = ${tenantId} AND ${SHOWN}`)
         .orderBy(sql`e.id = ${id} DESC, e.created_at DESC, e.id DESC`)
         .limit(SAME_REQUEST + 1)
 

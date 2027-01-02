@@ -1,0 +1,20 @@
+{
+  "core": {
+    "max-people": {
+      "name": "Persones per empresa",
+      "does": "Compten les de l'equip i les invitacions pendents."
+    },
+    "max-places": {
+      "name": "Llocs per empresa",
+      "does": "Compten tots els de l'estructura, també els desactivats."
+    },
+    "max-owned": {
+      "name": "Empreses en propietat",
+      "does": "Les que pot tenir una mateixa persona. Ser en altres com a membre no compta."
+    },
+    "max-views": {
+      "name": "Vistes desades",
+      "does": "Les que pot desar cada persona en cada taula."
+    }
+  }
+}

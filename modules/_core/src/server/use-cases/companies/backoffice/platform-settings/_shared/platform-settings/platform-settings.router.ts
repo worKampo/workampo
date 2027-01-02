@@ -1,0 +1,22 @@
+import { toProblem } from '@workampo/server/http/problem-json'
+import { Hono } from 'hono'
+import type { BoEnv } from '../../../../../env'
+import { changeSettingRoute } from '../../change-setting/change-setting.route'
+import { createExceptionRoute } from '../../create-exception/create-exception.route'
+import { listSettingsRoute } from '../../list-settings/list-settings.route'
+import { removeExceptionRoute } from '../../remove-exception/remove-exception.route'
+import { settingRecordRoute } from '../../setting-record/setting-record.route'
+
+// The platform's settings (ADR-0109), which only worKampo's team sees and changes: each route asks for its session.
+export const platformSettingsRouter = new Hono<BoEnv>()
+  .route('/', listSettingsRoute)
+  .route('/', settingRecordRoute)
+  .route('/', createExceptionRoute)
+  .route('/', changeSettingRoute)
+  .route('/', removeExceptionRoute)
+  .onError((error) => {
+    const problem = toProblem(error)
+    if (!problem) throw error
+
+    return problem
+  })

@@ -1,4 +1,6 @@
+import { expectProblem } from '@workampo/server/testing/api-requests'
 import { describe, expect, it } from 'vitest'
+import { SETTING_ACTIONS } from '#domain/companies/platform-settings/setting-history/setting-history'
 import type { Company } from '../../units/units.test-support'
 import { supportPerson } from '../history.people.test-support'
 import { northwind } from '../history.test-support'
@@ -109,6 +111,29 @@ describe('what support did', () => {
     ])
       expect(idsOf(await historyPage(caller, query))).toEqual([])
     expect(idsOf(await historyPage(caller, { 'f.area': 'core.units' }))).toEqual(mine)
+  })
+
+  it('@id:companies-828-6 a change of its limits is in no list, and its record is not there', async () => {
+    const { company, staff, mine, caller } = await withSupport(1)
+    const ids = await Promise.all(
+      Object.values(SETTING_ACTIONS).map((action) =>
+        insertSupportEntry(company, {
+          actorId: staff.userId,
+          reason: REASON,
+          at: minutesAgo(5),
+          action,
+        }),
+      ),
+    )
+
+    expect(idsOf(await historyPage(caller))).not.toEqual(expect.arrayContaining(ids))
+    expect(idsOf(await historyPage(caller))).toEqual(expect.arrayContaining(mine))
+    expect(idsOf(await historyPage(caller, { 'f.area': 'support' }))).toEqual([])
+    for (const id of ids)
+      await expectProblem(await historyCall(caller, { path: `/${id}` }), {
+        status: 404,
+        code: 'companies.not_found',
+      })
   })
 
   it('@id:companies-595-5 it is in its place by date across the pages, both ways', async () => {

@@ -25,7 +25,8 @@
     "language_help": "El del backoffice y los emails que recibes"
   },
   "menu": {
-    "clients": "Clientes"
+    "clients": "Clientes",
+    "platform": "Plataforma"
   },
   "companies": {
     "title": "Empresas",
@@ -128,6 +129,114 @@
       "own_help": "El nombre y el idioma solo los cambia la persona, desde Mi cuenta. El email no se puede cambiar.",
       "no_companies": "No está en ninguna empresa.",
       "suspended": "Desactivado"
+    }
+  },
+  "platform_settings": {
+    "title": "Configuración",
+    "subtitle": "Lo que cambiamos sin desplegar nada. Una excepción manda sobre el general.",
+    "load_error": "No se ha podido cargar la configuración.",
+    "load_error_detail": "No se ha cambiado nada.",
+    "everyone": "Todos",
+    "person_in": "{{person}} en {{company}}",
+    "in_company": "En {{company}}",
+    "no_limit": "Sin límite",
+    "no_limit_inline": "sin límite",
+    "general_limit": "Límite general",
+    "untouched": "Como al empezar",
+    "audiences": {
+      "all": "Todos",
+      "company": "Una empresa",
+      "person": "Una persona",
+      "member": "Una persona en una empresa"
+    },
+    "list": {
+      "setting": "Ajuste",
+      "for": "Para quién",
+      "value": "Valor",
+      "changed": "Último cambio",
+      "actions": "Acciones",
+      "actions_of": "Acciones de {{name}}",
+      "search": "Buscar en la configuración",
+      "search_placeholder": "Buscar por ajuste, empresa o persona",
+      "noun_singular": "ajuste",
+      "noun_plural": "ajustes",
+      "noun_none": "Ningún ajuste coincide",
+      "empty_text": "Prueba con otro nombre o quita los filtros.",
+      "all": "Toda la configuración",
+      "general": "Solo generales",
+      "exceptions": "Solo excepciones"
+    },
+    "record": {
+      "title": "Ajuste",
+      "loading": "Cargando el ajuste",
+      "load_error": "No se ha podido cargar el ajuste.",
+      "for_everyone": "General, para todos",
+      "general": "El general",
+      "start": "Al empezar",
+      "rules": {
+        "all": "Vale para todos los que no tienen una excepción.",
+        "company": "Manda sobre el general.",
+        "person": "Manda sobre el general.",
+        "member": "Solo vale para esta persona en esta empresa."
+      },
+      "only_admins": "El general solo lo cambia un administrador.",
+      "risky": "Acciones de riesgo"
+    },
+    "history": {
+      "title": "Historial",
+      "created": "Creó la excepción: {{value}}.",
+      "changed": "Pasó de {{before}} a {{after}}.",
+      "removed": "Quitó la excepción: {{value}}.",
+      "reason": "Motivo:",
+      "none": "Nadie lo ha cambiado: es la cifra inicial.",
+      "more_one": "Ver {{count}} más",
+      "more_other": "Ver {{count}} más"
+    },
+    "form": {
+      "limit": "Límite",
+      "a_figure": "Una cifra",
+      "start_is": "El inicial es {{value}}.",
+      "general_is": "El general es {{value}}.",
+      "changed_meanwhile": "No se ha guardado: alguien lo ha cambiado a {{value}} mientras editabas. Si aún quieres tu cambio, confírmalo otra vez.",
+      "out_of_range": "Escribe un número del {{min}} al {{max}}.",
+      "reason": "Motivo",
+      "reason_placeholder": "Por qué, para el historial",
+      "reason_help": "Queda en el historial del backoffice. El cliente no lo ve.",
+      "cancel": "Cancelar"
+    },
+    "change": {
+      "ask": "Cambiar…",
+      "title": "Cambiar el límite de {{who}}",
+      "title_general": "Cambiar el límite general",
+      "text": "{{name}}. Vale al momento. Si se baja, no se borra nada, pero no podrá añadir.",
+      "text_general": "{{name}}. Vale al momento para todos los que no tienen una excepción. Si alguien ya tiene más, no se borra nada, pero no podrá añadir.",
+      "save": "Guardar",
+      "done": "{{who}}: {{value}}"
+    },
+    "remove": {
+      "ask": "Quitar la excepción…",
+      "title": "Quitar la excepción de {{who}}",
+      "text": "{{name}}: pasa de {{from}} al general, {{to}}. Si ya tiene más, no se borra nada, pero no podrá añadir.",
+      "text_short": "{{name}}: pasa de {{from}} al general. Si ya tiene más, no se borra nada, pero no podrá añadir.",
+      "confirm": "Quitar",
+      "done": "{{who}} vuelve al límite general"
+    },
+    "create": {
+      "open": "Nueva excepción",
+      "for_company": "Todas las personas de una empresa",
+      "company": "Empresa",
+      "pick_company": "Elige una empresa",
+      "person": "Persona",
+      "pick_person": "Elige una persona",
+      "company_first": "Elige antes la empresa",
+      "pick_from_list": "Elige una de la lista.",
+      "figure_help": "Más o menos que el general, según haga falta.",
+      "exists": "{{who}} ya tiene una excepción: {{value}}.",
+      "see": "Verla",
+      "save": "Crear excepción",
+      "saving": "Creando…",
+      "discard": "La excepción que has escrito no se creará.",
+      "done": "Excepción creada para {{who}}"
     }
   }
 }

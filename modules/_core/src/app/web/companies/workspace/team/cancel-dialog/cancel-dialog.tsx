@@ -5,8 +5,8 @@ import { ApiError } from '#app/use-cases/_shared/api-error/api-error'
 import { errorKeyOf } from '#app/use-cases/_shared/error-key/error-key'
 import { useCancelInvitation } from '#app/use-cases/companies/invitations/cancel-invitation/cancel-invitation.hook'
 import { pageTitle } from '../../../../_shared/page-title-focus/page-title-focus'
+import { menuButtonOf } from '../../../../_shared/row-focus'
 import { useToast } from '../../../../_shared/toast/toast'
-import { menuButtonOf } from '../_shared/row-focus'
 import type { Invited } from '../renewal/renewal.hook'
 
 // «¿Cancelar la invitación de X?», from its row or its record. Without connection, or refused, it stays open to try again.

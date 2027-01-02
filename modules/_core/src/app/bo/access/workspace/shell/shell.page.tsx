@@ -15,7 +15,8 @@ import { useAccountSignOut } from '../../../../web/_shared/account-menu/account-
 import { DocumentTitleProvider } from '../../../../web/_shared/document-title/document-title'
 import { CoreMenuIcons } from '../../../../web/_shared/menu/_shared/core-menu-icons'
 import { Recent } from '../../../../web/_shared/menu/recent/recent'
-import { ClientsSection, useClientsPages } from './shell.clients-section'
+import { ShellSection } from './shell.section'
+import { useShellSections } from './shell.sections.hook'
 
 const RouterHomeLink = createLink(HomeLink)
 
@@ -27,7 +28,7 @@ export function BackofficeShell() {
   const scope = `bo:${me?.id ?? ''}`
   const memory = useShellMemory(scope)
   const signOut = useAccountSignOut()
-  const pages = useClientsPages()
+  const sections = useShellSections()
   const name = t('backoffice:shell.name')
   const role = staffRole && t(`backoffice:roles.${staffRole}`)
   // Out of the team, or signed out in another tab: here no other request would notice it (@id:access-335-5).
@@ -59,16 +60,17 @@ export function BackofficeShell() {
           />
         }
         tools={<AboutMenu />}
-        nav={
-          <ClientsSection
-            pages={pages}
-            open={memory.open.clients}
-            onOpenChange={(open) => memory.setOpen('clients', open)}
+        nav={sections.map((section) => (
+          <ShellSection
+            key={section.id}
+            {...section}
+            open={memory.open[section.id]}
+            onOpenChange={(open) => memory.setOpen(section.id, open)}
           />
-        }
+        ))}
         recent={
           <Recent
-            pages={pages}
+            pages={sections.flatMap(({ pages }) => pages)}
             scope={scope}
             open={memory.open.recent}
             onOpenChange={(open) => memory.setOpen('recent', open)}
