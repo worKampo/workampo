@@ -131,33 +131,5 @@
       "settings": "Settings",
       "settings_recent": "Company settings"
     }
-  },
-  "limit_notice": {
-    "ask": "Ask for more",
-    "asked_by": "{{name}} already asked for more {{when}}.",
-    "asked_by_me": "You already asked for more {{when}}.",
-    "asked_by_someone": "Someone already asked for more {{when}}.",
-    "asked_text": "Once we raise it, you can go on from here. Meanwhile, everything you have works the same.",
-    "kept": {
-      "people_one": "For now the limit is still {{count, number}} person.",
-      "people_other": "For now the limit is still {{count, number}} people.",
-      "places_one": "For now the limit is still {{count, number}} place.",
-      "places_other": "For now the limit is still {{count, number}} places.",
-      "companies_one": "For now the limit is still {{count, number}} owned company.",
-      "companies_other": "For now the limit is still {{count, number}} owned companies."
-    },
-    "answer": "Answer to your request: \"{{answer}}\"",
-    "total": {
-      "people": "How many people do you need in total?",
-      "places": "How many places do you need in total?",
-      "companies": "How many companies do you need in total?"
-    },
-    "more_than": "More than {{max}}.",
-    "at_most": "A number, {{max}} at most.",
-    "purpose": "What for? (optional)",
-    "send": "Send request",
-    "cancel": "Cancel",
-    "sent": "Request sent",
-    "changed": "Not sent: the limit has changed. Check the figure."
   }
 }

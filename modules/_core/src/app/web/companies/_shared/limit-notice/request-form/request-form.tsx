@@ -3,7 +3,7 @@ import { Field, Form, FormActions, Input } from '@workampo/ui/forms'
 import type { FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PURPOSE_MAX_LENGTH } from '#domain/companies/platform-settings/limit-request/limit-request'
-import type { Ask, LimitOf } from '../limit-notice.types'
+import type { Ask, LimitOf } from '../limit-notice/limit-notice.types'
 import { useRequestForm } from './request-form.hook'
 
 // Opened by whoever pressed «Pedir más», so it takes the focus also inside a record, where a form does not.
@@ -21,7 +21,7 @@ export function RequestForm({
   ask: Ask
   onClose: () => void
 }) {
-  const { t, i18n } = useTranslation('companies')
+  const { t, i18n } = useTranslation('asking')
   const form = useRequestForm({ of, max, ask, onClose })
   const figure = (value: number) => new Intl.NumberFormat(i18n.language).format(value)
   const submit = (event: FormEvent) => {

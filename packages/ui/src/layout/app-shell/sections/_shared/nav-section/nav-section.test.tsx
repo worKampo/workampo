@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { expect, it } from 'vitest'
-import { PlaceContext } from './app-shell.place-context'
-import { NavSection } from './sections/_shared/nav-section'
+import { PlaceContext } from '../../../app-shell.place-context'
+import { NavSection } from './nav-section'
 
 // Ticket #829: what waits inside a section of the menu.
 

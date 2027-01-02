@@ -5,7 +5,7 @@ import { errorKeyOf } from '#app/use-cases/_shared/error-key/error-key'
 import { isAskable } from '#domain/companies/platform-settings/limit-request/limit-request'
 import { coreLimits } from '#module'
 import { useToast } from '../../../../_shared/toast/toast'
-import type { Ask, LimitOf } from '../limit-notice.types'
+import type { Ask, LimitOf } from '../limit-notice/limit-notice.types'
 
 const SETTING_OF = {
   people: coreLimits['core.max-people'],
@@ -28,7 +28,7 @@ export function useRequestForm({
   ask: Ask
   onClose: () => void
 }) {
-  const { t } = useTranslation(['companies', 'access', 'api', 'common'])
+  const { t } = useTranslation(['asking', 'companies', 'access', 'api', 'common'])
   const toast = useToast()
   const [total, setTotal] = useState('')
   const [purpose, setPurpose] = useState('')

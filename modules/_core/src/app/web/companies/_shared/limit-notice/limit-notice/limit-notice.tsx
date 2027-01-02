@@ -3,9 +3,9 @@ import { Text } from '@workampo/ui/content'
 import { Banner } from '@workampo/ui/feedback'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { daysAgo } from '../../../_shared/short-date/short-date'
+import { daysAgo } from '../../../../_shared/short-date/short-date'
+import { RequestForm } from '../request-form/request-form'
 import type { Ask, AskableLimit, LimitOf } from './limit-notice.types'
-import { RequestForm } from './request-form/request-form'
 
 // What is shown instead of a form that adds something, when there are already as many as allowed: how many there are, and
 // what can still be done. Never before, nor where nothing is added. From it more is asked for in place; while that
@@ -23,7 +23,7 @@ export function LimitNotice({
   text: string
   ask: Ask
 }) {
-  const { t, i18n } = useTranslation('companies')
+  const { t, i18n } = useTranslation('asking')
   const [isAsking, setIsAsking] = useState(false)
   const box = useRef<HTMLDivElement>(null)
   const request = limit?.request ?? null

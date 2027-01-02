@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useApiClient } from '../../../../_shared/api-client-context'
 import { declineRequest } from '../../../_api/platform-settings.api'
-import { settingsWritten } from '../settings-written'
+import { settingsWritten } from '../_shared/settings-written'
 
 // Leaves a limit as it is for who asked for more, with the reason they read.
 export function useDeclineRequest() {

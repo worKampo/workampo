@@ -2,10 +2,10 @@
 import { cleanup, configure, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
-import { initI18n } from '../../../_shared/i18n/i18n'
-import { problem, renderApp } from '../../../_shared/testing/_shared/render-app'
-import { warmAppBeforeAll } from '../../../_shared/testing/_shared/warm-app'
-import { structureApi } from './structure.page.test-support'
+import { initI18n } from '../../../../../_shared/i18n/i18n'
+import { problem, renderApp } from '../../../../../_shared/testing/_shared/render-app'
+import { warmAppBeforeAll } from '../../../../../_shared/testing/_shared/warm-app'
+import { structureApi } from '../../structure.page.test-support'
 
 // Ticket #829: asking for more places where one was going to be added.
 

@@ -89,31 +89,5 @@
     "nav_dialog": "Accessible name of the side menu dialog on small screens.",
     "switcher": "The company switcher, the menu that opens from the company name in the sidebar: search (placeholder and accessible name, shown from 8 companies) and no_match (no company matches the search).",
     "account": "The account menu inside a company. role_in: third line of its header, the person’s role and the company; {{role}} is the role’s name (see roles) and {{company}} the company’s name; both stay as they are."
-  },
-  "limit_notice": {
-    "_screen": "The notice shown instead of a form that adds something, when there are already as many as the limit allows: of people or places of the company, or of companies one person owns. More is asked for in it, and the team of {{appName}} answers.",
-    "ask": "Button that opens the short form to ask for a higher limit.",
-    "asked_by": "{{name}} is a person; {{when}} is a day in words, in lower case: today, yesterday, 3 days ago.",
-    "asked_by_me": "The same when it was the person reading it.",
-    "asked_by_someone": "The same when the person has no name.",
-    "asked_text": "Under it, while the request waits. «It» is the limit.",
-    "kept": {
-      "people_other": "Title when the team left the limit as it was; {{count}} is the limit.",
-      "places_other": "The same for the places (sites, departments…) of the company.",
-      "companies_other": "The same for the companies a person owns."
-    },
-    "answer": "Under that title; {{answer}} is the reason the team wrote.",
-    "total": {
-      "people": "Field: the whole figure, not how many more.",
-      "places": "The same for places.",
-      "companies": "The same for companies."
-    },
-    "more_than": "Help under that field; {{max}} is the limit now.",
-    "at_most": "Error under that field.",
-    "purpose": "Field: what they need them for.",
-    "send": "Button of the form.",
-    "cancel": "Closes the form.",
-    "sent": "Short notice after sending it.",
-    "changed": "Error when the figure no longer is more than the limit."
   }
 }

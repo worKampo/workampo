@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useApiClient } from '../../../../_shared/api-client-context'
 import { createException } from '../../../_api/platform-settings.api'
-import { settingsWritten } from '../settings-written'
+import { settingsWritten } from '../_shared/settings-written'
 
 export function useCreateException() {
   const client = useApiClient()

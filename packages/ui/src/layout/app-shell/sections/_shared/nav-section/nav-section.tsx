@@ -8,12 +8,12 @@ import {
   useRef,
   useState,
 } from 'react'
-import { cx } from '../../../../_shared/cx'
-import { PlaceContext } from '../../app-shell.place-context'
-import type { NavCountValue } from '../../items/_shared/nav-count'
-import { NavItem } from '../../items/_shared/nav-item'
-import { SectionEnd } from './section-end'
-import { useSectionPeek } from './use-section-peek'
+import { cx } from '../../../../../_shared/cx'
+import { PlaceContext } from '../../../app-shell.place-context'
+import type { NavCountValue } from '../../../items/_shared/nav-count'
+import { NavItem } from '../../../items/_shared/nav-item'
+import { SectionEnd } from '../section-end'
+import { useSectionPeek } from '../use-section-peek'
 
 // Matches `--motion-section`: how long the options stay mounted while they fold.
 const FOLD_MS = 150

@@ -11,8 +11,8 @@ import {
   useRouteDrawer,
 } from '../../../../../_shared/drawer/route-drawer/route-drawer'
 import { RecordSkeleton } from '../../../../../_shared/record/_shared/record-skeleton'
-import { LimitNotice } from '../../../../_shared/limit-notice/limit-notice'
-import { useLimitGate } from '../../../../_shared/limit-notice/limit-notice.gate.hook'
+import { LimitNotice } from '../../../../_shared/limit-notice/limit-notice/limit-notice'
+import { useLimitGate } from '../../../../_shared/limit-notice/limit-notice/limit-notice.gate.hook'
 import { placeButton, placeName, placeOptions } from '../../../_shared/unit-tree/unit-tree'
 import { useKindField } from '../../_shared/use-kind-field/use-kind-field'
 import { KIND_INPUT_MAX, NAME_INPUT_MAX } from './unit-create-drawer.input-limits'
