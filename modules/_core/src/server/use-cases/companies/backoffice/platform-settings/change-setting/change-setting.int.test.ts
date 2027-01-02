@@ -4,10 +4,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import type { StaffRole } from '#domain/access/staff'
 import { coreLimits } from '#module'
 import { readLimit } from '../../../../_shared/read-limit/read-limit'
-import {
-  addCompany,
-  addUser,
-} from '../../../../access/backoffice/_shared/all-users/all-users.test-support'
+import { addCompany, addUser } from '../../../../access/all-users.test-support'
 import {
   forgetSettings,
   OWNED,

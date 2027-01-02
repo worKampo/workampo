@@ -78,9 +78,15 @@ export function settingsListRepo(
     // An exception by its id, and a general one by its key, which is there though nobody changed it.
     find: (id: string) => db.select(COLUMNS).from(all).where(sql`n.id = ${id}`).get(),
 
-    // `named`: the settings whose own name matches what is searched.
-    page: async (query: ListQuery, { named: keys }: { named: readonly string[] }) => {
+    // `names`: what each setting is called, which the database does not have, to find it by them too.
+    page: async (
+      query: ListQuery,
+      { names }: { names: readonly { key: string; names: readonly string[] }[] },
+    ) => {
       const q = foldedText(query.q)
+      const keys = names
+        .filter((setting) => setting.names.some((name) => foldedText(name).includes(q)))
+        .map(({ key }) => key)
       const asked = and(
         among(sql`n.key`, query.filters.key),
         among(sql`n.audience`, query.filters.for),

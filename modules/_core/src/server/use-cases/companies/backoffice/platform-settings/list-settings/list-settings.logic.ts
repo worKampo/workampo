@@ -1,6 +1,5 @@
 import type { Language } from '@workampo/i18n'
 import { type ListQuery, listCounts } from '@workampo/protocol/list-query'
-import { foldedText } from '@workampo/server/db/d1-fold-sql'
 import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
 import {
   type PlatformSettingKey,
@@ -8,7 +7,7 @@ import {
   SETTING_KEYS,
 } from '#domain/companies/platform-settings/platform-settings'
 import { limitTexts } from '#i18n/limits'
-import { userRepo } from '../../../../access/_repo/user.d1.repo'
+import { userLanguage } from '../../../../access/user-language'
 import { settingsListRepo } from '../../../_repo/platform-settings/settings-list.d1.repo'
 import { DECLARED, settingView } from '../_shared/setting-view'
 
@@ -18,11 +17,11 @@ export async function listSettings(
   env: GlobalDbEnv,
   { query, userId }: { query: ListQuery; userId: string },
 ) {
-  const language = (await userRepo(env).findById(userId))?.language ?? 'es'
+  const language = (await userLanguage(env, userId)) ?? 'es'
   const { rows, total, byKey, byAudience, inCompany } = await settingsListRepo(
     env,
     byName(language),
-  ).page(query, { named: settingsNamed(query.q) })
+  ).page(query, { names: NAMES })
 
   return {
     items: rows.map(settingView),
@@ -40,14 +39,8 @@ const byName = (language: Language) =>
     nameOf(a.key, language).localeCompare(nameOf(b.key, language), language),
   )
 
-// Their names are only in the texts, so they are searched here, in any language.
-function settingsNamed(q: string) {
-  const asked = foldedText(q)
-  if (asked === '') return []
-
-  return SETTING_KEYS.filter((key) =>
-    (Object.keys(limitTexts) as Language[]).some((language) =>
-      foldedText(nameOf(key, language)).includes(asked),
-    ),
-  )
-}
+// Their names are only in the texts, not in the database: the search gets them all, in any language.
+const NAMES = SETTING_KEYS.map((key) => ({
+  key,
+  names: (Object.keys(limitTexts) as Language[]).map((language) => nameOf(key, language)),
+}))

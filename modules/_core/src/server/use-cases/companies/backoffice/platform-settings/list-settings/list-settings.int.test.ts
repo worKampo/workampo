@@ -2,10 +2,7 @@ import { env } from 'cloudflare:workers'
 import { expectProblem, newEmail } from '@workampo/server/testing/api-requests'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { sessionToken, signIn } from '../../../../access/access.test-support'
-import {
-  addCompany,
-  addUser,
-} from '../../../../access/backoffice/_shared/all-users/all-users.test-support'
+import { addCompany, addUser } from '../../../../access/all-users.test-support'
 import { bo, staffInside } from '../../../../access/staff.test-support'
 import {
   forgetSettings,

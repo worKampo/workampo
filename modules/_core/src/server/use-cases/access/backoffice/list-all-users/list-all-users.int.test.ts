@@ -2,8 +2,8 @@ import { expectProblem, newEmail } from '@workampo/server/testing/api-requests'
 import { describe, expect, it } from 'vitest'
 import type { StaffRole } from '#domain/access/staff'
 import { sessionToken, signIn } from '../../access.test-support'
+import { addCompany, addUser } from '../../all-users.test-support'
 import { bo, staffInside } from '../../staff.test-support'
-import { addCompany, addUser } from '../_shared/all-users/all-users.test-support'
 
 // Ticket #342: every account, for worKampo's team, from DB_GLOBAL alone.
 

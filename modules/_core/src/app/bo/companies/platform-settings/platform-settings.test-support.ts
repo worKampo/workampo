@@ -7,7 +7,7 @@ import type { StaffRole } from '#domain/access/staff'
 
 const northwind = { id: 'c1', name: 'Northwind' }
 
-export const PEOPLE: SettingRow = {
+const PEOPLE: SettingRow = {
   id: 'core.max-people',
   key: 'core.max-people',
   for: 'all',
@@ -18,7 +18,7 @@ export const PEOPLE: SettingRow = {
   lastChange: null,
 }
 
-export const NORTHWIND: SettingRow = {
+const NORTHWIND: SettingRow = {
   ...PEOPLE,
   id: 's1',
   for: 'company',
