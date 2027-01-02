@@ -32,7 +32,7 @@ export const createViewRoute = new Hono<
       await createView(c.env, {
         company: c.var.company,
         limit: changeLimit(c.var.env),
-        cap: c.var.env.SAVED_VIEWS_PER_TABLE,
+        userId: c.var.session.userId,
         idempotencyKey: c.req.valid('header')['idempotency-key'],
         input: c.req.valid('json'),
       }),

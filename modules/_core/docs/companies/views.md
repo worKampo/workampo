@@ -78,9 +78,9 @@ Example: En el móvil
 - Una vista guarda todo lo que controla la tabla: filtros, búsqueda, orden, columnas visibles y tamaño de página. Son de cada persona, empresa y tabla: hoy, Estructura, Equipo e Historial. Salen en el menú de vistas en «Guardadas», después de «Predefinidas»; con alguna guardada, el botón de vistas lleva siempre el nombre de la actual.
 - Guardar está en gris mientras no haya cambios. El nombre es obligatorio («Escribe un nombre para la vista»), de 40 caracteres como mucho, y no repite el de otra vista de la tabla, tampoco el de una predefinida, sin distinguir mayúsculas. Las predefinidas no se renombran ni se eliminan.
 - Se recuerda la última vista usada, predefinida o guardada, no sus cambios sin guardar. Un enlace con `view=`, o con cualquier otra cosa en la dirección (también un registro abierto, cuya fila esa vista podría no enseñar), manda sobre ella: compartirlo o recargar enseña la misma tabla, y cambiarla ahí no sustituye a la última usada: solo lo hace usar otra vista, elegida en el menú o abierta con un enlace que la nombra; si ya no existe, se entra en la de inicio.
-- Lo que una vista guardada nombra y la tabla ya no tiene (un valor, una columna) se ignora. El tope de vistas por persona y tabla es configuración del entorno. Guardar, cambiar o eliminar una vista no deja entrada en el historial de la empresa.
+- Lo que una vista guardada nombra y la tabla ya no tiene (un valor, una columna) se ignora. Cada persona guarda como mucho 20 vistas en cada tabla; worKampo puede cambiar esa cifra para todos, para una empresa o para una persona en una empresa ([límites](limits.md)). Guardar, cambiar o eliminar una vista no deja entrada en el historial de la empresa.
 
-Último ticket: #356
+Último ticket: #827
 
 ```gherkin
 @id:companies-356-1

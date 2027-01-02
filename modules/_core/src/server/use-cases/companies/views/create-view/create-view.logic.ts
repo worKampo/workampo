@@ -1,5 +1,6 @@
 import { sha256Hex } from '@workampo/server/crypto/sha256-hex'
 import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
+import { fits } from '#domain/_shared/platform-setting/platform-setting'
 import { isNameTaken } from '#domain/companies/units/unit-name/unit-name'
 import {
   parseViewName,
@@ -12,6 +13,7 @@ import {
 } from '../../../_shared/rate-limit/company-change/company-change'
 import { viewRepo } from '../../_repo/view.d1.repo'
 import { CompaniesError } from '../../errors'
+import { viewsLimit } from '../views.limit'
 import { type Company, ownerOf } from '../views.owner'
 
 // A new view of the caller in a table. Idempotent by (company, key) for the person who sent it (ADR-0056): a retry gets
@@ -21,13 +23,13 @@ export async function createView(
   {
     company,
     limit,
-    cap,
+    userId,
     idempotencyKey,
     input,
   }: {
     company: Company
     limit: ChangeLimit
-    cap: number
+    userId: string
     idempotencyKey: string
     input: { table: ViewTable; name: string; state: ViewState }
   },
@@ -50,11 +52,12 @@ export async function createView(
 
   const before = await replay()
   if (before) return before
+  const cap = await viewsLimit(env, { company, userId })
   const refusal = async () => {
     const { items } = await repo.list(owner, table)
     if (isNameTaken(name, { siblings: items })) return 'companies.view_name_taken'
 
-    return items.length >= cap ? 'companies.too_many_views' : undefined
+    return fits({ used: items.length, max: cap }) ? undefined : 'companies.too_many_views'
   }
   // The same request sent twice at once finds its own name taken: before any refusal the key is read again.
   const twinOr = async (code: CompaniesError['code']) => {
