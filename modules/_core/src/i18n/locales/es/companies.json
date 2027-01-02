@@ -59,7 +59,8 @@
     "view_not_found": "Esta vista ya no existe.",
     "people_limit": "Tu empresa ha llegado al límite de personas.",
     "places_limit": "Tu empresa ha llegado al límite de lugares.",
-    "owned_limit": "Has llegado al límite de empresas en propiedad."
+    "owned_limit": "Has llegado al límite de empresas en propiedad.",
+    "receiver_at_limit": "Esta persona ya tiene todas las empresas en propiedad que puede tener. Elige a otra."
   },
   "company_picker": {
     "title": "Elige una empresa",

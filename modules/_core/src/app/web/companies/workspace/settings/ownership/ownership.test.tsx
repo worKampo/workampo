@@ -17,8 +17,8 @@ warmAppBeforeAll()
 
 afterEach(cleanup)
 
-const LUIS = { userId: 'u2', name: 'Luis Pérez', email: 'luis@example.com' }
-const MARTA = { userId: 'u3', name: null, email: 'marta@example.com' }
+const LUIS = { userId: 'u2', name: 'Luis Pérez', email: 'luis@example.com', isFull: false }
+const MARTA = { userId: 'u3', name: null, email: 'marta@example.com', isFull: false }
 type Answer = () => Response | Promise<Response>
 
 // Configuración of whoever has `role`, with `people` as those who may receive the company: a test may change them as someone
@@ -152,6 +152,45 @@ describe('Empresa › Configuración: giving the company to someone else', () =>
       inDialog().getByRole<HTMLButtonElement>('button', { name: 'Transferir la propiedad' })
         .disabled,
     ).toBe(true)
+  })
+})
+
+describe('Empresa › Configuración: who owns as many companies as they may', () => {
+  const FULL = 'No puede recibirla: ya tiene todas las empresas en propiedad que puede tener.'
+
+  it('@id:companies-827-6 is listed with why, and cannot be chosen', async () => {
+    openOwnership({
+      people: [
+        { ...LUIS, isFull: true },
+        { ...MARTA, isFull: true },
+      ],
+    })
+    await openDialog()
+
+    const luis = await inDialog().findByRole<HTMLInputElement>('radio', { name: 'Luis Pérez' })
+    expect(inDialog().getByText(`luis@example.com · ${FULL}`)).toBeTruthy()
+    expect(inDialog().getByText(FULL)).toBeTruthy()
+    await userEvent.click(luis)
+
+    expect(luis.disabled).toBe(true)
+    expect(luis.checked).toBe(false)
+    expect(inDialog().queryByRole('button', { name: 'Transferir a Luis' })).toBeNull()
+  })
+
+  it('@id:companies-827-6 who reaches it meanwhile is no longer chosen, and the list says why', async () => {
+    const { candidates } = openOwnership({
+      transfer: refusal(409, 'companies.receiver_at_limit'),
+    })
+    const submit = await chooseLuis()
+
+    candidates.items = [{ ...LUIS, isFull: true }, MARTA]
+    await userEvent.click(submit)
+
+    expect(await inDialog().findByText('Luis Pérez ya no puede recibir la propiedad.')).toBeTruthy()
+    expect(inDialog().getByText(`luis@example.com · ${FULL}`)).toBeTruthy()
+    expect(inDialog().getByRole<HTMLInputElement>('radio', { name: 'Luis Pérez' }).checked).toBe(
+      false,
+    )
   })
 })
 

@@ -38,4 +38,5 @@ export const COMPANIES_ERROR_CODES = [
   'companies.people_limit',
   'companies.places_limit',
   'companies.owned_limit',
+  'companies.receiver_at_limit',
 ] as const

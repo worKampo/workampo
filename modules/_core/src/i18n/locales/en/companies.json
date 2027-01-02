@@ -59,7 +59,8 @@
     "view_not_found": "This view no longer exists.",
     "people_limit": "Your company has reached its limit of people.",
     "places_limit": "Your company has reached its limit of places.",
-    "owned_limit": "You have reached the limit of companies you can own."
+    "owned_limit": "You have reached the limit of companies you can own.",
+    "receiver_at_limit": "This person already owns as many companies as they can. Choose someone else."
   },
   "company_picker": {
     "title": "Choose a company",

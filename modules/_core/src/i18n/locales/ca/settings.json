@@ -39,6 +39,8 @@
     "label": "Nou propietari (administradors actuals)",
     "with_email": "{{email}} · Administrador",
     "admin": "Administrador",
+    "full": "No la pot rebre: ja té totes les empreses en propietat que pot tenir.",
+    "full_with_email": "{{email}} · No la pot rebre: ja té totes les empreses en propietat que pot tenir.",
     "notice": "Passes a ser administrador de {{company}}. El nou propietari pot canviar el teu rol.",
     "cancel": "Cancel·la",
     "submit": "Passa la propietat",

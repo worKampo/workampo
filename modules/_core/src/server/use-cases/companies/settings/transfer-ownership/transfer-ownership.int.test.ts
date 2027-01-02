@@ -1,7 +1,14 @@
 import { env } from 'cloudflare:workers'
 import { expectProblem } from '@workampo/server/testing/api-requests'
 import { describe, expect, it } from 'vitest'
-import { newSession } from '../../creation/create-company/create-company.test-support'
+import { coreLimits } from '#module'
+import { changeLimitTo } from '../../../_shared/read-limit/read-limit.test-support'
+import {
+  newSession,
+  newSlug,
+  post,
+  valid,
+} from '../../creation/create-company/create-company.test-support'
 import { entriesOf, onlyEntry, unitNames, whileFailing } from '../../history/history.test-support'
 import { accessesOf, allAccesses, insertAccess } from '../../members/_shared/members.test-support'
 import { northwindWithPeople } from '../../members/_shared/northwind.test-support'
@@ -142,6 +149,23 @@ describe('what is refused, changing nothing', () => {
       }
 
     expect(await stateOf(company)).toEqual(before)
+  })
+
+  it('@id:companies-827-6 nor one who owns as many companies as they may', async () => {
+    const { company, owner, rosa } = await northwindWithPeople()
+    const key = coreLimits['core.max-owned'].key
+    await post(rosa.token, { body: { ...valid, slug: newSlug() } })
+    await changeLimitTo(1, { key, userId: rosa.userId })
+    const before = await stateOf(company)
+
+    await expectProblem(await transfer({ ...owner, company }, { userId: rosa.userId }), {
+      status: 409,
+      code: 'companies.receiver_at_limit',
+    })
+    expect(await stateOf(company)).toEqual(before)
+
+    await changeLimitTo(2, { key, userId: rosa.userId })
+    expect((await transfer({ ...owner, company }, { userId: rosa.userId })).status).toBe(204)
   })
 
   it('@id:companies-360-4 an administrator, a member or a viewer gets 403', async () => {

@@ -64,6 +64,25 @@ it('#360 what goes before the name is not part of it, and chooses the card too',
   expect(chosen).toEqual(['luis'])
 })
 
+it('#827 a disabled card is not chosen, and its line still says why', () => {
+  const chosen: string[] = []
+  render(
+    <ChoiceCards
+      label="Nuevo propietario"
+      options={[
+        { value: 'luis', label: 'Luis Pérez', description: 'No puede recibirla.', disabled: true },
+      ]}
+      value=""
+      onValueChange={(value) => chosen.push(value)}
+    />,
+  )
+
+  fireEvent.click(screen.getByText('No puede recibirla.'))
+
+  expect(radio('Luis Pérez').disabled).toBe(true)
+  expect(chosen).toEqual([])
+})
+
 it('#411 pressing anywhere on a card chooses it', () => {
   render(<Probe />)
 

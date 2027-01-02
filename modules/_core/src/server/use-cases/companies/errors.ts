@@ -43,6 +43,7 @@ const COMPANIES_ERROR_STATUS: Record<CompaniesErrorCode, number> = {
   'companies.people_limit': 409,
   'companies.places_limit': 409,
   'companies.owned_limit': 409,
+  'companies.receiver_at_limit': 409,
 }
 
 // The one error class of the companies domain: the code tells the cases apart.
