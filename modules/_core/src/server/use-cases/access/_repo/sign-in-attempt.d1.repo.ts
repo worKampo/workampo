@@ -1,5 +1,5 @@
 import { globalDb } from '@workampo/server/db/d1-global-db'
-import { and, desc, eq, gt, inArray, ne, sql } from 'drizzle-orm'
+import { and, desc, eq, gt, inArray, lt, ne, sql } from 'drizzle-orm'
 import type { AttemptStatus } from '#domain/access/sign-in/attempt/attempt'
 import { users } from '#server/db/schema/global.d1'
 import { signInAttempts } from '#server/db/schema/global-sign-in-attempts.d1'
@@ -60,5 +60,8 @@ export function signInAttemptRepo(env: { DB_GLOBAL: D1Database }) {
         .returning({ id: signInAttempts.id })
         .get()
     },
+
+    deleteOlderThan: (before: string) =>
+      db.delete(signInAttempts).where(lt(signInAttempts.createdAt, before)),
   }
 }

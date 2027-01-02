@@ -1,5 +1,6 @@
 import { globalDb } from '@workampo/server/db/d1-global-db'
 import { rethrowUniqueViolation } from '@workampo/server/db/unique-violation-error'
+import type { SignInOrigin } from '#domain/access/sign-in/sign-in-origin/sign-in-origin'
 import { identityRepo } from './identity.d1.repo'
 import { sessionRepo } from './session.d1.repo'
 import { staffRepo } from './staff/staff.d1.repo'
@@ -18,6 +19,8 @@ export type SignInWrites = {
   /** Whose session of the backoffice it is; without it, the session is of the app. */
   staffId?: string
   session: { id: string; userId: string; tokenHash: string; createdAt: string; expiresAt: string }
+  /** From where a session of the app is opened. */
+  origin?: SignInOrigin
   revokeTokenHash?: string | undefined
 }
 
@@ -64,11 +67,11 @@ export async function commitSignIn(env: Env, writes: SignInWrites) {
     .catch(rethrowUniqueViolation)
 }
 
-function appSession(env: Env, { session, revokeTokenHash }: SignInWrites) {
+function appSession(env: Env, { session, origin, revokeTokenHash }: SignInWrites) {
   const sessions = sessionRepo(env)
 
   return [
-    sessions.create({ ...session, revokedAt: null }),
+    sessions.create({ ...session, ...origin, revokedAt: null }),
     ...(revokeTokenHash ? [sessions.revokeByTokenHash(revokeTokenHash, session.createdAt)] : []),
   ]
 }

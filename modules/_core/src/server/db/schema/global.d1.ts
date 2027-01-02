@@ -62,6 +62,10 @@ export const sessions = sqliteTable(
     createdAt: text().notNull(),
     expiresAt: text().notNull(),
     revokedAt: text(),
+    // From where it was opened, as far as it is known. Never the IP. Null in those from before #849.
+    browser: text(),
+    os: text(),
+    city: text(),
   },
   (table) => [
     uniqueIndex('uq_core_user_session__token_hash').on(table.tokenHash),

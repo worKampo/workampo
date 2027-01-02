@@ -140,6 +140,19 @@ describe('the attempts of an account', () => {
     expect(await attemptsOf(email)).toMatchObject([{ status: 'entered', browser: 'Chrome' }])
   })
 
+  it('the session keeps from where it was opened too', async () => {
+    const email = newEmail()
+
+    await writeCode(email)
+
+    const session = await env.DB_GLOBAL.prepare(
+      'SELECT browser, os, city FROM core_user_session WHERE user_id = (SELECT id FROM core_user WHERE email = ?)',
+    )
+      .bind(email)
+      .first()
+    expect(session).toEqual({ browser: 'Chrome', os: 'Windows', city: 'Madrid' })
+  })
+
   it('entering with Google is an attempt of its own', async () => {
     const before = (await attemptsOf('google@example.com')).length
     const start = await exports.default.fetch('https://app.test/api/sessions/google', {

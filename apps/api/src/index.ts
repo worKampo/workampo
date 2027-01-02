@@ -7,6 +7,7 @@ import {
   mountProviderPages,
   parseCoreEnv,
   purgeCreationRequests,
+  purgeSignInAttempts,
   reconcileCopies,
 } from '@workampo/core/server'
 import { deployedSha, versionId } from '@workampo/server/env/cloudflare-version'
@@ -43,6 +44,7 @@ export default {
     const now = new Date()
     // Each task on its own, so one that fails never cuts the others short.
     ctx.waitUntil(deleteExpiredCounters(env, now))
+    ctx.waitUntil(purgeSignInAttempts(env, now))
     ctx.waitUntil(purgeCreationRequests(env, now))
     // One after the other: the reconcile takes the queries the first did not spend (50 per run on D1 Free).
     ctx.waitUntil(finishRemovals(env, now).then((spent) => reconcileCopies(env, { now, spent })))

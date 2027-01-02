@@ -198,6 +198,8 @@ Example: Una sesión de más de 30 días ya no vale
 - Lo que se escribe vale para el último código enviado.
 - Un email sin cuenta no deja rastro, y la respuesta es la misma.
 - Si no se puede guardar, se entra igual.
+- Se borran solos a los 30 días, en la limpieza diaria, y con la cuenta.
+- Cada sesión guarda también desde dónde se abrió. Las de antes del 2 de enero de 2027 no lo tienen.
 - Los ve el equipo de worKampo en [la ficha de la cuenta](users.md).
 
 Último ticket: #849
@@ -215,6 +217,12 @@ Example: Un email desconocido no deja rastro
   Given un email sin cuenta
   When alguien lo escribe en la entrada de la app
   Then no se guarda ningún intento
+
+@id:access-849-4
+Example: Los intentos se borran solos
+  Given un intento de hace más de 30 días y otro de ayer
+  When pasa la limpieza diaria
+  Then solo queda el de ayer
 ```
 
 ### Una pestaña que se quedó con otra cuenta lo nota al volver a ella

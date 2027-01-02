@@ -25,7 +25,7 @@ export async function completeCodeSignIn(
 
   try {
     const identity = await verifyCode(env, attempt)
-    const signedIn = await completeSignIn(env, { identity, previousSessionToken })
+    const signedIn = await completeSignIn(env, { identity, previousSessionToken, origin })
     await recordEntry(env, { userId: signedIn.user.id, method: 'code', origin, now })
 
     return signedIn

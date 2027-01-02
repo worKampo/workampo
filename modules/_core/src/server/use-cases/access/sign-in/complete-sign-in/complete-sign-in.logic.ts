@@ -1,10 +1,12 @@
 import { newId } from '@workampo/server/crypto/uuid'
 import { UniqueViolationError } from '@workampo/server/db/unique-violation-error'
+import type { RequestOrigin } from '@workampo/server/http/request-origin'
 import { newAltKey } from '#domain/_shared/alt-key/alt-key'
 import type { VerifiedIdentity } from '#domain/_shared/identity'
 import { sessionExpiresAt } from '#domain/access/session/session'
 import { normalizeEmail } from '#domain/access/sign-in/email/email'
 import { decideSignIn, type SignInDecision } from '#domain/access/sign-in/linking/linking'
+import { signInOrigin } from '#domain/access/sign-in/sign-in-origin/sign-in-origin'
 import { type CopiesEnv, sendPersonCopiesOrReport } from '../../../companies/person-copies'
 import { identityRepo } from '../../_repo/identity.d1.repo'
 import { commitSignIn } from '../../_repo/sign-in.d1.repo'
@@ -18,6 +20,8 @@ type Env = SignInEnv
 type SignIn = {
   identity: VerifiedIdentity
   previousSessionToken?: string | undefined
+  /** From where: a session of the app keeps it. */
+  origin?: RequestOrigin
   /** The member of the staff who enters the backoffice: the session is of there, not of the app. */
   staff?: { id: string; userId: string | null }
 }
@@ -37,7 +41,7 @@ export async function completeSignIn(env: Env, signIn: SignIn) {
   }
 }
 
-async function signInOnce(env: Env, { identity, previousSessionToken, staff }: SignIn) {
+async function signInOnce(env: Env, { identity, previousSessionToken, origin, staff }: SignIn) {
   const now = new Date()
   const at = now.toISOString()
 
@@ -79,6 +83,7 @@ async function signInOnce(env: Env, { identity, previousSessionToken, staff }: S
       createdAt: at,
       expiresAt: sessionExpiresAt(now).toISOString(),
     },
+    ...(origin && { origin: signInOrigin(origin) }),
     ...(previousSessionToken && { revokeTokenHash: await hashSessionToken(previousSessionToken) }),
   })
 

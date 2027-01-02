@@ -126,4 +126,26 @@ describe('the Worker scheduled() handler', () => {
       .first()
     expect(left).toBeNull()
   })
+
+  it('@id:access-849-4 the daily cron deletes the old sign-in attempts', async () => {
+    const { userId } = await personInACompany()
+    await env.DB_GLOBAL.prepare(
+      "INSERT INTO core_user_sign_in_attempt (id, user_id, method, status, created_at) VALUES ('old', ?, 'code', 'pending', '2020-01-01T00:00:00.000Z')",
+    )
+      .bind(userId)
+      .run()
+    if (!handler.scheduled) throw new Error('the Worker has no scheduled() handler')
+
+    const ctx = createExecutionContext()
+    await handler.scheduled(createScheduledController({ scheduledTime: new Date() }), env, ctx)
+    await waitOnExecutionContext(ctx)
+
+    const { results } = await env.DB_GLOBAL.prepare(
+      'SELECT status FROM core_user_sign_in_attempt WHERE user_id = ?',
+    )
+      .bind(userId)
+      .all()
+    // The one of entering just now stays.
+    expect(results).toEqual([{ status: 'entered' }])
+  })
 })

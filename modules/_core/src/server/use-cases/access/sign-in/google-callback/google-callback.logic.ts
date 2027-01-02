@@ -37,7 +37,7 @@ export async function completeGoogleSignIn(
       throw new AccessError('access.google_failed', { cause })
     })
 
-  const signedIn = await completeSignIn(env, { identity, previousSessionToken })
+  const signedIn = await completeSignIn(env, { identity, previousSessionToken, origin })
   await recordEntry(env, { userId: signedIn.user.id, method: 'google', origin, now: new Date() })
 
   return signedIn
