@@ -2,6 +2,7 @@ import { Hono } from 'hono'
 import { retryAfter } from './_shared/rate-limit/retry-after/retry-after.middleware'
 import { accessRouter } from './access/access.router'
 import { staffRouter } from './access/staff.router'
+import { allCompaniesRouter } from './companies/all-companies.router'
 import { companiesRouter } from './companies/companies.router'
 import type { AppEnv, BoEnv } from './env'
 
@@ -16,4 +17,10 @@ export const coreApi = new Hono<AppEnv>()
 export type AppType = typeof coreApi
 
 // The backoffice's, mounted by apps/bo at its own host: nothing of the app's answers there.
-export const boApi = new Hono<BoEnv>().basePath('/api').use(retryAfter).route('/', staffRouter)
+export const boApi = new Hono<BoEnv>()
+  .basePath('/api')
+  .use(retryAfter)
+  .route('/', staffRouter)
+  .route('/', allCompaniesRouter)
+
+export type BoAppType = typeof boApi
