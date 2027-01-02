@@ -10,12 +10,14 @@ import { branchMigrations, run } from '../../db/backward-compat/backward-compat.
 
 const CACHE = '--cache-dir=.turbo/cache'
 const CORE = '@workampo/core'
-// Both suites run against the API Worker, which serves the web's build.
-const BUILD = ['exec', 'turbo', 'run', 'build', '--filter=@workampo/api^...']
-const playwright = (app) => (shard) => [
-  BUILD,
-  ['--filter', app, 'exec', 'playwright', 'test', ...shard],
-]
+// The web's suite and the API's run against the API Worker, which serves the web's build; the backoffice's,
+// against its own Worker.
+const playwright =
+  (app, built = '@workampo/api^...') =>
+  (shard) => [
+    ['exec', 'turbo', 'run', 'build', `--filter=${built}`],
+    ['--filter', app, 'exec', 'playwright', 'test', ...shard],
+  ]
 
 /** `machines`: how many parts. `task`: only when turbo says the PR affects it. `commands`: for pnpm. */
 export const SUITES = {
@@ -45,6 +47,11 @@ export const SUITES = {
   e2e: {
     web: { machines: 5, task: '@workampo/web#e2e', commands: playwright('@workampo/web') },
     api: { machines: 2, task: '@workampo/api#e2e', commands: playwright('@workampo/api') },
+    bo: {
+      machines: 1,
+      task: '@workampo/bo#e2e',
+      commands: playwright('@workampo/bo', '@workampo/bo'),
+    },
   },
 }
 

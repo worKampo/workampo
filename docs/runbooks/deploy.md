@@ -1,6 +1,6 @@
 # Runbook: deploy
 
-How `apps/api` reaches staging and production. Decisions: [ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md), [ADR-0033](../adr/0033-expand-contract-migrations.md). Environments and URLs: [platform.md](../platform.md). Undo a bad deploy: [rollback.md](rollback.md).
+How `apps/api` reaches staging and production, and the backoffice (`apps/bo`) staging. Decisions: [ADR-0092](../adr/0092-ticket-cycle-branches-and-flow-by-size.md), [ADR-0033](../adr/0033-expand-contract-migrations.md). Environments and URLs: [platform.md](../platform.md). Undo a bad deploy: [rollback.md](rollback.md).
 
 The first deploy ran on 2026-11-17 (PR #29, SHA 78bfcff): staging served the new SHA 1 minute after the merge, and production 40 seconds after the approval.
 
@@ -64,6 +64,15 @@ Without `SENTRY_AUTH_TOKEN` the deploy still works and logs that the source maps
    5. `wrangler deploy dist/index.js --no-bundle --env <env> --tag <sha> --var GIT_SHA:<sha> --var APP_VERSION:<hash> --var APP_BUILD_DATE:<date> --message "<message>"`: it deploys the bundle Sentry knows, not a rebuild. The SPA hash and date are computed once before the builds and also reach the web build; an invalid one, or a `MIN_CLIENT_VERSION` later than the date, stops the deploy before any migration.
 
 The SHA in `/health` comes from the deploy tag (`CF_VERSION_METADATA.tag`); if the tag is empty, `/health` and the Sentry release use the `GIT_SHA` var that every deploy also sets, so the contract holds either way.
+
+### The backoffice
+
+After the app, the same run publishes the backoffice where `project.yaml` gives it an address (`environments.<env>.backoffice`): today only staging; production is #497. It goes on its own ([ADR-0060](../adr/0060-deploy-affected-workers-only.md)):
+
+- It compares with the SHA its own `/health` serves, so a change of only one of the two publishes only that one. A commit that changes either makes an older run stale.
+- It applies no migrations: the app's deploy, which goes first, does.
+- The script itself waits for the new SHA in its `/health`, because the workflow's smoke only looks at the app. If it does not come, the step ends in red: nothing else of the run goes on, and the app stays published. Running the job again retries it.
+- `/health` answers without the Worker's secrets, so a green deploy does not prove that the team can sign in: after the first one, the person adds them ([platform](../platform.md#environments)).
 
 ### What is repeated alone
 

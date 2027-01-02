@@ -16,7 +16,10 @@ export function deployMessage(sha, subject) {
   return pr ? `#${pr} ${short}` : short
 }
 
+// `build`: what turbo builds before. `bundle`: where the Worker's own bundle goes. `migrates`: whether the
+// databases are its to migrate.
 export function deployWorker({ worker, env, sha, message, spa }, io) {
+  const { build = `${worker.package}^...`, bundle = 'dist', migrates = true } = worker
   const cwd = join(ROOT, worker.dir)
   const wrangler = (args) => io.run('wrangler', args, { cwd })
   const config = io.readFile(join(cwd, 'wrangler.jsonc'))
@@ -24,7 +27,7 @@ export function deployWorker({ worker, env, sha, message, spa }, io) {
 
   // The Worker serves other packages' builds (apps/web as Static Assets); build them before
   // migrating, so a failed build leaves the databases untouched.
-  io.run('turbo', ['run', 'build', '--filter', `${worker.package}^...`], {
+  io.run('turbo', ['run', 'build', '--filter', build], {
     env: {
       ...io.env,
       VITE_APP_VERSION: spa.version,
@@ -34,18 +37,18 @@ export function deployWorker({ worker, env, sha, message, spa }, io) {
     },
   })
 
-  migrateDatabases({ config, env }, { ...io, wrangler })
+  if (migrates) migrateDatabases({ config, env }, { ...io, wrangler })
 
   // --upload-source-maps only makes the dry run write the .map files; nothing is uploaded.
-  wrangler(['deploy', '--dry-run', '--env', env, '--outdir', 'dist', '--upload-source-maps'])
-  io.assertNoFakeProvider(join(cwd, 'dist'))
-  uploadSourceMaps(io, { cwd, sha })
-  io.removeMaps(join(cwd, 'dist'))
+  wrangler(['deploy', '--dry-run', '--env', env, '--outdir', bundle, '--upload-source-maps'])
+  io.assertNoFakeProvider(join(cwd, bundle))
+  uploadSourceMaps(io, { cwd, sha, bundle })
+  io.removeMaps(join(cwd, bundle))
 
   // Deploy the built bundle, not a rebuild, so it carries the debug IDs Sentry received.
   wrangler([
     'deploy',
-    'dist/index.js',
+    `${bundle}/index.js`,
     '--no-bundle',
     '--config',
     'wrangler.jsonc',
@@ -67,7 +70,7 @@ export function deployWorker({ worker, env, sha, message, spa }, io) {
   ])
 }
 
-function uploadSourceMaps(io, { cwd, sha }) {
+function uploadSourceMaps(io, { cwd, sha, bundle }) {
   if (!io.env.SENTRY_AUTH_TOKEN) {
     io.log('SENTRY_AUTH_TOKEN is not set: source maps are not uploaded to Sentry.')
     return
@@ -75,8 +78,8 @@ function uploadSourceMaps(io, { cwd, sha }) {
   const missing = ['SENTRY_ORG', 'SENTRY_PROJECT'].filter((name) => !io.env[name])
   if (missing.length) throw new Error(`Missing ${missing.join(' and ')} for the Sentry upload`)
   const env = { ...io.env, SENTRY_URL }
-  io.run('sentry-cli', ['sourcemaps', 'inject', 'dist'], { cwd, env })
-  io.run('sentry-cli', ['sourcemaps', 'upload', '--release', sha, 'dist'], { cwd, env })
+  io.run('sentry-cli', ['sourcemaps', 'inject', bundle], { cwd, env })
+  io.run('sentry-cli', ['sourcemaps', 'upload', '--release', sha, bundle], { cwd, env })
 }
 
 export function removeMaps(dir) {

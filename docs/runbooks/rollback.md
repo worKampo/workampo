@@ -19,6 +19,8 @@ npx wrangler rollback [<version-id>] --name <app-stg|app> --message "<reason>"
 
 Without `<version-id>` Wrangler goes to the previous version. `--name` is explicit on purpose: `app-stg` is staging, `app` is production. The message stays in the deployment history; write the reason with no personal data.
 
+The backoffice goes back on its own, without touching the app: the same with `bo-stg`, and its `/health` is at `https://bo-stg.workampo.workers.dev/health`.
+
 ## What a rollback does not do
 
 - It does not revert data or schema ([ADR-0033](../adr/0033-expand-contract-migrations.md)). The previous code runs against the current schema, which is why migrations are expand/contract. If the bad deploy included a migration, check that the previous version works with it before rolling back.

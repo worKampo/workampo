@@ -29,7 +29,7 @@ const TEMPORARY = [
 ]
 // Any other data left there since the ticket began is a copy of its own.
 const DATA = 'apps/api/.wrangler'
-const KEPT_DATA = ['dev', 'e2e', 'e2e-web', 'vitest', 'tmp']
+const KEPT_DATA = ['dev', 'e2e', 'e2e-web', 'e2e-bo', 'vitest', 'tmp']
 const namesIn = (folder) => (existsSync(folder) ? readdirSync(folder) : [])
 
 const authEnv = () => ({
