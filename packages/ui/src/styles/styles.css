@@ -286,6 +286,12 @@
     color: black;
     background: none;
   }
+  /* The page behind it too: its dark colour is printed when the person asks for the backgrounds. */
+  html:has(> body > [data-print-sheet]),
+  body:has(> [data-print-sheet]) {
+    color-scheme: light;
+    background: white;
+  }
 }
 
 /* A modal <dialog> makes the page inert but still lets it scroll; Radix's scroll lock injects a style
