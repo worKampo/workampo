@@ -59,6 +59,7 @@ export function allCompaniesRepo(env: { DB_GLOBAL: D1Database }) {
             people: people.as('people'),
             createdAt: companies.createdAt,
             // D1 reads the rows of a batch by the name of each column, so none may repeat.
+            ownerId: sql<string | null>`${users.id}`.as('owner_id'),
             ownerName: sql<string | null>`${users.name}`.as('owner_name'),
             ownerEmail: users.email,
           })

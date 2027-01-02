@@ -40,7 +40,7 @@ export async function companyRecord(env: GlobalDbEnv, idOrAltKey: string) {
   return {
     ...data,
     language: profile?.defaultLanguage ?? null,
-    owner: owner ? { name: owner.name, email: owner.email } : null,
+    owner: owner ? { id: owner.id, name: owner.name, email: owner.email } : null,
     people,
   }
 }

@@ -15,7 +15,7 @@ Antes de leer las reglas:
 
 ### El equipo de worKampo ve todas las empresas
 
-- De cada una se ve su nombre con su dirección (`/c/…`), su propietario con su email, su estado y cuándo se creó. La columna «Personas» empieza oculta.
+- De cada una se ve su nombre con su dirección (`/c/…`), su propietario con su email, su estado y cuándo se creó. La columna «Personas» empieza oculta. El nombre del propietario abre [su cuenta](../access/users.md).
 - Las más nuevas van primero. Se puede ordenar por cualquier columna.
 - Hay tres vistas, cada una con su cifra: «Nuevas», creadas en los últimos 7 días; «Activas»; y «Todas», donde se abre. Las cifras cuentan todas las empresas, también con una búsqueda o un filtro puesto.
 - Una empresa que su propietario está eliminando también sale, con el estado «Eliminándose». No cuenta en «Activas», y su filtro solo se ofrece cuando hay alguna.
@@ -23,7 +23,7 @@ Antes de leer las reglas:
 - Marcar empresas no abre su ficha: deja imprimir las marcadas.
 - Aquí no se guardan vistas propias.
 
-Último ticket: #336
+Último ticket: #342
 
 ```gherkin
 @id:companies-336-1
@@ -51,12 +51,12 @@ Example: Buscar entre las nuevas
 ### La ficha de una empresa solo se lee
 
 - Se abre en un panel con su propia dirección, que se puede copiar y enviar a otra persona del equipo. Lleva el código de la empresa, así que sigue valiendo si la empresa cambia de dirección.
-- «Ficha» tiene su estado, cuándo se creó, su idioma y quién es su propietario, con su email.
-- «Personas (8)» lleva su número, las busca por nombre o email y enseña las 5 primeras; «Ver N más» trae el resto ahí mismo. De cada una se ve el rol de su acceso más alto, o «Sin acceso» si no tiene ninguno, y si está desactivada.
+- «Ficha» tiene su estado, cuándo se creó, su idioma y quién es su propietario, con su email; su fila abre su cuenta.
+- «Personas (8)» lleva su número, las busca por nombre o email y enseña las 5 primeras; «Ver N más» trae el resto ahí mismo. De cada una se ve el rol de su acceso más alto, o «Sin acceso» si no tiene ninguno, y si está desactivada. «Ver las N en Usuarios» abre [sus cuentas](../access/users.md).
 - Los accesos los cambia la propia empresa, desde [Equipo](members.md).
 - Si la empresa no existe, el panel lo dice. Si lo que falla es la lista, la ficha de la dirección se abre igual.
 
-Último ticket: #336
+Último ticket: #342
 
 ```gherkin
 @id:companies-336-3
@@ -89,4 +89,3 @@ Example: Una sesión de la app no vale
 ## Out of scope
 
 - Suspender una empresa, pasar su propiedad, ver sus invitaciones, su historial o sus límites, y entrar como ella: no existe todavía.
-- La cuenta de cada persona en el backoffice: no existe todavía, así que el propietario no es un enlace.

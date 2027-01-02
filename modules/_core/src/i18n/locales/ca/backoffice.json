@@ -78,7 +78,56 @@
       "search_placeholder": "Cerca per nom o email",
       "suspended": "Desactivat",
       "no_access": "Sense accés",
-      "people_help": "Només lectura. Els accessos els canvia la mateixa empresa des d'Equip."
+      "people_help": "Només lectura. Els accessos els canvia la mateixa empresa des d'Equip.",
+      "see_in_users_one": "Veure a Usuaris",
+      "see_in_users_other": "Veure les {{count}} a Usuaris"
+    }
+  },
+  "users": {
+    "title": "Usuaris",
+    "load_error": "No s'ha pogut carregar la llista de comptes.",
+    "load_error_detail": "No s'ha canviat cap dada.",
+    "no_companies": "Cap",
+    "no_access": "Sense accés",
+    "more_companies_one": "{{count}} empresa més",
+    "more_companies_other": "{{count}} empreses més",
+    "companies_count_one": "{{count}} empresa",
+    "companies_count_other": "{{count}} empreses",
+    "states": {
+      "active": "Actiu"
+    },
+    "filters": {
+      "company": "Empresa",
+      "any_company": "Totes",
+      "search_company": "Cerca una empresa",
+      "other_company": "Una altra empresa",
+      "some": "En alguna",
+      "none": "En cap"
+    },
+    "list": {
+      "person": "Persona",
+      "companies": "Empreses",
+      "state": "Estat",
+      "search": "Cerca comptes",
+      "search_placeholder": "Cerca per nom o email",
+      "noun_singular": "compte",
+      "noun_plural": "comptes",
+      "noun_none": "Cap compte no coincideix",
+      "empty_text": "Prova amb un altre nom o email, o treu els filtres.",
+      "all": "Tots els comptes"
+    },
+    "record": {
+      "title": "Compte",
+      "loading": "S'està carregant el compte",
+      "load_error": "No s'ha pogut carregar el compte.",
+      "copy_email": "Copia el correu",
+      "email_copied": "Correu copiat",
+      "registered": "Es va registrar",
+      "language": "Idioma",
+      "no_language": "Sense triar",
+      "own_help": "El nom i l'idioma només els canvia la persona, des d'El meu compte. El correu no es pot canviar.",
+      "no_companies": "No és a cap empresa.",
+      "suspended": "Desactivat"
     }
   }
 }

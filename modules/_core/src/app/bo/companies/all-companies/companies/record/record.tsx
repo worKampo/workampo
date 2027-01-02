@@ -69,10 +69,10 @@ export function CompanyRecord({ id, row }: { id: string; row: CompanyRow | undef
               {data && tab === 'general' && (
                 <Stack gap="lg">
                   <RecordFacts company={data} />
-                  <RecordOwner owner={data.owner} />
+                  <RecordOwner company={data} />
                 </Stack>
               )}
-              {data && tab === 'people' && <RecordPeople people={data.people} />}
+              {data && tab === 'people' && <RecordPeople company={data} />}
             </Tabs>
           )}
         </Stack>

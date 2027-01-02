@@ -1,14 +1,11 @@
-import { LANGUAGE_NAMES } from '@workampo/i18n'
 import { useTranslation } from 'react-i18next'
 import type { CompanyRecord } from '#app/use-cases/companies/backoffice/company-record/company-record.hook'
 import { Hint } from '../../../../../web/_shared/layout/_shared/hint'
 import { Facts } from '../../../../../web/_shared/record/_shared/facts'
 import { RecordName } from '../../../../../web/_shared/record/_shared/record-name'
 import { mediumDate, timeAgo } from '../../../../../web/_shared/short-date/short-date'
+import { languageName } from '../../../../_shared/language-name'
 import { StateBadge } from '../_shared/state-badge'
-
-const languageName = (language: string): string =>
-  LANGUAGE_NAMES[language as keyof typeof LANGUAGE_NAMES] ?? language
 
 // «Ficha»: how the company is, since when and in which language.
 export function RecordFacts({

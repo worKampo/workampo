@@ -9,7 +9,10 @@ import { opensHere } from '../../../../web/_shared/menu/_shared/opens-here'
 export function useClientsPages(): MenuPage[] {
   const { t } = useTranslation('backoffice')
 
-  return [{ id: 'clients.companies', to: '/companies', label: t('companies.title') }]
+  return [
+    { id: 'clients.companies', to: '/companies', label: t('companies.title') },
+    { id: 'clients.users', to: '/users', label: t('users.title') },
+  ]
 }
 
 // «Clientes», a section of the menu as «Empresa» is in the app.
