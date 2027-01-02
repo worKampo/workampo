@@ -93,6 +93,12 @@ export function useListLabels(): DataListLabels {
     selectRow: (name) => t('labels.select_row', { name }),
     selected: (count) => t('labels.selected', { count }),
     bulkActions: t('labels.bulk_actions'),
+    printSelected: t('labels.print_selected'),
+    printedAt: (at) =>
+      new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeStyle: 'short' }).format(
+        at,
+      ),
+    seeMore: (count) => t('labels.see_more', { count }),
     treeOpen: (name) => t('labels.tree_open', { name }),
     treeClose: (name) => t('labels.tree_close', { name }),
     notMatchFilters: t('labels.not_match_filters'),

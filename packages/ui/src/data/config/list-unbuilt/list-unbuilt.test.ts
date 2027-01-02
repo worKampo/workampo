@@ -5,7 +5,7 @@ import { UNBUILT_LIST_OPTIONS, unbuiltListOptions } from './list-unbuilt'
 // Ticket #395: «Una prueba lista qué opciones declaradas por las pantallas no tienen aún implementación».
 const OPTIONS = ['export', 'import', 'menu.export']
 
-const MORE_OPTIONS = ['limit', 'more', 'url', 'onExport']
+const MORE_OPTIONS = ['more', 'url', 'onExport']
 
 const declaresEverything = () =>
   sampleConfig({
@@ -63,7 +63,7 @@ describe('unbuilt list options', () => {
 
     expect(Object.keys(UNBUILT_LIST_OPTIONS)).toEqual([...OPTIONS, ...MORE_OPTIONS])
     expect(unbuiltListOptions(config)).toEqual(MORE_OPTIONS)
-    expect(UNBUILT_LIST_OPTIONS.limit).toBe('#336')
+    expect(UNBUILT_LIST_OPTIONS.more).toBe('#342')
     expect(UNBUILT_LIST_OPTIONS.url).toBe('#73')
   })
 })

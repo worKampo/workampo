@@ -67,6 +67,12 @@ export const DataIcons = {
       <path d="M7 4v16 M3 8l4-4 4 4 M17 20V4 M13 16l4 4 4-4" />
     </svg>
   ),
+  // Imprimir las marcadas.
+  print: (
+    <svg aria-hidden="true" {...svg}>
+      <path d="M7 9V3h10v6 M7 18H4v-8h16v8h-3 M7 14h10v7H7z" />
+    </svg>
+  ),
   // Restablecer tabla.
   reset: (
     <svg aria-hidden="true" {...svg}>

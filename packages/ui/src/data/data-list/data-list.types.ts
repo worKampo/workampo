@@ -121,6 +121,11 @@ export type DataListLabels = {
   selectRow: (name: string) => string
   selected: (count: number) => string
   bulkActions: string
+  // «Imprimir las marcadas» and, on its sheet, when it was printed.
+  printSelected: string
+  printedAt: (at: Date) => string
+  // Under a short list (`limit`): how many more it shows.
+  seeMore: (count: number) => string
   // A tree row's expand and collapse button.
   treeOpen: (name: string) => string
   treeClose: (name: string) => string
@@ -139,7 +144,7 @@ export type DataListProps<Row> = {
   config: ListConfig<Row>
   state: ListState
   onStateChange: (next: ListState) => void
-  // Items, total and counts from the server.
+  // Items, total and counts from the server; a short list (`limit`) is given every row.
   data: ListPage<Row> | undefined
   labels: DataListLabels
   // With `pager.more`: what loads the next rows under the ones shown. `data.total` is then the rows loaded so far.

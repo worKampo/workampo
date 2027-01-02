@@ -63,6 +63,8 @@
     "selected_one": "{{count}} selected",
     "selected_other": "{{count}} selected",
     "bulk_actions": "Bulk actions",
+    "print_selected": "Print the selected ones",
+    "see_more": "Show {{count}} more",
     "tree_open": "Expand {{name}}",
     "tree_close": "Collapse {{name}}",
     "not_match_filters": "Does not match the filters",

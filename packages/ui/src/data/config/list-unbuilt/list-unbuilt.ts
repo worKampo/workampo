@@ -5,8 +5,7 @@ export const UNBUILT_LIST_OPTIONS: Record<string, string> = {
   export: '#397',
   import: '#357',
   'menu.export': '#397',
-  limit: '#336',
-  more: '#336',
+  more: '#342',
   url: '#73',
   onExport: '#397',
 }
@@ -17,7 +16,6 @@ export function unbuiltListOptions<Row>(config: ListConfig<Row>): string[] {
     export: config.export !== undefined,
     import: config.import !== undefined,
     'menu.export': config.menu?.includes('export') === true,
-    limit: config.limit !== undefined,
     more: config.more !== undefined,
     url: config.url !== undefined,
     onExport: config.onExport !== undefined,

@@ -173,7 +173,7 @@ it("#395 a short list (a drawer's) turns the parts off with no other markup: no 
   expect(screen.queryByRole('button', { name: 'Filtros' })).toBeNull()
   expect(screen.queryByRole('button', { name: 'Opciones de la tabla' })).toBeNull()
   expect(screen.queryByRole('navigation')).toBeNull()
-  expect(screen.getAllByRole('row')).toHaveLength(7)
+  expect(screen.getAllByRole('listitem')).toHaveLength(5)
 })
 
 it('#395 a list with `pager: false` has no pager even with many rows', async () => {

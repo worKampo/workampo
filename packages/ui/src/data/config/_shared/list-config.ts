@@ -129,8 +129,16 @@ export type ListConfig<Row> = {
   // The filters the list opens with; on a list with views, its home view's.
   start?: Record<string, string[]>
   figures?: ListFigure[]
-  select?: { bulk: ListBulkAction[]; common?: ListBulkAction[]; start?: string[] }
+  // `print` adds «Imprimir las marcadas» to the common ones; `title` heads the sheet.
+  select?: {
+    bulk: ListBulkAction[]
+    common?: ListBulkAction[]
+    print?: { title: string }
+    start?: string[]
+  }
   pager?: false | ListPagerConfig
+  // A short list, as a record's: cards at every width, the first `limit` rows and «Ver N más» in place. It is given every
+  // row, and searches them itself (`search.text`).
   limit?: number
   more?: { href?: string; label: (n: number) => string }
   main?: boolean
