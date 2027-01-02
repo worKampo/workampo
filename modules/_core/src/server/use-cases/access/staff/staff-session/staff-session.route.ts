@@ -1,16 +1,12 @@
 import { zValidator } from '@hono/zod-validator'
-import { LANGUAGES } from '@workampo/i18n'
 import { Hono } from 'hono'
-import { z } from 'zod'
 import type { BoEnv } from '../../../env'
 import { AccessError } from '../../errors'
 import { requireStaff, type StaffVariables } from '../../require-staff.middleware'
 import { readMe } from '../../session/me/me.logic'
 import { staffSessionCookie } from '../../session/session.cookie'
-import { updateMe } from '../../session/update-me/update-me.logic'
+import { updateMe, updateMeBody } from '../../session/update-me/update-me.logic'
 import { signOutStaff } from './staff-session.logic'
-
-const body = z.strictObject({ language: z.enum(LANGUAGES) })
 
 // The person's account is the same as in the app, so what they change here is changed there too.
 export const staffSessionRoute = new Hono<BoEnv & { Variables: StaffVariables }>()
@@ -22,7 +18,7 @@ export const staffSessionRoute = new Hono<BoEnv & { Variables: StaffVariables }>
   .patch(
     '/me',
     requireStaff,
-    zValidator('json', body, (result) => {
+    zValidator('json', updateMeBody, (result) => {
       if (!result.success) throw new AccessError('access.invalid_request')
     }),
     async (c) => {

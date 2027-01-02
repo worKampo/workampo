@@ -17,5 +17,11 @@
   },
   "home": {
     "role": "{{role}} del equipo de {{appName}}"
+  },
+  "account": {
+    "role": "Rol",
+    "role_owner": "Solo hay uno y no se cambia desde aquí",
+    "role_fixed": "No se cambia desde aquí",
+    "language_help": "El del backoffice y los emails que recibes"
   }
 }

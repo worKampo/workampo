@@ -22,5 +22,12 @@
   "home": {
     "_screen": "The home of the backoffice. Only the team of {{appName}} sees it, never a customer.",
     "role": "Under the greeting. {{role}} is the person's role in the team that makes {{appName}}."
+  },
+  "account": {
+    "_screen": "My account in the backoffice: the name, the email and the role in the team of whoever is inside, and their language. Only the team of {{appName}} sees it, never a customer.",
+    "role": "Label over the person's role in the team, which is only read.",
+    "role_owner": "Under the role of the Owner: there is only one Owner, and the role is not changed on this page.",
+    "role_fixed": "Under any other role: it is not changed on this page.",
+    "language_help": "Under «Language», beside the options: which language it is. «The one of the backoffice and of the emails you receive»."
   }
 }

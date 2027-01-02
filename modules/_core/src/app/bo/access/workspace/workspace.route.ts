@@ -39,6 +39,17 @@ const homeRoute = createRoute({
   ),
 )
 
+const accountRoute = createRoute({
+  getParentRoute: () => workspaceRoute,
+  path: '/account',
+  staticData: { help: 'bo/account' },
+  loader: () => loadTexts('account'),
+}).lazy(() =>
+  import('./account/account.page').then(({ AccountPage }) =>
+    createLazyRoute('/account')({ component: AccountPage }),
+  ),
+)
+
 const startRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/',
@@ -50,5 +61,5 @@ const startRoute = createRoute({
 
 export const workspaceRoutes = [
   startRoute,
-  workspaceRoute.addChildren(withPageLoading([homeRoute])),
+  workspaceRoute.addChildren(withPageLoading([homeRoute, accountRoute])),
 ]
