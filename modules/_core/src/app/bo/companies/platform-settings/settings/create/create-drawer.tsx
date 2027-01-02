@@ -6,7 +6,7 @@ import type { SettingScope } from '#domain/_shared/platform-setting/platform-set
 import {
   type PlatformSettingKey,
   SETTING_KEYS,
-} from '#domain/companies/platform-settings/platform-settings-list'
+} from '#domain/companies/platform-settings/platform-settings'
 import { RouteDrawer } from '../../../../../web/_shared/drawer/route-drawer/route-drawer'
 import { LimitFields } from '../_shared/limit-fields'
 import { useSettingNames } from '../_shared/setting-names.hook'

@@ -4,7 +4,7 @@ import type { SettingScope } from '#domain/_shared/platform-setting/platform-set
 import {
   audienceOf,
   type PlatformSettingKey,
-} from '#domain/companies/platform-settings/platform-settings-list'
+} from '#domain/companies/platform-settings/platform-settings'
 import { coreLimits } from '#module'
 import type { AuditActor } from '../../../../_shared/_repo/audit-event.d1.repo'
 import { settingChangeRepo } from '../../../_repo/platform-settings/setting-change.d1.repo'

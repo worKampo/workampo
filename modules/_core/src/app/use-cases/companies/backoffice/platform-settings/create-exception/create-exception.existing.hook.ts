@@ -4,7 +4,7 @@ import {
   audienceOf,
   type PlatformSettingKey,
   platformSettingsList,
-} from '#domain/companies/platform-settings/platform-settings-list'
+} from '#domain/companies/platform-settings/platform-settings'
 import { useApiClient } from '../../../../_shared/api-client-context'
 import { settingsQueryOptions } from '../list-settings/list-settings.hook'
 

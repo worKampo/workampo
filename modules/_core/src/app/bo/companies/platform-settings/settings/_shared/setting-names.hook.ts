@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { SettingRow } from '#app/use-cases/companies/backoffice/platform-settings/list-settings/list-settings.hook'
-import type { PlatformSettingKey } from '#domain/companies/platform-settings/platform-settings-list'
+import type { PlatformSettingKey } from '#domain/companies/platform-settings/platform-settings'
 
 type Whom = Pick<SettingRow, 'company' | 'person'>
 

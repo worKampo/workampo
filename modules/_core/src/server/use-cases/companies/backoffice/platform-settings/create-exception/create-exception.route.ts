@@ -1,7 +1,7 @@
 import { zValidator } from '@hono/zod-validator'
 import { Hono } from 'hono'
 import { z } from 'zod'
-import { SETTING_KEYS } from '#domain/companies/platform-settings/platform-settings-list'
+import { SETTING_KEYS } from '#domain/companies/platform-settings/platform-settings'
 import { requireStaff, type StaffVariables } from '../../../../access/require-staff.middleware'
 import type { BoEnv } from '../../../../env'
 import { CompaniesError } from '../../../errors'

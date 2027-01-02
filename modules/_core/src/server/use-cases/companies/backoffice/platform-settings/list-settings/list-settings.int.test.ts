@@ -1,3 +1,4 @@
+import { env } from 'cloudflare:workers'
 import { expectProblem, newEmail } from '@workampo/server/testing/api-requests'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { sessionToken, signIn } from '../../../../access/access.test-support'
@@ -15,7 +16,7 @@ import {
   type Setting,
   settingsAs,
   VIEWS,
-} from '../_shared/platform-settings.test-support'
+} from '../_shared/platform-settings/platform-settings.test-support'
 
 // Ticket #828: the list of the settings, the general ones and the exceptions.
 
@@ -48,12 +49,23 @@ describe('the list of settings', () => {
     const listed = await list()
 
     expect(shown(listed)).toEqual([
-      [PEOPLE, 'todos', 25],
-      [PLACES, 'todos', 200],
       [OWNED, 'todos', 3],
+      [PLACES, 'todos', 200],
+      [PEOPLE, 'todos', 25],
       [VIEWS, 'todos', 20],
     ])
     expect(listed.items.every(({ id, key, lastChange }) => id === key && !lastChange)).toBe(true)
+  })
+
+  it('they go by name in the language of who asks', async () => {
+    const { list, email } = await settingsAs('support')
+    await env.DB_GLOBAL.prepare("UPDATE core_user SET language = 'en' WHERE email = ?")
+      .bind(email)
+      .run()
+
+    // Companies owned, People per company, Places per company, Saved views.
+    expect((await list()).items.map(({ key }) => key)).toEqual([OWNED, PEOPLE, PLACES, VIEWS])
+    expect((await list('?sort=-name')).items[0]?.key).toBe(VIEWS)
   })
 
   it('@id:companies-828-1 each exception goes under its general one, by name, with its last change', async () => {
@@ -62,26 +74,26 @@ describe('the list of settings', () => {
     const listed = await support.list()
 
     expect(shown(listed)).toEqual([
+      [OWNED, 'todos', 3],
+      [OWNED, 'Bea', 7],
+      [PLACES, 'todos', 300],
       [PEOPLE, 'todos', 25],
       [PEOPLE, 'Contoso', null],
       [PEOPLE, 'Northwind Ñandú', 50],
-      [PLACES, 'todos', 300],
-      [OWNED, 'todos', 3],
-      [OWNED, 'Bea', 7],
       [VIEWS, 'todos', 20],
       [VIEWS, 'Bea · Northwind Ñandú', 40],
     ])
     expect(listed.items.map(({ lastChange }) => lastChange?.reason ?? null)).toEqual([
       null,
       'Crecen',
-      'Crecen',
       'Se quedaba corto',
       null,
+      'Crecen',
       'Crecen',
       null,
       'Crecen',
     ])
-    expect(listed.items[3]?.lastChange?.by).toBe(admin.email)
+    expect(listed.items[2]?.lastChange?.by).toBe(admin.email)
   })
 
   it('the figures of the filters count all of it, whatever is asked', async () => {

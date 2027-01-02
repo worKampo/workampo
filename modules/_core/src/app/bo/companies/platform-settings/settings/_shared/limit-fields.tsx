@@ -1,6 +1,6 @@
 import { ChoiceCards, Field, Input } from '@workampo/ui/forms'
 import { useTranslation } from 'react-i18next'
-import type { PlatformSettingKey } from '#domain/companies/platform-settings/platform-settings-list'
+import type { PlatformSettingKey } from '#domain/companies/platform-settings/platform-settings'
 import { coreLimits } from '#module'
 import { ReasonField } from './reason-field'
 import { type SettingDraft, valueIn } from './setting-draft'

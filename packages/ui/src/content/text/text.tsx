@@ -5,7 +5,7 @@ import { cx } from '../../_shared/cx'
 const SIZES = { sm: 'text-sm', xs: 'text-xs [&_a]:text-xs' }
 const TONES = { default: 'text-text-1', muted: 'text-text-2', negative: 'text-neg' }
 const WEIGHTS = { normal: undefined, medium: 'font-medium' }
-const ALIGNS = { start: 'text-start', center: 'text-center' }
+const ALIGNS = { start: 'text-start', center: 'text-center', end: 'text-end' }
 
 // Body text on the token scale, so screens carry no typography classes. `as="div"` when it holds blocks, which a
 // paragraph may not.

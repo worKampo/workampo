@@ -15,7 +15,7 @@ import {
   PLACES,
   settingsAs,
   VIEWS,
-} from '../_shared/platform-settings.test-support'
+} from '../_shared/platform-settings/platform-settings.test-support'
 
 // Ticket #828: an exception is created, changed and removed, and a general setting only changed, each with its reason.
 

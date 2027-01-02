@@ -8,7 +8,7 @@ import type {
 import {
   SETTING_AUDIENCES,
   SETTING_KEYS,
-} from '#domain/companies/platform-settings/platform-settings-list'
+} from '#domain/companies/platform-settings/platform-settings'
 
 // What it is, for whom, and the company, of those with an exception, which come with the list. One that an address
 // brings and has none is kept, to be removed.

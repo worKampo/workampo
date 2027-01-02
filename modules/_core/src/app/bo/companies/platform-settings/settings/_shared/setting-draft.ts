@@ -1,6 +1,6 @@
 import { isLimitValue } from '#domain/_shared/platform-setting/platform-setting'
-import { parseReason } from '#domain/companies/platform-settings/change-reason'
-import type { PlatformSettingKey } from '#domain/companies/platform-settings/platform-settings-list'
+import { parseReason } from '#domain/companies/platform-settings/_shared/change-reason'
+import type { PlatformSettingKey } from '#domain/companies/platform-settings/platform-settings'
 import { coreLimits } from '#module'
 
 // What the person writes of a limit: a figure or none, and why.

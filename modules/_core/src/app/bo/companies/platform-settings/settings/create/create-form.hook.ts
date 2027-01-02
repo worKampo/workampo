@@ -1,14 +1,14 @@
 import { type FormEvent, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { errorKeyOf } from '#app/use-cases/_shared/error-key/error-key'
+import { useExistingException } from '#app/use-cases/companies/backoffice/platform-settings/create-exception/create-exception.existing.hook'
 import { useCreateException } from '#app/use-cases/companies/backoffice/platform-settings/create-exception/create-exception.hook'
-import { useExistingException } from '#app/use-cases/companies/backoffice/platform-settings/create-exception/existing-exception.hook'
 import { useSettingRecord } from '#app/use-cases/companies/backoffice/platform-settings/setting-record/setting-record.hook'
 import type { SettingScope } from '#domain/_shared/platform-setting/platform-setting'
 import {
   type PlatformSettingKey,
   SETTING_KEYS,
-} from '#domain/companies/platform-settings/platform-settings-list'
+} from '#domain/companies/platform-settings/platform-settings'
 import { coreLimits } from '#module'
 import { useToast } from '../../../../../web/_shared/toast/toast'
 import { changeIn, EMPTY_DRAFT } from '../_shared/setting-draft'

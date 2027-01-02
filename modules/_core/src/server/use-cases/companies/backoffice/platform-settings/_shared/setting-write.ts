@@ -3,11 +3,11 @@ import { requestIdOf } from '@workampo/server/http/request-id'
 import type { Context } from 'hono'
 import { z } from 'zod'
 import { isLimitValue } from '#domain/_shared/platform-setting/platform-setting'
-import { parseReason } from '#domain/companies/platform-settings/change-reason'
+import { parseReason } from '#domain/companies/platform-settings/_shared/change-reason'
 import {
   type PlatformSettingKey,
   SETTING_KEYS,
-} from '#domain/companies/platform-settings/platform-settings-list'
+} from '#domain/companies/platform-settings/platform-settings'
 import { coreLimits } from '#module'
 import type { AuditActor } from '../../../../_shared/_repo/audit-event.d1.repo'
 import type { StaffVariables } from '../../../../access/require-staff.middleware'

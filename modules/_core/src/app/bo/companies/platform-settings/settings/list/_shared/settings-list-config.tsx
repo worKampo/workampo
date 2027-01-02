@@ -6,7 +6,7 @@ import type {
   SettingRow,
   SettingsPage,
 } from '#app/use-cases/companies/backoffice/platform-settings/list-settings/list-settings.hook'
-import { platformSettingsList } from '#domain/companies/platform-settings/platform-settings-list'
+import { platformSettingsList } from '#domain/companies/platform-settings/platform-settings'
 import { NameLink } from '../../../../../../web/_shared/layout/_shared/name-link'
 import { HighlightedText } from '../../../../../../web/_shared/layout/highlight/highlight.text'
 import { useSettingNames } from '../../_shared/setting-names.hook'
@@ -78,7 +78,7 @@ export function useSettingsListConfig({
           width: 120,
           sort: 'number',
           cell: (row) => (
-            <Text as="div" weight="medium">
+            <Text as="div" weight="medium" align="end">
               {figure(row.value)}
             </Text>
           ),

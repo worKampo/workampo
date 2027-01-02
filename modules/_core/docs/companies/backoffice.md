@@ -8,7 +8,7 @@ Lo usan el Propietario, los Administradores y Soporte del [backoffice](../access
 
 Antes de leer las reglas:
 
-- Aquí solo se mira: no se cambia nada de ninguna empresa.
+- Aquí solo se mira: no se cambia nada de ninguna empresa. Sus límites se cambian en [Configuración](limits-backoffice.md).
 - La página es Clientes › Empresas, en `/companies` del backoffice, y funciona como las demás tablas de la app.
 
 ## Rules
@@ -88,4 +88,5 @@ Example: Una sesión de la app no vale
 
 ## Out of scope
 
-- Suspender una empresa, pasar su propiedad, ver sus invitaciones, su historial o sus límites, y entrar como ella: no existe todavía.
+- Suspender una empresa, pasar su propiedad, ver sus invitaciones, su historial o lo que usa de sus límites, y entrar como ella: no existe todavía.
+- Cambiar sus límites: [limits-backoffice.md](limits-backoffice.md).

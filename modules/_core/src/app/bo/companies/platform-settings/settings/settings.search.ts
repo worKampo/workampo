@@ -9,7 +9,7 @@ import {
   platformSettingsList,
   SETTING_AUDIENCES,
   SETTING_KEYS,
-} from '#domain/companies/platform-settings/platform-settings-list'
+} from '#domain/companies/platform-settings/platform-settings'
 
 export const SETTING_VIEWS = {
   all: {},

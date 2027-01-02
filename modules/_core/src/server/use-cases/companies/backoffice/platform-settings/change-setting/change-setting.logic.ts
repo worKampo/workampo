@@ -1,7 +1,7 @@
 import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
 import { UniqueViolationError } from '@workampo/server/db/unique-violation-error'
 import type { StaffRole } from '#domain/access/staff'
-import type { PlatformSettingKey } from '#domain/companies/platform-settings/platform-settings-list'
+import type { PlatformSettingKey } from '#domain/companies/platform-settings/platform-settings'
 import { coreLimits } from '#module'
 import type { AuditActor } from '../../../../_shared/_repo/audit-event.d1.repo'
 import { settingChangeRepo } from '../../../_repo/platform-settings/setting-change.d1.repo'

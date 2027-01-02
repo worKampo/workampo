@@ -2,7 +2,7 @@ import {
   audienceOf,
   type PlatformSettingKey,
   SETTING_KEYS,
-} from '#domain/companies/platform-settings/platform-settings-list'
+} from '#domain/companies/platform-settings/platform-settings'
 import { coreLimits } from '#module'
 import type { settingsListRepo } from '../../../_repo/platform-settings/settings-list.d1.repo'
 

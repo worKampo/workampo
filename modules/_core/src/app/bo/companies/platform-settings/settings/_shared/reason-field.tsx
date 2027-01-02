@@ -1,6 +1,6 @@
 import { Field, Textarea } from '@workampo/ui/forms'
 import { useTranslation } from 'react-i18next'
-import { REASON_MAX_LENGTH } from '#domain/companies/platform-settings/change-reason'
+import { REASON_MAX_LENGTH } from '#domain/companies/platform-settings/_shared/change-reason'
 
 // Why a limit changes, always asked: only the history of the backoffice shows it.
 export function ReasonField({

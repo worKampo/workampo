@@ -1,7 +1,7 @@
 import { env } from 'cloudflare:workers'
 import { expect } from 'vitest'
 import type { StaffRole } from '#domain/access/staff'
-import { bo, staffInside } from '../../../../access/staff.test-support'
+import { bo, staffInside } from '../../../../../access/staff.test-support'
 
 // Ticket #828: the settings as the backoffice asks for them and changes them.
 

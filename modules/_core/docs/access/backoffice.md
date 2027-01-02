@@ -84,7 +84,7 @@ Example: Dejar el equipo con la sesión abierta
 
 ### El Inicio saluda y dice mi papel, y el menú enseña solo lo que ya existe
 
-- El menú es el de la app: se recoge y se abre igual, y el navegador recuerda cómo lo dejé. Hoy tiene Inicio y «Clientes», con [Empresas](../companies/backoffice.md) y [Usuarios](users.md).
+- El menú es el de la app: se recoge y se abre igual, y el navegador recuerda cómo lo dejé. Hoy tiene Inicio; «Clientes», con [Empresas](../companies/backoffice.md) y [Usuarios](users.md); y «Plataforma», con [Configuración](../companies/limits-backoffice.md).
 - «Recientes» funciona como [el de la app](../companies/menu.md#recientes): se pliega, y el navegador recuerda si está abierto. Ni Inicio ni Mi cuenta cuentan.
 - Donde la app pone la empresa, pone «BO» junto al nombre, para no confundirlos. También lo dice la pantalla de carga.
 - Los tres papeles ven lo mismo.

@@ -1,6 +1,6 @@
 import { type ListQuery, listQueryParams } from '@workampo/protocol/list-query'
 import type { InferRequestType } from 'hono/client'
-import { SETTING_KEYS } from '#domain/companies/platform-settings/platform-settings-list'
+import { SETTING_KEYS } from '#domain/companies/platform-settings/platform-settings'
 import { type ApiClient, backofficeClient } from '../../_shared/api-client'
 import { send } from '../../_shared/api-error/api-error'
 import { pathId } from './_shared/path-id'

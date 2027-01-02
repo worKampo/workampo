@@ -1,7 +1,7 @@
 import { defineList } from '@workampo/protocol/list-query'
 import { coreLimits } from '#module'
 
-// The settings the list shows, in its order: by what they are about, as the code declares them.
+// The settings the list shows, as the code declares them.
 export const SETTING_KEYS = Object.keys(coreLimits) as (keyof typeof coreLimits)[]
 
 export type PlatformSettingKey = (typeof SETTING_KEYS)[number]
