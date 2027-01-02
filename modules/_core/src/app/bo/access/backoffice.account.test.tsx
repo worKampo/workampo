@@ -55,6 +55,16 @@ describe('Mi cuenta in the backoffice', () => {
     expect(document.title).toBe('Mi cuenta · Backoffice · worKampo')
   })
 
+  it('leaves no «Recientes» in the menu: neither it nor Inicio is a page to go back to', async () => {
+    const { router } = open()
+    await title('Mi cuenta')
+
+    await router.navigate({ to: '/home' })
+
+    expect(await title('Hola, Ana')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Recientes' })).toBeNull()
+  })
+
   it('@id:access-843-1 a new name is saved by itself, and Inicio greets with it', async () => {
     const { router, sent, user } = open()
     const field = await screen.findByRole('textbox', { name: 'Tu nombre' })

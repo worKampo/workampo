@@ -14,15 +14,22 @@ import { AccountMenu } from '../../../../web/_shared/account-menu/account-menu'
 import { useAccountSignOut } from '../../../../web/_shared/account-menu/account-menu.account-sign-out.hook'
 import { DocumentTitleProvider } from '../../../../web/_shared/document-title/document-title'
 import { CoreMenuIcons } from '../../../../web/_shared/menu/_shared/core-menu-icons'
+import type { MenuPage } from '../../../../web/_shared/menu/_shared/menu-pages'
+import { Recent } from '../../../../web/_shared/menu/recent/recent'
 
 const RouterHomeLink = createLink(HomeLink)
+
+// The pages «Recientes» remembers: those of the menu's sections, and there is none yet. Inicio and Mi cuenta are never
+// among them, as in the app.
+const MENU_PAGES: readonly MenuPage[] = []
 
 // The app's own menu, with the backoffice where a company would be. It holds only what exists.
 export function BackofficeShell() {
   const { t } = useTranslation(['companies', 'backoffice'])
   const { data: me } = useMe()
   const staffRole = useStaffRole()
-  const memory = useShellMemory(`bo:${me?.id ?? ''}`)
+  const scope = `bo:${me?.id ?? ''}`
+  const memory = useShellMemory(scope)
   const signOut = useAccountSignOut()
   const name = t('backoffice:shell.name')
   const role = staffRole && t(`backoffice:roles.${staffRole}`)
@@ -56,6 +63,14 @@ export function BackofficeShell() {
         }
         tools={<AboutMenu />}
         nav={null}
+        recent={
+          <Recent
+            pages={MENU_PAGES}
+            scope={scope}
+            open={memory.open.recent}
+            onOpenChange={(open) => memory.setOpen('recent', open)}
+          />
+        }
         user={<AccountMenu signOut={signOut} {...(role && { roleIn: role })} />}
         topbar={<TopbarBackoffice label={name} />}
       >
