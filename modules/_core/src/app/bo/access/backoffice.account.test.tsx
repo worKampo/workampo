@@ -2,6 +2,7 @@
 
 import { cleanup, configure, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import type { Language } from '@workampo/i18n'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { StaffRole } from '#domain/access/staff'
 import { initI18n } from '../../web/_shared/i18n/i18n'
@@ -20,8 +21,16 @@ afterEach(() => {
 })
 
 // Ana's account as the API keeps it: what is saved is what the next GET answers.
-function open({ path = '/account', role = 'admin' }: { path?: string; role?: StaffRole } = {}) {
-  const me = { id: 'u1', email: 'ana@example.com', name: 'Ana Ruiz', language: 'es', role }
+function open({
+  path = '/account',
+  role = 'admin',
+  language = 'es',
+}: {
+  path?: string
+  role?: StaffRole
+  language?: Language
+} = {}) {
+  const me = { id: 'u1', email: 'ana@example.com', name: 'Ana Ruiz', language, role }
   const sent: unknown[] = []
   const { router } = renderBackoffice({
     path,
@@ -111,5 +120,14 @@ describe('Mi cuenta in the backoffice', () => {
     expect(sent).toEqual([{ language: 'ca' }])
     await waitFor(() => expect(document.documentElement.lang).toBe('ca'))
     expect(screen.getByText("No es canvia des d'aquí")).toBeTruthy()
+  })
+
+  it('@id:access-843-3 the next visit opens in the Catalan of the account, in a Spanish browser', async () => {
+    expect(document.documentElement.lang).toBe('es')
+
+    open({ language: 'ca' })
+
+    expect(await title('El meu compte')).toBeTruthy()
+    expect(document.documentElement.lang).toBe('ca')
   })
 })
