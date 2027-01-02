@@ -41,7 +41,8 @@ Example: La cifra de una persona en una empresa vale antes que la de la empresa
 - Lo pide quien puede añadir, donde iba a hacerlo: cuánto necesita en total, que tiene que ser más que su límite, y para qué, que es opcional.
 - Más personas y más lugares los pide la empresa; más empresas en propiedad, la persona. Las vistas guardadas no se piden: se borra una.
 - Hay una petición a la vez por límite. Mientras espera, quien llega al aviso lee quién la hizo y cuándo, y no puede enviar otra.
-- Si worKampo lo amplía, se vuelve a poder añadir, sin más aviso. Si lo deja como está, quien llega al aviso lee el motivo y puede volver a pedir. Ese motivo deja de salir si el límite cambia después.
+- Si worKampo lo amplía, se vuelve a poder añadir, sin más aviso. Si lo deja como está, quien llega al aviso lee el motivo y puede volver a pedir. Ese motivo deja de salir si el límite cambia después, aunque luego vuelva a la misma cifra.
+- Pedir no cambia nada de la empresa, así que no queda en su [historial](history.md). En el de la ficha del backoffice queda la respuesta.
 - En la API se pide con `POST /api/t/:slug/requests`, o `POST /api/requests` para lo de la persona. Una segunda responde 409 `companies.already_requested`.
 - Cómo responde el equipo: [desde el backoffice](limits-backoffice.md).
 - Al eliminar la empresa o la persona se eliminan sus peticiones.

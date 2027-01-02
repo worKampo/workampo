@@ -12,41 +12,55 @@ type Grant = {
   when: SQL
 }
 
-// Resolves who was waiting for more of a limit, for the `batch()` that changes it. A company's or a person's own figure
-// answers them whatever it is. The one for everyone, only those it reaches who get all they asked for: nobody has looked
-// at the others yet.
-export function grantRequests(
-  db: ReturnType<typeof globalDb>,
-  { target: { key, tenantId, userId }, write: { value, by, at }, when }: Grant,
-) {
-  const isGeneral = tenantId === null && userId === null
+const isForEveryone = ({ tenantId, userId }: SettingTarget) => tenantId === null && userId === null
+
+// The requests a figure for `target` reaches: theirs or, with the one for everyone, those of whoever has none of their
+// own.
+function reachedBy(target: SettingTarget) {
+  const { key, tenantId, userId } = target
   const own = and(
     eq(platformSettings.key, requests.subject),
     sql`${platformSettings.tenantId} IS ${requests.tenantId}`,
     sql`${platformSettings.userId} IS ${requests.userId}`,
   )
-  const whose = isGeneral
-    ? and(
-        sql`NOT ${rowExists(platformSettings, own)}`,
-        value === null ? undefined : sql`CAST(${requests.asked} AS INTEGER) <= ${value}`,
-      )
+  const whose = isForEveryone(target)
+    ? sql`NOT ${rowExists(platformSettings, own)}`
     : and(
         tenantId === null ? isNull(requests.tenantId) : eq(requests.tenantId, tenantId),
         userId === null ? isNull(requests.userId) : eq(requests.userId, userId),
       )
 
+  return and(eq(requests.kind, 'limit'), eq(requests.subject, key), whose)
+}
+
+// Resolves who was waiting for more of a limit, for the `batch()` that changes it. A company's or a person's own figure
+// answers them whatever it is. The one for everyone, only those it reaches who get all they asked for: nobody has looked
+// at the others yet.
+export function grantRequests(
+  db: ReturnType<typeof globalDb>,
+  { target, write: { value, by, at }, when }: Grant,
+) {
+  const isEnough =
+    isForEveryone(target) && value !== null
+      ? sql`CAST(${requests.asked} AS INTEGER) <= ${value}`
+      : undefined
+
   return db
     .update(requests)
     .set({ status: 'granted', answeredAt: at, answeredBy: by.userId })
-    .where(
-      and(
-        eq(requests.kind, 'limit'),
-        eq(requests.subject, key),
-        eq(requests.status, 'waiting'),
-        whose,
-        when,
-      ),
-    )
+    .where(and(reachedBy(target), eq(requests.status, 'waiting'), isEnough, when))
+}
+
+// Forgets why a limit was left as it was, for the `batch()` that changes it: that was about the figure they had, and is
+// not read again though the limit comes back to it. The reason stays in the history.
+export function forgetAnswers(
+  db: ReturnType<typeof globalDb>,
+  { target, when }: Pick<Grant, 'target' | 'when'>,
+) {
+  return db
+    .update(requests)
+    .set({ answer: null })
+    .where(and(reachedBy(target), eq(requests.status, 'declined'), when))
 }
 
 // Leaves the limit as it is, with its entry of the history in one `batch()`. False when somebody answered it before.

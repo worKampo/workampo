@@ -29,12 +29,17 @@ export function parsePurpose(text: string): ParsedPurpose {
   return { ok: true, value: value === '' ? null : value }
 }
 
-type Latest = { status: 'waiting' | 'granted' | 'declined'; had: number }
+type Latest = {
+  status: 'waiting' | 'granted' | 'declined'
+  had: number
+  // None once the limit changed, though it came back to the same figure.
+  answer: string | null
+}
 
 // What the last request says to whoever reaches the limit. An answer only counts while the limit is still the one it
 // was about: once it changed, it is asked from the start.
-export function standingOf({ status, had }: Latest, max: number | null) {
+export function standingOf({ status, had, answer }: Latest, max: number | null) {
   if (status === 'waiting') return 'waiting'
 
-  return status === 'declined' && had === max ? 'declined' : null
+  return status === 'declined' && answer !== null && had === max ? 'declined' : null
 }

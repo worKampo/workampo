@@ -4,7 +4,7 @@ import { and, eq, isNull, sql } from 'drizzle-orm'
 import { platformSettings } from '#server/db/schema/global-settings.d1'
 import { rowExists } from '../../../_shared/_repo/audit-event.d1.repo'
 import { isVersion, nextVersion } from '../../../_shared/_repo/row-version.d1.repo'
-import { grantRequests } from './request-answer.d1.repo'
+import { forgetAnswers, grantRequests } from './request-answer.d1.repo'
 import { type SettingTarget, type SettingWrite, settingEntry } from './setting-entry.d1.repo'
 
 // A general setting nobody has changed has no row, and is read at the version a row is born with.
@@ -27,7 +27,7 @@ const ROW = {
 const stored = (figure: number | null) => (figure === null ? null : String(figure))
 
 // Writes a setting with its entry of the history in one `batch()`, both or neither. A figure also answers who was waiting
-// for more.
+// for more, and any change forgets why it was left as it was before.
 export function settingChangeRepo(env: { DB_GLOBAL: D1Database }) {
   const db = globalDb(env)
 
@@ -72,6 +72,7 @@ export function settingChangeRepo(env: { DB_GLOBAL: D1Database }) {
         .batch([
           settingEntry(db, { target, write, when: sql`1` }),
           grantRequests(db, { target, write, when: sql`1` }),
+          forgetAnswers(db, { target, when: sql`1` }),
           db.insert(platformSettings).values({
             ...target,
             id,
@@ -89,9 +90,10 @@ export function settingChangeRepo(env: { DB_GLOBAL: D1Database }) {
     change: async (row: SettingRow, write: ValueWrite): Promise<boolean> => {
       const { at, by, value } = write
       const when = rowExists(platformSettings, asRead(row))
-      const [, , changed] = await db.batch([
+      const [, , , changed] = await db.batch([
         settingEntry(db, { target: row, write, when }),
         grantRequests(db, { target: row, write, when }),
+        forgetAnswers(db, { target: row, when }),
         db
           .update(platformSettings)
           .set({
@@ -108,8 +110,10 @@ export function settingChangeRepo(env: { DB_GLOBAL: D1Database }) {
 
     // The same.
     remove: async (row: SettingRow, write: SettingWrite): Promise<boolean> => {
-      const [, removed] = await db.batch([
-        settingEntry(db, { target: row, write, when: rowExists(platformSettings, asRead(row)) }),
+      const when = rowExists(platformSettings, asRead(row))
+      const [, , removed] = await db.batch([
+        settingEntry(db, { target: row, write, when }),
+        forgetAnswers(db, { target: row, when }),
         db.delete(platformSettings).where(asRead(row)),
       ])
 

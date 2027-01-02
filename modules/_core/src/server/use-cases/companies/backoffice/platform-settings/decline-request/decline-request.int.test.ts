@@ -9,6 +9,7 @@ import {
   requestsOf,
   solBakery,
 } from '../../../limit-requests/_shared/limit-requests.test-support'
+import { ownCompany } from '../../../units/units.test-support'
 import { settingsAs } from '../_shared/platform-settings/platform-settings.test-support'
 
 // Ticket #829: the team leaves a limit as it is though they asked for more.
@@ -65,6 +66,44 @@ describe('a limit left as it is', () => {
     await staff.changed(places?.id ?? '', { value: 4 })
 
     expect(await api.places()).toMatchObject({ max: 4, request: null })
+
+    await staff.changed(places?.id ?? '', { value: 3 })
+
+    expect(await api.places()).toMatchObject({ max: 3, request: null })
+  })
+
+  it('nor once a figure of their own comes and goes', async () => {
+    const staff = await settingsAs('support')
+    const { owner } = await solBakery()
+    const marta = requestsOf(owner)
+    await marta.asked({ key: OWNED, asked: 10 })
+    const where = { owner: `users/${owner.userId}`, key: OWNED }
+    await staff.decline((await requestIn(staff, where))?.id ?? '')
+    const { max } = await marta.owned()
+
+    const { id } = await staff.created({ key: OWNED, personId: owner.userId, value: 8 })
+    expect((await staff.remove(id)).status).toBe(204)
+
+    expect(await marta.owned()).toMatchObject({ max, request: null })
+  })
+
+  it('the figure for everyone only forgets the answers of whoever follows it', async () => {
+    const staff = await settingsAs('owner')
+    const [own, { owner, company }] = [await solBakery(), await ownCompany('Contoso')]
+    const general = requestsOf(owner, company.slug)
+    await own.api.asked(TEN)
+    await general.asked({ key: PLACES, asked: 900 })
+    for (const { id } of [own.company, company]) {
+      const request = await requestIn(staff, { owner: `companies/${id}`, key: PLACES })
+      expect((await staff.decline(request?.id ?? '')).status).toBe(204)
+    }
+    const { max } = await general.places()
+
+    await staff.changed(PLACES, { value: 300 })
+    await staff.changed(PLACES, { value: max })
+
+    expect(await general.places()).toMatchObject({ max, request: null })
+    expect((await own.api.places()).request).toMatchObject({ status: 'declined' })
   })
 
   it('of a person, it is in their history', async () => {

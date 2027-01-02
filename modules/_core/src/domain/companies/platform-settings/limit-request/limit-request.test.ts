@@ -29,10 +29,12 @@ describe('what for', () => {
 
 describe('what the last request says', () => {
   it('is waiting, or declined while the limit is still that one', () => {
-    expect(standingOf({ status: 'waiting', had: 3 }, 3)).toBe('waiting')
-    expect(standingOf({ status: 'waiting', had: 3 }, 5)).toBe('waiting')
-    expect(standingOf({ status: 'declined', had: 3 }, 3)).toBe('declined')
-    expect(standingOf({ status: 'declined', had: 3 }, 8)).toBeNull()
-    expect(standingOf({ status: 'granted', had: 3 }, 3)).toBeNull()
+    const declined = { status: 'declined', had: 3, answer: 'No cabe' } as const
+    expect(standingOf({ status: 'waiting', had: 3, answer: null }, 3)).toBe('waiting')
+    expect(standingOf({ status: 'waiting', had: 3, answer: null }, 5)).toBe('waiting')
+    expect(standingOf(declined, 3)).toBe('declined')
+    expect(standingOf(declined, 8)).toBeNull()
+    expect(standingOf({ ...declined, answer: null }, 3)).toBeNull()
+    expect(standingOf({ status: 'granted', had: 3, answer: null }, 3)).toBeNull()
   })
 })

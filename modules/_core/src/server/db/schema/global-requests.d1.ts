@@ -20,7 +20,7 @@ export const requests = sqliteTable(
     had: text().notNull(),
     purpose: text(),
     status: text({ enum: ['waiting', 'granted', 'declined'] }).notNull(),
-    // What they read when it is declined.
+    // What they read when it is declined, until the limit changes.
     answer: text(),
     createdAt: text().notNull(),
     answeredAt: text(),
