@@ -14,7 +14,7 @@ export const usersRoute = (parent: AnyRoute) =>
     loader: async ({ context, location, cause }) => {
       if (cause === 'stay') return
       await Promise.all([
-        loadTexts('lists'),
+        loadTexts('lists', 'limits'),
         import('./users/users.loader').then(({ loadUsers }) => loadUsers(context, location.search)),
       ])
     },

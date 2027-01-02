@@ -14,7 +14,7 @@ import {
   personText,
   type T,
   targetText,
-} from '../../../_shared/history-names'
+} from '../../../../../_shared/history-names'
 import { SupportBadge } from '../../../_shared/support-badge'
 import { placeAvatar, placeOptions, placesOf, withAvatars } from '../../../_shared/unit-places'
 import { AreaBadge } from '../../_shared/area-badge'

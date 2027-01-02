@@ -2,10 +2,10 @@ import { Avatar } from '@workampo/ui/content'
 import { Fragment } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { HistoryEntry } from '#app/use-cases/companies/history/_shared/history.types'
+import { whereText } from '../../../../../_shared/history-names'
 import { Hint } from '../../../../../_shared/layout/_shared/hint'
 import { Row } from '../../../../../_shared/layout/_shared/row'
 import { Stack } from '../../../../../_shared/layout/_shared/stack'
-import { whereText } from '../../../_shared/history-names'
 
 // The first unit, and «+2» with all of them in its tooltip. In the table, with the unit's avatar; with no unit it is the
 // whole company, whose name is known only when the change is about it.

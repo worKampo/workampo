@@ -5,10 +5,10 @@ import { useTranslation } from 'react-i18next'
 import type { HistoryPerson } from '#app/use-cases/companies/history/_shared/history.types'
 import { usePersonSummary } from '#app/use-cases/companies/members/person-summary/person-summary.hook'
 import { useCopy } from '../../../_shared/copy/copy.hook'
+import { personText } from '../../../_shared/history-names'
 import { Badge } from '../../../_shared/layout/_shared/badge'
 import { LineSkeleton } from '../../../_shared/layout/_shared/line-skeleton'
 import { RecordLink } from '../../../_shared/record/_shared/record-link'
-import { personText } from './history-names'
 
 const companyRoute = getRouteApi('/c/$slug')
 

@@ -14,7 +14,7 @@ export const companiesRoute = (parent: AnyRoute) =>
     loader: async ({ context, location, cause }) => {
       if (cause === 'stay') return
       await Promise.all([
-        loadTexts('lists', 'limits'),
+        loadTexts('lists', 'limits', 'history'),
         import('./companies/companies.loader').then(({ loadCompanies }) =>
           loadCompanies(context, location.search),
         ),

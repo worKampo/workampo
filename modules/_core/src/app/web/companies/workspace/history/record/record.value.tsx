@@ -1,10 +1,10 @@
 import { Avatar, Text } from '@workampo/ui/content'
 import { useTranslation } from 'react-i18next'
 import type { HistoryEntry } from '#app/use-cases/companies/history/_shared/history.types'
+import { personText, unitText } from '../../../../_shared/history-names'
 import { Badge } from '../../../../_shared/layout/_shared/badge'
 import { Row } from '../../../../_shared/layout/_shared/row'
 import { RoleBadge } from '../../../../_shared/roles/role-badge/role-badge'
-import { personText, unitText } from '../../_shared/history-names'
 
 type Change = HistoryEntry['changes'][number]
 

@@ -15,11 +15,13 @@ import { useRecordTab } from '../../../../../web/_shared/tabs/record-tab/record-
 import { LimitsTab } from '../../../../_shared/limits/limits-tab/limits-tab'
 import { useLimitsNotice } from '../../../../_shared/limits/limits-tab/limits-tab.notice.hook'
 import { RecordFacts } from './record.facts'
+import { RecordHistory } from './record.history'
 import { RecordOwner } from './record.owner'
 import { RecordPeople } from './record.people'
 
-// The record of a company: in one tab how it is, since when, in which language and whose it is; in another, who is in
-// it; and, in the last, its limits, the only thing changed here. `row` is what the list knows of it, which shows at once.
+// The record of a company: in one tab how it is, since when, in which language and whose it is; in the next,
+// who is in it and what happened in it; and, in the last, its limits, the only thing changed here. `row` is what the list
+// knows of it, which shows at once.
 export function CompanyRecord({ id, row }: { id: string; row: CompanyRow | undefined }) {
   const { t } = useTranslation('backoffice')
   const record = useCompanyRecord(id)
@@ -27,7 +29,7 @@ export function CompanyRecord({ id, row }: { id: string; row: CompanyRow | undef
   const retry = useRetry(record, () =>
     content.current?.querySelector('[role="tab"][aria-selected="true"]'),
   )
-  const [tab, setTab] = useRecordTab(['general', 'people', 'limits'])
+  const [tab, setTab] = useRecordTab(['general', 'people', 'history', 'limits'])
   const { data } = record
   const known = record.isMissing ? undefined : (data ?? row)
   const limits = useLimits({ kind: 'company', id: known?.id })
@@ -64,6 +66,7 @@ export function CompanyRecord({ id, row }: { id: string; row: CompanyRow | undef
                     ? t('companies.record.people_count', { count: data.people.length })
                     : t('companies.record.people'),
                 },
+                { id: 'history', label: t('platform_settings.history.title') },
                 { id: 'limits', label: t('platform_settings.limits.title'), notice },
               ]}
               value={tab}
@@ -79,6 +82,7 @@ export function CompanyRecord({ id, row }: { id: string; row: CompanyRow | undef
                 </Stack>
               )}
               {data && tab === 'people' && <RecordPeople company={data} />}
+              {data && tab === 'history' && <RecordHistory id={data.id} />}
               {data && tab === 'limits' && (
                 <LimitsTab owner={{ company: data, person: null }} limits={limits} />
               )}
