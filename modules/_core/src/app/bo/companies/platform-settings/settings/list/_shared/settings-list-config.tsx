@@ -9,7 +9,7 @@ import type {
 import { platformSettingsList } from '#domain/companies/platform-settings/platform-settings'
 import { NameLink } from '../../../../../../web/_shared/layout/_shared/name-link'
 import { HighlightedText } from '../../../../../../web/_shared/layout/highlight/highlight.text'
-import { useSettingNames } from '../../_shared/setting-names.hook'
+import { useSettingNames } from '../../../../../_shared/limits/_shared/setting-names.hook'
 import { SETTING_VIEWS } from '../../settings.search'
 import { LastChangeCell } from './last-change-cell'
 import { SettingCard } from './setting-card'

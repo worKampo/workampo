@@ -4,6 +4,7 @@ import { SETTING_KEYS } from '#domain/companies/platform-settings/platform-setti
 import { type ApiClient, backofficeClient } from '../../_shared/api-client'
 import { send } from '../../_shared/api-error/api-error'
 import { pathId } from './_shared/path-id'
+import type { SettingOwner } from './platform-settings-query-keys'
 
 type Settings = ReturnType<typeof backofficeClient>['api']['settings']
 
@@ -23,6 +24,35 @@ export async function listSettings(client: ApiClient, query: ListQuery) {
 export async function readSetting(client: ApiClient, id: string) {
   const param = settingId(id)
   const response = await send(() => settingsOf(client)[':id'].$get({ param }))
+
+  return await response.json()
+}
+
+// What a company or a person uses of each of their limits.
+export async function readLimits(client: ApiClient, { kind, id }: SettingOwner) {
+  const { companies, users } = backofficeClient(client).api
+  const param = { id: pathId(id) }
+  const response = await send(() =>
+    kind === 'company'
+      ? companies[':id'].limits.$get({ param })
+      : users[':id'].limits.$get({ param }),
+  )
+
+  return await response.json()
+}
+
+export async function readCompanyHistory(client: ApiClient, id: string) {
+  const param = { id: pathId(id) }
+  const { companies } = backofficeClient(client).api
+  const response = await send(() => companies[':id'].history.$get({ param }))
+
+  return await response.json()
+}
+
+export async function readPersonHistory(client: ApiClient, id: string) {
+  const param = { id: pathId(id) }
+  const { users } = backofficeClient(client).api
+  const response = await send(() => users[':id'].history.$get({ param }))
 
   return await response.json()
 }

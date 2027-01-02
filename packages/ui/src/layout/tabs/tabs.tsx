@@ -1,7 +1,15 @@
 import { type KeyboardEvent, type ReactNode, useId, useRef } from 'react'
 import { cx } from '../../_shared/cx'
+import { LayoutIcons } from '../layout-icons'
 
-type TabItem = { id: string; label: string }
+const NOTICES = { warning: 'text-warn-text', danger: 'text-neg' }
+
+// `notice`: a sign that something inside needs a look, and what it is, which assistive tech reads after the label.
+type TabItem = {
+  id: string
+  label: string
+  notice?: { tone: keyof typeof NOTICES; text: string } | undefined
+}
 
 // docs/design/components.md, "Tabs": controlled, with automatic activation (an arrow key selects). Its children
 // are the panel of the selected tab. `idPrefix` fixes the ids when a page needs stable ones.
@@ -72,6 +80,14 @@ export function Tabs({
               )}
             >
               {item.label}
+              {item.notice && (
+                <span
+                  className={cx('ms-1.5 inline-flex align-text-bottom', NOTICES[item.notice.tone])}
+                >
+                  {LayoutIcons.notice}
+                  <span className="sr-only">, {item.notice.text}</span>
+                </span>
+              )}
             </button>
           )
         })}

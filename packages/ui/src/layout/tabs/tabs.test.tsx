@@ -11,6 +11,25 @@ const ITEMS = [
   { id: 'otros', label: 'Otros' },
 ]
 
+it('a tab with something to look at says what after its name', () => {
+  const notice = { tone: 'warning' as const, text: 'cerca del límite' }
+  render(
+    <Tabs
+      items={[
+        { id: 'general', label: 'General' },
+        { id: 'limits', label: 'Límites', notice },
+      ]}
+      value="general"
+      onChange={() => {}}
+      label="Secciones"
+    />,
+  )
+
+  expect(screen.getByRole('tab', { name: 'General' })).toBeTruthy()
+  const tab = screen.getByRole('tab', { name: /^Límites\s*, cerca del límite$/ })
+  expect(tab.querySelector('svg')).toBeTruthy()
+})
+
 function Harness({ onChange = () => {} }: { onChange?: (id: string) => void }) {
   const [value, setValue] = useState('general')
   return (

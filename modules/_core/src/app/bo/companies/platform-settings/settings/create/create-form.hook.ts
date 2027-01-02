@@ -11,7 +11,7 @@ import {
 } from '#domain/companies/platform-settings/platform-settings'
 import { coreLimits } from '#module'
 import { useToast } from '../../../../../web/_shared/toast/toast'
-import { changeIn, EMPTY_DRAFT } from '../_shared/setting-draft'
+import { changeIn, EMPTY_DRAFT } from '../../../../_shared/limits/_shared/setting-draft'
 import type { Picked } from './_shared/pick-field'
 
 const [FIRST_KEY] = SETTING_KEYS

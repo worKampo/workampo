@@ -4,7 +4,7 @@ import { isStaleVersion } from '#app/use-cases/_shared/edit-version/edit-version
 import { errorKeyOf } from '#app/use-cases/_shared/error-key/error-key'
 import type { SettingRow } from '#app/use-cases/companies/backoffice/platform-settings/list-settings/list-settings.hook'
 import { useSettingRecord } from '#app/use-cases/companies/backoffice/platform-settings/setting-record/setting-record.hook'
-import { useToast } from '../../../../../../web/_shared/toast/toast'
+import { useToast } from '../../../../../web/_shared/toast/toast'
 import { useSettingNames } from '../../_shared/setting-names.hook'
 
 // The setting as the person has seen it, which is what their change is made on. When somebody else changed it

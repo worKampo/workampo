@@ -9,7 +9,7 @@ import { LoadError } from '../../../../../web/_shared/load-error'
 import { DrawerAccess } from '../../../../../web/_shared/no-access/drawer-access/drawer-access'
 import { RecordSkeleton } from '../../../../../web/_shared/record/_shared/record-skeleton'
 import { useRetry } from '../../../../../web/_shared/retry.hook'
-import { useSettingNames } from '../_shared/setting-names.hook'
+import { useSettingNames } from '../../../../_shared/limits/_shared/setting-names.hook'
 import { RecordHistory } from './record.history'
 import { RecordLimit } from './record.limit'
 
