@@ -41,33 +41,3 @@ test('someone of Support gives a company a limit of its own, changes it and take
   await expect(page.getByText('Sol Bakery vuelve al límite general')).toBeVisible()
   await expect(row).toHaveCount(0)
 })
-
-test('someone of Support changes a limit from the record of the company and reads it in its history', async ({
-  page,
-}) => {
-  await signInWithCode(page, 'bo.support@example.com')
-  await expect(page).toHaveURL(/\/home$/)
-  await page.goto('/companies?company=NRT-2604')
-  const record = page.getByRole('dialog', { name: /Northwind/ })
-  await record.getByRole('tab', { name: /^Límites/ }).click()
-
-  await record.getByRole('button', { name: 'Cambiar… Personas por empresa' }).click()
-  const change = page.getByRole('alertdialog', { name: 'Cambiar el límite de Northwind' })
-  await change.getByRole('textbox', { name: 'Personas por empresa' }).fill('40')
-  await change.getByRole('textbox', { name: 'Motivo' }).fill('Abren otra sede')
-  await change.getByRole('button', { name: 'Guardar' }).click()
-  await expect(record.getByText(/ de 40$/)).toBeVisible()
-
-  await record.getByRole('button', { name: 'Quitar la excepción… Personas por empresa' }).click()
-  const remove = page.getByRole('alertdialog', { name: 'Quitar la excepción de Northwind' })
-  await remove.getByRole('textbox', { name: 'Motivo' }).fill('Al final no la abren')
-  await remove.getByRole('button', { name: 'Quitar' }).click()
-  await expect(page.getByText('Northwind vuelve al límite general')).toBeVisible()
-
-  // The history of earlier runs stays: the latest goes first.
-  await record.getByRole('tab', { name: 'Historial' }).click()
-  await expect(
-    record.getByText('Personas por empresa · Creó la excepción: 40.').first(),
-  ).toBeVisible()
-  await expect(record.getByText('Al final no la abren').first()).toBeVisible()
-})

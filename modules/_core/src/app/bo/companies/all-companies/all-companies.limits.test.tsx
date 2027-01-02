@@ -27,6 +27,27 @@ const northwind = {
   owner: null,
 }
 
+// What a change of its limit, or its removal, leaves in the history of the company.
+const historyEntry = ({ path, body }: { path: string; body: unknown }, index: number) => ({
+  id: `h${index}`,
+  createdAt: '2026-11-02T10:00:00.000Z',
+  area: 'core.company',
+  action: 'core.settings.changed',
+  actor: { type: 'support' },
+  target: { type: 'company', id: 'c1', name: 'Northwind' },
+  changes: [],
+  consequences: [],
+  units: [],
+  undoes: null,
+  staff: { by: 'Ana', reason: (body as { reason: string }).reason },
+  setting: {
+    key: 'core.max-people',
+    step: path.endsWith('/remove')
+      ? { kind: 'removed', before: 20 }
+      : { kind: 'changed', before: 10, after: 20 },
+  },
+})
+
 type Limits = Omit<Parameters<typeof limitsApi>[0], 'path' | 'limitKey' | 'owner'>
 
 // The record of Northwind, by its address, with its limit of people.
@@ -47,6 +68,8 @@ async function openRecord(options: Limits, pane = '&pane=limits') {
         return Response.json({ items: [northwind], total: 1, counts: {} })
       if (pathname === '/api/companies/NW1')
         return Response.json({ ...northwind, language: null, people: [] })
+      if (pathname === '/api/companies/c1/history')
+        return Response.json({ items: limits.sent.map(historyEntry).reverse() })
 
       return limits.answer(request) ?? Response.json({ status: 404 }, { status: 404 })
     },
@@ -113,7 +136,15 @@ describe('Empresas › Límites', () => {
     expect(within(record).getByRole('tab', { name: 'Límites' })).toBeTruthy()
   })
 
-  it('an exception is changed and removed there too, and the focus stays in its limit', async () => {
+  it('a link opens Configuración with only the exceptions of the company', async () => {
+    const { record } = await openRecord({ general: 3, used: 1 })
+
+    const link = await within(record).findByRole('link', { name: 'Ver en Configuración' })
+
+    expect(link.getAttribute('href')).toBe('/settings?f.company=c1')
+  })
+
+  it('an exception is changed and removed there too, the focus stays in its limit and the history tells both', async () => {
     const { record, sent } = await openRecord({ general: 3, used: 1, exception: 10 })
     const change = await within(record).findByRole('button', { name: /^Cambiar…/ })
     await userEvent.click(change)
@@ -132,6 +163,12 @@ describe('Empresas › Límites', () => {
     expect(await within(record).findByText('1 de 3')).toBeTruthy()
     await waitFor(() => expect(document.activeElement).toBe(change))
     expect(sent.map(({ path }) => path)).toEqual(['/api/settings/x1', '/api/settings/x1/remove'])
+
+    await userEvent.click(within(record).getByRole('tab', { name: 'Historial' }))
+    const [removed, changed] = await within(record).findAllByRole('listitem')
+    expect(removed?.textContent).toContain('Quitó la excepción: 20.')
+    expect(removed?.textContent).toContain('Motivo: Ya no')
+    expect(changed?.textContent).toContain('Pasó de 10 a 20.')
   })
 
   it('refused, the dialog stays with what was written', async () => {

@@ -1,11 +1,13 @@
 import { Button } from '@workampo/ui/actions'
 import { Text, UsageBar } from '@workampo/ui/content'
+import { MenuIcon, Tooltip } from '@workampo/ui/overlays'
 import { useTranslation } from 'react-i18next'
 import type { LimitUse } from '#app/use-cases/companies/backoffice/platform-settings/company-limits/company-limits.hook'
 import { Badge } from '../../../../web/_shared/layout/_shared/badge'
 import { CardRow } from '../../../../web/_shared/layout/_shared/card-row'
 import { Row } from '../../../../web/_shared/layout/_shared/row'
 import { Stack } from '../../../../web/_shared/layout/_shared/stack'
+import { RecordIcons } from '../../../../web/_shared/record/_shared/record-icons'
 import { RecordName } from '../../../../web/_shared/record/_shared/record-name'
 import { useSettingNames } from '../_shared/setting-names.hook'
 import { changeButtonId } from './limits-tab.changes.hook'
@@ -62,30 +64,34 @@ export function Limit({
           {doesOf(key)}{' '}
           {isException && t('platform_settings.form.general_is', { value: inline(general) })}
         </Text>
-        <Row wrap>
+      </Stack>
+      <Row gap="xs" fixed>
+        <Tooltip content={change} hideOnTouch>
           <Button
             id={changeButtonId(key)}
             variant="secondary"
-            size="small"
+            size="icon"
             aria-haspopup="dialog"
             aria-label={`${change} ${name}`}
             onClick={onChange}
           >
-            {change}
+            <MenuIcon name="edit" />
           </Button>
-          {isException && (
+        </Tooltip>
+        {isException && (
+          <Tooltip content={remove} hideOnTouch>
             <Button
-              variant="ghost"
-              size="small"
+              variant="secondary"
+              size="icon"
               aria-haspopup="dialog"
               aria-label={`${remove} ${name}`}
               onClick={onRemove}
             >
-              {remove}
+              {RecordIcons.back}
             </Button>
-          )}
-        </Row>
-      </Stack>
+          </Tooltip>
+        )}
+      </Row>
     </CardRow>
   )
 }

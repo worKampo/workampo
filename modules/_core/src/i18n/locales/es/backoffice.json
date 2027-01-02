@@ -203,6 +203,7 @@
     "limits": {
       "title": "Límites",
       "lead": "Lo que usa de cada límite y la cifra que le vale.",
+      "see_in_settings": "Ver en Configuración",
       "loading": "Cargando los límites",
       "load_error": "No se han podido cargar los límites.",
       "used_of": "{{used}} de {{max}}",

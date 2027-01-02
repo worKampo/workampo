@@ -203,6 +203,7 @@
     "limits": {
       "title": "Límits",
       "lead": "El que fa servir de cada límit i la xifra que li val.",
+      "see_in_settings": "Veure a Configuració",
       "loading": "S'estan carregant els límits",
       "load_error": "No s'han pogut carregar els límits.",
       "used_of": "{{used}} de {{max}}",

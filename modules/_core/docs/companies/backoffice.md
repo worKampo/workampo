@@ -73,6 +73,7 @@ Example: Las personas de una empresa
 - Las vistas guardadas se cuentan por persona y tabla, así que de ellas solo se ve la cifra.
 - Desde el 80 % la pestaña lleva un aviso, y otro cuando algo está lleno. En la lista de empresas no sale ninguno.
 - Crear una excepción, cambiarla o quitarla es lo mismo aquí que en [Configuración](limits-backoffice.md): los mismos diálogos, con su motivo, para los tres papeles. El límite general no se cambia desde una ficha.
+- «Ver en Configuración» abre esa lista solo con las excepciones de la empresa.
 
 Último ticket: #851
 

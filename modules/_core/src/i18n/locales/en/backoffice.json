@@ -203,6 +203,7 @@
     "limits": {
       "title": "Limits",
       "lead": "What is used of each limit, and the figure that applies.",
+      "see_in_settings": "See in Settings",
       "loading": "Loading the limits",
       "load_error": "The limits could not be loaded.",
       "used_of": "{{used}} of {{max}}",

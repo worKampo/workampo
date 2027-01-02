@@ -50,7 +50,7 @@ Example: Los datos de la persona no se editan
 
 ### «Límites» e «Historial» son los de la persona, no los de sus empresas
 
-- «Límites», la última pestaña, dice cuántas empresas tiene en propiedad y cuántas puede tener. Avisa y se cambia como [en la ficha de una empresa](../companies/backoffice.md).
+- «Límites», la última pestaña, dice cuántas empresas tiene en propiedad y cuántas puede tener. Avisa y se cambia como [en la ficha de una empresa](../companies/backoffice.md). «Ver en Configuración» abre la lista entera, que no se filtra por persona.
 - «Historial» tiene los cambios de esos límites, con quién del equipo fue y el motivo.
 - Un límite que la persona tiene solo dentro de una empresa sale en el historial de esa empresa, y se cambia en [Configuración](../companies/limits-backoffice.md).
 

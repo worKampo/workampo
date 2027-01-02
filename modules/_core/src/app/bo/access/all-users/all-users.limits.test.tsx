@@ -73,6 +73,8 @@ describe('Usuarios › Límites', () => {
     expect(await within(record).findByRole('tab', { name: 'Empresas (0)' })).toBeTruthy()
     await userEvent.click(within(record).getByRole('tab', { name: /^Límites/ }))
     expect(await within(record).findByText('4 de 10')).toBeTruthy()
+    const all = within(record).getByRole('link', { name: 'Ver en Configuración' })
+    expect(all.getAttribute('href')).toBe('/settings')
 
     await userEvent.click(within(record).getByRole('button', { name: /^Quitar la excepción…/ }))
     const dialog = await screen.findByRole('alertdialog')
