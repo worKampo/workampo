@@ -5,7 +5,7 @@ import { historySources } from '#domain/companies/history/history-sources/histor
 import { historyRepo } from '../../_repo/history/history.d1.repo'
 import { supportHistoryRepo } from '../../_repo/history/support-history.d1.repo'
 import type { CompanyVariables } from '../../require-member.middleware'
-import { type Entry, entryView, type HistoryEntry } from '../_shared/history-entry.logic'
+import { byDate, type Entry, entryView, type HistoryEntry } from '../_shared/history-entry.logic'
 import { namesOf } from '../_shared/history-names.logic'
 import type { HistoryQuery } from './list-history.query'
 
@@ -30,7 +30,7 @@ export async function listHistory(
   const found = [
     ...(own?.entries ?? []),
     ...(support ?? []).map((entry): Entry => ({ ...entry, actorId: null })),
-  ].sort((a, b) => (descending ? compare(b, a) : compare(a, b)))
+  ].sort((a, b) => (descending ? byDate(b, a) : byDate(a, b)))
   const entries = found.slice(0, pageSize)
   const last = entries.at(-1)
   const names = await namesOf(env, { company, entries, touched: own?.units, people: own?.people })
@@ -42,10 +42,4 @@ export async function listHistory(
         ? encodeCursor({ at: last.createdAt, id: last.id, since: filters.from })
         : null,
   }
-}
-
-// As SQLite compares them: by code unit, never by language.
-function compare(a: Entry, b: Entry): number {
-  if (a.createdAt !== b.createdAt) return a.createdAt < b.createdAt ? -1 : 1
-  return a.id < b.id ? -1 : 1
 }

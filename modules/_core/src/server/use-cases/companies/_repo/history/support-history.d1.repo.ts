@@ -50,6 +50,22 @@ export function supportHistoryRepo(env: GlobalDbEnv) {
       return rows.map(parsed)
     },
 
+    // For the backoffice: also the changes of its limits, who acted and why. The newest first.
+    latestForStaff: async ({ tenantId, limit }: { tenantId: string; limit: number }) => {
+      const rows = await db
+        .select({
+          ...entryColumns,
+          reason: sql<string>`e.reason`.as('reason'),
+          by: sql<string | null>`coalesce(nullif(s.name, ''), s.email)`.as('by_name'),
+        })
+        .from(sql`core_audit_event_support e ${DATE} LEFT JOIN core_user s ON s.id = e.actor_id`)
+        .where(sql`e.tenant_id = ${tenantId}`)
+        .orderBy(sql`e.created_at DESC, e.id DESC`)
+        .limit(limit)
+
+      return rows.map(parsed)
+    },
+
     // One of support's entries, first, and the others of the same visit. A visit lasts an hour at most, so the
     // index of dates, a day around the entry, finds them without one for the request.
     entry: async ({ tenantId, id }: { tenantId: string; id: string }) => {

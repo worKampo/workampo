@@ -20,6 +20,7 @@ export type SettingRecord = Setting & {
   history: { by: string | null; reason: string | null; step: object }[]
 }
 export type LimitUse = Setting & { general: number | null; used: number | null; level: string }
+export type RecordEntry = { id: string; setting: { key: string; step: object } | null }
 export type Listed = {
   items: Setting[]
   total: number
@@ -87,5 +88,8 @@ export async function settingsAs(role: StaffRole) {
     limitsOf: async (owner: string) =>
       (await body<{ items: LimitUse[] }>(await bo(`/${owner}/limits`, { cookie }))).items,
     askLimits: (owner: string) => bo(`/${owner}/limits`, { cookie }),
+    historyOf: async (owner: string) =>
+      (await body<{ items: RecordEntry[] }>(await bo(`/${owner}/history`, { cookie }))).items,
+    askHistory: (owner: string) => bo(`/${owner}/history`, { cookie }),
   }
 }

@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { SETTING_ACTIONS, type SettingStep, stepChanges, stepOf } from './setting-history'
+import {
+  SETTING_ACTIONS,
+  type SettingStep,
+  settingIn,
+  stepChanges,
+  stepOf,
+} from './setting-history'
 
 describe('what the history keeps of a setting', () => {
   it.each<{ step: SettingStep; before: string | null; after: string | null }>([
@@ -11,12 +17,15 @@ describe('what the history keeps of a setting', () => {
     const changes = stepChanges('core.max-people', step)
 
     expect(changes).toEqual([{ field: 'core.max-people', type: 'text', before, after }])
-    expect(
-      stepOf({ action: SETTING_ACTIONS[step.kind], changes: JSON.stringify(changes) }),
-    ).toEqual(step)
+    const entry = { action: SETTING_ACTIONS[step.kind], changes }
+    expect(stepOf(entry)).toEqual(step)
+    expect(settingIn(entry)).toEqual({ key: 'core.max-people', step })
   })
 
   it('refuses an action of something else', () => {
-    expect(() => stepOf({ action: 'core.support.entered', changes: '[]' })).toThrow(/entered/)
+    const entry = { action: 'core.support.entered', changes: [] }
+
+    expect(() => stepOf(entry)).toThrow(/entered/)
+    expect(settingIn(entry)).toBeNull()
   })
 })
