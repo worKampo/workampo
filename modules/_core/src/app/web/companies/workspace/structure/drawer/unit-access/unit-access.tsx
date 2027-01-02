@@ -11,8 +11,8 @@ import { Stack } from '../../../../../_shared/layout/_shared/stack'
 import { RecordButton } from '../../../../../_shared/record/_shared/record-button'
 import { RecordLink } from '../../../../../_shared/record/_shared/record-link'
 import { RoleBadge } from '../../../../../_shared/roles/role-badge/role-badge'
+import { useSeeMore } from '../../../../../_shared/see-more.hook'
 import { PersonAvatar } from '../../../_shared/person-avatar'
-import { useSeeMore } from '../../../_shared/see-more.hook'
 
 const FIRST = 5
 

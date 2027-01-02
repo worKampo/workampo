@@ -7,12 +7,12 @@ import type {
 } from '#app/use-cases/companies/backoffice/list-all-companies/list-all-companies.hook'
 import { allCompaniesList } from '#domain/companies/all-companies-list'
 import { HighlightedText } from '../../../../../../web/_shared/layout/highlight/highlight.text'
+import { Moment } from '../../../../../_shared/moment'
 import { StateBadge } from '../../_shared/state-badge'
 import { COMPANY_VIEWS } from '../../companies.search'
 import { companiesFilters, withoutRare } from './companies-filters'
 import { CompanyCard } from './company-card'
 import { CompanyCell } from './company-cell'
-import { CreatedCell } from './created-cell'
 import { OwnerCell } from './owner-cell'
 
 type Counts = CompaniesPage['counts'] | undefined
@@ -90,7 +90,7 @@ export function useCompaniesListConfig({
           label: t('companies.list.created'),
           width: 170,
           sort: 'date',
-          cell: (row) => <CreatedCell at={row.createdAt} />,
+          cell: (row) => <Moment at={row.createdAt} />,
         },
       ],
       select: { bulk: [], print: { title: t('companies.title') } },

@@ -1,5 +1,6 @@
 import { CopyLine } from '@workampo/ui/actions'
 import { Avatar } from '@workampo/ui/content'
+import { Tabs } from '@workampo/ui/layout'
 import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { UserRow } from '#app/use-cases/access/backoffice/list-all-users/list-all-users.hook'
@@ -11,17 +12,22 @@ import { LoadError } from '../../../../../web/_shared/load-error'
 import { DrawerAccess } from '../../../../../web/_shared/no-access/drawer-access/drawer-access'
 import { RecordSkeleton } from '../../../../../web/_shared/record/_shared/record-skeleton'
 import { useRetry } from '../../../../../web/_shared/retry.hook'
+import { useRecordTab } from '../../../../../web/_shared/tabs/record-tab/record-tab.hook'
+import { RecordAccess } from './record.access'
 import { RecordCompanies } from './record.companies'
 import { RecordFacts } from './record.facts'
 
-// The record of an account, only to look at: since when, its language and its companies. `row` is what the list knows
-// of it, which shows at once.
+// The record of an account, only to look at: in one tab since when, its language and its companies; in the other, how it
+// enters. `row` is what the list knows of it, which shows at once.
 export function UserRecord({ id, row }: { id: string; row: UserRow | undefined }) {
   const { t } = useTranslation('backoffice')
   const record = useUserRecord(id)
   const { copyText } = useCopy()
   const content = useRef<HTMLDivElement>(null)
-  const retry = useRetry(record, () => content.current)
+  const retry = useRetry(record, () =>
+    content.current?.querySelector('[role="tab"][aria-selected="true"]'),
+  )
+  const [tab, setTab] = useRecordTab(['companies', 'access'])
   const { data } = record
   const known = record.isMissing ? undefined : (data ?? row)
   const name = known && (known.name || known.email)
@@ -44,7 +50,7 @@ export function UserRecord({ id, row }: { id: string; row: UserRow | undefined }
       {record.isMissing ? (
         <DrawerAccess kind="not_found" place={t('shell.name')} />
       ) : (
-        <Stack ref={content} gap="lg" tabIndex={-1}>
+        <Stack ref={content} gap="lg">
           {retry.failure && (
             <LoadError
               title={t('users.record.load_error')}
@@ -53,12 +59,26 @@ export function UserRecord({ id, row }: { id: string; row: UserRow | undefined }
               {...retry.notice}
             />
           )}
-          {!data && !retry.failure && <RecordSkeleton label={t('users.record.loading')} />}
-          {data && (
-            <>
-              <RecordFacts user={data} />
-              <RecordCompanies companies={data.companies} />
-            </>
+          {(data || !retry.failure) && (
+            <Tabs
+              items={[
+                { id: 'companies', label: t('users.list.companies') },
+                { id: 'access', label: t('users.record.access') },
+              ]}
+              value={tab}
+              onChange={setTab}
+              label={t('users.record.tabs')}
+              idPrefix="user"
+            >
+              {!data && <RecordSkeleton label={t('users.record.loading')} />}
+              {data && tab === 'companies' && (
+                <Stack gap="lg">
+                  <RecordFacts user={data} />
+                  <RecordCompanies companies={data.companies} />
+                </Stack>
+              )}
+              {data && tab === 'access' && <RecordAccess user={data} />}
+            </Tabs>
           )}
         </Stack>
       )}

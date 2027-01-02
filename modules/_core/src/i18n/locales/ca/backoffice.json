@@ -127,7 +127,26 @@
       "no_language": "Sense triar",
       "own_help": "El nom i l'idioma només els canvia la persona, des d'El meu compte. El correu no es pot canviar.",
       "no_companies": "No és a cap empresa.",
-      "suspended": "Desactivat"
+      "suspended": "Desactivat",
+      "tabs": "Parts del compte",
+      "access": "Accés",
+      "attempts": "Últims intents d'entrada",
+      "attempts_help": "Els intents s'esborren al cap de 30 dies.",
+      "no_attempts": "Cap intent en els últims 30 dies.",
+      "methods": {
+        "code": "Codi per correu",
+        "google": "Google"
+      },
+      "results": {
+        "entered": "Ha entrat",
+        "failed": "Fallit",
+        "expired": "Caducat",
+        "pending": "Pendent"
+      },
+      "browser_on_os": "{{browser}} a {{os}}",
+      "sessions": "Sessions actives",
+      "no_sessions": "Cap sessió activa.",
+      "session": "Sessió"
     }
   }
 }

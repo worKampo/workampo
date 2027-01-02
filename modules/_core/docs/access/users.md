@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Cuando alguien pide ayuda, el equipo de worKampo busca su cuenta y ve en qué empresas está y con qué rol.
+Cuando alguien pide ayuda, el equipo de worKampo busca su cuenta y ve en qué empresas está, con qué rol, y qué pasa cuando intenta entrar.
 
 Lo usan el Propietario, los Administradores y Soporte del [backoffice](backoffice.md), todos igual. Nunca un cliente.
 
@@ -34,7 +34,8 @@ Example: Buscar una cuenta
 
 - Se abre en un panel con su propia dirección, que se puede enviar a otra persona del equipo.
 - Tiene su nombre, su email, que se copia con su icono, cuándo se registró y su idioma. El nombre y el idioma solo los cambia la persona, desde [Mi cuenta](account.md); el email no se puede cambiar.
-- Debajo van todas sus empresas por nombre, con su rol en cada una. La fila entera abre la ficha de la empresa.
+- Lleva dos pestañas, «Empresas» y «Acceso», cada una con su dirección. Los datos de la cuenta van en la primera.
+- Debajo de ellos van todas sus empresas por nombre, con su rol en cada una. La fila entera abre la ficha de la empresa.
 - Una empresa donde la persona está desactivada también sale, señalada.
 - Si la cuenta no existe, el panel lo dice. Si lo que falla es la lista, la ficha de la dirección se abre igual.
 
@@ -46,6 +47,34 @@ Example: Los datos de la persona no se editan
   Given la ficha de "Ana"
   Then veo su nombre, su email, su idioma y sus empresas
   And no hay nada con lo que cambiarlos
+```
+
+### «Acceso» enseña cómo entra una cuenta
+
+- Tiene sus últimos intentos de entrada y sus sesiones activas, lo más nuevo primero: 5 de cada y «Ver N más», hasta los 50 últimos.
+- De cada intento se ve cómo fue (código o Google), desde dónde, cuándo y en qué quedó:
+  - «Entró».
+  - «Fallido»: el último código que escribió no valía. Si luego escribe el bueno, pasa a «Entró».
+  - «Caducado»: pasó el tiempo del código sin usarlo.
+  - «Pendiente»: el código aún vale y no se ha usado.
+- «Desde dónde» es el navegador, el sistema y la ciudad aproximada. Nunca la dirección IP. Lo que no se sabe no se enseña.
+- Una sesión cerrada o caducada no sale.
+- Qué se guarda de cada intento, y hasta cuándo, está en [Entrar](sign-in.md).
+
+Último ticket: #849
+
+```gherkin
+@id:access-849-1
+Example: Dos códigos sin usar
+  Given "Ana" pidió ayer dos códigos y no usó ninguno
+  When abro "Acceso" en su ficha
+  Then veo los dos intentos "Caducado", con su navegador y su hora
+
+@id:access-849-5
+Example: Solo las sesiones activas
+  Given "Ana" tiene una sesión activa, otra cerrada y otra caducada
+  When abro "Acceso" en su ficha
+  Then veo solo la activa
 ```
 
 ### De una empresa se llega a sus personas
@@ -92,4 +121,4 @@ Example: Una sesión de la app no vale
 
 ## Out of scope
 
-- Sus intentos de entrada y sus sesiones, bloquear la cuenta, su historial y sus límites: no existe todavía.
+- Bloquear la cuenta, cerrar sus sesiones, su historial y sus límites: no existe todavía.

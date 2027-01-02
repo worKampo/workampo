@@ -127,7 +127,26 @@
       "no_language": "Not chosen",
       "own_help": "Only the person changes their name and language, in My account. The email cannot be changed.",
       "no_companies": "Not in any company.",
-      "suspended": "Deactivated"
+      "suspended": "Deactivated",
+      "tabs": "Parts of the account",
+      "access": "Access",
+      "attempts": "Latest sign-in attempts",
+      "attempts_help": "Attempts are deleted after 30 days.",
+      "no_attempts": "No attempts in the last 30 days.",
+      "methods": {
+        "code": "Code by email",
+        "google": "Google"
+      },
+      "results": {
+        "entered": "Signed in",
+        "failed": "Failed",
+        "expired": "Expired",
+        "pending": "Pending"
+      },
+      "browser_on_os": "{{browser}} on {{os}}",
+      "sessions": "Active sessions",
+      "no_sessions": "No active sessions.",
+      "session": "Session"
     }
   }
 }

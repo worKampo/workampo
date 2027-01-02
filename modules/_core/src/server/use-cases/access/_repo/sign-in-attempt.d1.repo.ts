@@ -61,6 +61,22 @@ export function signInAttemptRepo(env: { DB_GLOBAL: D1Database }) {
         .get()
     },
 
+    latestOf: (userId: string, limit: number) =>
+      db
+        .select({
+          id: signInAttempts.id,
+          method: signInAttempts.method,
+          status: signInAttempts.status,
+          browser: signInAttempts.browser,
+          os: signInAttempts.os,
+          city: signInAttempts.city,
+          createdAt: signInAttempts.createdAt,
+        })
+        .from(signInAttempts)
+        .where(eq(signInAttempts.userId, userId))
+        .orderBy(desc(signInAttempts.createdAt), desc(signInAttempts.id))
+        .limit(limit),
+
     deleteOlderThan: (before: string) =>
       db.delete(signInAttempts).where(lt(signInAttempts.createdAt, before)),
   }

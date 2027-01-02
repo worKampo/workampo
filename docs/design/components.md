@@ -314,7 +314,7 @@ shadcn `Card`.
   | worKampo team member | Activo (pos), Invitación pendiente (info), Caduca pronto (warn, under 24 h) |
   | Member | Activo (pos), Pendiente (info) |
   | Invitation | Pendiente (info), Caduca pronto (warn), Caducada (neg) |
-  | Sign-in attempt | Entró (pos), Fallido (neg), Caducado (warn) |
+  | Sign-in attempt | Entró (pos), Fallido (neg), Caducado (warn), Pendiente (info) |
   | Session | Activa ahora (pos), Cerrada (neutral) |
   | Team access | Acceso del equipo (warn), Miembro (neutral), Edición activada (warn), Solo lectura (neutral) |
   | Service objective | Cumplido (pos), En riesgo (warn), Incumplido (neg) |
