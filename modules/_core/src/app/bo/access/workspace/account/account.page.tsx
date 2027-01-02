@@ -7,9 +7,9 @@ import { useStaffRole } from '#app/use-cases/access/staff-role.hook'
 import { useDocumentTitle } from '../../../../web/_shared/document-title/document-title'
 import { PageSection } from '../../../../web/_shared/layout/_shared/page-section'
 import { Stack } from '../../../../web/_shared/layout/_shared/stack'
-import { AccountFact } from '../../../../web/companies/workspace/_shared/account-fact'
-import { AccountLanguage } from '../../../../web/companies/workspace/_shared/account-language'
-import { AccountName } from '../../../../web/companies/workspace/_shared/account-name'
+import { AccountFact } from '../../../../web/companies/workspace/_shared/account-fields/account-fields.fact'
+import { AccountLanguage } from '../../../../web/companies/workspace/_shared/account-fields/account-fields.language'
+import { AccountName } from '../../../../web/companies/workspace/_shared/account-fields/account-fields.name'
 
 // Mi cuenta in the backoffice: the same account as in the app, with the role in the team and no companies.
 export function AccountPage() {

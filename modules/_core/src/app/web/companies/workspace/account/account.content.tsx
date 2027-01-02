@@ -6,9 +6,9 @@ import { useMe } from '#app/use-cases/access/me.hook'
 import { useDocumentTitle } from '../../../_shared/document-title/document-title'
 import { PageSection } from '../../../_shared/layout/_shared/page-section'
 import { Stack } from '../../../_shared/layout/_shared/stack'
-import { AccountFact } from '../_shared/account-fact'
-import { AccountLanguage } from '../_shared/account-language'
-import { AccountName } from '../_shared/account-name'
+import { AccountFact } from '../_shared/account-fields/account-fields.fact'
+import { AccountLanguage } from '../_shared/account-fields/account-fields.language'
+import { AccountName } from '../_shared/account-fields/account-fields.name'
 import { AccountCompanies } from './account-companies/account-companies'
 
 // Mi cuenta: what is of the person, the same inside a company and outside any.

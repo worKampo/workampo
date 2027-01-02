@@ -3,11 +3,11 @@ import { Text } from '@workampo/ui/content'
 import { Segmented } from '@workampo/ui/forms'
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useLanguageChoice } from '../../../_shared/i18n/i18n.language-choice.hook'
-import { LANGUAGE_OPTIONS } from '../../../_shared/i18n/i18n.language-options'
-import { CardRow } from '../../../_shared/layout/_shared/card-row'
-import { Row } from '../../../_shared/layout/_shared/row'
-import { Stack } from '../../../_shared/layout/_shared/stack'
+import { useLanguageChoice } from '../../../../_shared/i18n/i18n.language-choice.hook'
+import { LANGUAGE_OPTIONS } from '../../../../_shared/i18n/i18n.language-options'
+import { CardRow } from '../../../../_shared/layout/_shared/card-row'
+import { Row } from '../../../../_shared/layout/_shared/row'
+import { Stack } from '../../../../_shared/layout/_shared/stack'
 
 // The same choice as the row of the user menu: both mark the language the app is in.
 export function AccountLanguage({ help }: { help: string }) {
