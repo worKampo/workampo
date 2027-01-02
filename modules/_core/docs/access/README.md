@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Cómo se entra en worKampo y cómo se sale, y la cuenta de cada persona. Esta carpeta lo cuenta en dos temas, uno por archivo.
+Cómo se entra en worKampo y cómo se sale, y la cuenta de cada persona. Esta carpeta lo cuenta en tres temas, uno por archivo.
 
 Lo usa todo el mundo: es lo primero que ve cualquiera, tenga ya cuenta o no.
 
@@ -15,10 +15,11 @@ A qué empresa se llega después de entrar, y qué se puede hacer en ella, está
 
 ### Los temas
 
-| Archivo                  | Qué cuenta                                                                        |
-| ------------------------ | --------------------------------------------------------------------------------- |
-| [sign-in.md](sign-in.md) | Entrar y salir: el código, Google, la sesión y las pantallas de entrada           |
-| [account.md](account.md) | La cuenta: «Mi cuenta», el idioma, las empresas donde se está, el código y nombre |
+| Archivo                        | Qué cuenta                                                                        |
+| ------------------------------ | --------------------------------------------------------------------------------- |
+| [sign-in.md](sign-in.md)       | Entrar y salir: el código, Google, la sesión y las pantallas de entrada           |
+| [account.md](account.md)       | La cuenta: «Mi cuenta», el idioma, las empresas donde se está, el código y nombre |
+| [backoffice.md](backoffice.md) | Entrar en el backoffice: quién puede, su Propietario y lo que se ve al entrar     |
 
 ## Terms
 
