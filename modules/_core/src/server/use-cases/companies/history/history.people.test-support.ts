@@ -45,7 +45,7 @@ export async function leave(company: Company, { memberId }: Person) {
 }
 
 export async function deleteAccount({ userId }: { userId: string }) {
-  for (const table of ['core_user_session', 'core_user_identity'])
+  for (const table of ['core_user_session', 'core_user_identity', 'core_user_sign_in_attempt'])
     await run(env.DB_GLOBAL, { sql: `DELETE FROM ${table} WHERE user_id = ?`, values: [userId] })
   const sql = 'DELETE FROM core_user WHERE id = ?'
   expect(await run(env.DB_GLOBAL, { sql, values: [userId] })).toBe(1)
