@@ -63,6 +63,8 @@
     "selected_one": "{{count}} seleccionat",
     "selected_other": "{{count}} seleccionats",
     "bulk_actions": "Accions en bloc",
+    "print_selected": "Imprimeix les marcades",
+    "see_more": "Mostra’n {{count}} més",
     "tree_open": "Desplega {{name}}",
     "tree_close": "Plega {{name}}",
     "not_match_filters": "No coincideix amb els filtres",

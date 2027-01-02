@@ -2,15 +2,12 @@ import { createLazyRoute, createRoute, redirect } from '@tanstack/react-router'
 import { meQueryOptions } from '#app/use-cases/access/me.hook'
 import { loadTexts } from '../../../web/_shared/i18n/i18n'
 import { rootRoute } from '../../../web/_shared/router/_shared/root-route'
-import {
-  loadPageLoading,
-  withPageLoading,
-} from '../../../web/_shared/router/page-loading/page-loading.routes'
+import { loadPageLoading } from '../../../web/_shared/router/page-loading/page-loading.routes'
 import { syncLanguage } from '../../../web/access/language'
 import { BackofficeLoader } from '../../_shared/backoffice-loader'
 
-// Everything behind the session: the menu, with the pages inside it.
-const workspaceRoute = createRoute({
+// Everything behind the session: the menu, with the pages inside it, which the route tree gathers.
+export const workspaceRoute = createRoute({
   getParentRoute: () => rootRoute,
   id: 'backoffice',
   pendingComponent: BackofficeLoader,
@@ -50,7 +47,7 @@ const accountRoute = createRoute({
   ),
 )
 
-const startRoute = createRoute({
+export const startRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/',
   staticData: { help: false, link: false },
@@ -59,7 +56,4 @@ const startRoute = createRoute({
   },
 })
 
-export const workspaceRoutes = [
-  startRoute,
-  workspaceRoute.addChildren(withPageLoading([homeRoute, accountRoute])),
-]
+export const workspacePages = [homeRoute, accountRoute] as const

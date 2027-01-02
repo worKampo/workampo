@@ -58,6 +58,10 @@ export const LABELS = {
   selectRow: (name: string) => `Seleccionar ${name}`,
   selected: (count: number) => (count === 1 ? '1 seleccionado' : `${count} seleccionados`),
   bulkActions: 'Acciones en lote',
+  printSelected: 'Imprimir las marcadas',
+  printedAt: () => '2 ene 2027, 10:30',
+  // Under a short list.
+  seeMore: (count: number) => `Ver ${count} más`,
   // A tree row's expand and collapse button.
   treeOpen: (name: string) => `Abrir ${name}`,
   treeClose: (name: string) => `Cerrar ${name}`,

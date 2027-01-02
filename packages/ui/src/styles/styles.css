@@ -275,6 +275,25 @@
   }
 }
 
+/* A list's print sheet (#336): on paper it is the only thing, in black on white whatever the theme, with no avatars. */
+@media print {
+  body:has(> [data-print-sheet]) > :not([data-print-sheet]),
+  [data-print-sheet] [data-kind] {
+    display: none;
+  }
+  [data-print-sheet],
+  [data-print-sheet] * {
+    color: black;
+    background: none;
+  }
+  /* The page behind it too: its dark colour is printed when the person asks for the backgrounds. */
+  html:has(> body > [data-print-sheet]),
+  body:has(> [data-print-sheet]) {
+    color-scheme: light;
+    background: white;
+  }
+}
+
 /* A modal <dialog> makes the page inert but still lets it scroll; Radix's scroll lock injects a style
    that the CSP blocks. The bar's gap stays reserved so the page does not jump on opening or closing (the
    panel's own scroll does not chain to the page: `overscroll-contain` on the drawer body and the dialog). */

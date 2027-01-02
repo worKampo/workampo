@@ -63,6 +63,8 @@
     "selected_one": "{{count}} seleccionado",
     "selected_other": "{{count}} seleccionados",
     "bulk_actions": "Acciones en lote",
+    "print_selected": "Imprimir las marcadas",
+    "see_more": "Ver {{count}} más",
     "tree_open": "Desplegar {{name}}",
     "tree_close": "Plegar {{name}}",
     "not_match_filters": "No coincide con los filtros",

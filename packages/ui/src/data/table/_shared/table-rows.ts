@@ -94,6 +94,13 @@ export function countMatches<Row>(options: Pick<Options<Row>, 'config' | 'state'
   ).length
 }
 
+// The rows that match the search and the filters, for a short list, which has them all.
+export function matchingRows<Row>(options: Pick<Options<Row>, 'config' | 'state' | 'rows'>) {
+  const narrow = { ...options, tree: false }
+
+  return options.rows.filter((row) => matchesFilters(narrow, row) && matchesSearch(narrow, row))
+}
+
 // The tree in hierarchy order, with the closed branches' descendants left out.
 function treeNodes<Row>(options: Options<Row>, tree: { parent: (row: Row) => string | null }) {
   const { config, rows, closed } = options

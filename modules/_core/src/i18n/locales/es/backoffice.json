@@ -23,5 +23,62 @@
     "role_owner": "Solo hay uno y no se cambia desde aquí",
     "role_fixed": "No se cambia desde aquí",
     "language_help": "El del backoffice y los emails que recibes"
+  },
+  "menu": {
+    "clients": "Clientes"
+  },
+  "companies": {
+    "title": "Empresas",
+    "load_error": "No se ha podido cargar la lista de empresas.",
+    "load_error_detail": "No se ha cambiado ningún dato.",
+    "no_owner": "Sin propietario",
+    "states": {
+      "active": "Activa",
+      "deleting": "Eliminándose"
+    },
+    "filters": {
+      "week": "En los últimos 7 días",
+      "alone": "Solo el propietario",
+      "team": "Con equipo"
+    },
+    "list": {
+      "company": "Empresa",
+      "owner": "Propietario",
+      "state": "Estado",
+      "people": "Personas",
+      "created": "Creada",
+      "search": "Buscar empresas",
+      "search_placeholder": "Buscar por nombre, URL o email",
+      "noun_singular": "empresa",
+      "noun_plural": "empresas",
+      "noun_none": "Ninguna empresa coincide",
+      "empty_text": "Prueba con otro nombre, URL o email, o quita los filtros.",
+      "new": "Empresas nuevas",
+      "new_figure": "Nuevas",
+      "active": "Empresas activas",
+      "active_figure": "Activas",
+      "all": "Todas las empresas",
+      "all_figure": "Todas"
+    },
+    "record": {
+      "title": "Empresa",
+      "loading": "Cargando la empresa",
+      "load_error": "No se ha podido cargar la empresa.",
+      "tabs": "Secciones de la empresa",
+      "general": "Ficha",
+      "people": "Personas",
+      "people_count": "Personas ({{count}})",
+      "language": "Idioma",
+      "no_language": "Sin elegir",
+      "person_singular": "persona",
+      "person_plural": "personas",
+      "person_none": "Ninguna persona coincide",
+      "person_empty": "Prueba con otro nombre o email.",
+      "search": "Buscar personas",
+      "search_placeholder": "Buscar por nombre o email",
+      "suspended": "Desactivado",
+      "no_access": "Sin acceso",
+      "people_help": "Solo lectura. Los accesos los cambia la propia empresa desde Equipo."
+    }
   }
 }

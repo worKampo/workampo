@@ -29,5 +29,20 @@
     "role_owner": "Under the role of the Owner: there is only one Owner, and the role is not changed on this page.",
     "role_fixed": "Under any other role: it is not changed on this page.",
     "language_help": "Under «Language», beside the options: which language it is. «The one of the backoffice and of the emails you receive»."
+  },
+  "menu": {
+    "_screen": "The side menu of the backoffice. Only the team of {{appName}} sees it, never a customer.",
+    "clients": "Section of the menu that holds the pages about the customers of {{appName}}: their companies and, later, their accounts."
+  },
+  "companies": {
+    "_screen": "Companies in the backoffice: the list of every company that uses {{appName}} and the record of each, only to read. Only the team of {{appName}} sees it, never a customer.",
+    "title": "Title of the page, its entry in the menu and the heading of the printed sheet.",
+    "load_error": "Bold start of the notice when the list does not load; load_error_detail follows it.",
+    "load_error_detail": "After load_error, here and in the record: nothing was lost.",
+    "no_owner": "In place of the owner, when the company has none.",
+    "states": "State of a company, feminine in Spanish and Catalan. active: in use; deleting: its owner has asked to delete it and it is on its way.",
+    "filters": "Options of the filters. week: created in the last 7 days; alone: nobody but the owner is in it; team: someone else is too.",
+    "list": "The table. company, owner, state, people and created head its columns and name its filters. search and search_placeholder: its search box. noun_*: what is counted («4 companies») and the title when nothing matches, with empty_text under it. new, active and all: names of its views; *_figure: the same, short, under each figure.",
+    "record": "The record of a company, in a drawer. title: while its name is not known. general (Ficha, as in the app) and people: its tabs, which tabs names for a screen reader. people_count: the tab of the people once known; {{count}} is how many. language: the one of the company; no_language: it has not chosen one. person_*: the people counted, and what is said when none matches. suspended: that person is turned off. no_access: they have no role. people_help: under the list; Equipo / Team is the page of the app where a company manages its people."
   }
 }

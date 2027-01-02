@@ -60,6 +60,8 @@ function selected(tasks, ...options) {
     cwd: copy,
     env,
     encoding: 'utf8',
+    // It lists every file each task reads: over the 1 MB a command may answer by default.
+    maxBuffer: 2 ** 28,
     stdio: ['ignore', 'pipe', 'pipe'],
   })
   return JSON.parse(plan)

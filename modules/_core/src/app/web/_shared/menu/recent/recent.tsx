@@ -4,6 +4,7 @@ import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CoreMenuIcons } from '../_shared/core-menu-icons'
 import { type MenuPage, pageAt } from '../_shared/menu-pages'
+import { opensHere } from '../_shared/opens-here'
 
 const SHOWN = 3
 
@@ -73,9 +74,7 @@ export function Recent({
         href: row.href,
         label: row.label,
         onClick: (event) => {
-          // A modified click or a middle button is the browser's: another tab.
-          if (event.defaultPrevented || event.button !== 0) return
-          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+          if (!opensHere(event)) return
           event.preventDefault()
           row.open()
         },

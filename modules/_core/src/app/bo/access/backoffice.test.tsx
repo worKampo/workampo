@@ -1,6 +1,14 @@
 // @vitest-environment-options {"jsdom":{"url":"https://bo.test/"}}
 
-import { cleanup, configure, screen, waitFor, within } from '@testing-library/react'
+import {
+  cleanup,
+  configure,
+  createEvent,
+  fireEvent,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import type { StaffRole } from '#domain/access/staff'
@@ -81,7 +89,7 @@ describe('the backoffice', () => {
     expect(document.querySelector('input[type="password"]')).toBeNull()
   })
 
-  it('the menu has only what exists: Inicio, and «Mi cuenta» first in that of the person', async () => {
+  it('the menu has only what exists: Inicio, Clientes with Empresas, and «Mi cuenta» first in that of the person', async () => {
     renderBackoffice({ path: '/home', answer: teamApi({ signedIn: true }).answer })
 
     const menu = await screen.findByRole('navigation', { name: 'Principal' })
@@ -90,10 +98,25 @@ describe('the backoffice', () => {
         .getAllByRole('link')
         .map((link) => link.textContent),
     ).toEqual(['Inicio'])
+    await userEvent.click(within(menu).getByRole('button', { name: 'Clientes' }))
+    expect(within(menu).getByRole('link', { name: 'Empresas' }).getAttribute('href')).toBe(
+      '/companies',
+    )
 
     await userEvent.click(screen.getByRole('button', { name: /Ana Admin/ }))
     const items = await screen.findAllByRole('menuitem')
     expect(items.map((item) => item.textContent)).toEqual(['Mi cuenta', 'Cerrar sesión'])
+  })
+
+  it('Ctrl and a click on Empresas is left to the browser, which opens another tab', async () => {
+    renderBackoffice({ path: '/home', answer: teamApi({ signedIn: true }).answer })
+    await userEvent.click(await screen.findByRole('button', { name: 'Clientes' }))
+    const link = screen.getByRole('link', { name: 'Empresas' })
+
+    const click = createEvent.click(link, { ctrlKey: true })
+    fireEvent(link, click)
+
+    expect(click.defaultPrevented).toBe(false)
   })
 
   it('signing out goes back to the entry', async () => {

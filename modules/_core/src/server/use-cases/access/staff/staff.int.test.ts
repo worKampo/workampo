@@ -3,7 +3,7 @@ import { expectProblem, newEmail } from '@workampo/server/testing/api-requests'
 import { describe, expect, it, vi } from 'vitest'
 import type { StaffRole } from '#domain/access/staff'
 import { countUsers, me, sessionToken, signIn } from '../access.test-support'
-import { askCode, bo, enter, expectStaff, staffCookie, staffInside } from './staff.test-support'
+import { askCode, bo, enter, expectStaff, staffCookie, staffInside } from '../staff.test-support'
 
 // Ticket #335: worKampo's team enters the backoffice with its own session, read with its role on every request.
 

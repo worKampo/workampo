@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { cx } from '../../_shared/cx'
+import { Button } from '../../actions/button/button'
 import { usePageWidth } from '../../layout/layout'
 import { resolveListConfig } from '../config/list-config-defaults/list-config-defaults'
 import { BulkBar } from '../parts/bulk-bar/bulk-bar'
@@ -7,9 +8,13 @@ import { ListEmpty } from '../parts/list-empty/list-empty'
 import { ListFigures } from '../parts/list-figures/list-figures'
 import { ListMore } from '../parts/list-more/list-more'
 import { countOf, ListPager } from '../parts/list-pager/list-pager'
+import { ListPrint } from '../parts/list-print/list-print'
+import { useListPrint } from '../parts/list-print/list-print.hook'
+import { useShortList } from '../parts/short-list/short-list.hook'
 import { countMatches, visibleColumns } from '../table/_shared/table-rows'
 import { DataTable } from '../table/data-table/data-table'
 import { ListToolbar } from '../toolbar/list-toolbar/list-toolbar'
+import { useEmptyFocus } from './data-list.empty-focus'
 import { useSelection } from './data-list.selection'
 import type { DataListProps } from './data-list.types'
 
@@ -29,14 +34,20 @@ const BUSY = 'opacity-60 transition-opacity delay-300 duration-0'
 // While `data` is undefined (loading, or a failed request) it draws the toolbar and an empty table: the page owns
 // the skeleton and the error state, since only it knows what it is waiting for.
 export function DataList<Row>(props: DataListProps<Row>) {
-  const { state, onStateChange, data, labels, figuresOpen = false, kept, removing } = props
-  const config = resolveListConfig(props.config)
+  const { state, onStateChange, labels, figuresOpen = false, kept, removing } = props
+  const { config, printing } = useListPrint(resolveListConfig(props.config), labels)
   const [ownMode, setOwnMode] = useState(config.modes?.items[0]?.id)
   const mode = props.mode ?? ownMode
   const { selected, select, turn } = useSelection(state, config.select?.start)
   // An action that clears the selection empties the bar under the focus: it moves to the table's first checkbox
   // («Seleccionar todos» over a table), never to the body.
   const tableRef = useRef<HTMLDivElement>(null)
+  const { data, hidden, seeMore } = useShortList({
+    config,
+    state,
+    data: props.data,
+    area: tableRef,
+  })
   const restoreFocus = useCallback(() => {
     tableRef.current?.querySelector<HTMLElement>('input[type="checkbox"]')?.focus()
   }, [])
@@ -131,6 +142,13 @@ export function DataList<Row>(props: DataListProps<Row>) {
             body
           )}
         </div>
+        {hidden > 0 && (
+          <div>
+            <Button variant="subtle" size="small" onClick={seeMore}>
+              {labels.seeMore(hidden)}
+            </Button>
+          </div>
+        )}
         {data && !empty && drawnAsTree && (
           <div className="text-body text-text-2">
             <span aria-live="polite">{countOf(config, countMatches({ config, state, rows }))}</span>
@@ -143,51 +161,15 @@ export function DataList<Row>(props: DataListProps<Row>) {
           <ListMore {...controlled} loaded={rows.length} loadMore={props.loadMore} />
         )}
       </div>
+      {printing && (
+        <ListPrint
+          config={config}
+          state={state}
+          labels={labels}
+          rows={rows.filter((row) => printing.ids.includes(config.rowId(row)))}
+          at={printing.at}
+        />
+      )}
     </div>
   )
-}
-
-// When the list empties under the focus (a bulk action deleted the last rows), the table and its bar go with the
-// focused control: the focus moves to «No results», its button if it has one, never to the body. Kept by the list,
-// which stays mounted. A blur with no next target (the focused control removed) still counts as inside.
-function useEmptyFocus(empty: boolean) {
-  const content = useRef<HTMLDivElement>(null)
-  const target = useRef<HTMLDivElement>(null)
-  const inside = useRef(false)
-
-  useEffect(() => {
-    const area = content.current
-    if (!area) return
-    const enter = () => {
-      inside.current = true
-    }
-    const leave = (event: FocusEvent) => {
-      const next = event.relatedTarget
-      if (next instanceof Node && !area.contains(next)) inside.current = false
-    }
-    area.addEventListener('focusin', enter)
-    area.addEventListener('focusout', leave)
-
-    return () => {
-      area.removeEventListener('focusin', enter)
-      area.removeEventListener('focusout', leave)
-    }
-  }, [])
-
-  // And the other way: the button that undoes the filters, or reaches further, goes with «No results».
-  const wasEmpty = useRef(empty)
-  useLayoutEffect(() => {
-    const filled = wasEmpty.current && !empty
-    wasEmpty.current = empty
-    if (!(empty || filled) || !inside.current) return
-    // The focus already somewhere (the person moved it): left alone.
-    // On the content itself it was put here, while what was asked for loaded.
-    const held = document.activeElement
-    if (held && held !== document.body && held !== content.current) return
-    if (filled) return content.current?.focus()
-    const button = target.current?.querySelector<HTMLElement>('button')
-    ;(button ?? target.current)?.focus()
-  }, [empty])
-
-  return { content, empty: target }
 }

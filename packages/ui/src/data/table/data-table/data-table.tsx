@@ -75,7 +75,8 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
       />
     )
 
-  if (!wide)
+  // A short list has no head to sort by nor room for columns: cards at every width.
+  if (!wide || config.limit !== undefined)
     return (
       <TableCards
         config={config}

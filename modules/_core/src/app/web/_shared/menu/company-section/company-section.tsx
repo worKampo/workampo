@@ -1,10 +1,12 @@
 import { useRouter, useRouterState } from '@tanstack/react-router'
 import { NavSection } from '@workampo/ui/layout'
 import type { ParseKeys } from 'i18next'
+import type { MouseEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { useCompanyContext } from '#app/use-cases/companies/workspace/read-context/read-context.hook'
 import { CoreMenuIcons } from '../_shared/core-menu-icons'
 import type { MenuPage } from '../_shared/menu-pages'
+import { opensHere } from '../_shared/opens-here'
 
 type CompanyContext = NonNullable<ReturnType<typeof useCompanyContext>['data']>
 
@@ -122,7 +124,8 @@ export function CompanySection({
       label: t(entry.label),
       landing: entry.isLanding ?? false,
       current: pathname === href || pathname.startsWith(`${href}/`),
-      onClick: (event: { preventDefault: () => void }) => {
+      onClick: (event: MouseEvent) => {
+        if (!opensHere(event)) return
         event.preventDefault()
         void router.navigate({ to: entry.to, params: { slug } })
       },

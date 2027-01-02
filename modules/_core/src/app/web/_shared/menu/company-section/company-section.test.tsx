@@ -5,7 +5,7 @@ import {
   createRouter,
   RouterProvider,
 } from '@tanstack/react-router'
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, createEvent, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { initI18n } from '../../i18n/i18n'
 import { type CompanyEntry, CompanySection, type CompanyViewer } from './company-section'
@@ -111,6 +111,16 @@ describe('the «Empresa» section of the menu', () => {
     expect((await screen.findByRole('link', { name: 'Equipo' })).getAttribute('href')).toBe(
       '/c/northwind/team',
     )
+  })
+
+  it('leaves Ctrl and a click to the browser, which opens another tab', async () => {
+    await show(undefined, viewerOf('owner'))
+    const link = await screen.findByRole('link', { name: 'Estructura' })
+
+    const click = createEvent.click(link, { ctrlKey: true })
+    fireEvent(link, click)
+
+    expect(click.defaultPrevented).toBe(false)
   })
 
   // Ticket #408.
