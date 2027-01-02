@@ -157,6 +157,8 @@ describe('Clientes › Empresas', () => {
 
     await userEvent.click(people)
     expect(router.state.location.pathname).toBe('/users')
+    // Left loading, the router's timer fires once jsdom is gone.
+    await waitFor(() => expect(router.state.status).toBe('idle'))
   })
 
   it('the address of a company that does not exist says so, over the list', async () => {

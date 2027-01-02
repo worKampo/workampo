@@ -51,6 +51,7 @@ function teamApi({
         ? Response.json({ id: 'u1', email: 'ana@example.com', name: 'Ana Admin', role })
         : problem({ status: 401, code: 'access.unauthenticated' })
     if (pathname === '/api/requests') return Response.json(pending)
+    if (pathname === '/api/companies') return Response.json({ items: [], total: 0, counts: {} })
     if (pathname === '/api/sign-in-codes') {
       const { email } = await request.json<{ email: string }>()
       return email === 'ana@example.com'
@@ -142,6 +143,8 @@ describe('the backoffice', () => {
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/companies'))
     expect(router.state.location.search).toEqual({ view: 'asking' })
+    // Left loading, the router's timer fires once jsdom is gone.
+    await waitFor(() => expect(router.state.status).toBe('idle'))
   })
 
   it('@id:companies-829-5 several who ask: the first of them and how many more, people apart', async () => {

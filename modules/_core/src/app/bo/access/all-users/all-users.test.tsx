@@ -1,6 +1,6 @@
 // @vitest-environment-options {"jsdom":{"url":"https://bo.test/"}}
 
-import { cleanup, configure, screen, within } from '@testing-library/react'
+import { cleanup, configure, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { stubClipboard } from '../../../web/_shared/copy/copy.test-support'
@@ -145,6 +145,8 @@ describe('Clientes › Usuarios', () => {
 
     expect(router.state.location.pathname).toBe('/companies')
     expect(router.state.location.search).toEqual({ company: 'NW1' })
+    // Left loading, the router's timer fires once jsdom is gone.
+    await waitFor(() => expect(router.state.status).toBe('idle'))
   })
 
   it('the record of who is in no company says so', async () => {
