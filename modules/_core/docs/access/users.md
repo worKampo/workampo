@@ -33,7 +33,7 @@ Example: Buscar una cuenta
 ### La ficha de una cuenta solo se lee
 
 - Se abre en un panel con su propia dirección, que se puede enviar a otra persona del equipo.
-- Tiene su nombre, su email, que se copia con su icono, cuándo se registró y su idioma. El nombre y el idioma solo los cambia la persona, desde [Mi cuenta](account.md).
+- Tiene su nombre, su email, que se copia con su icono, cuándo se registró y su idioma. El nombre y el idioma solo los cambia la persona, desde [Mi cuenta](account.md); el email no se puede cambiar.
 - Debajo van todas sus empresas por nombre, con su rol en cada una. La fila entera abre la ficha de la empresa.
 - Una empresa donde la persona está desactivada también sale, señalada.
 - Si la cuenta no existe, el panel lo dice. Si lo que falla es la lista, la ficha de la dirección se abre igual.

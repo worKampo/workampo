@@ -125,7 +125,7 @@
       "registered": "Es va registrar",
       "language": "Idioma",
       "no_language": "Sense triar",
-      "own_help": "El nom, el correu i l'idioma són de la persona: només els canvia ella, des d'El meu compte.",
+      "own_help": "El nom i l'idioma només els canvia la persona, des d'El meu compte. El correu no es pot canviar.",
       "no_companies": "No és a cap empresa.",
       "suspended": "Desactivat"
     }

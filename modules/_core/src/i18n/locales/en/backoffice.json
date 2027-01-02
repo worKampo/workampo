@@ -125,7 +125,7 @@
       "registered": "Registered",
       "language": "Language",
       "no_language": "Not chosen",
-      "own_help": "The name, the email and the language belong to the person: only they change them, in My account.",
+      "own_help": "Only the person changes their name and language, in My account. The email cannot be changed.",
       "no_companies": "Not in any company.",
       "suspended": "Deactivated"
     }

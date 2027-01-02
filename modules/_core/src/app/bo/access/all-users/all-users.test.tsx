@@ -3,6 +3,7 @@
 import { cleanup, configure, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
+import { stubClipboard } from '../../../web/_shared/copy/copy.test-support'
 import { initI18n } from '../../../web/_shared/i18n/i18n'
 import { renderBackoffice } from '../../_shared/testing/_shared/render-backoffice'
 
@@ -108,16 +109,21 @@ describe('Clientes › Usuarios', () => {
   })
 
   it('@id:access-342-2 the record copies the email and opens each of its companies', async () => {
+    const writeText = stubClipboard()
     const { answer } = usersApi()
     const { router } = renderBackoffice({ path: '/users', answer })
 
     await userEvent.click(await screen.findByRole('link', { name: 'Lucía Ortega' }))
     const record = await screen.findByRole('dialog', { name: /Lucía Ortega/ })
     expect(await within(record).findByText('Català')).toBeTruthy()
-    expect(within(record).getByRole('button', { name: 'Copiar email' })).toBeTruthy()
     expect(within(record).getByText('Propietario')).toBeTruthy()
     expect(within(record).getByText('Desactivado')).toBeTruthy()
     expect(within(record).queryByRole('textbox')).toBeNull()
+
+    await userEvent.click(within(record).getByRole('button', { name: 'Copiar email' }))
+
+    expect(await screen.findByText('Email copiado')).toBeTruthy()
+    expect(writeText.mock.calls).toEqual([['lucia@example.com']])
 
     await userEvent.click(within(record).getByRole('link', { name: 'Northwind' }))
 

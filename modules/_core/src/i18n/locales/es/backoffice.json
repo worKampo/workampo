@@ -125,7 +125,7 @@
       "registered": "Se registró",
       "language": "Idioma",
       "no_language": "Sin elegir",
-      "own_help": "El nombre, el email y el idioma son de la persona: solo los cambia ella, desde Mi cuenta.",
+      "own_help": "El nombre y el idioma solo los cambia la persona, desde Mi cuenta. El email no se puede cambiar.",
       "no_companies": "No está en ninguna empresa.",
       "suspended": "Desactivado"
     }
