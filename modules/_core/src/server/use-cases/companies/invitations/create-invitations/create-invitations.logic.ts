@@ -14,7 +14,7 @@ import {
 import { windowStart } from '../../../_shared/rate-limit/window/window'
 import { invitationRepo } from '../../_repo/invitations/invitation.d1.repo'
 import { invitationCreationRepo } from '../../_repo/invitations/invitation-creation.d1.repo'
-import { peopleUsage } from '../../company-usage'
+import { peopleUsage } from '../../_shared/company-usage'
 import { CompaniesError } from '../../errors'
 import { newInvitationToken } from '../_shared/invitation-link.logic'
 import { type InvitationReader, invitationViews } from '../_shared/invitation-view.logic'

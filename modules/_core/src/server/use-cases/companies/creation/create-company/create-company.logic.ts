@@ -13,7 +13,7 @@ import {
 } from '../../_repo/company-creation.d1.repo'
 import { companyCreationRequestRepo } from '../../_repo/company-creation-request.d1.repo'
 import type { ShardCreation } from '../../_repo/company-shard-creation.d1.repo'
-import { ownedUsage } from '../../company-usage'
+import { ownedUsage } from '../../_shared/company-usage'
 import { CompaniesError } from '../../errors'
 import { type CopiesEnv, sendPersonCopiesOrReport } from '../../person-copies'
 import { completeInShard } from './create-company.complete-in-shard.logic'

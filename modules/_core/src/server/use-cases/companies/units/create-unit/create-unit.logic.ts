@@ -15,7 +15,7 @@ import {
 } from '../../../_shared/rate-limit/company-change/company-change'
 import { unitCreationRepo } from '../../_repo/units/unit-creation.d1.repo'
 import { unitTreeRepo } from '../../_repo/units/unit-tree.d1.repo'
-import { placesUsage } from '../../company-usage'
+import { placesUsage } from '../../_shared/company-usage'
 import { CompaniesError } from '../../errors'
 import { rowIn } from '../units.unit-rows.logic'
 import {

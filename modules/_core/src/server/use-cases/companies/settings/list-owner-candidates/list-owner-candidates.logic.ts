@@ -3,7 +3,7 @@ import { fits } from '#domain/_shared/platform-setting/platform-setting'
 import type { MemberPermissions } from '#domain/companies/permissions/can/can'
 import { membershipWritesRepo } from '../../_repo/members/membership-writes.d1.repo'
 import { ownershipRepo } from '../../_repo/members/ownership.d1.repo'
-import { ownedUsage } from '../../company-usage'
+import { ownedUsage } from '../../_shared/company-usage'
 import type { CompanyVariables } from '../../require-member.middleware'
 import { requireTransfer } from '../_shared/require-transfer'
 

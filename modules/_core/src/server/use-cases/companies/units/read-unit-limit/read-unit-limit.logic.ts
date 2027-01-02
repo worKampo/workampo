@@ -1,7 +1,7 @@
 import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
 import { branchesOf } from '#domain/companies/permissions/can/can'
 import { coreModule } from '#module'
-import { placesUsage } from '../../company-usage'
+import { placesUsage } from '../../_shared/company-usage'
 import { CompaniesError } from '../../errors'
 import type { CompanyVariables } from '../../require-member.middleware'
 

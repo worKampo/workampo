@@ -1,9 +1,9 @@
 import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
 import type { Usage } from '#domain/_shared/platform-setting/platform-setting'
 import { coreLimits } from '#module'
-import { readLimit, readPersonLimits } from '../_shared/read-limit/read-limit'
-import { companyUsageRepo } from './_repo/company-usage.d1.repo'
-import { ownedCompaniesRepo } from './_repo/owned-companies.d1.repo'
+import { readLimit, readPersonLimits } from '../../_shared/read-limit/read-limit'
+import { companyUsageRepo } from '../_repo/company-usage.d1.repo'
+import { ownedCompaniesRepo } from '../_repo/owned-companies.d1.repo'
 
 type Company = { tenantId: string; shardId: string }
 

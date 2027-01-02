@@ -8,7 +8,7 @@ import {
 import { membershipWritesRepo } from '../../_repo/members/membership-writes.d1.repo'
 import { ownershipRepo } from '../../_repo/members/ownership.d1.repo'
 import { ownershipIndexRepo } from '../../_repo/ownership-index.d1.repo'
-import { ownedUsage } from '../../company-usage'
+import { ownedUsage } from '../../_shared/company-usage'
 import { CompaniesError } from '../../errors'
 import type { Caller } from '../../members/access-change/access-change.logic'
 import { now } from '../../units/units.unit-scope.logic'
