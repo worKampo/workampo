@@ -8,6 +8,8 @@ import { RouteDrawer } from '../../../../_shared/drawer/route-drawer/route-drawe
 import { LoadError } from '../../../../_shared/load-error'
 import { DrawerAccess } from '../../../../_shared/no-access/drawer-access/drawer-access'
 import { RecordSkeleton } from '../../../../_shared/record/_shared/record-skeleton'
+import { LimitNotice } from '../../../_shared/limit-notice/limit-notice'
+import { useLimitGate } from '../../../_shared/limit-notice/limit-notice.gate.hook'
 import { placeOptions } from '../../_shared/unit-tree/unit-tree'
 import { InviteForm } from './invite-drawer.form'
 import { InviteResult } from './invite-drawer.result'
@@ -18,7 +20,7 @@ const FORM_ID = 'invite-members'
 const PARAM = 'panel'
 
 // «Invitar miembros»: who may invite somewhere gets the form with the places where they can; anyone else who comes by a
-// link, why not.
+// link, why not. When the company has as many people as it may, the notice goes instead of the form (#827).
 export function InviteDrawer({
   slug,
   onCreated,
@@ -76,6 +78,7 @@ function Inviting({
       onCreated(invitations)
     },
   })
+  const step = useLimitGate(form.limit, form.people)
 
   if (created)
     return (
@@ -89,6 +92,21 @@ function Inviting({
         }
       >
         <InviteResult slug={slug} invitations={created} />
+      </RouteDrawer>
+    )
+
+  // The same drawer as the form's, so it does not open twice.
+  if (step !== 'form')
+    return (
+      <RouteDrawer param={PARAM} title={t('invite.title')}>
+        {step === 'full' ? (
+          <LimitNotice
+            title={t('invite.full_title', { count: form.people?.used ?? 0 })}
+            text={t('invite.full_text')}
+          />
+        ) : (
+          <RecordSkeleton label={t('invite.loading')} />
+        )}
       </RouteDrawer>
     )
 

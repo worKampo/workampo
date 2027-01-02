@@ -1,7 +1,15 @@
 import { env, exports } from 'cloudflare:workers'
 import { expectProblem, newIp } from '@workampo/server/testing/api-requests'
 import { expect, it } from 'vitest'
-import { newSession, ORIGIN } from '../../creation/create-company/create-company.test-support'
+import { coreLimits } from '#module'
+import { changeLimitTo } from '../../../_shared/read-limit/read-limit.test-support'
+import {
+  newSession,
+  newSlug,
+  ORIGIN,
+  post,
+  valid,
+} from '../../creation/create-company/create-company.test-support'
 import { northwindWithPeople } from '../../members/_shared/northwind.test-support'
 import { addMember, type Company, ownCompany } from '../../units/units.test-support'
 
@@ -15,7 +23,7 @@ const ask = ({ token, company }: { token?: string; company: Company }) =>
     },
   })
 
-type Candidate = { userId: string; name: string | null; email: string }
+type Candidate = { userId: string; name: string | null; email: string; isFull: boolean }
 
 const candidatesOf = async (asked: Parameters<typeof ask>[0]) => {
   const response = await ask(asked)
@@ -42,8 +50,22 @@ it('@id:companies-360-2 lists the administrators of the whole company by name, a
   const items = await candidatesOf({ ...owner, company })
 
   expect(items).toEqual([
-    { userId: angel.userId, name: 'Ángel', email: expect.stringContaining('@') },
-    { userId: rosa.userId, name: 'Rosa', email: expect.stringContaining('@') },
+    { userId: angel.userId, name: 'Ángel', email: expect.stringContaining('@'), isFull: false },
+    { userId: rosa.userId, name: 'Rosa', email: expect.stringContaining('@'), isFull: false },
+  ])
+})
+
+it('@id:companies-827-6 says who owns as many companies as they may, each by their own limit', async () => {
+  const { company, owner, rosa } = await northwindWithPeople()
+  const angel = await addMember(company, { name: 'Ángel', roles: [{ role: 'admin' }] })
+  await post(rosa.token, { body: { ...valid, slug: newSlug() } })
+  await changeLimitTo(1, { key: coreLimits['core.max-owned'].key, userId: rosa.userId })
+
+  const items = await candidatesOf({ ...owner, company })
+
+  expect(items).toMatchObject([
+    { userId: angel.userId, isFull: false },
+    { userId: rosa.userId, isFull: true },
   ])
 })
 

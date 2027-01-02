@@ -32,6 +32,7 @@ Entrar en worKampo, los planes y la web pública están fuera de esta carpeta: a
 | [history.md](history.md)                 | Historial: qué se guarda, quién lo lee, la página, la ficha de un cambio, los filtros          |
 | [undo.md](undo.md)                       | Deshacer un cambio, desde el aviso y desde el historial                                        |
 | [settings.md](settings.md)               | Configuración: cambiar el nombre, el idioma por defecto y la zona horaria de la empresa        |
+| [limits.md](limits.md)                   | Cuánto puede tener una empresa o una persona, y qué pasa al llegar                             |
 
 ### La empresa de los ejemplos
 

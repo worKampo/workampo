@@ -39,6 +39,8 @@
     "label": "New owner (current administrators)",
     "with_email": "{{email}} · Administrator",
     "admin": "Administrator",
+    "full": "Cannot receive it: already owns as many companies as they can.",
+    "full_with_email": "{{email}} · Cannot receive it: already owns as many companies as they can.",
     "notice": "You become an administrator of {{company}}. The new owner can change your role.",
     "cancel": "Cancel",
     "submit": "Transfer the ownership",

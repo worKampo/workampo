@@ -21,7 +21,7 @@ const EXPIRES = '2026-12-29T10:00:00.000Z'
 
 const REQUEST = {
   expiresAt: EXPIRES,
-  limit: { perCompany: 1000, since: AT },
+  limit: { perCompany: 1000, since: AT, maxPeople: null },
   request: { idempotencyKey: 'a-key-of-its-own', bodyHash: 'hash' },
   at: AT,
 }
@@ -41,7 +41,12 @@ async function world() {
   const by = { userId: owner.userId, requestId: 'request-411' }
   const access = { roleKey: 'member', unitId: almacenNorte.id, unitPath: almacenNorte.path }
   const change = { tenantId: company.id, id: invitation.id, above: [], by, at: AT }
-  const renewal = { token: 'another-token', expiresAt: EXPIRES, renewedBefore: AT }
+  const renewal = {
+    token: 'another-token',
+    expiresAt: EXPIRES,
+    renewedBefore: AT,
+    maxPeople: null,
+  }
 
   return { company, tree, caller, invitation, by, access, change, renewal }
 }

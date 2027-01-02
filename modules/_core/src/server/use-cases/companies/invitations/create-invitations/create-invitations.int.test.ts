@@ -1,6 +1,8 @@
 import { env } from 'cloudflare:workers'
 import { expectProblem } from '@workampo/server/testing/api-requests'
 import { describe, expect, it } from 'vitest'
+import { coreLimits } from '#module'
+import { changeLimitTo } from '../../../_shared/read-limit/read-limit.test-support'
 import { northwindWithPeople } from '../../members/_shared/northwind.test-support'
 import { turnOff } from '../../members/list-members/list-members.test-support'
 import { ownCompany } from '../../units/units.test-support'
@@ -118,6 +120,7 @@ describe('inviting people', () => {
 
   it('@id:companies-411-17 fifty people in one request are all invited', async () => {
     const { caller, company } = await asOwner()
+    await changeLimitTo(null, { key: coreLimits['core.max-people'].key, tenantId: company.id })
 
     const invitations = await invite(
       caller,

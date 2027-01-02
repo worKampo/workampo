@@ -2,6 +2,8 @@ import { env } from 'cloudflare:workers'
 import { createApp } from '@workampo/server/http/create-app'
 import { newIp } from '@workampo/server/testing/api-requests'
 import { expect } from 'vitest'
+import { coreLimits } from '#module'
+import { changeLimitTo } from '../../_shared/read-limit/read-limit.test-support'
 import { coreApi } from '../../contract'
 import { parseCoreEnv } from '../../env'
 import { ORIGIN } from '../creation/create-company/create-company.test-support'
@@ -34,18 +36,17 @@ export const stateOf = (over: Partial<ViewState> = {}): ViewState => ({
 export const newKey = () => crypto.randomUUID()
 
 type Call = { method?: string; path?: string; body?: unknown; key?: string | null }
-// The environment's numbers a test sets: how many views a table keeps, how many changes a company makes.
+// The numbers a test sets: how many views a table keeps in the company, how many changes the company makes.
 type Limits = { cap?: number; changes?: number }
 
 export function viewsApi(
   { token, slug }: { token: string | null; slug: string },
-  { cap, changes }: Limits = {},
+  { changes }: Pick<Limits, 'changes'> = {},
 ) {
   const app = createApp({ parseEnv: parseCoreEnv, routes: coreApi, pages: [] })
   const bindings = Object.assign(
     {},
     env,
-    cap !== undefined && { SAVED_VIEWS_PER_TABLE: String(cap) },
     changes !== undefined && { RATE_LIMIT_CHANGES_PER_COMPANY: String(changes) },
   )
   const call = async ({ method = 'GET', path = '', body, key = null }: Call) =>
@@ -79,15 +80,22 @@ export function viewsApi(
 export type ViewsApi = ReturnType<typeof viewsApi>
 
 // Northwind with its owner, and the owner's views API.
-export async function northwindViews(limits: Limits = {}) {
+export async function northwindViews({ cap, ...limits }: Limits = {}) {
   const { owner, company } = await ownCompany('Northwind Logistics')
+  if (cap !== undefined) await capViews(company, cap)
 
   return { owner, company, api: apiOf(owner, company, limits) }
 }
 
+export const capViews = (company: Company, cap: number) =>
+  changeLimitTo(cap, { key: coreLimits['core.max-views'].key, tenantId: company.id })
+
 // biome-ignore lint/complexity/useMaxParams: the person, the company and the limits read as one call.
-export const apiOf = (person: { token: string }, company: Company, limits: Limits = {}) =>
-  viewsApi({ token: person.token, slug: company.slug }, limits)
+export const apiOf = (
+  person: { token: string },
+  company: Company,
+  limits: Pick<Limits, 'changes'> = {},
+) => viewsApi({ token: person.token, slug: company.slug }, limits)
 
 export async function listed(api: ViewsApi, table: string = UNITS) {
   const response = await api.list(table)

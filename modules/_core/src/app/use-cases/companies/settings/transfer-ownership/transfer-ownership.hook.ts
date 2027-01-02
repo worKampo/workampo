@@ -13,6 +13,12 @@ import { companyContextQueryKey, myCompaniesQueryPrefix } from '../../_api/query
 import { unitAccessQueryPrefix } from '../../_api/unit-query-keys'
 import { isForbidden } from '../../_shared/forbidden'
 
+// Who was chosen cannot receive it: no longer an administrator, or owns as many companies as they may.
+const RECEIVER_REFUSALS = ['companies.receiver_unavailable', 'companies.receiver_at_limit']
+
+export const isReceiverRefused = (error: unknown) =>
+  error instanceof ApiError && RECEIVER_REFUSALS.includes(error.code)
+
 type Context = Awaited<ReturnType<typeof getCompanyContext>>
 
 // Gives the company to one of its administrators. Whoever does it is one of them from then on, which the page and the
@@ -52,7 +58,7 @@ export function useTransferOwnership(slug: string) {
       if (isForbidden(error)) await queryClient.invalidateQueries({ queryKey: context })
       if (error instanceof ApiError && error.status === 0)
         void queryClient.invalidateQueries({ queryKey: context })
-      if (error instanceof ApiError && error.code === 'companies.receiver_unavailable')
+      if (isReceiverRefused(error))
         await queryClient.invalidateQueries({ queryKey: ownerCandidatesQueryKey(slug) })
     },
   })

@@ -1,6 +1,7 @@
 import { sha256Hex } from '@workampo/server/crypto/sha256-hex'
 import type { GlobalDbEnv } from '@workampo/server/db/global-db-env'
 import { newAltKey } from '#domain/_shared/alt-key/alt-key'
+import { fits, roomIn } from '#domain/_shared/platform-setting/platform-setting'
 import { checkInvitationAccess } from '#domain/companies/invitations/invitation-access/invitation-access'
 import { invitationExpiry } from '#domain/companies/invitations/invitation-expiry/invitation-expiry'
 import { branchesOf } from '#domain/companies/permissions/can/can'
@@ -13,6 +14,7 @@ import {
 import { windowStart } from '../../../_shared/rate-limit/window/window'
 import { invitationRepo } from '../../_repo/invitations/invitation.d1.repo'
 import { invitationCreationRepo } from '../../_repo/invitations/invitation-creation.d1.repo'
+import { peopleUsage } from '../../_shared/company-usage'
 import { CompaniesError } from '../../errors'
 import { newInvitationToken } from '../_shared/invitation-link.logic'
 import { type InvitationReader, invitationViews } from '../_shared/invitation-view.logic'
@@ -30,6 +32,7 @@ type Refusal = 'companies.already_member' | 'companies.member_leaving' | 'compan
 // Idempotent by (company, key) for the person who sent it (ADR-0056). The limit is the common one of a company's
 // changes, counting the people invited, not the requests, on the rows of the table: apart from the counters that
 // renewing and cancelling spend. A request refused for its emails counts too, in a counter of its own.
+// The people the company may have is another limit: if not everyone fits, nobody is invited (#827).
 export async function createInvitations(
   env: GlobalDbEnv,
   {
@@ -105,6 +108,15 @@ export async function createInvitations(
     // Before the emails: over the limit, the answer is the same whoever is asked for.
     if (found.recent + items.length > limit.perCompany)
       throw new CompaniesError('companies.too_many_invitations')
+    const usage = await peopleUsage(env, { company, at })
+    if (!fits(usage, items.length)) {
+      // The same request sent twice at once may have filled it itself.
+      const twin = await created()
+      if (twin) return twin
+      throw new CompaniesError('companies.people_limit', {
+        fields: { left: String(roomIn(usage)) },
+      })
+    }
     const refusal = refusalOf(emails, found)
     if (refusal) {
       await countChange(env, { tenantId, area: 'invitation_refusals', limit })
@@ -114,7 +126,7 @@ export async function createInvitations(
       tenantId,
       items: people,
       expiresAt: invitationExpiry(at),
-      limit: { perCompany: limit.perCompany, since },
+      limit: { perCompany: limit.perCompany, since, maxPeople: usage.max },
       request: { idempotencyKey, bodyHash },
       by,
       at: at.toISOString(),

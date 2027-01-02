@@ -51,7 +51,10 @@ export function useInviteForm({
       const found = refusedIn(error, sent)
       if (found.size > 0) return setRefused(found)
       // Others of the company invited meanwhile: the form says how many are left, as when it is passed by writing.
-      if (error.code === 'companies.too_many_invitations') {
+      if (
+        error.code === 'companies.too_many_invitations' ||
+        error.code === 'companies.people_limit'
+      ) {
         const { data } = await limit.refetch()
         if (invitationExcess(sent.length, data)) return
       }
@@ -85,6 +88,8 @@ export function useInviteForm({
     count: emails.length,
     skipped,
     excess,
+    limit,
+    people: limit.data?.people,
     // Only of those still there.
     refused: [...refused].filter(([email]) => emails.includes(email)),
     submit,

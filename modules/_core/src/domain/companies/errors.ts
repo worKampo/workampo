@@ -35,4 +35,8 @@ export const COMPANIES_ERROR_CODES = [
   'companies.view_name_taken',
   'companies.too_many_views',
   'companies.view_not_found',
+  'companies.people_limit',
+  'companies.places_limit',
+  'companies.owned_limit',
+  'companies.receiver_at_limit',
 ] as const

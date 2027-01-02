@@ -33,6 +33,7 @@ export function structureApi({
   reactivation = () => Response.json({}),
   deactivated = () => Response.json({}),
   moved = () => Response.json({}),
+  limit = () => Response.json({ used: 3, max: 200 }),
 }: {
   items?: Row[]
   scope?: Row
@@ -48,11 +49,14 @@ export function structureApi({
   deactivated?: (body: unknown) => Response | Promise<Response>
   // The answer to the move itself, which gets the body it was sent.
   moved?: (body: unknown) => Response | Promise<Response>
+  // The places there are, of those the company may have.
+  limit?: () => Response
 } = {}) {
   const shell = shellApi({ asked })
   let lists = 0
   return (request: Request) => {
     const { pathname } = new URL(request.url)
+    if (pathname.endsWith('/units/limit')) return limit()
     if (pathname.endsWith('/move-preview')) return preview()
     if (pathname.endsWith('/deactivate-preview')) return deactivation()
     if (request.method === 'POST' && pathname.endsWith('/move')) {

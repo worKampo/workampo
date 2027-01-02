@@ -4,12 +4,16 @@ import { ApiError } from '#app/use-cases/_shared/api-error/api-error'
 import { errorKeyOf } from '#app/use-cases/_shared/error-key/error-key'
 import { isForbidden } from '#app/use-cases/companies/_shared/forbidden'
 import type { OwnerCandidate } from '#app/use-cases/companies/settings/list-owner-candidates/list-owner-candidates.hook'
-import { useTransferOwnership } from '#app/use-cases/companies/settings/transfer-ownership/transfer-ownership.hook'
+import {
+  isReceiverRefused,
+  useTransferOwnership,
+} from '#app/use-cases/companies/settings/transfer-ownership/transfer-ownership.hook'
 import { useToast } from '../../../../_shared/toast/toast'
 
 export const nameOf = ({ name, email }: { name: string | null; email: string }) => name || email
 
-// Who is chosen, and giving them the company. `refused`: whom it could not be given to, no longer an administrator.
+// Who is chosen, and giving them the company. `refused`: whom it could not be given to; the list, read again, says
+// why if they are still in it.
 // Without connection, or with any other failure, all stays as it was to try again.
 export function usePassing({
   slug,
@@ -28,8 +32,8 @@ export function usePassing({
   const { mutateAsync, isPending } = useTransferOwnership(slug)
   const [userId, setUserId] = useState<string>()
   const [refused, setRefused] = useState<string>()
-  // From the list as it is now: whoever left it is no longer chosen.
-  const chosen = people?.find((person) => person.userId === userId)
+  // From the list as it is now: whoever left it, or can no longer receive it, is not chosen.
+  const chosen = people?.find((person) => person.userId === userId && !person.isFull)
 
   const choose = (next: string) => {
     if (isPending) return
@@ -43,7 +47,7 @@ export function usePassing({
       await mutateAsync(chosen.userId)
     } catch (error) {
       if (isForbidden(error)) return onNotOwner()
-      if (error instanceof ApiError && error.code === 'companies.receiver_unavailable') {
+      if (isReceiverRefused(error)) {
         setUserId(undefined)
         return setRefused(nameOf(chosen))
       }

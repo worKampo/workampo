@@ -39,6 +39,8 @@
     "label": "Nuevo propietario (administradores actuales)",
     "with_email": "{{email}} · Administrador",
     "admin": "Administrador",
+    "full": "No puede recibirla: ya tiene todas las empresas en propiedad que puede tener.",
+    "full_with_email": "{{email}} · No puede recibirla: ya tiene todas las empresas en propiedad que puede tener.",
     "notice": "Pasas a ser administrador de {{company}}. El nuevo propietario puede cambiar tu rol.",
     "cancel": "Cancelar",
     "submit": "Transferir la propiedad",

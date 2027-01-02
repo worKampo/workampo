@@ -99,7 +99,11 @@
     "unfold": "Desplegar {{name}}",
     "company_note": "Toda la empresa",
     "company_place": "{{name}} (toda la empresa)",
-    "suggestions": "Tipos que ya usas"
+    "suggestions": "Tipos que ya usas",
+    "loading": "Cargando el formulario…",
+    "full_title_one": "Has llegado al límite: tu empresa tiene {{count, number}} lugar.",
+    "full_title_other": "Has llegado al límite: tu empresa tiene {{count, number}} lugares.",
+    "full_text": "Cuentan también los desactivados. Puedes cambiar los que ya tienes."
   },
   "move": {
     "title": "Mover {{name}}",

@@ -61,8 +61,12 @@ export function InviteEmails({
 
 function Excess({ excess }: { excess: InvitationExcess }) {
   const { t } = useTranslation('team')
-  const people = t('invite.people', { count: excess.max })
   const over = t('invite.over', { count: excess.over })
+  if (excess.kind === 'people')
+    return excess.left === 0
+      ? t('invite.no_room', { over })
+      : t('invite.room', { count: excess.left, over })
+  const people = t('invite.people', { count: excess.max })
   if (excess.kind === 'request') return t('invite.limit_request', { people, over })
   const { unit, count } = excess.period
 

@@ -10,17 +10,21 @@ export function companiesApi({
   taken = [],
   created = [],
   create,
+  limit = () => Response.json({ used: 0, max: 3 }),
 }: {
   name?: string | null
   taken?: string[]
   created?: Created[]
   create?: () => Response
+  // The companies they own, of those they may own.
+  limit?: () => Response
 } = {}) {
   return async (request: Request) => {
     const { pathname, searchParams } = new URL(request.url)
     if (pathname === '/api/me') return Response.json({ id: 'u1', email: 'ana@example.com', name })
     if (pathname === '/api/companies' && request.method === 'GET')
       return Response.json({ items: [], total: 0 })
+    if (pathname === '/api/companies/limit') return limit()
     if (pathname === '/api/companies/address')
       return Response.json({ before: 'app.test/c/', after: '' })
     if (pathname === '/api/companies/availability') {

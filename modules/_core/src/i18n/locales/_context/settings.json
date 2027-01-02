@@ -22,6 +22,8 @@
     "label": "Over the list of people to choose from.",
     "with_email": "Under the name of each person: their email and their role.",
     "admin": "Instead of with_email when the person has no name and the email is already above.",
+    "full": "Under the email of an administrator with no name who cannot be chosen as the new owner; «it» is the ownership of the company.",
+    "full_with_email": "The same, under the name of an administrator, with their email first.",
     "notice": "What happens to whoever reads it, the owner until now.",
     "submit": "The button before anyone is chosen; it is disabled.",
     "submit_to": "The same button with someone chosen. {{name}} is a first name or an email.",

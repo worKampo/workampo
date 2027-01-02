@@ -192,6 +192,35 @@ Example: Los límites se dicen solo al pasarlos
   Then vuelve el texto normal y puedo crearlas, sin perder nada de lo escrito
 ```
 
+#### Una empresa tiene un número máximo de personas, y las invitaciones pendientes cuentan
+
+- Cuentan las personas de la empresa, menos las que están saliendo, y las invitaciones pendientes que no han caducado. El máximo y quién puede tener otro: [límites](limits.md).
+- Al llegar, «Invitar miembros» muestra el aviso en lugar del formulario. Antes no se nombra el límite, salvo que lo escrito no quepa: entonces dice cuántas personas caben. Si se pasan varios límites, se dice el que deja menos.
+- Si no caben todas, no se invita a ninguna: 409 `companies.people_limit`. Vale también si dos personas invitan a la vez: entra solo la petición que cabe entera.
+- Renovar una caducada vuelve a ocupar un sitio: sin sitio, se rechaza igual. Si se renuevan varias a la vez, cada una va por su cuenta: se renuevan las que caben, y de las demás se dice que no caben. Aceptar una invitación pendiente siempre se puede.
+
+Último ticket: #827
+
+```gherkin
+@id:companies-827-1
+Example: Al llegar al límite se ve el aviso y no el formulario
+  Given el límite de personas es 3, y la empresa tiene 2 y una invitación pendiente
+  When abro "Invitar miembros"
+  Then veo "Has llegado al límite: tu empresa tiene 3 personas." y no el formulario
+
+@id:companies-827-2
+Example: Cancelar una invitación deja sitio
+  Given la empresa está en su límite de personas
+  When cancelo una invitación pendiente y abro "Invitar miembros"
+  Then veo el formulario
+
+@id:companies-827-3
+Example: Si no caben todas, no se invita a ninguna
+  Given en la empresa solo cabe 1 persona más
+  When escribo 2 direcciones
+  Then veo "Solo cabe 1 persona más en tu empresa: sobra 1." y no se envía ninguna
+```
+
 ### Las pendientes, en Equipo
 
 #### Las invitaciones pendientes y caducadas salen en Equipo junto a las personas, con su estado y cuánto les queda
