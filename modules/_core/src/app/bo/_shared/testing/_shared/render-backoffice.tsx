@@ -9,6 +9,14 @@ import { createVersionWatch } from '../../../../web/_shared/new-version/version-
 import { createAppRouter } from '../../../../web/_shared/router/_shared/create-app-router'
 import { boRouteTree } from '../../../route-tree'
 
+// jsdom has no modal <dialog>: as in renderApp, these only toggle `open`.
+HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+  this.setAttribute('open', '')
+}
+HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
+  this.removeAttribute('open')
+}
+
 // Nor does jsdom have a screen to measure: as in renderApp, its matchMedia would answer for one 1024 px wide.
 Reflect.deleteProperty(window, 'matchMedia')
 

@@ -2,7 +2,7 @@ import { env } from 'cloudflare:workers'
 import { expectProblem } from '@workampo/server/testing/api-requests'
 import { describe, expect, it } from 'vitest'
 import type { StaffRole } from '#domain/access/staff'
-import { bo, staffInside } from '../../../access/staff/staff.test-support'
+import { bo, staffInside } from '../../../access/staff.test-support'
 import { setLeaving } from '../../members/_shared/members.test-support'
 import { addMember, ownCompany } from '../../units/units.test-support'
 

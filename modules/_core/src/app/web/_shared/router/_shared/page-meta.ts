@@ -10,7 +10,7 @@ export type DrawerMeta = { param: string; help?: string | false; link?: false }
 
 // The shape of the page while it arrives (ticket #718): its title, by the name the menu already has on screen, and
 // what its list looks like. A page that says nothing gets a title's line and a card.
-type LoadingMeta = { title: ParseKeys<'companies'>; list: 'table' | 'tree' }
+type LoadingMeta = { title: ParseKeys<['companies', 'backoffice']>; list: 'table' | 'tree' }
 
 export type PageMeta = {
   loading?: LoadingMeta

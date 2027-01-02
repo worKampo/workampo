@@ -5,7 +5,7 @@ import { useUnits } from '#app/use-cases/companies/units/list-units/list-units.h
 import { Row } from '../../../../_shared/layout/_shared/row'
 import { LoadError } from '../../../../_shared/load-error'
 import { RecordSection } from '../../../../_shared/record/record-section/record-section'
-import { useRetry } from '../../_shared/retry.hook'
+import { useRetry } from '../../../../_shared/retry.hook'
 import { useSeeMore } from '../../_shared/see-more.hook'
 import { namesAbove } from '../_shared/unit-path/unit-path'
 import { AccessLine } from './access-line/access-line'

@@ -3,7 +3,7 @@ import { expectProblem, newEmail } from '@workampo/server/testing/api-requests'
 import { beforeEach, describe, expect, it } from 'vitest'
 import type { StaffRole } from '#domain/access/staff'
 import { sessionToken, signIn } from '../../../access/access.test-support'
-import { bo, staffInside } from '../../../access/staff/staff.test-support'
+import { bo, staffInside } from '../../../access/staff.test-support'
 
 // Ticket #336: every company, for worKampo's team, from DB_GLOBAL alone.
 

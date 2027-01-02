@@ -81,7 +81,7 @@ describe('the backoffice', () => {
     expect(document.querySelector('input[type="password"]')).toBeNull()
   })
 
-  it('the menu has only what exists: Inicio, and «Mi cuenta» first in that of the person', async () => {
+  it('the menu has only what exists: Inicio, Clientes with Empresas, and «Mi cuenta» first in that of the person', async () => {
     renderBackoffice({ path: '/home', answer: teamApi({ signedIn: true }).answer })
 
     const menu = await screen.findByRole('navigation', { name: 'Principal' })
@@ -90,6 +90,10 @@ describe('the backoffice', () => {
         .getAllByRole('link')
         .map((link) => link.textContent),
     ).toEqual(['Inicio'])
+    await userEvent.click(within(menu).getByRole('button', { name: 'Clientes' }))
+    expect(within(menu).getByRole('link', { name: 'Empresas' }).getAttribute('href')).toBe(
+      '/companies',
+    )
 
     await userEvent.click(screen.getByRole('button', { name: /Ana Admin/ }))
     const items = await screen.findAllByRole('menuitem')

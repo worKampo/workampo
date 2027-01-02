@@ -23,5 +23,62 @@
     "role_owner": "Només n'hi ha un i no es canvia des d'aquí",
     "role_fixed": "No es canvia des d'aquí",
     "language_help": "El del backoffice i dels correus que reps"
+  },
+  "menu": {
+    "clients": "Clients"
+  },
+  "companies": {
+    "title": "Empreses",
+    "load_error": "No s'ha pogut carregar la llista d'empreses.",
+    "load_error_detail": "No s'ha canviat cap dada.",
+    "no_owner": "Sense propietari",
+    "states": {
+      "active": "Activa",
+      "deleting": "S'està eliminant"
+    },
+    "filters": {
+      "week": "En els últims 7 dies",
+      "alone": "Només el propietari",
+      "team": "Amb equip"
+    },
+    "list": {
+      "company": "Empresa",
+      "owner": "Propietari",
+      "state": "Estat",
+      "people": "Persones",
+      "created": "Creada",
+      "search": "Cerca empreses",
+      "search_placeholder": "Cerca per nom, URL o email",
+      "noun_singular": "empresa",
+      "noun_plural": "empreses",
+      "noun_none": "Cap empresa no coincideix",
+      "empty_text": "Prova amb un altre nom, URL o email, o treu els filtres.",
+      "new": "Empreses noves",
+      "new_figure": "Noves",
+      "active": "Empreses actives",
+      "active_figure": "Actives",
+      "all": "Totes les empreses",
+      "all_figure": "Totes"
+    },
+    "record": {
+      "title": "Empresa",
+      "loading": "S'està carregant l'empresa",
+      "load_error": "No s'ha pogut carregar l'empresa.",
+      "tabs": "Seccions de l'empresa",
+      "summary": "Resum",
+      "people": "Persones",
+      "people_count": "Persones ({{count}})",
+      "language": "Idioma",
+      "no_language": "Sense triar",
+      "person_singular": "persona",
+      "person_plural": "persones",
+      "person_none": "Cap persona no coincideix",
+      "person_empty": "Prova amb un altre nom o email.",
+      "search": "Cerca persones",
+      "search_placeholder": "Cerca per nom o email",
+      "suspended": "Desactivat",
+      "no_access": "Sense accés",
+      "people_help": "Només lectura. Els accessos els canvia la mateixa empresa des d'Equip."
+    }
   }
 }

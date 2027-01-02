@@ -2,7 +2,7 @@ import { Hono } from 'hono'
 import { retryAfter } from './_shared/rate-limit/retry-after/retry-after.middleware'
 import { accessRouter } from './access/access.router'
 import { staffRouter } from './access/staff.router'
-import { allCompaniesRouter } from './companies/all-companies.router'
+import { allCompaniesRouter } from './companies/backoffice/_shared/all-companies.router'
 import { companiesRouter } from './companies/companies.router'
 import type { AppEnv, BoEnv } from './env'
 

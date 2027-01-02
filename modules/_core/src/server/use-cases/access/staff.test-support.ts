@@ -3,9 +3,9 @@ import { env } from 'cloudflare:workers'
 import { createApp } from '@workampo/server/http/create-app'
 import { newEmail, newIp } from '@workampo/server/testing/api-requests'
 import type { StaffRole } from '#domain/access/staff'
-import { boApi } from '../../contract'
-import { type BoBindings, parseBoEnv } from '../../env'
-import { FAKE_VALID_CODE } from '../identity/_shared/fake-identities'
+import { boApi } from '../contract'
+import { type BoBindings, parseBoEnv } from '../env'
+import { FAKE_VALID_CODE } from './identity/_shared/fake-identities'
 
 // The backoffice's Worker as apps/bo builds it, over the databases of the tests.
 

@@ -22,6 +22,7 @@ import { useCompanyContext } from '#app/use-cases/companies/workspace/read-conte
 import { useDocumentTitle } from '../../../_shared/document-title/document-title'
 import { useRouteDrawer } from '../../../_shared/drawer/route-drawer/route-drawer'
 import { LoadError } from '../../../_shared/load-error'
+import { useSettledValue } from '../../../_shared/settled-value.hook'
 import { useListLabels } from '../../../_shared/use-list-labels'
 import {
   useCurrentView,
@@ -35,7 +36,6 @@ import { TeamInvitationDrawers } from './team.invitation-drawers'
 import { useTeamInvitations } from './team.invitations.hook'
 import { useTeamPeople } from './team.people.hook'
 import { teamQuery } from './team.search'
-import { useSettledValue } from './team.settled-value.hook'
 
 const teamRoute = getRouteApi('/c/$slug/team')
 

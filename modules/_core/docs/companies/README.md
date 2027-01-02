@@ -33,6 +33,7 @@ Entrar en worKampo, los planes y la web pública están fuera de esta carpeta: a
 | [undo.md](undo.md)                       | Deshacer un cambio, desde el aviso y desde el historial                                        |
 | [settings.md](settings.md)               | Configuración: cambiar el nombre, el idioma por defecto y la zona horaria de la empresa        |
 | [limits.md](limits.md)                   | Cuánto puede tener una empresa o una persona, y qué pasa al llegar                             |
+| [backoffice.md](backoffice.md)           | Las empresas que ve el equipo de worKampo: la lista y la ficha de cada una                     |
 
 ### La empresa de los ejemplos
 

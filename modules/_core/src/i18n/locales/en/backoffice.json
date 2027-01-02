@@ -23,5 +23,62 @@
     "role_owner": "There is only one, and it cannot be changed here",
     "role_fixed": "It cannot be changed here",
     "language_help": "For the backoffice and the emails you receive"
+  },
+  "menu": {
+    "clients": "Customers"
+  },
+  "companies": {
+    "title": "Companies",
+    "load_error": "The list of companies could not be loaded.",
+    "load_error_detail": "No data has been changed.",
+    "no_owner": "No owner",
+    "states": {
+      "active": "Active",
+      "deleting": "Being deleted"
+    },
+    "filters": {
+      "week": "In the last 7 days",
+      "alone": "Only the owner",
+      "team": "With a team"
+    },
+    "list": {
+      "company": "Company",
+      "owner": "Owner",
+      "state": "Status",
+      "people": "People",
+      "created": "Created",
+      "search": "Search companies",
+      "search_placeholder": "Search by name, URL or email",
+      "noun_singular": "company",
+      "noun_plural": "companies",
+      "noun_none": "No company matches",
+      "empty_text": "Try another name, URL or email, or remove the filters.",
+      "new": "New companies",
+      "new_figure": "New",
+      "active": "Active companies",
+      "active_figure": "Active",
+      "all": "All companies",
+      "all_figure": "All"
+    },
+    "record": {
+      "title": "Company",
+      "loading": "Loading the company",
+      "load_error": "The company could not be loaded.",
+      "tabs": "Sections of the company",
+      "summary": "Summary",
+      "people": "People",
+      "people_count": "People ({{count}})",
+      "language": "Language",
+      "no_language": "Not chosen",
+      "person_singular": "person",
+      "person_plural": "people",
+      "person_none": "No person matches",
+      "person_empty": "Try another name or email.",
+      "search": "Search people",
+      "search_placeholder": "Search by name or email",
+      "suspended": "Deactivated",
+      "no_access": "No access",
+      "people_help": "Read only. The company itself changes the accesses, in Team."
+    }
   }
 }
