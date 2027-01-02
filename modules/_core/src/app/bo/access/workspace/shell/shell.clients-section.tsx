@@ -3,6 +3,7 @@ import { NavSection } from '@workampo/ui/layout'
 import { useTranslation } from 'react-i18next'
 import { CoreMenuIcons } from '../../../../web/_shared/menu/_shared/core-menu-icons'
 import type { MenuPage } from '../../../../web/_shared/menu/_shared/menu-pages'
+import { opensHere } from '../../../../web/_shared/menu/_shared/opens-here'
 
 // The pages about worKampo's customers, open to everyone of the team; «Recientes» takes them from here too.
 export function useClientsPages(): MenuPage[] {
@@ -35,6 +36,7 @@ export function ClientsSection({
         label,
         current: pathname === to || pathname.startsWith(`${to}/`),
         onClick: (event) => {
+          if (!opensHere(event)) return
           event.preventDefault()
           void router.navigate({ to })
         },
